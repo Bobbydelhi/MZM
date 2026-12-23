@@ -107,9 +107,11 @@ class TestMzmScripts(unittest.TestCase):
         self.assertEqual(dom_key, "")
         # US phone starting with 1-234... shouldn't drop country code
         self.assertEqual(dedupe_businesses.normalize_phone("123-456-7890", "US"), "+11234567890")
-        # Bad scheme rejected
+        # Bad scheme & malformed port/IPv6 rejected cleanly (no ValueError crash)
         clean_bad, _, _ = dedupe_businesses.normalize_url("javascript:alert(1)")
         self.assertIsNone(clean_bad)
+        self.assertEqual(dedupe_businesses.normalize_url("https://example.com:abc"), (None, "", False))
+        self.assertEqual(dedupe_businesses.normalize_url("https://[bad-ipv6"), (None, "", False))
 
         errors, ids, zone_id, _ = validate_run.validate_businesses_base(base)
         self.assertEqual(errors, [])

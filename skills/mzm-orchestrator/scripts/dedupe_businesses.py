@@ -136,13 +136,17 @@ def normalize_url(raw_url: Any) -> tuple[str | None, str, bool]:
     elif not scheme_match:
         url = f"https://{url}"
 
-    parsed = urlparse(url)
-    if parsed.scheme.lower() not in ("http", "https"):
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme.lower() not in ("http", "https"):
+            return None, "", False
+        host = (parsed.hostname or "").lower().removeprefix("www.")
+        if not host or "." not in host:
+            return None, "", False
+        raw_port = parsed.port
+    except ValueError:
         return None, "", False
-    host = (parsed.hostname or "").lower().removeprefix("www.")
-    if not host or "." not in host:
-        return None, "", False
-    port = f":{parsed.port}" if parsed.port and parsed.port not in (80, 443) else ""
+    port = f":{raw_port}" if raw_port and raw_port not in (80, 443) else ""
 
     pairs = parse_qsl(parsed.query, keep_blank_values=False)
     had_utm = any(k.lower().startswith("utm_") for k, _ in pairs)
