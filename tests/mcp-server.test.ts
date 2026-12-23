@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { auditGbpBatch, auditPaidMediaBatch } from "../src/auditors/domain-auditors.js";
-import { auditSingleWebsite } from "../src/auditors/website-auditor.js";
+import { auditSingleWebsite, detectBotChallenge } from "../src/auditors/website-auditor.js";
 import { describeConnectors, loadConfig } from "../src/config.js";
 import { expandCategory } from "../src/discovery.js";
 import { analyzeAutomationBatch, benchmarkZone } from "../src/intelligence/cross-signal.js";
@@ -111,6 +111,19 @@ describe("MZM MCP Server (full integration & security)", () => {
     assert.equal(igOnly.status, "not_found");
     assert.equal(igOnly.score, 0);
     assert.equal(igOnly.signals.has_own_domain, false);
+
+    assert.equal(
+      detectBotChallenge("<html><title>Just a moment...</title><body>Checking your browser before accessing</body></html>", "Just a moment...", "Checking your browser before accessing"),
+      true
+    );
+    assert.equal(
+      detectBotChallenge('<script src="/cdn-cgi/challenge-platform/h/b/orchestrate"></script>', "Site", "Please wait"),
+      true
+    );
+    assert.equal(
+      detectBotChallenge("<html><title>Dental Clinic Sol</title><body>Book an appointment today</body></html>", "Dental Clinic Sol", "Book an appointment today"),
+      false
+    );
 
     // No false substring matches in expandCategory, plus Spanish synonyms & 3-char whitelist
     assert.ok(!expandCategory("autoescuela").osmTags.some((t) => t.includes("car_repair")));

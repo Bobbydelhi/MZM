@@ -103,6 +103,37 @@ function detectParkedOrPlaceholder(html: string, title: string, bodyText: string
   return false;
 }
 
+export function detectBotChallenge(html: string, title: string, bodyText: string): boolean {
+  const t = title.toLowerCase();
+  const h = html.toLowerCase();
+  const b = bodyText.toLowerCase();
+  if (
+    /^(just a moment|attention required! \| cloudflare|access denied|verify you are human|ddos-guard|checking your browser)/.test(
+      t
+    )
+  ) {
+    return true;
+  }
+  if (
+    (h.includes("cf-browser-verification") ||
+      h.includes("/cdn-cgi/challenge-platform/") ||
+      h.includes("geo.captcha-delivery.com") ||
+      h.includes("perimeterx")) &&
+    b.length < 1500
+  ) {
+    return true;
+  }
+  if (
+    b.length < 600 &&
+    /(checking your browser before accessing|enable javascript and cookies to continue|verify you are human|please complete the security check)/.test(
+      b
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function detectCrmAndChat(html: string): string[] {
   const lower = html.toLowerCase();
   const hits: string[] = [];
@@ -422,6 +453,30 @@ export async function auditSingleWebsite(
   const bodyClone = $("body").clone();
   bodyClone.find("script, style, noscript").remove();
   const bodyText = bodyClone.text().replace(/\s+/g, " ").trim();
+
+  if (detectBotChallenge(html, title, bodyText)) {
+    return {
+      business_id: biz.business_id,
+      status: "blocked",
+      score: null,
+      confidence: 0.3,
+      signals: {
+        url: safeFinalUrl,
+        http_status: fetched.status,
+        bot_challenge_detected: true,
+      },
+      gaps: [],
+      evidence: [
+        {
+          evidence_id: "ev_1",
+          source: "mzm_03_http_html_crawler",
+          url: safeFinalUrl,
+          observed_at: now,
+          note: `HTTP ${fetched.status} served a WAF/bot-check interstitial; business not penalized.`,
+        },
+      ],
+    };
+  }
 
   if (detectParkedOrPlaceholder(html, title, bodyText, htmlBytes)) {
     return {
