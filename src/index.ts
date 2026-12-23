@@ -10,10 +10,11 @@ import { checkPythonAvailable, runPythonScript } from "./fs-bridge.js";
 import { parseDirectCliInvocation } from "./niche.js";
 import { executeMzmPipeline } from "./pipeline.js";
 import { createMzmServer } from "./server.js";
+import { listRuns } from "./run-store.js";
 import { EXPECTED_SKILLS } from "./types.js";
 
 function printHelp(): void {
-  process.stderr.write(`MZM (Money Zone Maker) v${PACKAGE_VERSION} — MCP Server, Agent Skills & Niche CLI
+  process.stdout.write(`MZM (Money Zone Maker) v${PACKAGE_VERSION} — MCP Server, Agent Skills & Niche CLI
 
 Usage:
   mzm "<niche>" <zone> [opts]                Run end-to-end audit for a quoted offer/niche and zone
@@ -24,6 +25,7 @@ Usage:
     --lang <en|es>                           Report language override (default: en; Spanish prompt overrides to es)
     --categories <a,b,c>                     Comma-separated business categories override
     --no-pagespeed                           Skip Google PageSpeed API calls
+  mzm runs                                   List saved MZM runs in MZM_OUTPUT_DIR (JSON)
   mzm-mcp [serve]                            Start MCP server over stdio (default)
   mzm-mcp serve --http [--port N] [--host H] Start Streamable HTTP MCP server (default 127.0.0.1:3141)
   mzm-mcp install-skills [opts]              Install MZM Agent Skills into a local directory
@@ -313,7 +315,7 @@ async function main(): Promise<void> {
     printHelp();
     return;
   }
-  if (args.length === 1 && (args[0] === "--version" || args[0] === "-v")) {
+  if (args.length === 1 && (args[0] === "--version" || args[0] === "-v" || args[0] === "version")) {
     process.stdout.write(`${PACKAGE_VERSION}\n`);
     return;
   }
@@ -328,6 +330,15 @@ async function main(): Promise<void> {
       throw new Error(`Unexpected arguments for doctor: ${args.slice(1).join(" ")}`);
     }
     await runDoctor();
+    return;
+  }
+  if (cmd === "runs" || cmd === "list-runs") {
+    if (args.length > 1) {
+      throw new Error(`Unexpected arguments for ${cmd}: ${args.slice(1).join(" ")}`);
+    }
+    const config = loadConfig();
+    const runs = await listRuns(config.outputDir);
+    process.stdout.write(JSON.stringify({ output_dir: config.outputDir, count: runs.length, runs }, null, 2) + "\n");
     return;
   }
   if (cmd === undefined || cmd === "serve") {
