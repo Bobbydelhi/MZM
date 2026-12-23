@@ -495,6 +495,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-
 .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:68vh;overflow-y:auto}
 table.grid{width:100%;border-collapse:collapse;table-layout:auto}
 table.grid thead th{position:sticky;top:0;z-index:2;background:var(--head-bg);color:var(--head-ink);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;text-align:left;border-right:1px solid #334155;border-bottom:2px solid #0f172a;white-space:nowrap}
+table.grid thead th.sortable{cursor:pointer;user-select:none}
+table.grid thead th.sortable:hover,table.grid thead th.sortable:focus-visible{background:#334155;outline:2px solid #93c5fd;outline-offset:-2px}
+table.grid thead th.sortable::after{content:" ⇅";opacity:.55;font-size:10px}
+table.grid thead th.sortable[aria-sort="ascending"]::after{content:" ▲";opacity:1}
+table.grid thead th.sortable[aria-sort="descending"]::after{content:" ▼";opacity:1}
 table.grid thead th:last-child{border-right:0}
 table.grid tbody td{padding:6px 8px;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);vertical-align:top}
 table.grid tbody td:last-child{border-right:0}
@@ -534,6 +539,17 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   .toolbar{width:100%}
   .toolbar input,.toolbar select,.btn,.btn-sec{flex:1 1 130px}
 }
+@media print{
+  body{background:#ffffff;font-size:10.5px}
+  .toolbar,.btn,.btn-sec,.btn-sm{display:none!important}
+  .tbl-scroll{max-height:none!important;overflow:visible!important}
+  table.grid thead th{position:static;background:#e2e8f0!important;color:#0f172a!important;border-color:#94a3b8!important}
+  .titlebar{background:#ffffff!important;color:#0f172a!important;border-bottom:2px solid #0f172a}
+  .titlebar .meta,.tag{color:#334155!important;background:#f1f5f9!important}
+  .panel,.kpi-strip,.foot{break-inside:avoid-page}
+  .pb-card{break-inside:avoid}
+  .pill-sel,.note-in{border:0;background:transparent!important;padding:0;appearance:none;-webkit-appearance:none}
+}
 </style>
 </head>
 <body>
@@ -559,24 +575,24 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     <div class="panel-head">
       <div class="panel-title">
         <h2>${escapeHtml(t("Client / Task Tracker", "Panel de seguimiento"))}</h2>
-        <span class="count-badge" id="row-count">${totalRows} / ${totalRows}</span>
+        <span class="count-badge" id="row-count" aria-live="polite">${totalRows} / ${totalRows}</span>
       </div>
       <div class="toolbar">
-        <input id="f-search" type="search" placeholder="${escapeHtml(t("Search client, category, notes...", "Buscar negocio, rubro, notas..."))}">
-        <select id="f-tier">
+        <input id="f-search" type="search" aria-label="${escapeHtml(t("Search leads", "Buscar prospectos"))}" placeholder="${escapeHtml(t("Search client, category, notes... (/)", "Buscar negocio, rubro, notas... (/)"))}">
+        <select id="f-tier" aria-label="${escapeHtml(t("Filter by tier", "Filtrar por tier"))}">
           <option value="">${escapeHtml(t("All Tiers", "Todos los Tiers"))}</option>
           <option value="A">Tier A</option>
           <option value="B">Tier B</option>
           <option value="C">Tier C</option>
           <option value="unscorable">${escapeHtml(t("Unscorable", "Sin score"))}</option>
         </select>
-        <select id="f-prio">
+        <select id="f-prio" aria-label="${escapeHtml(t("Filter by priority", "Filtrar por prioridad"))}">
           <option value="">${escapeHtml(t("All Priorities", "Todas las Prioridades"))}</option>
           <option value="High">${escapeHtml(t("High", "Alta"))}</option>
           <option value="Medium">${escapeHtml(t("Medium", "Media"))}</option>
           <option value="Low">${escapeHtml(t("Low", "Baja"))}</option>
         </select>
-        <select id="f-status">
+        <select id="f-status" aria-label="${escapeHtml(t("Filter by status", "Filtrar por estado"))}">
           <option value="">${escapeHtml(t("All Statuses", "Todos los Estados"))}</option>
           <option value="Not Started">${escapeHtml(t("Not Started", "Sin iniciar"))}</option>
           <option value="Ongoing">${escapeHtml(t("Ongoing", "En curso"))}</option>
@@ -591,13 +607,13 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       <table class="grid" id="tracker">
         <thead>
           <tr>
-            <th>${escapeHtml(t("Client / Business", "Cliente / Negocio"))}</th>
-            <th>Tier</th>
+            <th class="sortable" tabindex="0" data-sort="name" aria-sort="none">${escapeHtml(t("Client / Business", "Cliente / Negocio"))}</th>
+            <th class="sortable" tabindex="0" data-sort="tier" aria-sort="none">Tier</th>
             <th>${escapeHtml(t("Niche Fit", "Encaje de Nicho"))}</th>
             <th>${escapeHtml(t("Top Bottleneck", "Cuello de Botella"))}</th>
-            <th>${escapeHtml(t("Priority", "Prioridad"))}</th>
+            <th class="sortable" tabindex="0" data-sort="priority" aria-sort="none">${escapeHtml(t("Priority", "Prioridad"))}</th>
             <th>${escapeHtml(t("Best Contact Window", "Mejor Ventana"))}</th>
-            <th>${escapeHtml(t("Status", "Estado"))}</th>
+            <th class="sortable" tabindex="0" data-sort="status" aria-sort="none">${escapeHtml(t("Status", "Estado"))}</th>
             <th>${escapeHtml(t("Notes", "Notas"))}</th>
           </tr>
         </thead>
@@ -650,6 +666,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     if(t&&/^[=+\\-@\\t\\r\\n]/.test(t))s="'"+s;
     return '"'+s.replace(/"/g,'""')+'"';
   }
+  var tbody=document.querySelector('#tracker tbody');
   var rows=Array.from(document.querySelectorAll('#tracker tbody tr[data-id]'));
   var emptyRow=document.getElementById('empty-row');
   var countEl=document.getElementById('row-count');
@@ -678,6 +695,36 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=saved[id]||{};saved[id].priority=pEl.value;persist();applyFilters();});}
     if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=saved[id]||{};saved[id].status=sEl.value;persist();applyFilters();});}
     if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();if((q.value||'').trim())applyFilters();});}
+  });
+  var rankTier={A:1,B:2,C:3,unscorable:4};
+  var rankPrio={High:1,Medium:2,Low:3};
+  var rankStatus={'Not Started':1,Ongoing:2,Completed:3,Closed:4};
+  var sortHeaders=Array.from(document.querySelectorAll('#tracker thead th.sortable'));
+  function sortBy(key,th){
+    var dir=th.getAttribute('aria-sort')==='ascending'?'descending':'ascending';
+    sortHeaders.forEach(function(h){h.setAttribute('aria-sort',h===th?dir:'none');});
+    var mult=dir==='ascending'?1:-1;
+    rows.sort(function(a,b){
+      if(key==='name'){
+        var an=((a.querySelector('.biz-name')||{}).textContent||'').toLowerCase();
+        var bn=((b.querySelector('.biz-name')||{}).textContent||'').toLowerCase();
+        return an.localeCompare(bn)*mult;
+      }
+      if(key==='tier')return ((rankTier[a.dataset.tier]||9)-(rankTier[b.dataset.tier]||9))*mult;
+      if(key==='priority')return ((rankPrio[a.dataset.priority]||9)-(rankPrio[b.dataset.priority]||9))*mult;
+      if(key==='status')return ((rankStatus[a.dataset.status]||9)-(rankStatus[b.dataset.status]||9))*mult;
+      return 0;
+    });
+    rows.forEach(function(r){tbody.insertBefore(r,emptyRow);});
+  }
+  sortHeaders.forEach(function(th){
+    th.addEventListener('click',function(){sortBy(th.dataset.sort,th);});
+    th.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();sortBy(th.dataset.sort,th);}});
+  });
+  document.addEventListener('keydown',function(e){
+    var tag=(document.activeElement&&document.activeElement.tagName)||'';
+    if(e.key==='/'&&tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'){e.preventDefault();q.focus();q.select();}
+    else if(e.key==='Escape'&&document.activeElement===q){if(q.value){q.value='';applyFilters();}else{q.blur();}}
   });
   q.addEventListener('input',applyFilters);ft.addEventListener('change',applyFilters);fp.addEventListener('change',applyFilters);fs.addEventListener('change',applyFilters);
   document.getElementById('btn-reset').addEventListener('click',function(){q.value='';ft.value='';fp.value='';fs.value='';applyFilters();});
