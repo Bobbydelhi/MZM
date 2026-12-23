@@ -335,26 +335,34 @@ export function generateHtmlReport(params: {
   const lang = params.reportLanguage;
   const t = (en: string, es: string) => (lang === "es" ? es : en);
   const bizById = new Map(params.businesses.map((b) => [b.business_id, b]));
+  const playbookById = new Map(params.playbooks.map((p) => [p.business_id, p]));
+  const storageKey = `mzm_tracker_${params.zoneId}_${params.date}`.replace(/[^a-zA-Z0-9_-]/g, "_");
 
-  const nicheBadge = params.nicheProfile.niche
-    ? `${escapeHtml(params.nicheProfile.niche)} · ${escapeHtml(params.nicheProfile.niche_type)}`
+  const nicheLabel = params.nicheProfile.niche
+    ? `${escapeHtml(params.nicheProfile.niche)} (${escapeHtml(params.nicheProfile.niche_type)})`
     : escapeHtml(t("general", "general"));
 
+  const defaultPriority = (tier: string): "High" | "Medium" | "Low" => {
+    if (tier === "A") return "High";
+    if (tier === "B") return "Medium";
+    return "Low";
+  };
+
   const dimRows = params.moduleAverages
-    .map((m) => {
-      const width = m.avg !== null ? Math.max(0, Math.min(100, m.avg)) : 0;
-      return `<div class="dim-row">
-        <div class="dim-label">${escapeHtml(m.label)}</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:${width}%"></div></div>
-        <div class="dim-score">${m.avg !== null ? `${m.avg}/100` : "—"} <span class="muted">(${m.evaluated}${m.unavailable > 0 ? `, ${m.unavailable} n/a` : ""})</span></div>
-        <div class="dim-gap">${escapeHtml(m.topGap)}</div>
-      </div>`;
-    })
+    .map(
+      (m) => `<tr>
+        <td>${escapeHtml(m.label)}</td>
+        <td class="num">${m.evaluated}${m.unavailable > 0 ? ` <span class="muted">(${m.unavailable} n/a)</span>` : ""}</td>
+        <td class="num"><strong>${m.avg !== null ? m.avg : "—"}</strong></td>
+        <td class="muted">${escapeHtml(m.topGap)}</td>
+      </tr>`
+    )
     .join("\n");
 
   const tableRows = params.opportunities.records
     .map((r) => {
       const b = bizById.get(r.business_id);
+      const pb = playbookById.get(r.business_id);
       const webHref = sanitizeHref(b?.website_url);
       const waHref = sanitizeHref(b?.whatsapp_url);
       const phoneHref = b?.phone_e164 ? sanitizeHref(`tel:${b.phone_e164}`) : null;
@@ -365,63 +373,84 @@ export function generateHtmlReport(params: {
       ]
         .filter(Boolean)
         .join(" ");
+
       const tierClass =
-        r.priority_tier === "A" ? "tier-a" : r.priority_tier === "B" ? "tier-b" : r.priority_tier === "C" ? "tier-c" : "tier-u";
-      const angle = r.outreach_angle ?? "";
-      return `<tr data-tier="${escapeHtml(r.priority_tier)}" data-search="${escapeHtml(`${r.name} ${r.primary_category} ${r.primary_bottleneck} ${r.primary_service_name ?? ""} ${angle}`.toLowerCase())}">
-        <td><span class="badge ${tierClass}">${escapeHtml(r.priority_tier)}</span></td>
-        <td class="num">${r.opportunity_score ?? "—"}</td>
-        <td><strong>${escapeHtml(r.name)}</strong><div class="muted">${escapeHtml(r.primary_category)}</div></td>
-        <td>${escapeHtml(r.primary_service_name ?? "—")}</td>
-        <td>${escapeHtml(r.primary_bottleneck)}</td>
-        <td>${escapeHtml(r.quick_win)}</td>
-        <td class="links">${links || "—"}</td>
+        r.priority_tier === "A"
+          ? "pill-a"
+          : r.priority_tier === "B"
+            ? "pill-b"
+            : r.priority_tier === "C"
+              ? "pill-c"
+              : "pill-u";
+
+      const prio = defaultPriority(r.priority_tier);
+      const prioClass = prio === "High" ? "sel-high" : prio === "Medium" ? "sel-med" : "sel-low";
+
+      const cw = r.contact_window ?? pb?.contact_window;
+      const cwHtml = cw
+        ? `<div>${escapeHtml(cw.label)}</div><div class="${cw.verified ? "cw-ok" : "cw-heur"}">${escapeHtml(
+            cw.verified ? t("Verified mzm-02", "Verificado mzm-02") : t("Heuristic", "Heurística")
+          )}</div>`
+        : `<span class="muted">—</span>`;
+
+      const bid = escapeHtml(r.business_id);
+      const searchText = escapeHtml(
+        `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}`.toLowerCase()
+      );
+
+      return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started" data-search="${searchText}">
+        <td class="col-biz">
+          <div class="biz-name">${escapeHtml(r.name)}</div>
+          <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>
+        </td>
+        <td class="col-tier"><span class="pill ${tierClass}">${escapeHtml(r.priority_tier === "unscorable" ? "—" : r.priority_tier)}</span></td>
+        <td class="col-niche">${escapeHtml(r.primary_service_name ?? "—")}</td>
+        <td class="col-gap">${escapeHtml(r.primary_bottleneck)}</td>
+        <td class="col-prio">
+          <select class="pill-sel ${prioClass}" data-field="priority" aria-label="Priority for ${escapeHtml(r.name)}">
+            <option value="High"${prio === "High" ? " selected" : ""}>${escapeHtml(t("High", "Alta"))}</option>
+            <option value="Medium"${prio === "Medium" ? " selected" : ""}>${escapeHtml(t("Medium", "Media"))}</option>
+            <option value="Low"${prio === "Low" ? " selected" : ""}>${escapeHtml(t("Low", "Baja"))}</option>
+          </select>
+        </td>
+        <td class="col-win">${cwHtml}</td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for ${escapeHtml(r.name)}">
+            <option value="Not Started" selected>${escapeHtml(t("Not Started", "Sin iniciar"))}</option>
+            <option value="Ongoing">${escapeHtml(t("Ongoing", "En curso"))}</option>
+            <option value="Completed">${escapeHtml(t("Completed", "Completado"))}</option>
+            <option value="Closed">${escapeHtml(t("Closed", "Cerrado"))}</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="${escapeHtml(t("Add note...", "Añadir nota..."))}" value="">
+        </td>
       </tr>`;
     })
     .join("\n");
 
-  const playbookCards = params.playbooks
+  const playbookRows = params.playbooks
     .map((p, idx) => {
-      const winClass = p.contact_window.verified ? "win-ok" : "win-heur";
-      const winBadge = p.contact_window.verified
+      const winClass = p.contact_window.verified ? "cw-ok" : "cw-heur";
+      const winText = p.contact_window.verified
         ? t("Verified mzm-02", "Verificado mzm-02")
         : t("Heuristic (unverified)", "Heurística (no verificada)");
-      return `<article class="playbook">
-        <header class="pb-head">
-          <div>
-            <span class="badge ${p.tier === "A" ? "tier-a" : "tier-b"}">Tier ${escapeHtml(p.tier)}</span>
-            <strong>${escapeHtml(p.name)}</strong>
-            <span class="muted">· ${escapeHtml(p.category)} · ${p.score ?? "—"}/100</span>
-          </div>
-          <span class="badge ${winClass}">${escapeHtml(winBadge)}</span>
-        </header>
-        <div class="flow-grid">
-          <div class="flow-step">
-            <div class="step-k">${escapeHtml(t("1. Diagnosis", "1. Diagnóstico"))}</div>
-            <p><strong>${escapeHtml(t("Sells:", "Vende:"))}</strong> ${escapeHtml(p.diagnosis_sell)}</p>
-            <p><strong>${escapeHtml(t("Bottleneck:", "Cuello de botella:"))}</strong> ${escapeHtml(p.diagnosis_bottleneck)}</p>
-            <p><strong>${escapeHtml(t("Offer:", "Oferta:"))}</strong> ${escapeHtml(p.diagnosis_offer)}</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">${escapeHtml(t("2. Attack sequence", "2. Secuencia de ataque"))}</div>
-            <p><strong>${escapeHtml(t("Opener:", "Apertura:"))}</strong> ${escapeHtml(p.opener)}</p>
-            <p><strong>${escapeHtml(t("Hook:", "Gancho real:"))}</strong> ${escapeHtml(p.hook)}</p>
-            <p><strong>${escapeHtml(t("Objection:", "Objeción:"))}</strong> ${escapeHtml(p.objection)}</p>
-            <p><strong>CTA:</strong> ${escapeHtml(p.cta)}</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">${escapeHtml(t("3. Optimal window", "3. Ventana óptima"))}</div>
-            <p><strong>${escapeHtml(p.contact_window.label)}</strong></p>
-            <p class="muted">${escapeHtml(p.contact_window.source_note)}</p>
-          </div>
+      return `<div class="pb-card">
+        <div class="pb-head">
+          <div><span class="pill ${p.tier === "A" ? "pill-a" : "pill-b"}">Tier ${escapeHtml(p.tier)}</span> <strong>${escapeHtml(p.name)}</strong> <span class="muted">(${escapeHtml(p.category)} · ${p.score ?? "—"}/100)</span></div>
+          <span class="${winClass}">${escapeHtml(winText)}</span>
         </div>
-        <details class="mermaid-box">
-          <summary>${escapeHtml(t("Mermaid source (copy/paste)", "Código Mermaid (copiar/pegar)"))}</summary>
+        <div class="pb-grid">
+          <div><strong>${escapeHtml(t("Opener:", "Apertura:"))}</strong> ${escapeHtml(p.opener)}</div>
+          <div><strong>${escapeHtml(t("Hook:", "Gancho:"))}</strong> ${escapeHtml(p.hook)}</div>
+          <div><strong>${escapeHtml(t("Objection:", "Objeción:"))}</strong> ${escapeHtml(p.objection)}</div>
+          <div><strong>${escapeHtml(t("Window:", "Ventana:"))}</strong> ${escapeHtml(p.contact_window.label)} <span class="muted">— ${escapeHtml(p.contact_window.source_note)}</span></div>
+        </div>
+        <details class="mm-wrap">
+          <summary>${escapeHtml(t("Mermaid outreach diagram", "Diagrama Mermaid"))}</summary>
           <pre class="mermaid" id="mm-${idx}">${escapeHtml(p.mermaid)}</pre>
         </details>
-      </article>`;
+      </div>`;
     })
     .join("\n");
 
@@ -431,129 +460,213 @@ export function generateHtmlReport(params: {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MZM Report — ${escapeHtml(params.zoneQuery)}</title>
+<title>MZM Client Tracker — ${escapeHtml(params.zoneQuery)}</title>
 <style>
-:root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--accent:#2563eb;--ta:#0f766e;--ta-bg:#ccfbf1;--tb:#92400e;--tb-bg:#fef3c7;--tc:#334155;--tc-bg:#e2e8f0;--tu:#64748b;--tu-bg:#f1f5f9;--ok:#166534;--ok-bg:#dcfce7;--heur:#9a3412;--heur-bg:#ffedd5}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--line:#1e293b;--accent:#60a5fa;--ta:#5eead4;--ta-bg:#134e4a;--tb:#fcd34d;--tb-bg:#78350f;--tc:#cbd5e1;--tc-bg:#334155;--tu:#94a3b8;--tu-bg:#1e293b;--ok:#86efac;--ok-bg:#14532d;--heur:#fdba74;--heur-bg:#7c2d12}}
+:root{--bg:#f4f5f7;--surface:#ffffff;--ink:#0f172a;--muted:#475569;--grid:#cbd5e1;--head-bg:#1e293b;--head-ink:#f8fafc;--bar-bg:#0f172a;--bar-ink:#ffffff;--accent:#1d4ed8}
 *{box-sizing:border-box}
-body{margin:0;padding:24px;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:1180px;margin:0 auto;display:grid;gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-header.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
-h1{margin:0;font-size:22px;letter-spacing:-.02em}
-h2{margin:0 0 12px;font-size:16px}
-.meta{color:var(--muted);font-size:13px;margin-top:4px}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.badge-niche{background:var(--accent);color:#fff}
-.tier-a{background:var(--ta-bg);color:var(--ta)}.tier-b{background:var(--tb-bg);color:var(--tb)}.tier-c{background:var(--tc-bg);color:var(--tc)}.tier-u{background:var(--tu-bg);color:var(--tu)}
-.win-ok{background:var(--ok-bg);color:var(--ok)}.win-heur{background:var(--heur-bg);color:var(--heur)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.kpi .v{font-size:22px;font-weight:700}.kpi .k{color:var(--muted);font-size:12px}
-.dim-row{display:grid;grid-template-columns:190px 1fr 120px 1.2fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.dim-row:last-child{border-bottom:0}
-.dim-bar-wrap{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
-.dim-bar{height:100%;background:var(--accent)}
-.dim-score{font-weight:600;font-size:13px}.dim-gap{font-size:12px;color:var(--muted)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.controls input,.controls select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-.controls input{flex:1;min-width:200px}
-.tbl-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums}
-.links a{color:var(--accent);text-decoration:none;margin-right:6px;font-weight:600}
-.muted{color:var(--muted);font-size:12px}
-.playbook{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--bg)}
-.pb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
-.flow-grid{display:grid;grid-template-columns:1fr auto 1.4fr auto 0.9fr;gap:10px;align-items:stretch}
-.flow-step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
-.flow-step p{margin:4px 0;font-size:12.5px}
-.step-k{font-weight:700;font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
-.flow-arrow{display:flex;align-items:center;font-weight:700;color:var(--muted);font-size:18px}
-.mermaid-box{margin-top:10px}
-.mermaid-box summary{cursor:pointer;color:var(--muted);font-size:12px}
-pre.mermaid{margin:8px 0 0;padding:10px;border-radius:8px;background:var(--card);border:1px solid var(--line);overflow-x:auto;font-size:12px;line-height:1.4}
-@media(max-width:860px){.dim-row{grid-template-columns:1fr}.flow-grid{grid-template-columns:1fr}.flow-arrow{transform:rotate(90deg);justify-content:center}}
+body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.titlebar{background:var(--bar-bg);color:var(--bar-ink);padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #020617}
+.titlebar h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.titlebar .meta{font-size:12px;color:#cbd5e1;margin-top:2px}
+.tag{background:#334155;color:#f8fafc;padding:3px 8px;font-size:11px;font-weight:600;border-radius:3px;border:1px solid #475569}
+.wrap{max-width:1440px;margin:0 auto;padding:12px 14px;display:grid;gap:12px}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));background:var(--surface);border:1px solid var(--grid)}
+.kpi{padding:8px 10px;border-right:1px solid var(--grid)}.kpi:last-child{border-right:0}
+.kpi .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.panel{background:var(--surface);border:1px solid var(--grid)}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--grid);background:#f8fafc}
+.panel-head h2{margin:0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.toolbar input,.toolbar select,.btn{height:28px;padding:0 8px;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);font:inherit;font-size:12px;border-radius:2px}
+.toolbar input{min-width:210px}
+.btn{cursor:pointer;font-weight:600;background:#0f172a;color:#ffffff;border-color:#0f172a}
+.btn:hover{background:#1e293b}
+.tbl-scroll{overflow-x:auto;max-height:68vh;overflow-y:auto}
+table.grid{width:100%;border-collapse:collapse;table-layout:auto}
+table.grid thead th{position:sticky;top:0;z-index:2;background:var(--head-bg);color:var(--head-ink);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;text-align:left;border-right:1px solid #334155;border-bottom:2px solid #0f172a;white-space:nowrap}
+table.grid thead th:last-child{border-right:0}
+table.grid tbody td{padding:6px 8px;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);vertical-align:top}
+table.grid tbody td:last-child{border-right:0}
+table.grid tbody tr:nth-child(even){background:#f8fafc}
+table.grid tbody tr:hover{background:#eff6ff}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.biz-name{font-weight:700;color:var(--ink)}.biz-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.links a{color:var(--accent);text-decoration:none;font-weight:600}.links a:hover{text-decoration:underline}
+.muted{color:var(--muted);font-size:11px}
+.col-tier{text-align:center;width:54px}.col-prio{width:108px}.col-status{width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
+.pill{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;border:1px solid transparent}
+.pill-a{background:#dcfce7;color:#14532d;border-color:#86efac}
+.pill-b{background:#fef3c7;color:#78350f;border-color:#fcd34d}
+.pill-c{background:#e2e8f0;color:#334155;border-color:#cbd5e1}
+.pill-u{background:#f1f5f9;color:#64748b;border-color:#cbd5e1}
+.pill-sel{width:100%;padding:3px 6px;border-radius:3px;font:inherit;font-size:11.5px;font-weight:700;border:1px solid;cursor:pointer}
+.sel-high{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.sel-med{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.sel-low{background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+.sel-not-started{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.sel-ongoing{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.sel-completed{background:#dcfce7;color:#166534;border-color:#86efac}
+.sel-closed{background:#e2e8f0;color:#1e293b;border-color:#94a3b8}
+.cw-ok{font-size:10.5px;font-weight:700;color:#166534}.cw-heur{font-size:10.5px;font-weight:700;color:#9a3412}
+.note-in{width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:2px;font:inherit;font-size:12px;background:#ffffff;color:var(--ink)}
+.note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.pb-card{padding:10px;border-bottom:1px solid var(--grid)}.pb-card:last-child{border-bottom:0}
+.pb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 12px;font-size:12px}
+.mm-wrap{margin-top:6px}.mm-wrap summary{cursor:pointer;color:var(--accent);font-size:11.5px;font-weight:600}
+pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(--grid);overflow-x:auto;font-size:11.5px;line-height:1.35}
+.foot{padding:8px 10px;font-size:11.5px;color:var(--muted);background:var(--surface);border:1px solid var(--grid)}
 </style>
 </head>
 <body>
-<main>
-  <section class="card">
-    <header class="top">
-      <div>
-        <h1>MZM — ${escapeHtml(params.zoneQuery)}</h1>
-        <div class="meta">${escapeHtml(params.zoneId)} · ${escapeHtml(params.countryCode)}/${escapeHtml(params.locale)} · ${escapeHtml(params.date)} · ${escapeHtml(params.runMode)} · ${escapeHtml(t("Sources:", "Fuentes:"))} ${escapeHtml(params.sources.join(", ") || "tier3")}</div>
-      </div>
-      <span class="badge badge-niche">${nicheBadge}</span>
-    </header>
-  </section>
+<header class="titlebar">
+  <div>
+    <h1>MZM Client Tracker — ${escapeHtml(params.zoneQuery)}</h1>
+    <div class="meta">${escapeHtml(params.zoneId)} · ${escapeHtml(params.countryCode)}/${escapeHtml(params.locale)} · ${escapeHtml(params.date)} · ${escapeHtml(params.runMode)} · ${escapeHtml(t("Sources:", "Fuentes:"))} ${escapeHtml(params.sources.join(", ") || "tier3")}</div>
+  </div>
+  <span class="tag">${nicheLabel}</span>
+</header>
 
-  <section class="kpis">
-    <div class="kpi"><div class="v">${params.dedupedCount}</div><div class="k">${escapeHtml(t("Unique businesses", "Negocios únicos"))} (${params.rawCount}→${params.dedupedCount}→${params.discardedCount})</div></div>
+<main class="wrap">
+  <section class="kpi-strip">
+    <div class="kpi"><div class="v">${params.dedupedCount}</div><div class="k">${escapeHtml(t("Unique Leads", "Negocios"))} (${params.rawCount}→${params.dedupedCount}→${params.discardedCount})</div></div>
     <div class="kpi"><div class="v">${params.opportunities.summary.tier_a}</div><div class="k">Tier A</div></div>
     <div class="kpi"><div class="v">${params.opportunities.summary.tier_b}</div><div class="k">Tier B</div></div>
     <div class="kpi"><div class="v">${params.opportunities.summary.tier_c}</div><div class="k">Tier C</div></div>
     <div class="kpi"><div class="v">${params.opportunities.summary.unscorable}</div><div class="k">${escapeHtml(t("Unscorable", "Sin score"))}</div></div>
-    <div class="kpi"><div class="v">${params.coveragePct !== undefined ? `${params.coveragePct}%` : "N/A"}</div><div class="k">${escapeHtml(t("Grid coverage", "Cobertura"))}</div></div>
+    <div class="kpi"><div class="v">${params.coveragePct !== undefined ? `${params.coveragePct}%` : "N/A"}</div><div class="k">${escapeHtml(t("Coverage", "Cobertura"))}</div></div>
   </section>
 
-  <section class="card">
-    <h2>${escapeHtml(t("Digital Health Overview", "Panorama digital"))}</h2>
-    ${dimRows}
-  </section>
-
-  <section class="card">
-    <h2>${escapeHtml(t("Commercial Attack Playbooks", "Playbooks de ataque comercial"))}</h2>
-    ${playbookCards || `<p class="muted">${escapeHtml(t("No scorable prospects available for playbooks.", "No hay prospectos evaluables para playbooks."))}</p>`}
-  </section>
-
-  <section class="card">
-    <h2>${escapeHtml(t("All Prospects", "Todos los prospectos"))}</h2>
-    <div class="controls">
-      <input id="q" type="search" placeholder="${escapeHtml(t("Filter by name, category, service…", "Filtrar por nombre, rubro, servicio…"))}">
-      <select id="tier">
-        <option value="">${escapeHtml(t("All tiers", "Todos los tiers"))}</option>
-        <option value="A">Tier A</option>
-        <option value="B">Tier B</option>
-        <option value="C">Tier C</option>
-        <option value="unscorable">${escapeHtml(t("Unscorable", "Sin score"))}</option>
-      </select>
+  <section class="panel">
+    <div class="panel-head">
+      <h2>${escapeHtml(t("Client / Task Tracker", "Panel de seguimiento"))}</h2>
+      <div class="toolbar">
+        <input id="f-search" type="search" placeholder="${escapeHtml(t("Search client, category, bottleneck...", "Buscar negocio, rubro, cuello de botella..."))}">
+        <select id="f-tier">
+          <option value="">${escapeHtml(t("All Tiers", "Todos los Tiers"))}</option>
+          <option value="A">Tier A</option>
+          <option value="B">Tier B</option>
+          <option value="C">Tier C</option>
+          <option value="unscorable">${escapeHtml(t("Unscorable", "Sin score"))}</option>
+        </select>
+        <select id="f-prio">
+          <option value="">${escapeHtml(t("All Priorities", "Todas las Prioridades"))}</option>
+          <option value="High">${escapeHtml(t("High", "Alta"))}</option>
+          <option value="Medium">${escapeHtml(t("Medium", "Media"))}</option>
+          <option value="Low">${escapeHtml(t("Low", "Baja"))}</option>
+        </select>
+        <select id="f-status">
+          <option value="">${escapeHtml(t("All Statuses", "Todos los Estados"))}</option>
+          <option value="Not Started">${escapeHtml(t("Not Started", "Sin iniciar"))}</option>
+          <option value="Ongoing">${escapeHtml(t("Ongoing", "En curso"))}</option>
+          <option value="Completed">${escapeHtml(t("Completed", "Completado"))}</option>
+          <option value="Closed">${escapeHtml(t("Closed", "Cerrado"))}</option>
+        </select>
+        <button type="button" class="btn" id="btn-export">${escapeHtml(t("Export CSV", "Exportar CSV"))}</button>
+      </div>
     </div>
-    <div class="tbl-wrap">
-      <table id="tbl">
-        <thead><tr>
-          <th>Tier</th><th class="num">${escapeHtml(t("Score", "Score"))}</th>
-          <th>${escapeHtml(t("Business", "Negocio"))}</th>
-          <th>${escapeHtml(t("Offer / Service #1", "Oferta / Servicio #1"))}</th>
-          <th>${escapeHtml(t("Bottleneck", "Cuello de botella"))}</th>
-          <th>Quick win</th>
-          <th>${escapeHtml(t("Links", "Enlaces"))}</th>
-        </tr></thead>
-        <tbody>${tableRows}</tbody>
+    <div class="tbl-scroll">
+      <table class="grid" id="tracker">
+        <thead>
+          <tr>
+            <th>${escapeHtml(t("Client / Business", "Cliente / Negocio"))}</th>
+            <th>Tier</th>
+            <th>${escapeHtml(t("Niche Fit", "Encaje de Nicho"))}</th>
+            <th>${escapeHtml(t("Top Bottleneck", "Cuello de Botella"))}</th>
+            <th>${escapeHtml(t("Priority", "Prioridad"))}</th>
+            <th>${escapeHtml(t("Best Contact Window", "Mejor Ventana"))}</th>
+            <th>${escapeHtml(t("Status", "Estado"))}</th>
+            <th>${escapeHtml(t("Notes", "Notas"))}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${tableRows}
+        </tbody>
       </table>
     </div>
   </section>
 
-  <section class="card muted">
-    <strong>${escapeHtml(t("Data quality & honesty rules:", "Calidad de datos:"))}</strong>
-    ${escapeHtml(t("Records marked blocked/unavailable/error carry score: null and never penalize a business. Contact windows marked Heuristic (unverified) are NOT verified GBP hours.", "Los registros blocked/unavailable/error llevan score: null y no penalizan. Las ventanas marcadas como Heurística (no verificada) NO son horarios GBP verificados."))}
+  <section class="panel">
+    <div class="panel-head"><h2>${escapeHtml(t("Outreach Playbooks & Mermaid Diagrams", "Playbooks y Diagramas Mermaid"))}</h2></div>
+    ${playbookRows || `<div class="pb-card muted">${escapeHtml(t("No scorable leads available for playbooks.", "No hay prospectos evaluables."))}</div>`}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>${escapeHtml(t("Audit Dimension Summary (mzm-02..10)", "Resumen de Auditoría (mzm-02..10)"))}</h2></div>
+    <div class="tbl-scroll">
+      <table class="grid">
+        <thead><tr><th>${escapeHtml(t("Dimension", "Dimensión"))}</th><th class="num">${escapeHtml(t("Evaluated", "Evaluados"))}</th><th class="num">${escapeHtml(t("Avg (0-100)", "Media (0-100)"))}</th><th>${escapeHtml(t("Most Frequent Gap", "Brecha Principal"))}</th></tr></thead>
+        <tbody>${dimRows}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <strong>${escapeHtml(t("Integrity:", "Integridad:"))}</strong>
+    ${escapeHtml(t("blocked/unavailable/error records carry score: null and never penalize a business. Contact windows labeled Heuristic are unverified and are NOT live GBP hours.", "Los registros blocked/unavailable/error llevan score: null y no penalizan. Las ventanas marcadas como Heurística no están verificadas en GBP."))}
     ${params.paidSaturationPct !== null && params.paidSaturationPct !== undefined ? ` · ${escapeHtml(t("Paid saturation:", "Saturación publicitaria:"))} ${escapeHtml(String(params.paidSaturationPct))}%` : ""}
     ${params.pendingModules.length > 0 ? ` · ${escapeHtml(t("Pending modules:", "Módulos pendientes:"))} ${escapeHtml(params.pendingModules.join(", "))}` : ""}
-  </section>
+  </footer>
 </main>
 <script>
 (function(){
-  var q=document.getElementById('q'),t=document.getElementById('tier'),rows=Array.from(document.querySelectorAll('#tbl tbody tr'));
-  function apply(){
-    var s=(q.value||'').toLowerCase().trim(),tr=t.value;
+  var KEY=${JSON.stringify(storageKey)};
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+  function stylePrio(el){
+    el.className='pill-sel '+(el.value==='High'?'sel-high':el.value==='Medium'?'sel-med':'sel-low');
+  }
+  function styleStatus(el){
+    var map={'Not Started':'sel-not-started','Ongoing':'sel-ongoing','Completed':'sel-completed','Closed':'sel-closed'};
+    el.className='pill-sel '+(map[el.value]||'sel-not-started');
+  }
+  function csvCell(v){
+    var s=String(v==null?'':v);
+    var t=s.replace(/^[\\s\\u00a0]+/,'');
+    if(t&&/^[=+\\-@\\t\\r\\n]/.test(t))s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }
+  var rows=Array.from(document.querySelectorAll('#tracker tbody tr'));
+  rows.forEach(function(r){
+    var id=r.dataset.id||'';
+    var st=saved[id]||{};
+    var pEl=r.querySelector('[data-field="priority"]');
+    var sEl=r.querySelector('[data-field="status"]');
+    var nEl=r.querySelector('[data-field="notes"]');
+    if(st.priority&&pEl){pEl.value=st.priority;r.dataset.priority=st.priority;}
+    if(st.status&&sEl){sEl.value=st.status;r.dataset.status=st.status;}
+    if(typeof st.notes==='string'&&nEl){nEl.value=st.notes;}
+    if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=saved[id]||{};saved[id].priority=pEl.value;persist();applyFilters();});}
+    if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=saved[id]||{};saved[id].status=sEl.value;persist();applyFilters();});}
+    if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();});}
+  });
+  var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
+  function applyFilters(){
+    var s=(q.value||'').toLowerCase().trim(),tr=ft.value,pr=fp.value,st=fs.value;
     rows.forEach(function(r){
-      var okTier=!tr||r.dataset.tier===tr;
-      var okText=!s||(r.dataset.search||'').indexOf(s)!==-1;
-      r.style.display=okTier&&okText?'':'none';
+      var ok=(!tr||r.dataset.tier===tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||(r.dataset.search||'').indexOf(s)!==-1);
+      r.style.display=ok?'':'none';
     });
   }
-  q.addEventListener('input',apply);t.addEventListener('change',apply);
+  q.addEventListener('input',applyFilters);ft.addEventListener('change',applyFilters);fp.addEventListener('change',applyFilters);fs.addEventListener('change',applyFilters);
+  document.getElementById('btn-export').addEventListener('click',function(){
+    var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes'].map(csvCell).join(',')];
+    rows.forEach(function(r){
+      if(r.style.display==='none')return;
+      var biz=(r.querySelector('.biz-name')||{}).textContent||'';
+      var tier=r.dataset.tier||'';
+      var niche=(r.querySelector('.col-niche')||{}).textContent||'';
+      var gap=(r.querySelector('.col-gap')||{}).textContent||'';
+      var prio=(r.querySelector('[data-field="priority"]')||{}).value||'';
+      var win=((r.querySelector('.col-win')||{}).textContent||'').replace(/\\s+/g,' ').trim();
+      var status=(r.querySelector('[data-field="status"]')||{}).value||'';
+      var notes=(r.querySelector('[data-field="notes"]')||{}).value||'';
+      lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes].map(csvCell).join(','));
+    });
+    var blob=new Blob(['\\uFEFF'+lines.join('\\n')],{type:'text/csv;charset=utf-8;'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=KEY+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  });
 })();
 </script>
 </body>

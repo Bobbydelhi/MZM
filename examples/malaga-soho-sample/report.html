@@ -3,801 +3,1304 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MZM Report — Soho, Málaga, Spain</title>
+<title>MZM Client Tracker — Soho, Málaga, España</title>
 <style>
-:root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--accent:#2563eb;--ta:#0f766e;--ta-bg:#ccfbf1;--tb:#92400e;--tb-bg:#fef3c7;--tc:#334155;--tc-bg:#e2e8f0;--tu:#64748b;--tu-bg:#f1f5f9;--ok:#166534;--ok-bg:#dcfce7;--heur:#9a3412;--heur-bg:#ffedd5}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1120;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--line:#1e293b;--accent:#60a5fa;--ta:#5eead4;--ta-bg:#134e4a;--tb:#fcd34d;--tb-bg:#78350f;--tc:#cbd5e1;--tc-bg:#334155;--tu:#94a3b8;--tu-bg:#1e293b;--ok:#86efac;--ok-bg:#14532d;--heur:#fdba74;--heur-bg:#7c2d12}}
+:root{--bg:#f4f5f7;--surface:#ffffff;--ink:#0f172a;--muted:#475569;--grid:#cbd5e1;--head-bg:#1e293b;--head-ink:#f8fafc;--bar-bg:#0f172a;--bar-ink:#ffffff;--accent:#1d4ed8}
 *{box-sizing:border-box}
-body{margin:0;padding:24px;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:1180px;margin:0 auto;display:grid;gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-header.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
-h1{margin:0;font-size:22px;letter-spacing:-.02em}
-h2{margin:0 0 12px;font-size:16px}
-.meta{color:var(--muted);font-size:13px;margin-top:4px}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.badge-niche{background:var(--accent);color:#fff}
-.tier-a{background:var(--ta-bg);color:var(--ta)}.tier-b{background:var(--tb-bg);color:var(--tb)}.tier-c{background:var(--tc-bg);color:var(--tc)}.tier-u{background:var(--tu-bg);color:var(--tu)}
-.win-ok{background:var(--ok-bg);color:var(--ok)}.win-heur{background:var(--heur-bg);color:var(--heur)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.kpi .v{font-size:22px;font-weight:700}.kpi .k{color:var(--muted);font-size:12px}
-.dim-row{display:grid;grid-template-columns:190px 1fr 120px 1.2fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.dim-row:last-child{border-bottom:0}
-.dim-bar-wrap{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
-.dim-bar{height:100%;background:var(--accent)}
-.dim-score{font-weight:600;font-size:13px}.dim-gap{font-size:12px;color:var(--muted)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.controls input,.controls select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-.controls input{flex:1;min-width:200px}
-.tbl-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums}
-.links a{color:var(--accent);text-decoration:none;margin-right:6px;font-weight:600}
-.muted{color:var(--muted);font-size:12px}
-.playbook{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--bg)}
-.pb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px}
-.flow-grid{display:grid;grid-template-columns:1fr auto 1.4fr auto 0.9fr;gap:10px;align-items:stretch}
-.flow-step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
-.flow-step p{margin:4px 0;font-size:12.5px}
-.step-k{font-weight:700;font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
-.flow-arrow{display:flex;align-items:center;font-weight:700;color:var(--muted);font-size:18px}
-.mermaid-box{margin-top:10px}
-.mermaid-box summary{cursor:pointer;color:var(--muted);font-size:12px}
-pre.mermaid{margin:8px 0 0;padding:10px;border-radius:8px;background:var(--card);border:1px solid var(--line);overflow-x:auto;font-size:12px;line-height:1.4}
-@media(max-width:860px){.dim-row{grid-template-columns:1fr}.flow-grid{grid-template-columns:1fr}.flow-arrow{transform:rotate(90deg);justify-content:center}}
+body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.titlebar{background:var(--bar-bg);color:var(--bar-ink);padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #020617}
+.titlebar h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.titlebar .meta{font-size:12px;color:#cbd5e1;margin-top:2px}
+.tag{background:#334155;color:#f8fafc;padding:3px 8px;font-size:11px;font-weight:600;border-radius:3px;border:1px solid #475569}
+.wrap{max-width:1440px;margin:0 auto;padding:12px 14px;display:grid;gap:12px}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));background:var(--surface);border:1px solid var(--grid)}
+.kpi{padding:8px 10px;border-right:1px solid var(--grid)}.kpi:last-child{border-right:0}
+.kpi .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.panel{background:var(--surface);border:1px solid var(--grid)}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--grid);background:#f8fafc}
+.panel-head h2{margin:0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.toolbar input,.toolbar select,.btn{height:28px;padding:0 8px;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);font:inherit;font-size:12px;border-radius:2px}
+.toolbar input{min-width:210px}
+.btn{cursor:pointer;font-weight:600;background:#0f172a;color:#ffffff;border-color:#0f172a}
+.btn:hover{background:#1e293b}
+.tbl-scroll{overflow-x:auto;max-height:68vh;overflow-y:auto}
+table.grid{width:100%;border-collapse:collapse;table-layout:auto}
+table.grid thead th{position:sticky;top:0;z-index:2;background:var(--head-bg);color:var(--head-ink);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;text-align:left;border-right:1px solid #334155;border-bottom:2px solid #0f172a;white-space:nowrap}
+table.grid thead th:last-child{border-right:0}
+table.grid tbody td{padding:6px 8px;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);vertical-align:top}
+table.grid tbody td:last-child{border-right:0}
+table.grid tbody tr:nth-child(even){background:#f8fafc}
+table.grid tbody tr:hover{background:#eff6ff}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.biz-name{font-weight:700;color:var(--ink)}.biz-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.links a{color:var(--accent);text-decoration:none;font-weight:600}.links a:hover{text-decoration:underline}
+.muted{color:var(--muted);font-size:11px}
+.col-tier{text-align:center;width:54px}.col-prio{width:108px}.col-status{width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
+.pill{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;border:1px solid transparent}
+.pill-a{background:#dcfce7;color:#14532d;border-color:#86efac}
+.pill-b{background:#fef3c7;color:#78350f;border-color:#fcd34d}
+.pill-c{background:#e2e8f0;color:#334155;border-color:#cbd5e1}
+.pill-u{background:#f1f5f9;color:#64748b;border-color:#cbd5e1}
+.pill-sel{width:100%;padding:3px 6px;border-radius:3px;font:inherit;font-size:11.5px;font-weight:700;border:1px solid;cursor:pointer}
+.sel-high{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.sel-med{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.sel-low{background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+.sel-not-started{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.sel-ongoing{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.sel-completed{background:#dcfce7;color:#166534;border-color:#86efac}
+.sel-closed{background:#e2e8f0;color:#1e293b;border-color:#94a3b8}
+.cw-ok{font-size:10.5px;font-weight:700;color:#166534}.cw-heur{font-size:10.5px;font-weight:700;color:#9a3412}
+.note-in{width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:2px;font:inherit;font-size:12px;background:#ffffff;color:var(--ink)}
+.note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.pb-card{padding:10px;border-bottom:1px solid var(--grid)}.pb-card:last-child{border-bottom:0}
+.pb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 12px;font-size:12px}
+.mm-wrap{margin-top:6px}.mm-wrap summary{cursor:pointer;color:var(--accent);font-size:11.5px;font-weight:600}
+pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(--grid);overflow-x:auto;font-size:11.5px;line-height:1.35}
+.foot{padding:8px 10px;font-size:11.5px;color:var(--muted);background:var(--surface);border:1px solid var(--grid)}
 </style>
 </head>
 <body>
-<main>
-  <section class="card">
-    <header class="top">
-      <div>
-        <h1>MZM — Soho, Málaga, Spain</h1>
-        <div class="meta">es-soho-malaga-espana · ES/es-ES · 2026-12-23 · deep · Sources: tier3_osm_overpass_public</div>
-      </div>
-      <span class="badge badge-niche">general</span>
-    </header>
-  </section>
+<header class="titlebar">
+  <div>
+    <h1>MZM Client Tracker — Soho, Málaga, España</h1>
+    <div class="meta">es-soho-malaga-espana · ES/es-ES · 2026-12-23 · deep · Sources: osm_overpass_public</div>
+  </div>
+  <span class="tag">general</span>
+</header>
 
-  <section class="kpis">
-    <div class="kpi"><div class="v">39</div><div class="k">Unique businesses (40→39→1)</div></div>
+<main class="wrap">
+  <section class="kpi-strip">
+    <div class="kpi"><div class="v">39</div><div class="k">Unique Leads (40→39→0)</div></div>
     <div class="kpi"><div class="v">0</div><div class="k">Tier A</div></div>
     <div class="kpi"><div class="v">5</div><div class="k">Tier B</div></div>
     <div class="kpi"><div class="v">7</div><div class="k">Tier C</div></div>
     <div class="kpi"><div class="v">27</div><div class="k">Unscorable</div></div>
-    <div class="kpi"><div class="v">100%</div><div class="k">Grid coverage</div></div>
+    <div class="kpi"><div class="v">N/A</div><div class="k">Coverage</div></div>
   </section>
 
-  <section class="card">
-    <h2>Digital Health Overview</h2>
-    <div class="dim-row">
-        <div class="dim-label">Google Business Profile (02)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:35%"></div></div>
-        <div class="dim-score">35/100 <span class="muted">(35, 4 n/a)</span></div>
-        <div class="dim-gap">Missing GBP secondary categories (34)</div>
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Client / Task Tracker</h2>
+      <div class="toolbar">
+        <input id="f-search" type="search" placeholder="Search client, category, bottleneck...">
+        <select id="f-tier">
+          <option value="">All Tiers</option>
+          <option value="A">Tier A</option>
+          <option value="B">Tier B</option>
+          <option value="C">Tier C</option>
+          <option value="unscorable">Unscorable</option>
+        </select>
+        <select id="f-prio">
+          <option value="">All Priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <select id="f-status">
+          <option value="">All Statuses</option>
+          <option value="Not Started">Not Started</option>
+          <option value="Ongoing">Ongoing</option>
+          <option value="Completed">Completed</option>
+          <option value="Closed">Closed</option>
+        </select>
+        <button type="button" class="btn" id="btn-export">Export CSV</button>
       </div>
-<div class="dim-row">
-        <div class="dim-label">Website &amp; Conversion (03)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:22%"></div></div>
-        <div class="dim-score">22/100 <span class="muted">(38, 1 n/a)</span></div>
-        <div class="dim-gap">No own website (24)</div>
-      </div>
-<div class="dim-row">
-        <div class="dim-label">Local SEO &amp; NAP (04)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:0%"></div></div>
-        <div class="dim-score">— <span class="muted">(0)</span></div>
-        <div class="dim-gap">No verified data in this run</div>
-      </div>
-<div class="dim-row">
-        <div class="dim-label">Reputation &amp; Reviews (05)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:0%"></div></div>
-        <div class="dim-score">— <span class="muted">(0, 39 n/a)</span></div>
-        <div class="dim-gap">No verified data in this run</div>
-      </div>
-<div class="dim-row">
-        <div class="dim-label">Social Presence (06)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:0%"></div></div>
-        <div class="dim-score">— <span class="muted">(0)</span></div>
-        <div class="dim-gap">No verified data in this run</div>
-      </div>
-<div class="dim-row">
-        <div class="dim-label">Visual Content (07)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:0%"></div></div>
-        <div class="dim-score">— <span class="muted">(0)</span></div>
-        <div class="dim-gap">No verified data in this run</div>
-      </div>
-<div class="dim-row">
-        <div class="dim-label">Paid Media (08)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:2%"></div></div>
-        <div class="dim-score">2/100 <span class="muted">(12, 27 n/a)</span></div>
-        <div class="dim-gap">No active paid ads detected (12)</div>
-      </div>
-<div class="dim-row">
-        <div class="dim-label">Lead Capture &amp; Journey (09)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:15%"></div></div>
-        <div class="dim-score">15/100 <span class="muted">(39)</span></div>
-        <div class="dim-gap">No online booking system (33)</div>
-      </div>
-<div class="dim-row">
-        <div class="dim-label">Ops Leverage &amp; Automation (10)</div>
-        <div class="dim-bar-wrap"><div class="dim-bar" style="width:3%"></div></div>
-        <div class="dim-score">3/100 <span class="muted">(39)</span></div>
-        <div class="dim-gap">No automated WhatsApp/FAQ assistant (38)</div>
-      </div>
-  </section>
-
-  <section class="card">
-    <h2>Commercial Attack Playbooks</h2>
-    <article class="playbook">
-        <header class="pb-head">
-          <div>
-            <span class="badge tier-b">Tier B</span>
-            <strong>Élite Café</strong>
-            <span class="muted">· bar · 57/100</span>
-          </div>
-          <span class="badge win-heur">Heuristic (unverified)</span>
-        </header>
-        <div class="flow-grid">
-          <div class="flow-step">
-            <div class="step-k">1. Diagnosis</div>
-            <p><strong>Sells:</strong> Local bar at Calle Vendeja 30, 29001</p>
-            <p><strong>Bottleneck:</strong> Low Google Maps visibility or incomplete profile vs. local peers</p>
-            <p><strong>Offer:</strong> Google Maps &amp; Local SEO Optimization</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">2. Attack sequence</div>
-            <p><strong>Opener:</strong> Hi, this is (Your name). I saw Élite Café while reviewing local bar businesses — got 30 seconds?</p>
-            <p><strong>Hook:</strong> Website is live (score 54), yet shows no direct WhatsApp contact button.</p>
-            <p><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</p>
-            <p><strong>CTA:</strong> Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Élite Café?</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">3. Optimal window</div>
-            <p><strong>Tue-Thu 10:30-12:00 or 16:30-18:00</strong></p>
-            <p class="muted">General heuristic (unverified — mzm-02 partial without opening hours)</p>
-          </div>
-        </div>
-        <details class="mermaid-box">
-          <summary>Mermaid source (copy/paste)</summary>
-          <pre class="mermaid" id="mm-0">flowchart LR
-  subgraph D[&quot;1. Diagnosis&quot;]
-    D1[&quot;Élite Café (bar)&quot;]
-    D2[&quot;Low Google Maps visibility or incomplete profile vs. local peers&quot;]
-    D3[&quot;Offer: Google Maps &amp; Local SEO Optimization&quot;]
-    D1 --&gt; D2 --&gt; D3
-  end
-  subgraph A[&quot;2. Attack sequence&quot;]
-    A1[&quot;Opener: Hi, this is (Your name). I saw Élite Café while reviewing local bar businesses — got 30 seconds?&quot;]
-    A2[&quot;Real hook: Website is live (score 54), yet shows no direct WhatsApp contact button.&quot;]
-    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
-    A4[&quot;CTA: Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Élite Café?&quot;]
-    A1 --&gt; A2 --&gt; A3 --&gt; A4
-  end
-  subgraph W[&quot;3. Contact window&quot;]
-    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00&quot;]
-  end
-  D3 --&gt; A1
-  A4 --&gt; W1</pre>
-        </details>
-      </article>
-<article class="playbook">
-        <header class="pb-head">
-          <div>
-            <span class="badge tier-b">Tier B</span>
-            <strong>Antigua Casa de Guardia</strong>
-            <span class="muted">· bar · 51/100</span>
-          </div>
-          <span class="badge win-heur">Heuristic (unverified)</span>
-        </header>
-        <div class="flow-grid">
-          <div class="flow-step">
-            <div class="step-k">1. Diagnosis</div>
-            <p><strong>Sells:</strong> Local bar at Alameda Principal 18</p>
-            <p><strong>Bottleneck:</strong> Missing, non-mobile, or low-converting website without clear lead capture</p>
-            <p><strong>Offer:</strong> Lead-Capture Website Build or Upgrade</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">2. Attack sequence</div>
-            <p><strong>Opener:</strong> Hi, this is (Your name). I saw Antigua Casa de Guardia while reviewing local bar businesses — got 30 seconds?</p>
-            <p><strong>Hook:</strong> Website is live (score 53), yet shows no direct WhatsApp contact button.</p>
-            <p><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</p>
-            <p><strong>CTA:</strong> Can I send a 2-minute sample of Lead-Capture Website Build or Upgrade tailored to Antigua Casa de Guardia?</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">3. Optimal window</div>
-            <p><strong>Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)</strong></p>
-            <p class="muted">General heuristic (unverified in GBP — mzm-02 partial; OSM hours: Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00)</p>
-          </div>
-        </div>
-        <details class="mermaid-box">
-          <summary>Mermaid source (copy/paste)</summary>
-          <pre class="mermaid" id="mm-1">flowchart LR
-  subgraph D[&quot;1. Diagnosis&quot;]
-    D1[&quot;Antigua Casa de Guardia (bar)&quot;]
-    D2[&quot;Missing, non-mobile, or low-converting website without clear lead capture&quot;]
-    D3[&quot;Offer: Lead-Capture Website Build or Upgrade&quot;]
-    D1 --&gt; D2 --&gt; D3
-  end
-  subgraph A[&quot;2. Attack sequence&quot;]
-    A1[&quot;Opener: Hi, this is (Your name). I saw Antigua Casa de Guardia while reviewing local bar businesses — got 30 seconds?&quot;]
-    A2[&quot;Real hook: Website is live (score 53), yet shows no direct WhatsApp contact button.&quot;]
-    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
-    A4[&quot;CTA: Can I send a 2-minute sample of Lead-Capture Website Build or Upgrade tailored to Antigua Casa de Guardia?&quot;]
-    A1 --&gt; A2 --&gt; A3 --&gt; A4
-  end
-  subgraph W[&quot;3. Contact window&quot;]
-    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)&quot;]
-  end
-  D3 --&gt; A1
-  A4 --&gt; W1</pre>
-        </details>
-      </article>
-<article class="playbook">
-        <header class="pb-head">
-          <div>
-            <span class="badge tier-b">Tier B</span>
-            <strong>Only You Hotel Málaga</strong>
-            <span class="muted">· hotel · 51/100</span>
-          </div>
-          <span class="badge win-heur">Heuristic (unverified)</span>
-        </header>
-        <div class="flow-grid">
-          <div class="flow-step">
-            <div class="step-k">1. Diagnosis</div>
-            <p><strong>Sells:</strong> Local hotel at Alameda Principal 1, 29001</p>
-            <p><strong>Bottleneck:</strong> Low Google Maps visibility or incomplete profile vs. local peers</p>
-            <p><strong>Offer:</strong> Google Maps &amp; Local SEO Optimization</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">2. Attack sequence</div>
-            <p><strong>Opener:</strong> Hi, this is (Your name). I saw Only You Hotel Málaga while reviewing local hotel businesses — got 30 seconds?</p>
-            <p><strong>Hook:</strong> Website is live (score 75), yet shows no direct WhatsApp contact button.</p>
-            <p><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</p>
-            <p><strong>CTA:</strong> Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Only You Hotel Málaga?</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">3. Optimal window</div>
-            <p><strong>Tue-Thu 10:30-12:00 or 16:30-18:00</strong></p>
-            <p class="muted">General heuristic (unverified — mzm-02 partial without opening hours)</p>
-          </div>
-        </div>
-        <details class="mermaid-box">
-          <summary>Mermaid source (copy/paste)</summary>
-          <pre class="mermaid" id="mm-2">flowchart LR
-  subgraph D[&quot;1. Diagnosis&quot;]
-    D1[&quot;Only You Hotel Málaga (hotel)&quot;]
-    D2[&quot;Low Google Maps visibility or incomplete profile vs. local peers&quot;]
-    D3[&quot;Offer: Google Maps &amp; Local SEO Optimization&quot;]
-    D1 --&gt; D2 --&gt; D3
-  end
-  subgraph A[&quot;2. Attack sequence&quot;]
-    A1[&quot;Opener: Hi, this is (Your name). I saw Only You Hotel Málaga while reviewing local hotel businesses — got 30 seconds?&quot;]
-    A2[&quot;Real hook: Website is live (score 75), yet shows no direct WhatsApp contact button.&quot;]
-    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
-    A4[&quot;CTA: Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Only You Hotel Málaga?&quot;]
-    A1 --&gt; A2 --&gt; A3 --&gt; A4
-  end
-  subgraph W[&quot;3. Contact window&quot;]
-    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00&quot;]
-  end
-  D3 --&gt; A1
-  A4 --&gt; W1</pre>
-        </details>
-      </article>
-<article class="playbook">
-        <header class="pb-head">
-          <div>
-            <span class="badge tier-b">Tier B</span>
-            <strong>Bombon Boss</strong>
-            <span class="muted">· cafetería · 50/100</span>
-          </div>
-          <span class="badge win-heur">Heuristic (unverified)</span>
-        </header>
-        <div class="flow-grid">
-          <div class="flow-step">
-            <div class="step-k">1. Diagnosis</div>
-            <p><strong>Sells:</strong> Local cafetería at Alameda de Colón 13</p>
-            <p><strong>Bottleneck:</strong> Low Google Maps visibility or incomplete profile vs. local peers</p>
-            <p><strong>Offer:</strong> Google Maps &amp; Local SEO Optimization</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">2. Attack sequence</div>
-            <p><strong>Opener:</strong> Hi, this is (Your name). I saw Bombon Boss while reviewing local cafetería businesses — got 30 seconds?</p>
-            <p><strong>Hook:</strong> Website is live (score 59), yet shows no direct WhatsApp contact button.</p>
-            <p><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</p>
-            <p><strong>CTA:</strong> Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Bombon Boss?</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">3. Optimal window</div>
-            <p><strong>Tue-Thu 10:30-12:00 or 16:30-18:00</strong></p>
-            <p class="muted">General heuristic (unverified — mzm-02 partial without opening hours)</p>
-          </div>
-        </div>
-        <details class="mermaid-box">
-          <summary>Mermaid source (copy/paste)</summary>
-          <pre class="mermaid" id="mm-3">flowchart LR
-  subgraph D[&quot;1. Diagnosis&quot;]
-    D1[&quot;Bombon Boss (cafetería)&quot;]
-    D2[&quot;Low Google Maps visibility or incomplete profile vs. local peers&quot;]
-    D3[&quot;Offer: Google Maps &amp; Local SEO Optimization&quot;]
-    D1 --&gt; D2 --&gt; D3
-  end
-  subgraph A[&quot;2. Attack sequence&quot;]
-    A1[&quot;Opener: Hi, this is (Your name). I saw Bombon Boss while reviewing local cafetería businesses — got 30 seconds?&quot;]
-    A2[&quot;Real hook: Website is live (score 59), yet shows no direct WhatsApp contact button.&quot;]
-    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
-    A4[&quot;CTA: Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Bombon Boss?&quot;]
-    A1 --&gt; A2 --&gt; A3 --&gt; A4
-  end
-  subgraph W[&quot;3. Contact window&quot;]
-    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00&quot;]
-  end
-  D3 --&gt; A1
-  A4 --&gt; W1</pre>
-        </details>
-      </article>
-<article class="playbook">
-        <header class="pb-head">
-          <div>
-            <span class="badge tier-b">Tier B</span>
-            <strong>El Rincón del Cervecero</strong>
-            <span class="muted">· bar · 50/100</span>
-          </div>
-          <span class="badge win-heur">Heuristic (unverified)</span>
-        </header>
-        <div class="flow-grid">
-          <div class="flow-step">
-            <div class="step-k">1. Diagnosis</div>
-            <p><strong>Sells:</strong> Local bar at Calle Casas de Campos 5, 29001</p>
-            <p><strong>Bottleneck:</strong> Missing, non-mobile, or low-converting website without clear lead capture</p>
-            <p><strong>Offer:</strong> Lead-Capture Website Build or Upgrade</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">2. Attack sequence</div>
-            <p><strong>Opener:</strong> Hi, this is (Your name). I saw El Rincón del Cervecero while reviewing local bar businesses — got 30 seconds?</p>
-            <p><strong>Hook:</strong> Website is live (score 44), yet shows no direct WhatsApp contact button.</p>
-            <p><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</p>
-            <p><strong>CTA:</strong> Can I send a 2-minute sample of Lead-Capture Website Build or Upgrade tailored to El Rincón del Cervecero?</p>
-          </div>
-          <div class="flow-arrow" aria-hidden="true">→</div>
-          <div class="flow-step">
-            <div class="step-k">3. Optimal window</div>
-            <p><strong>Wed-Fri 16:30-18:15 (pre-opening)</strong></p>
-            <p class="muted">General heuristic (unverified in GBP — mzm-02 partial; OSM hours: Mo-Th 19:00-00:00; Fr,Sa 13:00-00:00; Su off)</p>
-          </div>
-        </div>
-        <details class="mermaid-box">
-          <summary>Mermaid source (copy/paste)</summary>
-          <pre class="mermaid" id="mm-4">flowchart LR
-  subgraph D[&quot;1. Diagnosis&quot;]
-    D1[&quot;El Rincón del Cervecero (bar)&quot;]
-    D2[&quot;Missing, non-mobile, or low-converting website without clear lead capture&quot;]
-    D3[&quot;Offer: Lead-Capture Website Build or Upgrade&quot;]
-    D1 --&gt; D2 --&gt; D3
-  end
-  subgraph A[&quot;2. Attack sequence&quot;]
-    A1[&quot;Opener: Hi, this is (Your name). I saw El Rincón del Cervecero while reviewing local bar businesses — got 30 seconds?&quot;]
-    A2[&quot;Real hook: Website is live (score 44), yet shows no direct WhatsApp contact button.&quot;]
-    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
-    A4[&quot;CTA: Can I send a 2-minute sample of Lead-Capture Website Build or Upgrade tailored to El Rincón del Cervecero?&quot;]
-    A1 --&gt; A2 --&gt; A3 --&gt; A4
-  end
-  subgraph W[&quot;3. Contact window&quot;]
-    W1[&quot;HEURISTIC UNVERIFIED: Wed-Fri 16:30-18:15 (pre-opening)&quot;]
-  end
-  D3 --&gt; A1
-  A4 --&gt; W1</pre>
-        </details>
-      </article>
-  </section>
-
-  <section class="card">
-    <h2>All Prospects</h2>
-    <div class="controls">
-      <input id="q" type="search" placeholder="Filter by name, category, service…">
-      <select id="tier">
-        <option value="">All tiers</option>
-        <option value="A">Tier A</option>
-        <option value="B">Tier B</option>
-        <option value="C">Tier C</option>
-        <option value="unscorable">Unscorable</option>
-      </select>
     </div>
-    <div class="tbl-wrap">
-      <table id="tbl">
-        <thead><tr>
-          <th>Tier</th><th class="num">Score</th>
-          <th>Business</th>
-          <th>Offer / Service #1</th>
-          <th>Bottleneck</th>
-          <th>Quick win</th>
-          <th>Links</th>
-        </tr></thead>
-        <tbody><tr data-tier="B" data-search="élite café bar low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (bar), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-b">B</span></td>
-        <td class="num">57</td>
-        <td><strong>Élite Café</strong><div class="muted">bar</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://elitecafe.es/" target="_blank" rel="noopener noreferrer">Web</a></td>
+    <div class="tbl-scroll">
+      <table class="grid" id="tracker">
+        <thead>
+          <tr>
+            <th>Client / Business</th>
+            <th>Tier</th>
+            <th>Niche Fit</th>
+            <th>Top Bottleneck</th>
+            <th>Priority</th>
+            <th>Best Contact Window</th>
+            <th>Status</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-id="bzm_0032" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="élite café bar google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (bar), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">Élite Café</div>
+          <div class="biz-meta">bar · 57/100 · <span class="links"><a href="https://elitecafe.es/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-b">B</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Élite Café">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </td>
+        <td class="col-win"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Élite Café">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="B" data-search="antigua casa de guardia bar missing, non-mobile, or low-converting website without clear lead capture lead-capture website build or upgrade stands out for its established local storefront (bar), with immediate upside addressing missing, non-mobile, or low-converting website without clear lead capture.">
-        <td><span class="badge tier-b">B</span></td>
-        <td class="num">51</td>
-        <td><strong>Antigua Casa de Guardia</strong><div class="muted">bar</div></td>
-        <td>Lead-Capture Website Build or Upgrade</td>
-        <td>Missing, non-mobile, or low-converting website without clear lead capture</td>
-        <td>Launch a 1-screen mobile landing page with click-to-call, WhatsApp, and booking CTA</td>
-        <td class="links"><a href="https://antiguacasadeguardia.com/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952214680">Call</a></td>
+<tr data-id="bzm_0004" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="antigua casa de guardia bar lead-capture website build or upgrade missing, non-mobile, or low-converting website without clear lead capture launch a 1-screen mobile landing page with click-to-call, whatsapp, and booking cta stands out for its established local storefront (bar), with immediate upside addressing missing, non-mobile, or low-converting website without clear lead capture.">
+        <td class="col-biz">
+          <div class="biz-name">Antigua Casa de Guardia</div>
+          <div class="biz-meta">bar · 51/100 · <span class="links"><a href="https://antiguacasadeguardia.com/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952214680">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-b">B</span></td>
+        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap">Missing, non-mobile, or low-converting website without clear lead capture</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Antigua Casa de Guardia">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </td>
+        <td class="col-win"><div>Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Antigua Casa de Guardia">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="B" data-search="only you hotel málaga hotel low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (hotel), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-b">B</span></td>
-        <td class="num">51</td>
-        <td><strong>Only You Hotel Málaga</strong><div class="muted">hotel</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://onlyyouhotels.com/" target="_blank" rel="noopener noreferrer">Web</a></td>
+<tr data-id="bzm_0023" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="only you hotel málaga hotel google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (hotel), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">Only You Hotel Málaga</div>
+          <div class="biz-meta">hotel · 51/100 · <span class="links"><a href="https://onlyyouhotels.com/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-b">B</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Only You Hotel Málaga">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </td>
+        <td class="col-win"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Only You Hotel Málaga">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="B" data-search="bombon boss cafetería low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (cafetería), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-b">B</span></td>
-        <td class="num">50</td>
-        <td><strong>Bombon Boss</strong><div class="muted">cafetería</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://bombonboss.com/" target="_blank" rel="noopener noreferrer">Web</a></td>
+<tr data-id="bzm_0037" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="bombon boss cafetería google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (cafetería), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">Bombon Boss</div>
+          <div class="biz-meta">cafetería · 50/100 · <span class="links"><a href="https://bombonboss.com/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-b">B</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Bombon Boss">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </td>
+        <td class="col-win"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Bombon Boss">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="B" data-search="el rincón del cervecero bar missing, non-mobile, or low-converting website without clear lead capture lead-capture website build or upgrade stands out for its established local storefront (bar), with immediate upside addressing missing, non-mobile, or low-converting website without clear lead capture.">
-        <td><span class="badge tier-b">B</span></td>
-        <td class="num">50</td>
-        <td><strong>El Rincón del Cervecero</strong><div class="muted">bar</div></td>
-        <td>Lead-Capture Website Build or Upgrade</td>
-        <td>Missing, non-mobile, or low-converting website without clear lead capture</td>
-        <td>Launch a 1-screen mobile landing page with click-to-call, WhatsApp, and booking CTA</td>
-        <td class="links"><a href="http://elrincondelcervecero.com/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952226426">Call</a></td>
+<tr data-id="bzm_0012" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="el rincón del cervecero bar lead-capture website build or upgrade missing, non-mobile, or low-converting website without clear lead capture launch a 1-screen mobile landing page with click-to-call, whatsapp, and booking cta stands out for its established local storefront (bar), with immediate upside addressing missing, non-mobile, or low-converting website without clear lead capture.">
+        <td class="col-biz">
+          <div class="biz-name">El Rincón del Cervecero</div>
+          <div class="biz-meta">bar · 50/100 · <span class="links"><a href="http://elrincondelcervecero.com/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952226426">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-b">B</span></td>
+        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap">Missing, non-mobile, or low-converting website without clear lead capture</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for El Rincón del Cervecero">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </td>
+        <td class="col-win"><div>Wed-Fri 16:30-18:15 (pre-opening)</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for El Rincón del Cervecero">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="C" data-search="hotel alameda málaga hotel low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (hotel), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-c">C</span></td>
-        <td class="num">49</td>
-        <td><strong>Hotel Alameda Málaga</strong><div class="muted">hotel</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://hotelalamedamalaga.com/" target="_blank" rel="noopener noreferrer">Web</a></td>
+<tr data-id="bzm_0003" data-tier="C" data-priority="Low" data-status="Not Started" data-search="hotel alameda málaga hotel google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (hotel), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">Hotel Alameda Málaga</div>
+          <div class="biz-meta">hotel · 49/100 · <span class="links"><a href="https://hotelalamedamalaga.com/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-c">C</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Hotel Alameda Málaga">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Hotel Alameda Málaga">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="C" data-search="mesón ibérico restaurante manual inquiry handling, booking, or follow-up causing lead leakage workflow automation, ai agents &amp; whatsapp stands out for its established local storefront (restaurante), with immediate upside addressing manual inquiry handling, booking, or follow-up causing lead leakage.">
-        <td><span class="badge tier-c">C</span></td>
-        <td class="num">48</td>
-        <td><strong>Mesón Ibérico</strong><div class="muted">restaurante</div></td>
-        <td>Workflow Automation, AI Agents &amp; WhatsApp</td>
-        <td>Manual inquiry handling, booking, or follow-up causing lead leakage</td>
-        <td>Set up WhatsApp Business quick replies, FAQs, and after-hours lead capture</td>
-        <td class="links"><a href="https://mesoniberico.net/" target="_blank" rel="noopener noreferrer">Web</a></td>
+<tr data-id="bzm_0009" data-tier="C" data-priority="Low" data-status="Not Started" data-search="mesón ibérico restaurante workflow automation, ai agents &amp; whatsapp manual inquiry handling, booking, or follow-up causing lead leakage set up whatsapp business quick replies, faqs, and after-hours lead capture stands out for its established local storefront (restaurante), with immediate upside addressing manual inquiry handling, booking, or follow-up causing lead leakage.">
+        <td class="col-biz">
+          <div class="biz-name">Mesón Ibérico</div>
+          <div class="biz-meta">restaurante · 48/100 · <span class="links"><a href="https://mesoniberico.net/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-c">C</span></td>
+        <td class="col-niche">Workflow Automation, AI Agents &amp; WhatsApp</td>
+        <td class="col-gap">Manual inquiry handling, booking, or follow-up causing lead leakage</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Mesón Ibérico">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Mesón Ibérico">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="C" data-search="óleo restaurante restaurante low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (restaurante), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-c">C</span></td>
-        <td class="num">48</td>
-        <td><strong>Óleo Restaurante</strong><div class="muted">restaurante</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://oleorestaurante.es/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952219062">Call</a></td>
+<tr data-id="bzm_0017" data-tier="C" data-priority="Low" data-status="Not Started" data-search="óleo restaurante restaurante google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (restaurante), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">Óleo Restaurante</div>
+          <div class="biz-meta">restaurante · 48/100 · <span class="links"><a href="https://oleorestaurante.es/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952219062">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-c">C</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Óleo Restaurante">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Óleo Restaurante">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="C" data-search="hotel atarazanas hotel low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (hotel), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-c">C</span></td>
-        <td class="num">43</td>
-        <td><strong>Hotel Atarazanas</strong><div class="muted">hotel</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://hotel-atarazanas-malaga.com/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952121910">Call</a></td>
+<tr data-id="bzm_0019" data-tier="C" data-priority="Low" data-status="Not Started" data-search="hotel atarazanas hotel google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (hotel), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">Hotel Atarazanas</div>
+          <div class="biz-meta">hotel · 43/100 · <span class="links"><a href="https://hotel-atarazanas-malaga.com/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952121910">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-c">C</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Hotel Atarazanas">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Hotel Atarazanas">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="C" data-search="la fábrica bar low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (bar), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-c">C</span></td>
-        <td class="num">43</td>
-        <td><strong>La Fábrica</strong><div class="muted">bar</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://lafabricadecerveza.com/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952123904">Call</a></td>
+<tr data-id="bzm_0016" data-tier="C" data-priority="Low" data-status="Not Started" data-search="la fábrica bar google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (bar), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">La Fábrica</div>
+          <div class="biz-meta">bar · 43/100 · <span class="links"><a href="https://lafabricadecerveza.com/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952123904">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-c">C</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for La Fábrica">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Fábrica">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="C" data-search="room mate valeria hotel hotel low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (hotel), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-c">C</span></td>
-        <td class="num">41</td>
-        <td><strong>Room Mate Valeria Hotel</strong><div class="muted">hotel</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://room-matehotels.com/en/valeria" target="_blank" rel="noopener noreferrer">Web</a></td>
+<tr data-id="bzm_0031" data-tier="C" data-priority="Low" data-status="Not Started" data-search="room mate valeria hotel hotel google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (hotel), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">Room Mate Valeria Hotel</div>
+          <div class="biz-meta">hotel · 41/100 · <span class="links"><a href="https://room-matehotels.com/en/valeria" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-c">C</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Room Mate Valeria Hotel">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Room Mate Valeria Hotel">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="C" data-search="boston bar low google maps visibility or incomplete profile vs. local peers google maps &amp; local seo optimization stands out for its established local storefront (bar), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
-        <td><span class="badge tier-c">C</span></td>
-        <td class="num">36</td>
-        <td><strong>Boston</strong><div class="muted">bar</div></td>
-        <td>Google Maps &amp; Local SEO Optimization</td>
-        <td>Low Google Maps visibility or incomplete profile vs. local peers</td>
-        <td>Complete secondary categories, hours, UTM link, and first Google Business Profile post</td>
-        <td class="links"><a href="https://bostonmalaga.makro.rest/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952061829">Call</a></td>
+<tr data-id="bzm_0039" data-tier="C" data-priority="Low" data-status="Not Started" data-search="boston bar google maps &amp; local seo optimization low google maps visibility or incomplete profile vs. local peers complete secondary categories, hours, utm link, and first google business profile post stands out for its established local storefront (bar), with immediate upside addressing low google maps visibility or incomplete profile vs. local peers.">
+        <td class="col-biz">
+          <div class="biz-name">Boston</div>
+          <div class="biz-meta">bar · 36/100 · <span class="links"><a href="https://bostonmalaga.makro.rest/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+34952061829">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-c">C</span></td>
+        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap">Low Google Maps visibility or incomplete profile vs. local peers</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Boston">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Boston">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="87 fusión tapas and drinks bar insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>87 Fusión Tapas and Drinks</strong><div class="muted">bar</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0028" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="87 fusión tapas and drinks bar  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">87 Fusión Tapas and Drinks</div>
+          <div class="biz-meta">bar · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for 87 Fusión Tapas and Drinks">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for 87 Fusión Tapas and Drinks">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="apartamento nonos hotel insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Apartamento Nonos</strong><div class="muted">hotel</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0015" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="apartamento nonos hotel  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Apartamento Nonos</div>
+          <div class="biz-meta">hotel · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Apartamento Nonos">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Apartamento Nonos">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="bar los pueblos cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Bar Los Pueblos</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links"><a href="tel:+34951253693">Call</a></td>
+<tr data-id="bzm_0018" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="bar los pueblos cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Bar Los Pueblos</div>
+          <div class="biz-meta">cafetería · n/a · <span class="links"><a href="tel:+34951253693">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Bar Los Pueblos">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Bar Los Pueblos">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="casa miguel restaurante insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Casa Miguel</strong><div class="muted">restaurante</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0036" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="casa miguel restaurante  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Casa Miguel</div>
+          <div class="biz-meta">restaurante · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Casa Miguel">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Casa Miguel">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="castilla guerrero hotel insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Castilla Guerrero</strong><div class="muted">hotel</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0007" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="castilla guerrero hotel  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Castilla Guerrero</div>
+          <div class="biz-meta">hotel · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Castilla Guerrero">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Castilla Guerrero">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="cazorla restaurante insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Cazorla</strong><div class="muted">restaurante</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0013" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="cazorla restaurante  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Cazorla</div>
+          <div class="biz-meta">restaurante · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Cazorla">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Cazorla">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="cervecería mapamundi bar insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Cervecería Mapamundi</strong><div class="muted">bar</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links"><a href="tel:[REDACTED_PERSONAL_MOBILE]">Call</a></td>
+<tr data-id="bzm_0035" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="cervecería mapamundi bar  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Cervecería Mapamundi</div>
+          <div class="biz-meta">bar · n/a · <span class="links"><a href="tel:[REDACTED_PERSONAL_MOBILE]">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Cervecería Mapamundi">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Cervecería Mapamundi">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="colón bar insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Colón</strong><div class="muted">bar</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0008" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="colón bar  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Colón</div>
+          <div class="biz-meta">bar · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Colón">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Colón">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="er pichi de caí restaurante insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Er Pichi de Caí</strong><div class="muted">restaurante</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0029" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="er pichi de caí restaurante  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Er Pichi de Caí</div>
+          <div class="biz-meta">restaurante · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Er Pichi de Caí">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Er Pichi de Caí">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="feel málaga hostel siente turismo hotel insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Feel Málaga Hostel Siente Turismo</strong><div class="muted">hotel</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links"><a href="http://feelmalagahostel.com/" target="_blank" rel="noopener noreferrer">Web</a></td>
+<tr data-id="bzm_0011" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="feel málaga hostel siente turismo hotel  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Feel Málaga Hostel Siente Turismo</div>
+          <div class="biz-meta">hotel · n/a · <span class="links"><a href="http://feelmalagahostel.com/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Feel Málaga Hostel Siente Turismo">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Feel Málaga Hostel Siente Turismo">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="grand café gezellig cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Grand Café Gezellig</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0030" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="grand café gezellig cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Grand Café Gezellig</div>
+          <div class="biz-meta">cafetería · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Grand Café Gezellig">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Grand Café Gezellig">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="hasta los andares bar insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Hasta los Andares</strong><div class="muted">bar</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0024" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="hasta los andares bar  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Hasta los Andares</div>
+          <div class="biz-meta">bar · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Hasta los Andares">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Hasta los Andares">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="la carlo restaurante insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>La Carlo</strong><div class="muted">restaurante</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0025" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="la carlo restaurante  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">La Carlo</div>
+          <div class="biz-meta">restaurante · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for La Carlo">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Carlo">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="la cepa de cádiz bar insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>La Cepa de Cádiz</strong><div class="muted">bar</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0020" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="la cepa de cádiz bar  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">La Cepa de Cádiz</div>
+          <div class="biz-meta">bar · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for La Cepa de Cádiz">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Cepa de Cádiz">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="la cordobesa cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>La Cordobesa</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links"><a href="tel:+34951514629">Call</a></td>
+<tr data-id="bzm_0010" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="la cordobesa cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">La Cordobesa</div>
+          <div class="biz-meta">cafetería · n/a · <span class="links"><a href="tel:+34951514629">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for La Cordobesa">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Cordobesa">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="la dispensa italiana cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>La Dispensa Italiana</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links"><a href="tel:+34952223373">Call</a></td>
+<tr data-id="bzm_0006" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="la dispensa italiana cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">La Dispensa Italiana</div>
+          <div class="biz-meta">cafetería · n/a · <span class="links"><a href="tel:+34952223373">Call</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for La Dispensa Italiana">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Dispensa Italiana">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="la ménsula restaurante insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>La Ménsula</strong><div class="muted">restaurante</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0033" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="la ménsula restaurante  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">La Ménsula</div>
+          <div class="biz-meta">restaurante · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for La Ménsula">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Ménsula">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="la rambla restaurante insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>La Rambla</strong><div class="muted">restaurante</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0001" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="la rambla restaurante  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">La Rambla</div>
+          <div class="biz-meta">restaurante · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for La Rambla">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Rambla">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="mesón gallego restaurante insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Mesón Gallego</strong><div class="muted">restaurante</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0005" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="mesón gallego restaurante  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Mesón Gallego</div>
+          <div class="biz-meta">restaurante · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Mesón Gallego">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Mesón Gallego">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="next level cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Next Level</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0034" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="next level cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Next Level</div>
+          <div class="biz-meta">cafetería · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Next Level">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Next Level">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="play planet coffee and shop cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Play Planet Coffee and Shop</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0002" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="play planet coffee and shop cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Play Planet Coffee and Shop</div>
+          <div class="biz-meta">cafetería · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Play Planet Coffee and Shop">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Play Planet Coffee and Shop">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="salón axarquia cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Salón Axarquia</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0014" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="salón axarquia cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Salón Axarquia</div>
+          <div class="biz-meta">cafetería · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Salón Axarquia">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Salón Axarquia">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="santa coffee cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Santa Coffee</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links"><a href="http://santacanelacafe.com/" target="_blank" rel="noopener noreferrer">Web</a></td>
+<tr data-id="bzm_0022" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="santa coffee cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Santa Coffee</div>
+          <div class="biz-meta">cafetería · n/a · <span class="links"><a href="http://santacanelacafe.com/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Santa Coffee">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Santa Coffee">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="soho boutique málaga hotel insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Soho Boutique Málaga</strong><div class="muted">hotel</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links"><a href="https://sohohoteles.com/hotel-soho-boutique-malaga-en-malaga" target="_blank" rel="noopener noreferrer">Web</a></td>
+<tr data-id="bzm_0038" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="soho boutique málaga hotel  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Soho Boutique Málaga</div>
+          <div class="biz-meta">hotel · n/a · <span class="links"><a href="https://sohohoteles.com/hotel-soho-boutique-malaga-en-malaga" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Soho Boutique Málaga">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Soho Boutique Málaga">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="soho boutique urban hotel insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Soho Boutique Urban</strong><div class="muted">hotel</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0027" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="soho boutique urban hotel  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Soho Boutique Urban</div>
+          <div class="biz-meta">hotel · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Soho Boutique Urban">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Soho Boutique Urban">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="taberna la antigua restaurante insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>Taberna La Antigua</strong><div class="muted">restaurante</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
+<tr data-id="bzm_0021" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="taberna la antigua restaurante  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">Taberna La Antigua</div>
+          <div class="biz-meta">restaurante · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Taberna La Antigua">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Taberna La Antigua">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
       </tr>
-<tr data-tier="unscorable" data-search="the cereal boom cafetería insufficient verified data to prioritize reliably  insufficient verified public evidence to draft an outreach angle.">
-        <td><span class="badge tier-u">unscorable</span></td>
-        <td class="num">—</td>
-        <td><strong>The Cereal Boom</strong><div class="muted">cafetería</div></td>
-        <td>—</td>
-        <td>Insufficient verified data to prioritize reliably</td>
-        <td>Complete manual review or enable Tier 1/2 API connectors</td>
-        <td class="links">—</td>
-      </tr></tbody>
+<tr data-id="bzm_0026" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="the cereal boom cafetería  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+        <td class="col-biz">
+          <div class="biz-name">The Cereal Boom</div>
+          <div class="biz-meta">cafetería · n/a</div>
+        </td>
+        <td class="col-tier"><span class="pill pill-u">—</span></td>
+        <td class="col-niche">—</td>
+        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for The Cereal Boom">
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low" selected>Low</option>
+          </select>
+        </td>
+        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for The Cereal Boom">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
+        </td>
+      </tr>
+        </tbody>
       </table>
     </div>
   </section>
 
-  <section class="card muted">
-    <strong>Data quality &amp; honesty rules:</strong>
-    Records marked blocked/unavailable/error carry score: null and never penalize a business. Contact windows marked Heuristic (unverified) are NOT verified GBP hours.
-    
-     · Pending modules: mzm-04 (local SEO/NAP), mzm-06 (social presence), mzm-07 (visual content)
+  <section class="panel">
+    <div class="panel-head"><h2>Outreach Playbooks &amp; Mermaid Diagrams</h2></div>
+    <div class="pb-card muted">No scorable leads available for playbooks.</div>
   </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Audit Dimension Summary (mzm-02..10)</h2></div>
+    <div class="tbl-scroll">
+      <table class="grid">
+        <thead><tr><th>Dimension</th><th class="num">Evaluated</th><th class="num">Avg (0-100)</th><th>Most Frequent Gap</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <strong>Integrity:</strong>
+    blocked/unavailable/error records carry score: null and never penalize a business. Contact windows labeled Heuristic are unverified and are NOT live GBP hours.
+    
+    
+  </footer>
 </main>
 <script>
 (function(){
-  var q=document.getElementById('q'),t=document.getElementById('tier'),rows=Array.from(document.querySelectorAll('#tbl tbody tr'));
-  function apply(){
-    var s=(q.value||'').toLowerCase().trim(),tr=t.value;
+  var KEY="mzm_tracker_es-soho-malaga-espana_2026-12-23";
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+  function stylePrio(el){
+    el.className='pill-sel '+(el.value==='High'?'sel-high':el.value==='Medium'?'sel-med':'sel-low');
+  }
+  function styleStatus(el){
+    var map={'Not Started':'sel-not-started','Ongoing':'sel-ongoing','Completed':'sel-completed','Closed':'sel-closed'};
+    el.className='pill-sel '+(map[el.value]||'sel-not-started');
+  }
+  function csvCell(v){
+    var s=String(v==null?'':v);
+    var t=s.replace(/^[\s\u00a0]+/,'');
+    if(t&&/^[=+\-@\t\r\n]/.test(t))s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }
+  var rows=Array.from(document.querySelectorAll('#tracker tbody tr'));
+  rows.forEach(function(r){
+    var id=r.dataset.id||'';
+    var st=saved[id]||{};
+    var pEl=r.querySelector('[data-field="priority"]');
+    var sEl=r.querySelector('[data-field="status"]');
+    var nEl=r.querySelector('[data-field="notes"]');
+    if(st.priority&&pEl){pEl.value=st.priority;r.dataset.priority=st.priority;}
+    if(st.status&&sEl){sEl.value=st.status;r.dataset.status=st.status;}
+    if(typeof st.notes==='string'&&nEl){nEl.value=st.notes;}
+    if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=saved[id]||{};saved[id].priority=pEl.value;persist();applyFilters();});}
+    if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=saved[id]||{};saved[id].status=sEl.value;persist();applyFilters();});}
+    if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();});}
+  });
+  var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
+  function applyFilters(){
+    var s=(q.value||'').toLowerCase().trim(),tr=ft.value,pr=fp.value,st=fs.value;
     rows.forEach(function(r){
-      var okTier=!tr||r.dataset.tier===tr;
-      var okText=!s||(r.dataset.search||'').indexOf(s)!==-1;
-      r.style.display=okTier&&okText?'':'none';
+      var ok=(!tr||r.dataset.tier===tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||(r.dataset.search||'').indexOf(s)!==-1);
+      r.style.display=ok?'':'none';
     });
   }
-  q.addEventListener('input',apply);t.addEventListener('change',apply);
+  q.addEventListener('input',applyFilters);ft.addEventListener('change',applyFilters);fp.addEventListener('change',applyFilters);fs.addEventListener('change',applyFilters);
+  document.getElementById('btn-export').addEventListener('click',function(){
+    var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes'].map(csvCell).join(',')];
+    rows.forEach(function(r){
+      if(r.style.display==='none')return;
+      var biz=(r.querySelector('.biz-name')||{}).textContent||'';
+      var tier=r.dataset.tier||'';
+      var niche=(r.querySelector('.col-niche')||{}).textContent||'';
+      var gap=(r.querySelector('.col-gap')||{}).textContent||'';
+      var prio=(r.querySelector('[data-field="priority"]')||{}).value||'';
+      var win=((r.querySelector('.col-win')||{}).textContent||'').replace(/\s+/g,' ').trim();
+      var status=(r.querySelector('[data-field="status"]')||{}).value||'';
+      var notes=(r.querySelector('[data-field="notes"]')||{}).value||'';
+      lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes].map(csvCell).join(','));
+    });
+    var blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=KEY+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  });
 })();
 </script>
 </body>
