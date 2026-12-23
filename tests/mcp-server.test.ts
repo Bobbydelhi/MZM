@@ -8,7 +8,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { auditGbpBatch, auditPaidMediaBatch } from "../src/auditors/domain-auditors.js";
 import { auditSingleWebsite, detectBotChallenge } from "../src/auditors/website-auditor.js";
 import { describeConnectors, loadConfig } from "../src/config.js";
-import { expandCategory } from "../src/discovery.js";
+import { expandCategory, inferOsmBusinessStatus } from "../src/discovery.js";
 import { analyzeAutomationBatch, benchmarkZone } from "../src/intelligence/cross-signal.js";
 import { scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
 import {
@@ -128,6 +128,9 @@ describe("MZM MCP Server (full integration & security)", () => {
     // No false substring matches in expandCategory, plus Spanish synonyms & 3-char whitelist
     assert.ok(!expandCategory("autoescuela").osmTags.some((t) => t.includes("car_repair")));
     assert.ok(!expandCategory("clínica").osmTags.includes('["amenity"="dentist"]'));
+    assert.equal(inferOsmBusinessStatus({ amenity: "cafe" }), "OPERATIONAL");
+    assert.equal(inferOsmBusinessStatus({ "disused:amenity": "cafe" }), "CLOSED_PERMANENTLY");
+    assert.equal(inferOsmBusinessStatus({ shop: "vacant" }), "CLOSED_PERMANENTLY");
     assert.ok(!expandCategory("---").osmTags.includes('["amenity"="dentist"]'));
     assert.ok(expandCategory("fisioterapia").osmTags.includes('["healthcare"="physiotherapist"]'));
     assert.ok(expandCategory("peluquería").osmTags.includes('["shop"="hairdresser"]'));

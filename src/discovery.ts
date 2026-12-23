@@ -746,6 +746,19 @@ function extractOsmSocials(t: Record<string, string>): Record<string, string> {
   return socialRaw;
 }
 
+export function inferOsmBusinessStatus(tags: Record<string, string>): "OPERATIONAL" | "CLOSED_PERMANENTLY" {
+  if (
+    tags.disused === "yes" ||
+    tags.abandoned === "yes" ||
+    tags.closed === "yes" ||
+    tags.shop === "vacant" ||
+    Object.keys(tags).some((k) => k.startsWith("disused:") || k.startsWith("abandoned:"))
+  ) {
+    return "CLOSED_PERMANENTLY";
+  }
+  return "OPERATIONAL";
+}
+
 function isLikelyMisTaggedOsmVenue(name: string, cat: string, tags: Record<string, string>): boolean {
   const catNorm = normalizeKey(cat);
   const nameNorm = normalizeKey(name);
@@ -1078,7 +1091,7 @@ async function discoverViaOverpass(
                 ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${lat},${lng}`)}`
                 : null,
             maps_url_is_synthetic: true,
-            business_status: "OPERATIONAL",
+            business_status: inferOsmBusinessStatus(t),
             source: "tier3_osm_overpass_public",
             cell_id: `osm_${normalizeKey(cat)}`,
             fetched_at: isoNow(),
