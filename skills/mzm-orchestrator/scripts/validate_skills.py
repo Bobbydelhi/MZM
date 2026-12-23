@@ -196,11 +196,127 @@ def validate_repo(repo_root: Path, skills_dir: Path | None = None) -> list[str]:
 
     if total_units != 36:
         errors.append(f"Expected 36 total sub-subagents across 12 sub-skills, found {total_units}")
+    if skills_dir is None:
+        errors.extend(validate_plugin_manifests(repo_root))
+    return errors
+
+
+SECRET_PATTERNS = [
+    re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"),
+    re.compile(r"\bsk-[0-9A-Za-z_-]{20,}\b"),
+    re.compile(r"\bghp_[0-9A-Za-z]{25,}\b"),
+    re.compile(r"\bgithub_pat_[0-9A-Za-z_]{25,}\b"),
+    re.compile(r"\bEAAG[0-9A-Za-z]{20,}\b"),
+    re.compile(r"://[^/@\s\"']+:[^/@\s\"']+@"),
+    re.compile(r"(?:api_key|access_token|password)\s*=\s*(?!REDACTED\b|\[)[^\s&\"']+", re.IGNORECASE),
+]
+LOCAL_PATH_PATTERNS = ["/home/", "/Users/", "/root/", "C:\\Users\\"]
+
+
+def _scan_text_safety(path: Path, text: str) -> list[str]:
+    errs: list[str] = []
+    for lp in LOCAL_PATH_PATTERNS:
+        if lp in text:
+            errs.append(f"Local path leak ('{lp}') found in {path}")
+    for pat in SECRET_PATTERNS:
+        if pat.search(text):
+            errs.append(f"Potential secret token found in {path}")
+    return errs
+
+
+def validate_plugin_manifests(repo_root: Path) -> list[str]:
+    errors: list[str] = []
+    pkg_path = repo_root / "package.json"
+    plugin_path = repo_root / ".claude-plugin" / "plugin.json"
+    market_path = repo_root / ".claude-plugin" / "marketplace.json"
+    mcp_path = repo_root / ".mcp.json"
+    if not pkg_path.exists():
+        return errors
+
+    pkg = json.loads(pkg_path.read_text(encoding="utf-8"))
+    pkg_version = pkg.get("version")
+    pkg_keywords = set(pkg.get("keywords") or [])
+
+    for entry in pkg.get("files") or []:
+        if isinstance(entry, str) and not entry.startswith("!"):
+            if not (repo_root / entry).exists():
+                errors.append(f"package.json files[] entry does not exist: {entry}")
+
+    if plugin_path.exists():
+        ptext = plugin_path.read_text(encoding="utf-8")
+        errors.extend(_scan_text_safety(plugin_path, ptext))
+        plugin = json.loads(ptext)
+        if plugin.get("version") != pkg_version:
+            errors.append(f"plugin.json version '{plugin.get('version')}' != package.json '{pkg_version}'")
+        if set(plugin.get("keywords") or []) != pkg_keywords:
+            errors.append("plugin.json keywords do not match package.json keywords 1:1")
+        for key in ("commands", "skills", "mcpServers"):
+            ref = plugin.get(key)
+            if isinstance(ref, str) and not (repo_root / ref).exists():
+                errors.append(f"plugin.json '{key}' target does not exist: {ref}")
+        cmd_dir = repo_root / "commands"
+        if cmd_dir.exists():
+            cmd_files = sorted(cmd_dir.glob("*.md"))
+            if not cmd_files:
+                errors.append("commands/ directory contains no .md slash commands")
+            for cf in cmd_files:
+                ctext = cf.read_text(encoding="utf-8")
+                errors.extend(_scan_text_safety(cf, ctext))
+                try:
+                    cmeta, cbody, _ = parse_frontmatter(ctext)
+                    if not cmeta.get("description"):
+                        errors.append(f"Command {cf.name} missing frontmatter description")
+                    if not cbody.strip():
+                        errors.append(f"Command {cf.name} body is empty")
+                except ValueError as exc:
+                    errors.append(f"Command {cf.name}: {exc}")
+    else:
+        errors.append("Missing .claude-plugin/plugin.json")
+
+    if market_path.exists():
+        mtext = market_path.read_text(encoding="utf-8")
+        errors.extend(_scan_text_safety(market_path, mtext))
+        market = json.loads(mtext)
+        plugins = market.get("plugins") or []
+        if not plugins:
+            errors.append("marketplace.json must list at least one plugin")
+        for p in plugins:
+            if p.get("version") != pkg_version:
+                errors.append(f"marketplace.json plugin '{p.get('name')}' version '{p.get('version')}' != '{pkg_version}'")
+            src = p.get("source")
+            if isinstance(src, str) and not (repo_root / src).exists():
+                errors.append(f"marketplace.json plugin source does not exist: {src}")
+    else:
+        errors.append("Missing .claude-plugin/marketplace.json")
+
+    if mcp_path.exists():
+        mcptext = mcp_path.read_text(encoding="utf-8")
+        errors.extend(_scan_text_safety(mcp_path, mcptext))
+        mcp = json.loads(mcptext)
+        servers = mcp.get("mcpServers") or {}
+        if "mzm" not in servers:
+            errors.append(".mcp.json missing mcpServers.mzm entry")
+        else:
+            args = servers["mzm"].get("args") or []
+            for a in args:
+                if isinstance(a, str) and "${CLAUDE_PLUGIN_ROOT}/" in a:
+                    rel = a.split("${CLAUDE_PLUGIN_ROOT}/", 1)[1]
+                    if not (repo_root / rel).exists():
+                        errors.append(f".mcp.json referenced launcher missing: {rel}")
+    else:
+        errors.append("Missing .mcp.json")
+
+    examples_dir = repo_root / "examples"
+    if examples_dir.exists():
+        for ef in examples_dir.rglob("*"):
+            if ef.is_file() and ef.suffix.lower() in (".md", ".json", ".csv", ".txt"):
+                errors.extend(_scan_text_safety(ef, ef.read_text(encoding="utf-8")))
+
     return errors
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate MZM SKILL.md files and 12x3 structure.")
+    parser = argparse.ArgumentParser(description="Validate MZM SKILL.md files, plugin manifests, and 12x3 structure.")
     parser.add_argument("--repo-root", default=None, help="Repository root path")
     parser.add_argument("--skills-dir", default=None, help="Override skills directory path")
     args = parser.parse_args()
@@ -212,8 +328,9 @@ def main() -> int:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
+    suffix = " + plugin/marketplace/MCP manifests" if skills_dir is None else ""
     print(
-        "OK: All 13 SKILL.md files (1 orchestrator + 12 sub-skills; 12 coordinators + 36 sub-subagents = 48 roles) passed validation."
+        f"OK: All 13 SKILL.md files (1 orchestrator + 12 sub-skills; 12 coordinators + 36 sub-subagents = 48 roles){suffix} passed validation."
     )
     return 0
 

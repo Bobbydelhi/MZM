@@ -1,0 +1,25 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "bobbydelhi-mzm",
+  "description": "Official marketplace for MZM (Money Zone Maker) — MCP server (20 tools), 4 slash commands, and 13 Agent Skills (48 roles) for local business discovery, digital-presence auditing, and opportunity prioritization.",
+  "owner": {
+    "name": "Bobbydelhi",
+    "url": "https://github.com/Bobbydelhi"
+  },
+  "plugins": [
+    {
+      "name": "mzm",
+      "description": "Discover local businesses in any city/neighborhood worldwide, audit GBP/web/SEO/reviews/social/visual/paid/funnel/AI automation/benchmark, and export prioritized Spanish reports (Markdown + JSON + CSV).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Bobbydelhi",
+        "url": "https://github.com/Bobbydelhi"
+      },
+      "category": "productivity",
+      "source": "./",
+      "homepage": "https://github.com/Bobbydelhi/MZM#readme",
+      "repository": "https://github.com/Bobbydelhi/MZM",
+      "license": "MIT"
+    }
+  ]
+}

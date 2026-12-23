@@ -5,13 +5,13 @@ import http from "node:http";
 import path from "node:path";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { describeConnectors, loadConfig, SKILLS_ROOT } from "./config.js";
+import { collectDoctorReport, loadConfig, PACKAGE_VERSION, SKILLS_ROOT } from "./config.js";
 import { checkPythonAvailable, runPythonScript } from "./fs-bridge.js";
 import { createMzmServer } from "./server.js";
 import { EXPECTED_SKILLS } from "./types.js";
 
 function printHelp(): void {
-  process.stderr.write(`MZM (Money Zone Maker) — MCP Server & Agent Skills CLI
+  process.stderr.write(`MZM (Money Zone Maker) v${PACKAGE_VERSION} — MCP Server & Agent Skills CLI
 
 Usage:
   mzm-mcp [serve]                            Start MCP server over stdio (default)
@@ -21,7 +21,8 @@ Usage:
     --claude                                 Shortcut for --target .claude/skills
     --cursor                                 Shortcut for --target .cursor/skills
     --skill <name>                           Install only one skill (e.g. mzm-orchestrator)
-  mzm-mcp doctor                             Check Node, Python, 13 skills, and active connector tiers
+  mzm-mcp doctor                             Check Node, Python 3, 13 skills, plugin manifests, and connectors
+  mzm-mcp --version | -v                     Show package version
   mzm-mcp --help | -h                        Show this help message
 
 Aliases:
@@ -30,13 +31,20 @@ Aliases:
 }
 
 function getFlagValue(args: string[], flag: string): string | undefined {
-  const idx = args.indexOf(flag);
-  if (idx === -1) return undefined;
-  const next = args[idx + 1];
-  if (next === undefined || next.startsWith("-")) {
-    throw new Error(`Flag '${flag}' requires a value.`);
+  let found: string | undefined;
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] !== flag) continue;
+    if (found !== undefined) {
+      throw new Error(`Duplicate flag '${flag}'.`);
+    }
+    const next = args[i + 1];
+    if (next === undefined || !next.trim() || next.startsWith("-")) {
+      throw new Error(`Flag '${flag}' requires a non-empty value.`);
+    }
+    found = next.trim();
+    i++;
   }
-  return next;
+  return found;
 }
 
 const SKIP_COPY_NAMES = new Set(["__pycache__", ".DS_Store"]);
@@ -60,13 +68,24 @@ async function copyDir(src: string, dest: string): Promise<void> {
 
 async function runInstallSkills(args: string[]): Promise<void> {
   const allowedFlags = new Set(["--target", "--claude", "--cursor", "--skill"]);
+  const seenFlags = new Set<string>();
   for (let i = 0; i < args.length; i++) {
     const token = args[i];
     if (token.startsWith("-")) {
       if (!allowedFlags.has(token)) {
         throw new Error(`Unknown flag for install-skills: ${token}`);
       }
-      if (token === "--target" || token === "--skill") i++;
+      if (seenFlags.has(token)) {
+        throw new Error(`Duplicate flag for install-skills: ${token}`);
+      }
+      seenFlags.add(token);
+      if (token === "--target" || token === "--skill") {
+        const next = args[i + 1];
+        if (next === undefined || !next.trim() || next.startsWith("-")) {
+          throw new Error(`Flag '${token}' requires a non-empty value.`);
+        }
+        i++;
+      }
     } else {
       throw new Error(`Unexpected positional argument for install-skills: ${token}`);
     }
@@ -102,26 +121,10 @@ async function runInstallSkills(args: string[]): Promise<void> {
 
 async function runDoctor(): Promise<void> {
   const config = loadConfig();
-  const py = await checkPythonAvailable();
-  const skills = await runPythonScript("validate_skills.py", []);
-  let outputDirWritable = false;
-  try {
-    await fs.mkdir(config.outputDir, { recursive: true });
-    outputDirWritable = true;
-  } catch {
-    outputDirWritable = false;
-  }
-  const report = {
-    status: py.ok && skills.ok && outputDirWritable ? "healthy" : "degraded",
-    node_version: process.version,
-    python: py,
-    skills_validation: { ok: skills.ok, detail: skills.stdout || skills.stderr },
-    output_dir: config.outputDir,
-    output_dir_writable: outputDirWritable,
-    default_mode: config.defaultMode,
-    report_language: config.reportLanguage,
-    connectors: describeConnectors(config),
-  };
+  const report = await collectDoctorReport(config, {
+    checkPython: checkPythonAvailable,
+    validateSkills: () => runPythonScript("validate_skills.py", []),
+  });
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   if (report.status !== "healthy") process.exitCode = 1;
 }
@@ -131,7 +134,7 @@ async function startStdio(): Promise<void> {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   process.stderr.write(
-    "MZM MCP Server running on stdio (20 tools, 8 resources [5 static + 3 templates], 3 prompts ready).\n"
+    `MZM MCP Server v${PACKAGE_VERSION} running on stdio (20 tools, 8 resources [5 static + 3 templates], 3 prompts ready).\n`
   );
 }
 
@@ -143,11 +146,16 @@ interface SessionEntry {
 const MAX_HTTP_SESSIONS = 100;
 const SESSION_TTL_MS = 30 * 60 * 1000;
 
+function formatHostForUrl(host: string): string {
+  return host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
+}
+
 async function startHttp(port: number, host: string): Promise<void> {
-  const isLoopback = host === "127.0.0.1" || host === "localhost" || host === "::1";
+  const cleanHost = host.replace(/^\[|\]$/g, "");
+  const isLoopback = cleanHost === "127.0.0.1" || cleanHost === "localhost" || cleanHost === "::1";
   if (!isLoopback) {
     process.stderr.write(
-      `WARNING: Binding MZM HTTP MCP server to non-loopback host '${host}' without built-in authentication.\n`
+      `WARNING: Binding MZM HTTP MCP server to non-loopback host '${cleanHost}' without built-in authentication.\n`
     );
   }
 
@@ -163,17 +171,21 @@ async function startHttp(port: number, host: string): Promise<void> {
   }, 60_000);
   cleanupTimer.unref();
 
-  const allowedHosts = isLoopback ? ["127.0.0.1", "localhost", `[::1]`, `127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`] : undefined;
+  const allowedHosts = isLoopback
+    ? ["127.0.0.1", "localhost", "[::1]", `127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`]
+    : undefined;
+  const hostForUrl = formatHostForUrl(cleanHost);
 
   const httpServer = http.createServer(async (req, res) => {
     try {
-      const hostHeader = req.headers.host ?? `${host}:${port}`;
+      const hostHeader = req.headers.host ?? `${hostForUrl}:${port}`;
       const reqUrl = new URL(req.url ?? "/", `http://${hostHeader}`);
 
       if (req.method === "OPTIONS") {
         res.writeHead(204, {
           "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id",
+          "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID",
+          "Access-Control-Expose-Headers": "Mcp-Session-Id",
         });
         res.end();
         return;
@@ -185,7 +197,7 @@ async function startHttp(port: number, host: string): Promise<void> {
           JSON.stringify({
             status: "ok",
             server: "mzm-mcp",
-            version: "1.0.0",
+            version: PACKAGE_VERSION,
             sessions: sessions.size,
           })
         );
@@ -238,36 +250,61 @@ async function startHttp(port: number, host: string): Promise<void> {
       res.writeHead(400, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "Invalid or missing MCP session" }));
     } catch (err) {
+      process.stderr.write(`[mzm-http] Request error: ${(err as Error).message}\n`);
       if (!res.headersSent) {
         res.writeHead(400, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: `Request error: ${(err as Error).message}` }));
+        res.end(JSON.stringify({ error: "Bad request" }));
       } else {
         res.end();
       }
     }
   });
 
+  let shuttingDown = false;
   const shutdown = async () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     clearInterval(cleanupTimer);
     for (const entry of sessions.values()) {
       await entry.transport.close().catch(() => undefined);
     }
     sessions.clear();
-    httpServer.close(() => process.exit(0));
+    httpServer.closeAllConnections?.();
+    const forceTimer = setTimeout(() => process.exit(0), 3000);
+    forceTimer.unref();
+    httpServer.close(() => {
+      clearTimeout(forceTimer);
+      process.exit(0);
+    });
   };
   process.once("SIGINT", () => void shutdown());
   process.once("SIGTERM", () => void shutdown());
 
-  await new Promise<void>((resolve) => {
-    httpServer.listen(port, host, resolve);
+  await new Promise<void>((resolve, reject) => {
+    const onError = (err: Error) => {
+      clearInterval(cleanupTimer);
+      reject(err);
+    };
+    httpServer.once("error", onError);
+    httpServer.listen(port, cleanHost, () => {
+      httpServer.off("error", onError);
+      resolve();
+    });
   });
-  process.stderr.write(`MZM MCP Server listening at http://${host}:${port}/mcp (health: /health)\n`);
+  httpServer.on("error", (err) => {
+    process.stderr.write(`[mzm-http] Server error: ${err.message}\n`);
+  });
+  process.stderr.write(`MZM MCP Server listening at http://${hostForUrl}:${port}/mcp (health: /health)\n`);
 }
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args.includes("--help") || args.includes("-h")) {
     printHelp();
+    return;
+  }
+  if (args.length === 1 && (args[0] === "--version" || args[0] === "-v")) {
+    process.stdout.write(`${PACKAGE_VERSION}\n`);
     return;
   }
 
@@ -287,12 +324,23 @@ async function main(): Promise<void> {
     const serveArgs = cmd === "serve" ? args.slice(1) : args;
     const isHttp = serveArgs.includes("--http");
     const allowedServeFlags = new Set(["--http", "--port", "--host"]);
+    const seenFlags = new Set<string>();
     for (let i = 0; i < serveArgs.length; i++) {
       const tok = serveArgs[i];
       if (!allowedServeFlags.has(tok)) {
         throw new Error(`Unknown option for serve: ${tok}. Run 'mzm-mcp --help' for usage.`);
       }
-      if (tok === "--port" || tok === "--host") i++;
+      if (seenFlags.has(tok)) {
+        throw new Error(`Duplicate option for serve: ${tok}.`);
+      }
+      seenFlags.add(tok);
+      if (tok === "--port" || tok === "--host") {
+        const next = serveArgs[i + 1];
+        if (next === undefined || !next.trim() || next.startsWith("-")) {
+          throw new Error(`Flag '${tok}' requires a non-empty value.`);
+        }
+        i++;
+      }
     }
     if (!isHttp) {
       if (serveArgs.length > 0) {
@@ -301,12 +349,12 @@ async function main(): Promise<void> {
       await startStdio();
       return;
     }
-    const rawPort = getFlagValue(serveArgs, "--port") ?? process.env.MZM_PORT ?? "3141";
+    const rawPort = getFlagValue(serveArgs, "--port") ?? (process.env.MZM_PORT?.trim() || "3141");
     const port = Number(rawPort);
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
       throw new Error(`Invalid port '${rawPort}'. Expected integer between 1 and 65535.`);
     }
-    const host = getFlagValue(serveArgs, "--host") ?? process.env.MZM_HOST ?? "127.0.0.1";
+    const host = getFlagValue(serveArgs, "--host") ?? (process.env.MZM_HOST?.trim() || "127.0.0.1");
     await startHttp(port, host);
     return;
   }

@@ -13,7 +13,7 @@ Evaluate how complete, accurate, and actively managed each business's Google Bus
 Load `references/subagent-prompts.md` before delegating.
 
 - **Coordinator subagent:** `gbp-audit-coordinator`
-  - **Input:** `businesses_base.json` (`business_id`, `place_id`, `name`, `maps_url`, `primary_category`, `secondary_categories`, `opening_hours`).
+  - **Input:** `businesses_base.json` (`business_id`, `place_id`, `name`, `maps_url`, `maps_url_is_synthetic`, `primary_category`, `secondary_categories`, `opening_hours`, `phone_e164`, `website_url`, `website_has_utm_raw`, `whatsapp_url`, `sources`).
   - **Output:** `gbp_audit.json` conforming to `references/output-schema.json`.
 
 ### Sub-subagent units
@@ -25,7 +25,7 @@ Load `references/subagent-prompts.md` before delegating.
 ## Workflow
 
 1. Read `businesses_base.json` and preserve `zone_id` and every `business_id`.
-2. Probe Tier 1/2/3 connectors; if a business has no GBP listing after active search, emit `status: "not_found"` (strong `gbp_local_seo` opportunity). If a listing is blocked by bot checks, emit `status: "blocked"` (or `"unavailable"`/`"error"`) and `score: null`.
+2. Probe Tier 1/2/3 connectors; if a business has no GBP listing **after active Google Maps search**, emit `status: "not_found"` (strong `gbp_local_seo` opportunity). For sparse OSM-only records lacking address, phone, and real Maps listing, emit `status: "unavailable"` (`score: null`) rather than assuming GBP absence. If blocked by bot checks, emit `status: "blocked"` (or `"unavailable"`/`"error"`) and `score: null`.
 3. Execute sub-subagents 2.1 and 2.2 in parallel, then feed their outputs into 2.3 to synthesize `score`, `gaps[]`, and `evidence[]`.
 4. Validate `gbp_audit.json` against `references/output-schema.json`.
 

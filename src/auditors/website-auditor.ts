@@ -72,11 +72,35 @@ function detectBookingTools(html: string): string[] {
     [/(?:\/\/|\.)acuityscheduling\.com\//i, "Acuity"],
     [/(?:\/\/|\.)simplybook\.[a-z.]+\//i, "SimplyBook"],
     [/(?:\/\/|\.)agendapro\.com\//i, "AgendaPro"],
+    [/(?:\/\/|\.)mirai\.com\//i, "Mirai"],
+    [/(?:\/\/|\.)roiback\.com\//i, "Roiback"],
+    [/(?:\/\/|\.)paratytech\.com\//i, "ParatyTech"],
+    [/(?:\/\/|\.)synxis\.com\//i, "SynXis"],
+    [/(?:\/\/|\.)cloudbeds\.com\//i, "Cloudbeds"],
+    [/(?:\/\/|\.)siteminder\.com\//i, "SiteMinder"],
+    [/(?:\/\/|\.)availpro\.com\//i, "Availpro"],
+    [/(?:\/\/|\.)makro\.rest\b/i, "Makro.rest"],
+    [/(?:\/\/|\.)dish\.co\//i, "Dish.co"],
+    [/(?:\/\/|\.)zenchef\.com\//i, "Zenchef"],
+    [/(?:\/\/|\.)reservatio\.[a-z.]+\//i, "Reservatio"],
+    [/(?:\/\/|\.)booking\.com\/hotel\//i, "Booking.com"],
   ];
   for (const [regex, label] of patterns) {
     if (regex.test(lower) && !hits.includes(label)) hits.push(label);
   }
   return hits;
+}
+
+function detectParkedOrPlaceholder(html: string, title: string, bodyText: string, htmlBytes: number): boolean {
+  const hay = `${title} ${bodyText}`.toLowerCase();
+  const strongPlaceholderRegex =
+    /(domain (is )?for sale|buy this domain|this domain (may be|is) for sale|parked (free|by)|sedoparking|afternic|dan\.com|godaddy.*parking|coming soon|under construction|sitio en construcci[oó]n|p[aá]gina en construcci[oó]n|en mantenimiento|proximamente|pr[oó]ximamente)/i;
+  if (htmlBytes < 6000 && strongPlaceholderRegex.test(hay)) return true;
+  const visibleLen = bodyText.replace(/\s+/g, " ").trim().length;
+  if (htmlBytes < 2500 && visibleLen < 120 && !/<form\b/i.test(html) && !/wa\.me|tel:/i.test(html)) {
+    return true;
+  }
+  return false;
 }
 
 function detectCrmAndChat(html: string): string[] {
@@ -231,7 +255,7 @@ export async function auditSingleWebsite(
   const now = isoNow();
   const urlRaw = biz.website_url?.trim() ?? "";
   const isOsmOnlySource =
-    biz.sources.length > 0 && biz.sources.every((s) => s.includes("osm_overpass"));
+    biz.sources.length > 0 && biz.sources.every((s) => s.includes("osm_"));
 
   if (!urlRaw) {
     return {
@@ -293,7 +317,7 @@ export async function auditSingleWebsite(
   let fetched: { finalUrl: string; status: number; contentType: string; text: string; ttfbMs: number };
   try {
     fetched = await safePublicFetchText(candidateUrl, {
-      timeoutMs: config.httpTimeoutMs,
+      timeoutMs: Math.min(config.httpTimeoutMs, 7_000),
       maxRedirects: 5,
       maxBytes: 2 * 1024 * 1024,
       headers: {
@@ -395,6 +419,46 @@ export async function auditSingleWebsite(
   const $ = cheerio.load(html);
   const httpsValid = fetched.finalUrl.startsWith("https://");
   const title = $("title").first().text().trim();
+  const bodyClone = $("body").clone();
+  bodyClone.find("script, style, noscript").remove();
+  const bodyText = bodyClone.text().replace(/\s+/g, " ").trim();
+
+  if (detectParkedOrPlaceholder(html, title, bodyText, htmlBytes)) {
+    return {
+      business_id: biz.business_id,
+      status: "partial",
+      score: httpsValid ? 15 : 8,
+      confidence: 0.72,
+      signals: {
+        has_own_domain: true,
+        is_parked_or_placeholder: true,
+        url: safeFinalUrl,
+        http_status: fetched.status,
+        https_valid: httpsValid,
+        html_bytes: htmlBytes,
+        ttfb_ms: fetched.ttfbMs,
+        title: title || null,
+      },
+      gaps: [
+        {
+          gap_id: "parked_or_placeholder_site",
+          severity: "critical",
+          summary: "Domain serves a parked/placeholder/coming-soon stub instead of an active conversion website.",
+          evidence_ref: "ev_1",
+        },
+      ],
+      evidence: [
+        {
+          evidence_id: "ev_1",
+          source: "mzm_03_http_html_crawler",
+          url: safeFinalUrl,
+          observed_at: now,
+          note: `HTTP ${fetched.status}, ${htmlBytes} bytes stub/placeholder detected (visible text ${bodyText.length} chars).`,
+        },
+      ],
+    };
+  }
+
   const h1 = $("h1").first().text().trim();
   const metaDesc = ($('meta[name="description"]').attr("content") ?? "").trim();
   const lang = ($("html").attr("lang") ?? "").trim();
@@ -403,7 +467,7 @@ export async function auditSingleWebsite(
   const hasLocalSchema = $('script[type="application/ld+json"]')
     .toArray()
     .some((el) =>
-      /localbusiness|dentist|restaurant|medicalclinic|store|autorepair|attorney|legalservice|beautysalon|physiotherapy|veterinarycare|pharmacy|realestateagent|exercisegym|cafeorcoffeeshop|bakery/i.test(
+      /localbusiness|dentist|restaurant|medicalclinic|store|autorepair|attorney|legalservice|beautysalon|physiotherapy|veterinarycare|pharmacy|realestateagent|exercisegym|cafeorcoffeeshop|bakery|hotel/i.test(
         $(el).text()
       )
     );
@@ -415,15 +479,30 @@ export async function auditSingleWebsite(
       .attr("href") ?? null;
   const hasWhatsappWidget = /joinchat|qlwapp|ht-ctc-chat|whatsapp-widget/i.test(html);
   const hasWhatsapp = Boolean(whatsappLink) || hasWhatsappWidget;
-  const forms = $("form");
-  const formCount = forms.length;
+
+  // Exclude site search, WooCommerce cart/checkout, and newsletter-only forms from lead-form counts
+  const leadForms = $("form").filter((_, el) => {
+    const f = $(el);
+    const role = (f.attr("role") ?? "").toLowerCase();
+    const cls = (f.attr("class") ?? "").toLowerCase();
+    const id = (f.attr("id") ?? "").toLowerCase();
+    const action = (f.attr("action") ?? "").toLowerCase();
+    if (role === "search") return false;
+    if (/(search|cart|checkout|woocommerce-cart|wc-ajax|login|lost_password|wp-login|commentform|newsletter)/i.test(`${cls} ${id} ${action}`)) {
+      return false;
+    }
+    if (f.find('input[type="search"], input[name="s"]').length > 0) return false;
+    return f.find("input:not([type=hidden]):not([type=submit]):not([type=button]), textarea, select").length > 0;
+  });
+  const formCount = leadForms.length;
   const firstFormFields =
     formCount > 0
-      ? forms
+      ? leadForms
           .first()
           .find("input:not([type=hidden]):not([type=submit]):not([type=button]), textarea, select")
           .length
       : 0;
+
   const hasLegalLinks = $("a[href]")
     .toArray()
     .some((el) => /privacidad|privacy|aviso legal|cookies|terms|términos|legal/i.test(`${$(el).text()} ${$(el).attr("href") ?? ""}`));
@@ -560,6 +639,7 @@ export async function auditSingleWebsite(
     confidence: hasPsScore ? 0.92 : 0.78,
     signals: {
       has_own_domain: true,
+      is_parked_or_placeholder: false,
       url: safeFinalUrl,
       http_status: fetched.status,
       https_valid: httpsValid,

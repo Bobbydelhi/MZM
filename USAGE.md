@@ -1,8 +1,9 @@
 # Guía de instalación y uso — MZM (Money Zone Maker)
 
 **MZM (Money Zone Maker)** combina en un mismo paquete (`@bobbydelhi/mzm`):
-1. **Un servidor MCP completo (TypeScript)** con **20 tools reales**, **8 resources (`mzm://...`: 5 estáticos + 3 templates; 18 URIs listables / 42 resolubles)**, **3 prompts**, transporte **stdio + Streamable HTTP**, crawler HTML/UX/píxeles propio con protección SSRF (incluyendo redirecciones e IPv6), descubrimiento multi-tier (Google Places → SerpAPI → OpenStreetMap Overpass), motor determinista de scoring/benchmark/automatización y generador de informes en español.
-2. **13 Agent Skills** (`mzm-orchestrator` + `mzm-01` a `mzm-12`: **12 coordinadores + 36 sub-subagentes = 48 roles / 36 unidades de ejecución**) más utilidades Python sin dependencias externas.
+1. **Plugin instalable para Claude Code** (`.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` + **4 *slash commands*** + launcher `scripts/start-mcp.mjs` que auto-instala y compila en primer arranque).
+2. **Un servidor MCP completo (TypeScript)** con **20 tools reales**, **8 resources (`mzm://...`: 5 estáticos + 3 templates; 18 URIs listables / 42 resolubles)**, **3 prompts**, transporte **stdio + Streamable HTTP**, crawler HTML/UX/píxeles propio con protección SSRF (incluyendo redirecciones e IPv6, detección de dominios aparcados y exclusión de formularios de búsqueda/carrito), descubrimiento multi-tier (Google Places → SerpAPI → **OpenStreetMap Overpass multi-mirror + fallback Nominatim POI**), motor determinista de scoring/benchmark/automatización y generador de informes en español.
+3. **13 Agent Skills** (`mzm-orchestrator` + `mzm-01` a `mzm-12`: **12 coordinadores + 36 sub-subagentes = 48 roles / 36 unidades de ejecución**) más utilidades Python 3 sin dependencias externas.
 
 ---
 
@@ -16,39 +17,57 @@ Dada cualquier ciudad, barrio, región o país (y opcionalmente uno o varios rub
 4. Permite guardar enriquecimientos de subagentes/navegador para SEO local/NAP (`mzm-04`), redes (`mzm-06`) y contenido visual (`mzm-07`) vía `mzm_save_module_audit`.
 5. Calcula embudo/CRM/fuga de leads (`mzm-09`), automatizaciones IA/WhatsApp (`mzm-10`) y benchmark competitivo real de la zona (`mzm-11`).
 6. Prioriza **Tier A / B / C** y exporta entregables en **español** dentro de `runs/<zone_id>/<YYYY-MM-DD>/`:
-   - **Principales:** `mzm_report_es.md`, `opportunities.json`, `prospects.csv` (`utf-8-sig` para Excel / Sheets).
+   - **Principales:** `mzm_report_es.md`, `opportunities.json`, `prospects.csv` (`utf-8-sig` para Excel / Sheets, enriquecido con emails/WhatsApp/redes detectados en `web_audit.json`).
    - **Auditorías:** `businesses_base.json`, `gbp_audit.json`, `web_audit.json`, `reputation_audit.json`, `paid_media_audit.json`, `funnel_audit.json`, `automation_audit.json`, `competitor_benchmark.json` (y `seo_local_audit.json`, `social_audit.json`, `visual_audit.json` tras enriquecer).
    - **Auxiliares de ejecución:** `run_manifest.json`, `search_plan.json`, `raw_places.jsonl`, `extraction_log.json`, `discarded.json`, `benchmark_zone_insights.json`.
 
-### ¿Cuándo usar el modo **MCP Server** vs. el modo **Agent Skill**?
+### ¿Cuándo usar **Plugin**, **MCP Server** o **Agent Skill**?
 
-| Criterio | Modo **MCP Server** (`mzm-mcp` / alias `mzm`) | Modo **Agent Skill** (`skills/`) |
-|---|---|---|
-| **Qué aporta** | 20 *tools* ejecutables (crawler real, Overpass/Places, scoring, benchmark, CSV, doctor) + 8 *resources* `mzm://` + 3 *prompts* | Las 13 `SKILL.md` con flujos y prompts detallados de los 48 roles (12 + 36) |
-| **Mejor para** | Ejecutar auditorías reales, persistir/consultar runs, filtrar prospectos y conectar API keys de forma limpia | Orquestar en lenguaje natural módulos que requieren navegación/browser (`mzm-04`, `06`, `07`) |
-| **Ideal** | **Usar ambos juntos** (MZM MCP expone también `mzm_get_subskill_brief` y `mzm://skills/{skillId}`) | Útil si no quieres levantar un proceso MCP |
+| Criterio | Modo **Plugin Claude Code** | Modo **MCP Server** (`mzm-mcp` / `mzm`) | Modo **Agent Skill** (`skills/`) |
+|---|---|---|---|
+| **Qué aporta** | Todo junto: MCP + 13 Skills + 4 *slash commands* (`/mzm`, `/mzm-quick`, `/mzm-doctor`, `/mzm-outreach`) | 20 *tools* ejecutables + 8 *resources* `mzm://` + 3 *prompts* | Las 13 `SKILL.md` con flujos y prompts de los 48 roles (12 + 36) |
+| **Mejor para** | Usuarios de Claude Code (instalación en 2 comandos) | Cursor, Claude Desktop, HTTP remoto o integración directa | Entornos sin proceso MCP |
 
 ---
 
-## 2. Instalación con `npx`
+## 2. Instalación (Plugin, `npx` MCP y `npx` Skill)
 
 ### Prerrequisitos
 - **Node.js ≥ 18.18** (incluye `npx`)
-- **Python 3.10+** (solo biblioteca estándar, sin `pip install`; soporta override vía `MZM_PYTHON` o fallback `python3` → `python`)
+- **Python 3.10+** (solo biblioteca estándar, sin `pip install`; soporta override vía `MZM_PYTHON` o fallback `python3` → `python` verificando Python 3)
+
+### A. Modo Plugin de Claude Code (recomendado)
+
+```bash
+# Desde marketplace de GitHub:
+/plugin marketplace add Bobbydelhi/MZM
+/plugin install mzm@bobbydelhi-mzm
+
+# O probar un clon local sin registrar marketplace:
+claude --plugin-dir ./MZM
+```
+
+En el primer arranque, `.mcp.json` invoca `scripts/start-mcp.mjs`, que instala dependencias y compila automáticamente si faltan `node_modules/` o `dist/` (enviando todos los logs a `stderr` para no contaminar `stdout` JSON-RPC).
+
+*Slash commands* incluidos:
+- `/mzm <zona> [rubros]` — auditoría exhaustiva en modo `deep`
+- `/mzm-quick <zona> [rubros]` — muestreo rápido (`/quick`, ~25 negocios)
+- `/mzm-doctor` — verificación de salud, Python 3, 13 skills, manifiestos y conectores
+- `/mzm-outreach <zone_id> <YYYY-MM-DD> [tier]` — borradores de prospección en español basados solo en evidencias verificadas
 
 ### Estado de publicación npm
-> `@bobbydelhi/mzm` **aún no está publicado** en el registro público de npm. El repositorio sí está preparado (`package.json` con `bin`, `exports`, `prepare`, `prepublishOnly`, `publishConfig.access: "public"`, `files` sin `__pycache__` y `LICENSE` MIT). Para instalar vía `npx` directamente desde npm, haz commit/push y ejecuta `npm publish` con una cuenta autorizada en el scope `@bobbydelhi`.
+> `@bobbydelhi/mzm` **aún no está publicado** en el registro público de npm. El repositorio sí está preparado (`package.json` con `bin`, `exports`, `prepare`, `prepublishOnly`, `publishConfig.access: "public"`, `files` incluyendo `scripts/`, `.claude-plugin/`, `.mcp.json`, `commands/`, `examples/` y sin `__pycache__`, más `LICENSE` MIT). Para instalar vía `npx` directamente desde npm, ejecuta `npm publish` con una cuenta autorizada en el scope `@bobbydelhi`.
 
-### A. Modo MCP Server (stdio y Streamable HTTP)
+### B. Modo MCP Server (`npx` — stdio y Streamable HTTP)
 
 **Comando principal (tras publicar `@bobbydelhi/mzm` en npm):**
 ```bash
 npx -y @bobbydelhi/mzm
 ```
 
-**Directo desde GitHub (una vez hecho commit/push a `Bobbydelhi/MZM`; `prepare` compila automáticamente):**
+**Directo desde GitHub (`prepare` compila automáticamente; si tu shell tiene `NODE_ENV=production`, usa `NODE_ENV=development` para instalar `devDependencies` de TypeScript):**
 ```bash
-npx -y github:Bobbydelhi/MZM
+NODE_ENV=development npx -y github:Bobbydelhi/MZM
 ```
 
 **Desde un clon local (hoy mismo, sin publicar en npm):**
@@ -65,7 +84,7 @@ node dist/src/index.js serve --http --host 127.0.0.1 --port 3141
 # Healthcheck: http://127.0.0.1:3141/health
 ```
 
-### B. Modo Agent Skill
+### C. Modo Agent Skill
 
 ```bash
 # Instalar las 13 skills en .agents/skills (por defecto)
@@ -83,13 +102,13 @@ npx -y @bobbydelhi/mzm install-skills --skill mzm-orchestrator
 node dist/src/index.js install-skills --claude
 ```
 
-*(Ayuda CLI completa: `mzm-mcp --help` o `mzm -h`.)*
+*(Ayuda y versión CLI: `mzm-mcp --help`, `mzm -h`, `mzm-mcp --version` / `-v`.)*
 
 ---
 
 ### Configuración rápida en clientes habituales
 
-#### Claude Code
+#### Claude Code (MCP directo)
 ```bash
 # MCP por stdio (una vez publicado en npm):
 claude mcp add mzm -- npx -y @bobbydelhi/mzm
@@ -146,12 +165,13 @@ claude mcp add mzm \
 | `MZM_OUTPUT_DIR` | `./runs` | ruta | Carpeta raíz segura para todas las ejecuciones |
 | `MZM_DEFAULT_MODE` | `deep` | `deep` \| `quick` | Modo exhaustivo por defecto o muestreo rápido |
 | `MZM_INCLUDE_CLOSED` | `false` | `true` \| `false` | Conservar o descartar negocios cerrados permanentemente |
-| `MZM_HTTP_TIMEOUT_MS` | `12000` | `2000–120000` | Timeout por petición (incluye lectura streaming del body) |
-| `MZM_CONCURRENCY` | `5` | `1–16` | Concurrencia del crawler web |
-| `MZM_USER_AGENT` | `MZM-Auditor/1.0 ...` | texto | Cabecera `User-Agent` usada por Nominatim, Overpass y crawler |
+| `MZM_HTTP_TIMEOUT_MS` | `12000` | `2000–120000` | Timeout por petición (incluye lectura streaming del body; crawler HTML acotado a `<= 7000 ms`) |
+| `MZM_CONCURRENCY` | `8` | `1–16` | Concurrencia del crawler web |
+| `MZM_USER_AGENT` | `MZM-Auditor/1.0.0 ...` | texto | Cabecera `User-Agent` usada por Nominatim, Overpass y crawler |
+| `MZM_OVERPASS_URL` | mirrors públicos | URL `https://` pública | Mirror Overpass personalizado validado con `assertSafePublicUrl()` (tiene prioridad sobre los 4 mirrors por defecto) |
 | `MZM_MAX_CELLS_DEEP` | `16` | `1–64` | Tope de celdas de cuadrícula en modo `deep` |
 | `MZM_MAX_CELLS_QUICK` | `3` | `1–10` | Tope de celdas en modo `quick` |
-| `MZM_PYTHON` | auto | binario | Override opcional del ejecutable Python (`python3` → `python`) |
+| `MZM_PYTHON` | auto | binario | Override opcional del ejecutable Python 3 (`python3` → `python`) |
 | `MZM_PORT` / `MZM_HOST` | `3141` / `127.0.0.1` | `1–65535` / host | Host/puerto para `serve --http` |
 
 ### Conectores API opcionales (sin claves usa Tier 3 público)
@@ -167,9 +187,9 @@ claude mcp add mzm \
 
 **Sin ninguna clave configurada (Tier 3 automático):**
 - Geocodificación real vía **OpenStreetMap Nominatim**.
-- Descubrimiento real de negocios públicos vía **OpenStreetMap Overpass API** (`node`, `way`, `relation`).
-- Crawler HTTP/HTML real (**Cheerio + SSRF guard con redirecciones manuales, validación IPv6/mapped, límite 2 MB y timeout de body**) que audita HTTPS, móvil, CMS, `<title>`/`<h1>`, `LocalBusiness` JSON-LD, `tel:`, WhatsApp, formularios, herramientas de reserva, CRM/chat, emails públicos, redes y píxeles (`Meta Pixel`, `Google Ads AW-*`, `GTM`, `GA4`, `TikTok Pixel`, `LinkedIn Insight`).
-- Todo dato inaccesible o bloqueado se marca `blocked`/`unavailable`/`error` con **`score: null`** (nunca inventa ni penaliza injustamente).
+- Descubrimiento real multi-mirror vía **OpenStreetMap Overpass API** (`overpass-api.de` → `overpass.openstreetmap.fr` → `maps.mail.ru` → `overpass.kumi.systems`, más `MZM_OVERPASS_URL` opcional) con **fallback automático a Nominatim bounded POI search** (`1 req/s`) para categorías que fallen.
+- Crawler HTTP/HTML real (**Cheerio + SSRF guard con redirecciones manuales, validación IPv6/mapped, límite 2 MB y timeout de body**) que audita HTTPS, móvil, CMS, `<title>`/`<h1>`, `LocalBusiness`/`Hotel` JSON-LD, `tel:`, WhatsApp, formularios (excluyendo búsqueda/carrito), dominios aparcados, motores de reserva (incl. Mirai, Roiback, ParatyTech, Makro.rest, Dish.co), CRM/chat, emails públicos, redes y píxeles (`Meta Pixel`, `Google Ads AW-*`, `GTM`, `GA4`, `TikTok Pixel`, `LinkedIn Insight`).
+- Todo dato inaccesible o bloqueado (incluyendo fichas OSM-only sin dirección/teléfono/Maps real) se marca `blocked`/`unavailable`/`error` con **`score: null`** (nunca inventa ni penaliza injustamente).
 
 ---
 
@@ -250,7 +270,7 @@ Genera `zone_id: "es-chamberi-madrid"` (orden `cc-<slug-de-la-consulta>`) y guar
 ### Ejemplo 5: Enriquecer módulos `mzm-04` / `mzm-06` / `mzm-07` desde navegador
 1. Pide `mzm_get_subskill_brief` con `skill_id: "mzm-06-social-presence"` para obtener los prompts del coordinador y los 3 sub-subagentes.
 2. Guarda los hallazgos verificados con `mzm_save_module_audit` (`merge: true`).
-3. Re-ejecuta `mzm_score_and_export` (si añadiste datos relevantes para `09`/`10`/`11`, ejecuta antes `mzm_analyze_funnel_and_automation` y `mzm_benchmark_zone`).
+3. Re-ejecuta `mzm_analyze_funnel_and_automation`, `mzm_benchmark_zone` y finalmente `mzm_score_and_export` (si omites Phase 3, `mzm_score_and_export` añadirá un aviso en `warnings`).
 
 ---
 
@@ -258,19 +278,21 @@ Genera `zone_id: "es-chamberi-madrid"` (orden `cc-<slug-de-la-consulta>`) y guar
 
 ### Verificar salud completa
 ```bash
-# 1. Diagnóstico de Node, Python, 13 skills, directorio de salida y conectores
+# 1. Diagnóstico de Node, Python 3, 13 skills, manifiestos de plugin, directorio de salida y conectores
 npm run doctor
 
-# 2. Build + tests de integración MCP + validador estricto de skills + tests Python
+# 2. Build + tests de integración MCP + validador estricto de skills/plugin + tests Python
 npm run test:all
 ```
 
 | Problema | Causa probable | Solución |
 |---|---|---|
-| `npm ERR! 404` con `npx @bobbydelhi/mzm` | El paquete aún no está publicado en npm | Ejecuta `npm install && npm run build` y usa `node /ruta/a/MZM/dist/src/index.js`, o publica el paquete con `npm publish` |
-| `"Blocked private IP target"` / `"Blocked internal hostname"` en `evidence[0].note` | El guard SSRF de `mzm_audit_website` bloqueó una IP privada/loopback/metadata o redirección | Comportamiento de seguridad esperado (`status: "error"`, `score: null`); usa URLs públicas `http://` o `https://` |
+| `npm ERR! 404` con `npx @bobbydelhi/mzm` | El paquete aún no está publicado en npm | Usa el Plugin de Claude Code (`/plugin marketplace add Bobbydelhi/MZM`), `NODE_ENV=development npx -y github:Bobbydelhi/MZM`, o clónalo y ejecuta `npm install && npm run build` |
+| Primer arranque lento como Plugin Claude Code | `scripts/start-mcp.mjs` instala dependencias y compila TypeScript una sola vez al faltar `dist/` | Espera unos segundos; los arranques posteriores son instantáneos (todos los logs van a `stderr`) |
+| `Overpass (...) ECONNREFUSED / 504` | Mirror público temporalmente caído o saturado | MZM rota automáticamente entre 4 mirrors y hace fallback a Nominatim POI; opcionalmente define `MZM_OVERPASS_URL` con tu propia instancia pública HTTPS |
+| `"Blocked private IP target"` / `"Blocked internal hostname"` en `evidence[0].note` | El guard SSRF de `mzm_audit_website` o `MZM_OVERPASS_URL` bloqueó una IP privada/loopback/metadata o redirección | Comportamiento de seguridad esperado (`status: "error"`, `score: null`); usa URLs públicas `http://` o `https://` |
 | `Access denied: path must point to a run subfolder...` | Intentaste leer/escribir la raíz o fuera de `MZM_OUTPUT_DIR` (o vía symlink) | Usa `zone_id` + `date` o una subcarpeta real dentro de `MZM_OUTPUT_DIR` |
-| Muchos `partial` o `unavailable` en `mzm-02`/`mzm-05` | Sin `GOOGLE_PLACES_API_KEY` (OSM no incluye reseñas ni atributos GBP) | Configura `GOOGLE_PLACES_API_KEY` o enriquece con `mzm_save_module_audit` |
+| Muchos `partial` o `unavailable` en `mzm-02`/`mzm-05` | Sin `GOOGLE_PLACES_API_KEY` (OSM no incluye reseñas ni atributos GBP; las fichas OSM-only vacías se marcan `unavailable` para no inventar carencias) | Configura `GOOGLE_PLACES_API_KEY` o enriquece con `mzm_save_module_audit` |
 | `score` aparece `null` en algunos registros | Estado `blocked`/`unavailable`/`error` (ej. WAF `401/403/429` o sin datos) | Regla de integridad intencional para no penalizar injustamente a un negocio |
 | `Permission denied` en scripts Python | Falta bit de ejecución | `chmod +x skills/mzm-orchestrator/scripts/*.py` o invoca con `python3` |
 | Acentos o fórmulas en `prospects.csv` | Excel ignora UTF-8 o interpreta `=`, `+`, `-`, `@` como fórmulas | `export_csv.py` usa `utf-8-sig` y neutraliza celdas peligrosas anteponiendo `'` |

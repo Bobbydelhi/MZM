@@ -56,7 +56,7 @@ const QUICK_WINS_ES: Record<ServiceId, string> = {
   gbp_local_seo:
     "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
   lead_web_conversion:
-    "Publicar landing móvil de 1 pantalla con botón de llamada, WhatsApp y solicitud de cita",
+    "Publicar landing móvil de 1 pantalla con botón de llamada, WhatsApp y solicitud de reserva o cita",
   ai_whatsapp_automation:
     "Configurar flujo de WhatsApp Business con respuestas rápidas, FAQs y captura fuera de horario",
   social_content:
@@ -67,6 +67,7 @@ const QUICK_WINS_ES: Record<ServiceId, string> = {
 
 const GAP_LABELS_ES: Record<string, string> = {
   no_website: "Sin sitio web propio",
+  parked_or_placeholder_site: "Dominio aparcado o página en construcción",
   http_error_status: "Error HTTP en la web",
   no_https: "Sin HTTPS",
   not_mobile_responsive: "Web no adaptada a móvil",
@@ -96,9 +97,9 @@ const GAP_LABELS_ES: Record<string, string> = {
   no_after_hours_capture: "Sin captación fuera de horario",
   high_contact_friction: "Alta fricción de contacto",
   verified_unanswered_calls: "Quejas verificadas de respuesta lenta/llamadas",
-  manual_booking_only: "Gestión manual de citas",
+  manual_booking_only: "Gestión manual de reservas/citas",
   manual_quote_triage: "Presupuestos manuales",
-  no_whatsapp_faq_bot: "Sin bot/FAQs automáticos en WhatsApp",
+  no_whatsapp_faq_bot: "Sin bot ni respuestas automáticas en WhatsApp",
   no_missed_call_textback: "Sin recuperación por WhatsApp de llamadas perdidas",
   no_review_request_automation: "Sin solicitud automática de reseñas",
   below_median_web_conversion: "Web por debajo de la mediana local",
@@ -108,7 +109,8 @@ const GAP_LABELS_ES: Record<string, string> = {
 const SOURCE_LABELS_ES: Record<string, string> = {
   tier1_google_places_api: "Google Places API (Tier 1)",
   tier2_serpapi_google_maps: "SerpAPI Google Maps (Tier 2)",
-  tier3_osm_overpass_public: "OpenStreetMap Overpass (Tier 3)",
+  tier3_osm_overpass_public: "OpenStreetMap Overpass multi-mirror (Tier 3)",
+  tier3_osm_nominatim_poi: "OpenStreetMap Nominatim POI fallback (Tier 3)",
 };
 
 /**
@@ -381,7 +383,7 @@ export function scoreAndPackageOffers(
         ? `su buena reputación en Google (${ratingVal.toFixed(1)}★ y ${reviews} reseñas)`
         : biz.address
           ? `su presencia física local (${biz.primary_category})`
-          : `su oferta activa en ${biz.primary_category}`;
+          : `su actividad como ${biz.primary_category}`;
 
     // Preserve proper capitalization ("Google Maps") instead of calling .toLowerCase()
     const bottleneckText = BOTTLENECK_LABELS_ES[primaryServiceId];
@@ -439,6 +441,11 @@ export function scoreAndPackageOffers(
   };
 }
 
+function capitalizeFirst(value: string): string {
+  const s = value.trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
 /**
  * Populate the Spanish executive report matching skills/mzm-orchestrator/assets/report-template.md.
  */
@@ -455,6 +462,7 @@ export function generateSpanishReport(params: {
   gridCellsCompleted?: number;
   gridCellsPlanned?: number;
   coveragePct?: number;
+  emptyCategories?: string[];
   sources: string[];
   opportunities: OpportunitiesEnvelope;
   modules: RunModulesBundle;
@@ -487,7 +495,7 @@ export function generateSpanishReport(params: {
       (r) => r.status === "blocked" || r.status === "unavailable" || r.status === "error"
     ).length;
     if (usable.length === 0) {
-      return { count: 0, unavailableCount, avg: "—", topGap: "Sin datos en este run" };
+      return { count: 0, unavailableCount, avg: "—", topGap: "Sin datos en esta ejecución" };
     }
     const avg = Math.round(usable.reduce((acc, r) => acc + (r.score ?? 0), 0) / usable.length);
     const gapCounts = new Map<string, number>();
@@ -501,20 +509,20 @@ export function generateSpanishReport(params: {
     return { count: usable.length, unavailableCount, avg: `${avg}`, topGap: topLabel };
   };
 
-  const rows: Array<[string, AuditRecord[] | undefined]> = [
-    ["Google Business Profile (02)", modules.gbp],
-    ["Web y Conversión (03)", modules.web],
-    ["SEO Local y NAP (04)", modules.seo],
-    ["Reputación y Reseñas (05)", modules.reputation],
-    ["Redes Sociales (06)", modules.social],
-    ["Contenido Visual (07)", modules.visual],
-    ["Publicidad Digital (08)", modules.paid],
-    ["Captación, Leads y Seguimiento (09)", modules.funnel],
-    ["Automatización e IA Operativa (10)", modules.automation],
+  const rows: Array<[string, string, AuditRecord[] | undefined]> = [
+    ["mzm-02", "Google Business Profile (02)", modules.gbp],
+    ["mzm-03", "Web y Conversión (03)", modules.web],
+    ["mzm-04", "SEO Local y NAP (04)", modules.seo],
+    ["mzm-05", "Reputación y Reseñas (05)", modules.reputation],
+    ["mzm-06", "Redes Sociales (06)", modules.social],
+    ["mzm-07", "Contenido Visual (07)", modules.visual],
+    ["mzm-08", "Publicidad Digital (08)", modules.paid],
+    ["mzm-09", "Captación, Leads y Seguimiento (09)", modules.funnel],
+    ["mzm-10", "Automatización e IA Operativa (10)", modules.automation],
   ];
 
   const dimTable = rows
-    .map(([label, recs]) => {
+    .map(([, label, recs]) => {
       const s = avgModule(recs);
       return `| ${escapeMdCell(label)} | ${s.count} | ${s.avg} | ${escapeMdCell(s.topGap)} |`;
     })
@@ -523,23 +531,36 @@ export function generateSpanishReport(params: {
   const serviceRows = (Object.keys(SERVICE_NAMES_ES) as ServiceId[])
     .map((sid) => {
       const n = opportunities.summary.top_service_demands[sid] ?? 0;
-      const pct = opportunities.summary.total_businesses > opportunities.summary.unscorable
-        ? ((n / scorableTotal) * 100).toFixed(1)
-        : "0.0";
+      const pct = (
+        opportunities.summary.total_businesses > opportunities.summary.unscorable
+          ? ((n / scorableTotal) * 100).toFixed(1)
+          : "0.0"
+      ).replace(".", ",");
       return `| ${escapeMdCell(SERVICE_NAMES_ES[sid])} | ${n} | ${pct}% |`;
     })
     .join("\n");
 
   const topTierA = opportunities.records.filter((r) => r.priority_tier === "A").slice(0, 15);
+  const topTierB = opportunities.records.filter((r) => r.priority_tier === "B").slice(0, 10);
   const tierATable =
     topTierA.length > 0
       ? topTierA
           .map(
             (r, i) =>
-              `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(r.primary_category)} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_bottleneck)} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} | ${escapeMdCell(r.outreach_angle_es)} |`
+              `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_bottleneck)} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} | ${escapeMdCell(r.outreach_angle_es)} |`
           )
           .join("\n")
-      : "| — | Ningún prospecto alcanzó Tier A con la cobertura actual | — | — | — | — | — | — |";
+      : "| — | Ningún prospecto alcanzó Tier A con la cobertura actual (revisa Tier B en `prospects.csv`) | — | — | — | — | — | — |";
+
+  const tierBSection =
+    topTierA.length === 0 && topTierB.length > 0
+      ? `\n### Mejores oportunidades Tier B (muestra para prospección inicial)\n\n| # | Negocio | Rubro | Puntuación | Servicio #1 recomendado | Quick win (< 7 días) |\n|---|---|---|---:|---|---|\n${topTierB
+          .map(
+            (r, i) =>
+              `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} |`
+          )
+          .join("\n")}\n`
+      : "";
 
   const topServiceEntry = Object.entries(opportunities.summary.top_service_demands).sort(
     (a, b) => b[1] - a[1]
@@ -552,7 +573,10 @@ export function generateSpanishReport(params: {
     params.peerGroups && params.peerGroups.some((p) => p.leader_name)
       ? params.peerGroups
           .filter((p) => p.leader_name)
-          .map((p) => `${escapeMdCell(p.category)}: **${escapeMdCell(p.leader_name)}** (${p.peer_count} negocios)`)
+          .map(
+            (p) =>
+              `${escapeMdCell(capitalizeFirst(p.category))}: **${escapeMdCell(p.leader_name)}** (${p.peer_count} ${p.peer_count === 1 ? "negocio" : "negocios"})`
+          )
           .join(" · ")
       : "No disponible (muestra insuficiente por categoría)";
 
@@ -571,13 +595,36 @@ export function generateSpanishReport(params: {
   if (!modules.social?.length) missingModules.push("`mzm-06` (redes sociales)");
   if (!modules.visual?.length) missingModules.push("`mzm-07` (contenido visual)");
 
-  const totalUnavailable = rows.reduce((acc, [, recs]) => acc + avgModule(recs).unavailableCount, 0);
+  const unavailBreakdownParts: string[] = [];
+  let totalUnavailable = 0;
+  for (const [modCode, , recs] of [...rows, ["mzm-11", "Benchmark (11)", modules.benchmark] as [string, string, AuditRecord[] | undefined]]) {
+    const cnt = avgModule(recs).unavailableCount;
+    if (cnt > 0) {
+      totalUnavailable += cnt;
+      unavailBreakdownParts.push(`${modCode}: ${cnt}`);
+    }
+  }
+  const unavailDetail =
+    unavailBreakdownParts.length > 0
+      ? `${totalUnavailable} (${unavailBreakdownParts.join(", ")}); llevan \`score: null\` y **no penalizan** a ningún negocio.`
+      : "0.";
+
   const coverageDetail =
     params.coveragePct !== undefined
       ? params.gridCellsPlanned !== undefined && params.gridCellsCompleted !== undefined
         ? `${params.coveragePct}% (${params.gridCellsCompleted}/${params.gridCellsPlanned} consultas/celdas)`
         : `${params.coveragePct}%`
       : "N/A";
+
+  const emptyCatNote =
+    params.emptyCategories && params.emptyCategories.length > 0
+      ? `\n- **Categorías sin resultados en esta fuente:** ${params.emptyCategories.map((c) => `\`${escapeMdCell(c)}\``).join(", ")}`
+      : "";
+
+  const firstStepText =
+    opportunities.summary.tier_a > 0
+      ? "Filtrar `prospects.csv` por `priority_tier = A` y contactar empezando por los casos con `quick_win` más directo."
+      : "Ningún negocio alcanzó Tier A (requiere confianza ≥ 0,55): filtrar `prospects.csv` por `priority_tier = B` (y verificar reseñas/GBP manualmente o con `GOOGLE_PLACES_API_KEY`) antes de contactar.";
 
   return `# Informe MZM (Money Zone Maker) — ${escapeMdCell(params.zoneQuery)}
 
@@ -611,27 +658,27 @@ ${serviceRows}
 
 ## 4. Top prospectos prioritarios (Tier A)
 
-| # | Negocio | Rubro | Score Oportunidad | Cuello de botella principal | Servicio #1 recomendado | Quick win (< 7 días) | Ángulo de contacto |
+| # | Negocio | Rubro | Puntuación | Cuello de botella principal | Servicio #1 recomendado | Quick win (< 7 días) | Ángulo de contacto |
 |---|---|---|---:|---|---|---|---|
 ${tierATable}
-
+${tierBSection}
 *(El listado completo filtrable se entrega en \`prospects.csv\` y el detalle con evidencias en \`opportunities.json\`.)*
 
 ## 5. Benchmark competitivo de la zona (\`mzm-11\`)
 
 - **Líderes digitales por rubro:** ${leadersText}
-- **Saturación publicitaria detectada:** ${params.paidSaturationPct !== null && params.paidSaturationPct !== undefined ? `${params.paidSaturationPct}%` : "No verificada"}
+- **Saturación publicitaria detectada:** ${params.paidSaturationPct !== null && params.paidSaturationPct !== undefined ? `${String(params.paidSaturationPct).replace(".", ",")}%` : "No verificada"}
 ${leversList}
 
 ## 6. Limitaciones, cobertura y calidad de datos
 
-- **Cobertura de extracción (\`mzm-01\`):** ${coverageDetail}
-- **Registros bloqueados/no disponibles/error (suma en módulos):** ${totalUnavailable} (llevan \`score: null\` y **no penalizan** a ningún negocio).
+- **Cobertura de extracción (\`mzm-01\`):** ${coverageDetail}${emptyCatNote}
+- **Registros bloqueados/no disponibles/error (suma en módulos 02–11):** ${unavailDetail}
 - **Módulos opcionales pendientes de enriquecimiento:** ${missingModules.length > 0 ? missingModules.join(", ") : "Ninguno — los 10 módulos de auditoría están presentes."}
 
 ## 7. Siguientes pasos recomendados
 
-1. Filtrar \`prospects.csv\` por \`priority_tier = A\` y contactar empezando por los casos con \`quick_win\` más directo.
+1. ${firstStepText}
 2. Usar **${topServiceLabel}** como oferta gancho principal para la prospección en ${escapeMdCell(params.zoneQuery)}.
 3. Para mayor profundidad en futuras ejecuciones, configura opcionalmente \`GOOGLE_PLACES_API_KEY\`, \`GOOGLE_PAGESPEED_API_KEY\`, \`META_AD_LIBRARY_TOKEN\` o \`SERPAPI_API_KEY\`.
 `;

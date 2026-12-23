@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
 
 
+ISO_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
 ALLOWED_STATUS = {"ok", "partial", "not_found", "blocked", "unavailable", "error"}
 ALLOWED_SEVERITIES = {"critical", "high", "medium", "low"}
 ALLOWED_TIERS = {"A", "B", "C", "unscorable"}
@@ -69,6 +71,9 @@ def validate_businesses_base(data: Any) -> tuple[list[str], set[str], str, str]:
         errors.append(f"businesses_base.json schema_version must be '1.0', got {data.get('schema_version')!r}")
     if data.get("run_mode") not in ("deep", "quick"):
         errors.append("businesses_base.json run_mode must be 'deep' or 'quick'")
+    cap = data.get("captured_at")
+    if not isinstance(cap, str) or not ISO_UTC_RE.match(cap):
+        errors.append(f"businesses_base.json captured_at must be ISO-8601 UTC (e.g. 2026-01-01T00:00:00Z), got {cap!r}")
     businesses = data.get("businesses")
     if not isinstance(businesses, list):
         errors.append("businesses_base.json 'businesses' must be a list")
@@ -89,6 +94,16 @@ def validate_businesses_base(data: Any) -> tuple[list[str], set[str], str, str]:
         conf = biz.get("data_confidence")
         if not is_real_number(conf) or not (0.0 <= conf <= 1.0):
             errors.append(f"{bid} data_confidence must be a number in [0, 1], got {conf!r}")
+    summary = data.get("summary")
+    if isinstance(summary, dict):
+        deduped = summary.get("deduped_count")
+        raw_c = summary.get("raw_count")
+        disc_c = summary.get("discarded_count")
+        if is_real_int(deduped) and deduped != len(businesses):
+            errors.append(f"businesses_base.json summary.deduped_count ({deduped}) != len(businesses) ({len(businesses)})")
+        if is_real_int(raw_c) and is_real_int(deduped) and is_real_int(disc_c):
+            if raw_c != deduped + disc_c:
+                errors.append(f"businesses_base.json summary.raw_count ({raw_c}) != deduped_count ({deduped}) + discarded_count ({disc_c})")
     return errors, ids, str(data.get("zone_id", "")), str(data.get("run_mode", ""))
 
 
@@ -116,6 +131,9 @@ def validate_audit_module(
         errors.append(f"{filename} run_mode must be 'deep' or 'quick'")
     elif expected_run_mode and data.get("run_mode") != expected_run_mode:
         errors.append(f"{filename} run_mode mismatch: '{data.get('run_mode')}' != '{expected_run_mode}'")
+    cap = data.get("captured_at")
+    if not isinstance(cap, str) or not ISO_UTC_RE.match(cap):
+        errors.append(f"{filename} captured_at must be ISO-8601 UTC, got {cap!r}")
     records = data.get("records")
     if not isinstance(records, list):
         errors.append(f"{filename} 'records' must be a list")
@@ -163,13 +181,16 @@ def validate_audit_module(
             if status in ("ok", "partial"):
                 if not ev_ref:
                     errors.append(f"{filename} {bid} gap '{gap.get('gap_id')}' missing evidence_ref")
-                elif ev_ids and ev_ref not in ev_ids:
+                elif ev_ref not in ev_ids:
                     errors.append(f"{filename} {bid} gap '{gap.get('gap_id')}' references unknown evidence_id '{ev_ref}'")
 
     summary = data.get("summary")
-    if isinstance(summary, dict) and "total_businesses" in summary:
-        if summary["total_businesses"] != len(records):
+    if isinstance(summary, dict):
+        if "total_businesses" in summary and summary["total_businesses"] != len(records):
             errors.append(f"{filename} summary.total_businesses ({summary['total_businesses']}) != len(records) ({len(records)})")
+        for st_key in ALLOWED_STATUS:
+            if st_key in summary and summary[st_key] != status_counts[st_key]:
+                errors.append(f"{filename} summary.{st_key} ({summary[st_key]}) != counted ({status_counts[st_key]})")
     return errors
 
 
@@ -202,8 +223,11 @@ def validate_opportunities(
         errors.append("opportunities.json report_language must be 'es'")
     if expected_zone_id and data.get("zone_id") != expected_zone_id:
         errors.append(f"opportunities.json zone_id mismatch: '{data.get('zone_id')}' != '{expected_zone_id}'")
-    if expected_run_mode and data.get("run_mode") not in (expected_run_mode, None):
+    if expected_run_mode and data.get("run_mode") != expected_run_mode:
         errors.append(f"opportunities.json run_mode mismatch: '{data.get('run_mode')}' != '{expected_run_mode}'")
+    cap = data.get("captured_at")
+    if not isinstance(cap, str) or not ISO_UTC_RE.match(cap):
+        errors.append(f"opportunities.json captured_at must be ISO-8601 UTC, got {cap!r}")
 
     records = data.get("records")
     if not isinstance(records, list):

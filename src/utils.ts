@@ -106,14 +106,17 @@ export function sanitizeUrlForLog(rawUrl: string): string {
     const parsed = new URL(rawUrl);
     parsed.username = "";
     parsed.password = "";
-    for (const secretParam of ["key", "api_key", "access_token", "token"]) {
-      if (parsed.searchParams.has(secretParam)) {
-        parsed.searchParams.set(secretParam, "REDACTED");
+    const secretNames = new Set(["key", "api_key", "access_token", "token"]);
+    for (const k of Array.from(parsed.searchParams.keys())) {
+      if (secretNames.has(k.toLowerCase())) {
+        parsed.searchParams.set(k, "REDACTED");
       }
     }
     return parsed.toString();
   } catch {
-    return rawUrl.replace(/\/\/[^@/]+@/, "//");
+    return rawUrl
+      .replace(/\/\/[^@/]+@/, "//")
+      .replace(/([?&](?:key|api_key|access_token|token)=)[^&#\s]+/gi, "$1REDACTED");
   }
 }
 

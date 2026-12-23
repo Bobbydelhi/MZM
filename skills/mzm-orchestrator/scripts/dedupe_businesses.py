@@ -369,6 +369,23 @@ def normalize_raw_record(raw: dict[str, Any], country_code: str) -> dict[str, An
     }
 
 
+VENUE_PREFIX_RE = re.compile(
+    r"^(?:hotel|hostal|apartamentos?|apartahotel|restaurante|restaurant|bar|cafe|cafeteria|"
+    r"cerveceria|taberna|clinica|centro|salon|estudio|taller|despacho|la|el|los|las|the)\s+",
+    re.IGNORECASE,
+)
+
+
+def strip_venue_prefixes(name: str) -> str:
+    core = normalize_text(name)
+    for _ in range(2):
+        updated = VENUE_PREFIX_RE.sub("", core).strip()
+        if updated == core or len(updated) < 4:
+            break
+        core = updated
+    return core
+
+
 def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
     if a.get("place_id") and b.get("place_id") and a["place_id"] == b["place_id"]:
         return True, "duplicate_place_id"
@@ -387,6 +404,21 @@ def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
 
     if sim >= 0.88 and dist is not None and dist <= 120:
         return True, "duplicate_name_geo"
+
+    # Merge typos/prefix variants within 60m in the same (or missing) category
+    # e.g. "Castilla Guerrero" vs "Hotel Castlla Guerrero" (0.97 core sim, 34m)
+    # without merging distinct nearby venues like "Soho Boutique Urban" vs "Soho Boutique Málaga" (0.77).
+    if dist is not None and dist <= 60:
+        cat_a = normalize_text(a.get("primary_category", ""))
+        cat_b = normalize_text(b.get("primary_category", ""))
+        same_or_empty_cat = not cat_a or not cat_b or cat_a == "unknown" or cat_b == "unknown" or cat_a == cat_b
+        if same_or_empty_cat:
+            core_a = strip_venue_prefixes(a.get("name", ""))
+            core_b = strip_venue_prefixes(b.get("name", ""))
+            if core_a and core_b and len(core_a) >= 5 and len(core_b) >= 5:
+                core_sim = difflib.SequenceMatcher(None, core_a, core_b).ratio()
+                if core_sim >= 0.88:
+                    return True, "duplicate_name_prefix_geo"
     return False, ""
 
 

@@ -1,0 +1,17 @@
+{
+  "zone_id": "es-soho-malaga-espana",
+  "source_tier": "tier3_osm_overpass_public",
+  "run_mode": "deep",
+  "cells_planned": 5,
+  "cells_completed": 5,
+  "coverage_pct": 100,
+  "empty_categories": [
+    "clínica dental"
+  ],
+  "raw_count": 40,
+  "warnings": [
+    "Overpass (overpass-api.de) error for 'restaurante': fetch failed",
+    "Skipped likely mis-tagged OSM venue 'Locutorio' for category 'cafetería'."
+  ],
+  "captured_at": "2026-12-23T19:48:54Z"
+}

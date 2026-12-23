@@ -1,7 +1,7 @@
 ---
 name: mzm-11-zone-competitive-benchmark
 description: Benchmarks every discovered business against the strongest real local competitors in the same geographic zone and category across GBP, web, local SEO, reviews, social, visual content, and paid ads. Trigger during MZM Phase 3 or whenever the user asks for a local competitive gap analysis in a specific area, even without naming MZM.
-compatibility: Tool-agnostic (synthesizes Phase 1–2 JSON artifacts from the same run; no external APIs required).
+compatibility: Tool-agnostic (synthesizes Phase 1–2 JSON artifacts from the same run; no external APIs required). Powered by mzm-mcp tool mzm_benchmark_zone when connected.
 ---
 
 # MZM 11 — Zone Competitive Benchmark
@@ -18,7 +18,7 @@ Load `references/subagent-prompts.md` before delegating.
 
 ### Sub-subagent units
 
-1. **`local-leader-selector` (11.1)** — Groups businesses by `primary_category` (and proximity cluster if the zone is large) and picks the top 2–3 real digital leaders per segment as benchmark peers.
+1. **`local-leader-selector` (11.1)** — Groups businesses by `primary_category`, computes a weighted composite across `>= 2` observed dimensions (`web: 1.6`, `reputation: 1.4`, `seo: 1.0`, `paid: 1.0`, `gbp: 0.9`, `social: 0.7`, `visual: 0.7`), excludes parked/placeholder sites (`is_parked_or_placeholder: true`), prioritizes independent venues over suspected chains, and picks the top real digital leader per segment.
 2. **`gap-comparison-matrix` (11.2)** — Calculates category medians and leader deltas per business across modules `02–08` (reviews, GBP, web, local SEO, social, visual, paid ads) to pinpoint exact relative weaknesses.
 3. **`differentiation-saturation-analyst` (11.3)** — Detects underused digital levers in the zone (e.g., nobody runs Meta Ads, few offer instant booking/WhatsApp), estimates ad/digital saturation, and computes the 0–100 competitive standing score.
 

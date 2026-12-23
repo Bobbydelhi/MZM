@@ -5,13 +5,20 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { auditGbpBatch, auditPaidMediaBatch } from "../src/auditors/domain-auditors.js";
 import { auditSingleWebsite } from "../src/auditors/website-auditor.js";
 import { describeConnectors, loadConfig } from "../src/config.js";
 import { expandCategory } from "../src/discovery.js";
-import { analyzeAutomationBatch } from "../src/intelligence/cross-signal.js";
+import { analyzeAutomationBatch, benchmarkZone } from "../src/intelligence/cross-signal.js";
 import { scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
 import { createMzmServer } from "../src/server.js";
-import { assertInsideOutputDirReal, assertSafePublicUrl, isPrivateIp, resolveSafeRunDir } from "../src/utils.js";
+import {
+  assertInsideOutputDirReal,
+  assertSafePublicUrl,
+  isPrivateIp,
+  resolveSafeRunDir,
+  sanitizeUrlForLog,
+} from "../src/utils.js";
 
 describe("MZM MCP Server (full integration & security)", () => {
   it("blocks SSRF private/mapped/NAT64 IPs, IPv6 brackets, symlinks, and root path writes", async () => {
@@ -84,10 +91,94 @@ describe("MZM MCP Server (full integration & security)", () => {
     assert.equal(igOnly.score, 0);
     assert.equal(igOnly.signals.has_own_domain, false);
 
-    // No false substring matches in expandCategory
+    // No false substring matches in expandCategory, plus new ES synonyms & 3-char whitelist
     assert.ok(!expandCategory("autoescuela").osmTags.some((t) => t.includes("car_repair")));
     assert.ok(!expandCategory("clínica").osmTags.includes('["amenity"="dentist"]'));
     assert.ok(!expandCategory("---").osmTags.includes('["amenity"="dentist"]'));
+    assert.ok(expandCategory("fisioterapia").osmTags.includes('["healthcare"="physiotherapist"]'));
+    assert.ok(expandCategory("peluquería").osmTags.includes('["shop"="hairdresser"]'));
+    assert.ok(expandCategory("taller").osmTags.includes('["shop"="car_repair"]'));
+    assert.ok(expandCategory("dentista").osmTags.includes('["amenity"="dentist"]'));
+    assert.ok(expandCategory("bar de tapas").osmTags.includes('["amenity"="bar"]'));
+
+    // Malformed URL catch fallback and case-insensitive parsed URL secret redaction
+    assert.ok(
+      !sanitizeUrlForLog("http://[bad host/search?api_key=SECRET123&q=test").includes("SECRET123")
+    );
+    assert.ok(
+      sanitizeUrlForLog("http://[bad host/search?api_key=SECRET123&q=test").includes("REDACTED")
+    );
+    assert.ok(
+      !sanitizeUrlForLog("https://example.org/search?API_KEY=UPPERSECRET&q=test").includes("UPPERSECRET")
+    );
+
+    // Sparse OSM-only business must be 'unavailable' (not fake critical missing_gbp_listing)
+    const sparseOsmBiz = {
+      business_id: "bzm_osm_sparse",
+      name: "Apartamento Ejemplo",
+      primary_category: "hotel",
+      address: null,
+      phone_e164: null,
+      website_url: null,
+      maps_url: "https://www.google.com/maps/search/?api=1&query=Apartamento",
+      maps_url_is_synthetic: true,
+      business_status: "OPERATIONAL",
+      sources: ["tier3_osm_overpass_public"],
+      data_confidence: 0.4,
+    };
+    const noKeysCfg = {
+      ...cfg,
+      connectors: {
+        googlePlacesKey: null,
+        googlePagespeedKey: null,
+        metaAdLibraryToken: null,
+        serpApiKey: null,
+        apifyToken: null,
+        dataForSeoAuth: null,
+      },
+    };
+    const gbpSparse = await auditGbpBatch([sparseOsmBiz], noKeysCfg);
+    assert.equal(gbpSparse[0].status, "unavailable");
+    assert.equal(gbpSparse[0].score, null);
+    assert.equal(gbpSparse[0].gaps.length, 0);
+
+    const webSparse = await auditSingleWebsite(sparseOsmBiz, noKeysCfg, false);
+    const paidSparse = await auditPaidMediaBatch([sparseOsmBiz], [webSparse], "ES", noKeysCfg);
+    assert.equal(paidSparse[0].status, "unavailable");
+    assert.equal(paidSparse[0].score, null);
+
+    // Benchmark excludes parked/placeholder stubs from leading a category
+    const benchRes = benchmarkZone(
+      [
+        {
+          business_id: "bzm_stub",
+          name: "Cafe Parked",
+          primary_category: "cafetería",
+          business_status: "OPERATIONAL",
+          sources: ["tier3_osm_overpass_public"],
+          data_confidence: 0.6,
+        },
+        {
+          business_id: "bzm_real",
+          name: "Cafe Real",
+          primary_category: "cafetería",
+          business_status: "OPERATIONAL",
+          sources: ["tier3_osm_overpass_public"],
+          data_confidence: 0.8,
+        },
+      ],
+      {
+        gbp: [
+          { business_id: "bzm_stub", status: "partial", score: 100, confidence: 0.5, signals: {}, gaps: [], evidence: [] },
+          { business_id: "bzm_real", status: "partial", score: 50, confidence: 0.5, signals: {}, gaps: [], evidence: [] },
+        ],
+        web: [
+          { business_id: "bzm_stub", status: "partial", score: 15, confidence: 0.7, signals: { is_parked_or_placeholder: true }, gaps: [], evidence: [] },
+          { business_id: "bzm_real", status: "ok", score: 65, confidence: 0.8, signals: { is_parked_or_placeholder: false }, gaps: [], evidence: [] },
+        ],
+      }
+    );
+    assert.equal(benchRes.zoneInsights.peer_groups[0].leader_name, "Cafe Real");
 
     // Accented Spanish vertical matches mzm-10 appointment flow
     const autoRecs = analyzeAutomationBatch(

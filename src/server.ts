@@ -4,7 +4,14 @@ import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mc
 import { z } from "zod";
 import { auditGbpBatch, auditPaidMediaBatch, auditReputationBatch } from "./auditors/domain-auditors.js";
 import { auditSingleWebsite, auditWebsitesBatch } from "./auditors/website-auditor.js";
-import { describeConnectors, loadConfig, SKILLS_ROOT, type MzmEnvConfig } from "./config.js";
+import {
+  collectDoctorReport,
+  describeConnectors,
+  loadConfig,
+  PACKAGE_VERSION,
+  SKILLS_ROOT,
+  type MzmEnvConfig,
+} from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
 import {
   appendJsonl,
@@ -36,7 +43,13 @@ import {
   type RunManifest,
   type SearchPlan,
 } from "./types.js";
-import { isoNow, resolveSafeRunDir, slugifyZoneId, todayDate } from "./utils.js";
+import {
+  assertInsideOutputDirReal,
+  isoNow,
+  resolveSafeRunDir,
+  slugifyZoneId,
+  todayDate,
+} from "./utils.js";
 
 function jsonContent(data: unknown) {
   return {
@@ -80,6 +93,40 @@ async function loadModulesBundle(runDir: string): Promise<RunModulesBundle> {
   };
 }
 
+async function detectStalePhase3Warnings(runDir: string): Promise<string[]> {
+  const phase2Files = [
+    MODULE_FILENAMES["mzm-02-gbp-audit"],
+    MODULE_FILENAMES["mzm-03-web-conversion-audit"],
+    MODULE_FILENAMES["mzm-04-local-seo-audit"],
+    MODULE_FILENAMES["mzm-05-reputation-reviews"],
+    MODULE_FILENAMES["mzm-06-social-presence"],
+    MODULE_FILENAMES["mzm-07-visual-content-audit"],
+    MODULE_FILENAMES["mzm-08-paid-media-detection"],
+  ];
+  const phase3Files = [
+    MODULE_FILENAMES["mzm-09-lead-funnel-followup"],
+    MODULE_FILENAMES["mzm-10-ai-automation-opportunities"],
+    MODULE_FILENAMES["mzm-11-zone-competitive-benchmark"],
+  ];
+  const getTime = async (f: string): Promise<number | null> => {
+    const env = await readJsonIfExists<{ captured_at?: string }>(path.join(runDir, f));
+    if (!env?.captured_at) return null;
+    const ms = Date.parse(env.captured_at);
+    return Number.isFinite(ms) ? ms : null;
+  };
+  const p2Times = (await Promise.all(phase2Files.map(getTime))).filter((t): t is number => t !== null);
+  const p3Times = (await Promise.all(phase3Files.map(getTime))).filter((t): t is number => t !== null);
+  if (p2Times.length === 0 || p3Times.length === 0) return [];
+  const newestP2 = Math.max(...p2Times);
+  const oldestP3 = Math.min(...p3Times);
+  if (newestP2 > oldestP3) {
+    return [
+      "Phase 3 artifacts (mzm-09/10/11) are older than enriched Phase 2 audits (mzm-04/06/07). Re-run mzm_analyze_funnel_and_automation and mzm_benchmark_zone before final scoring.",
+    ];
+  }
+  return [];
+}
+
 async function runDedupeHelper(
   runDir: string,
   zoneId: string,
@@ -117,11 +164,15 @@ async function runDedupeHelper(
     cells_planned?: number;
     cells_completed?: number;
     coverage_pct?: number;
+    empty_categories?: string[];
   }>(path.join(runDir, "extraction_log.json"));
   if (base && log) {
     base.summary.grid_cells_planned = log.cells_planned;
     base.summary.grid_cells_completed = log.cells_completed;
     base.summary.coverage_pct = log.coverage_pct;
+    if (Array.isArray(log.empty_categories)) {
+      base.summary.empty_categories = log.empty_categories;
+    }
     await writeJson(basePath, base);
   }
   return { result, base };
@@ -132,7 +183,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   const server = new McpServer(
     {
       name: "mzm-mcp",
-      version: "1.0.0",
+      version: PACKAGE_VERSION,
     },
     {
       capabilities: {
@@ -330,31 +381,15 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_doctor",
     {
-      description: "Inspect runtime health, Node/Python versions, all 13 MZM Agent Skills, output directory, and active Tier 1/2/3 connector capabilities (never exposes secrets).",
+      description: "Inspect runtime health, Node/Python 3 versions, all 13 MZM Agent Skills, plugin manifests, output directory, and active Tier 1/2/3 connector capabilities (never exposes secrets).",
       inputSchema: {},
     },
     async () => {
-      const py = await checkPythonAvailable();
-      const skillsCheck = await runPythonScript("validate_skills.py", []);
-      const connectors = describeConnectors(config);
-      let outputDirWritable = false;
-      try {
-        await fs.mkdir(config.outputDir, { recursive: true });
-        outputDirWritable = true;
-      } catch {
-        outputDirWritable = false;
-      }
-      return jsonContent({
-        status: py.ok && skillsCheck.ok && outputDirWritable ? "healthy" : "degraded",
-        node_version: process.version,
-        python: py,
-        skills_validation: { ok: skillsCheck.ok, detail: skillsCheck.stdout || skillsCheck.stderr },
-        output_dir: config.outputDir,
-        output_dir_writable: outputDirWritable,
-        default_mode: config.defaultMode,
-        report_language: config.reportLanguage,
-        connectors,
+      const report = await collectDoctorReport(config, {
+        checkPython: checkPythonAvailable,
+        validateSkills: () => runPythonScript("validate_skills.py", []),
       });
+      return jsonContent(report);
     }
   );
 
@@ -376,7 +411,8 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
       try {
         const zoneId = slugifyZoneId(args.zone_query, args.country_code ?? "");
         const date = args.date ?? todayDate();
-        const runDir = resolveSafeRunDir(config.outputDir, zoneId, date);
+        const lexicalRunDir = resolveSafeRunDir(config.outputDir, zoneId, date);
+        const runDir = await assertInsideOutputDirReal(config.outputDir, lexicalRunDir);
         await fs.mkdir(runDir, { recursive: true });
         const connectors = describeConnectors(config);
         const manifest: RunManifest = {
@@ -460,7 +496,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_discover_businesses",
     {
-      description: "MZM-01 (unit 1.2): Execute search_plan.json across Tier 1 (Google Places API) -> Tier 2 (SerpAPI) -> Tier 3 (OpenStreetMap Overpass public API) and append results to raw_places.jsonl.",
+      description: "MZM-01 (unit 1.2): Execute search_plan.json across Tier 1 (Google Places API) -> Tier 2 (SerpAPI) -> Tier 3 (OpenStreetMap multi-mirror Overpass + Nominatim bounded POI fallback) and write raw_places.jsonl.",
       inputSchema: {
         run_dir: z.string().optional(),
         zone_id: z.string().optional(),
@@ -915,7 +951,11 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
         }>(path.join(runDir, "benchmark_zone_insights.json"));
 
         const mods = await loadModulesBundle(runDir);
+        const staleWarnings = await detectStalePhase3Warnings(runDir);
         const opportunities = scoreAndPackageOffers(base.zone_id, base.run_mode, base.businesses, mods);
+        if (staleWarnings.length > 0) {
+          opportunities.summary.warnings.push(...staleWarnings);
+        }
         const oppPath = path.join(runDir, "opportunities.json");
         await writeJson(oppPath, opportunities);
 
@@ -935,6 +975,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           gridCellsCompleted: base.summary.grid_cells_completed,
           gridCellsPlanned: base.summary.grid_cells_planned,
           coveragePct: base.summary.coverage_pct,
+          emptyCategories: base.summary.empty_categories,
           sources: allSources,
           opportunities,
           modules: mods,
@@ -946,14 +987,19 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
         await fs.writeFile(reportPath, reportMd, "utf-8");
 
         const csvPath = path.join(runDir, "prospects.csv");
-        const csvRes = await runPythonScript("export_csv.py", [
+        const webAuditPath = path.join(runDir, MODULE_FILENAMES["mzm-03-web-conversion-audit"]);
+        const csvArgs = [
           "--opportunities",
           oppPath,
           "--businesses",
           path.join(runDir, "businesses_base.json"),
           "--output",
           csvPath,
-        ]);
+        ];
+        if (await fileExists(webAuditPath)) {
+          csvArgs.push("--web-audit", webAuditPath);
+        }
+        const csvRes = await runPythonScript("export_csv.py", csvArgs);
         const valRes = await runPythonScript("validate_run.py", ["--run-dir", runDir]);
 
         return jsonContent({
@@ -964,6 +1010,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
             report_es_md: reportPath,
             prospects_csv: csvPath,
           },
+          warnings: staleWarnings,
           csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
           validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
           top_tier_a: opportunities.records.filter((r) => r.priority_tier === "A").slice(0, 5),
@@ -1011,7 +1058,8 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           },
           config
         );
-        const runDir = resolveSafeRunDir(config.outputDir, plan.zone_id, date);
+        const lexicalRunDir = resolveSafeRunDir(config.outputDir, plan.zone_id, date);
+        const runDir = await assertInsideOutputDirReal(config.outputDir, lexicalRunDir);
         await fs.mkdir(runDir, { recursive: true });
         await writeJson(path.join(runDir, "search_plan.json"), plan);
 
@@ -1117,6 +1165,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           gridCellsCompleted: base.summary.grid_cells_completed,
           gridCellsPlanned: base.summary.grid_cells_planned,
           coveragePct: base.summary.coverage_pct,
+          emptyCategories: discovery.empty_categories,
           sources: Array.from(new Set(base.businesses.flatMap((b) => b.sources ?? []))),
           opportunities,
           modules: mods,
@@ -1132,6 +1181,8 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           oppPath,
           "--businesses",
           path.join(runDir, "businesses_base.json"),
+          "--web-audit",
+          path.join(runDir, MODULE_FILENAMES["mzm-03-web-conversion-audit"]),
           "--output",
           csvPath,
         ]);
@@ -1143,6 +1194,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           run_mode: runMode,
           discovery_tier: discovery.source_tier,
           coverage_pct: discovery.coverage_pct,
+          empty_categories: discovery.empty_categories,
           counts: {
             raw: base.summary.raw_count,
             deduped: base.summary.deduped_count,
@@ -1202,7 +1254,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_export_csv",
     {
-      description: "Convert opportunities.json + businesses_base.json contact fields into Excel-ready UTF-8-BOM prospects.csv.",
+      description: "Convert opportunities.json + businesses_base.json + optional web_audit.json contact fields into Excel-ready UTF-8-BOM prospects.csv.",
       inputSchema: {
         run_dir: z.string().optional(),
         zone_id: z.string().optional(),
@@ -1213,14 +1265,19 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
       try {
         const runDir = await resolveRunDirArg(config.outputDir, args);
         const csvPath = path.join(runDir, "prospects.csv");
-        const res = await runPythonScript("export_csv.py", [
+        const webAuditPath = path.join(runDir, MODULE_FILENAMES["mzm-03-web-conversion-audit"]);
+        const csvArgs = [
           "--opportunities",
           path.join(runDir, "opportunities.json"),
           "--businesses",
           path.join(runDir, "businesses_base.json"),
           "--output",
           csvPath,
-        ]);
+        ];
+        if (await fileExists(webAuditPath)) {
+          csvArgs.push("--web-audit", webAuditPath);
+        }
+        const res = await runPythonScript("export_csv.py", csvArgs);
         if (!res.ok) return errorContent(res.stderr || res.stdout);
         return jsonContent({ run_dir: runDir, output_file: csvPath, detail: res.stdout });
       } catch (err) {
@@ -1264,7 +1321,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_query_prospects",
     {
-      description: "Filter and inspect scored prospects from opportunities.json enriched with contact details (phone, email, website, WhatsApp, Maps URL).",
+      description: "Filter and inspect scored prospects from opportunities.json enriched with contact details (phone, email, website-detected email, website, WhatsApp, social links, Maps URL).",
       inputSchema: {
         run_dir: z.string().optional(),
         zone_id: z.string().optional(),
@@ -1291,10 +1348,14 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
         const runDir = await resolveRunDirArg(config.outputDir, args);
         const opp = await readJsonIfExists<OpportunitiesEnvelope>(path.join(runDir, "opportunities.json"));
         if (!opp) return errorContent(`Missing opportunities.json in ${runDir}. Run mzm_score_and_export first.`);
-        const base = await readJsonIfExists<BusinessesBaseEnvelope>(
-          path.join(runDir, "businesses_base.json")
-        );
+        const [base, webEnv] = await Promise.all([
+          readJsonIfExists<BusinessesBaseEnvelope>(path.join(runDir, "businesses_base.json")),
+          readJsonIfExists<AuditEnvelope>(
+            path.join(runDir, MODULE_FILENAMES["mzm-03-web-conversion-audit"])
+          ),
+        ]);
         const bizById = new Map((base?.businesses ?? []).map((b) => [b.business_id, b]));
+        const webById = new Map((webEnv?.records ?? []).map((r) => [r.business_id, r]));
 
         let rows = opp.records;
         if (args.tier) rows = rows.filter((r) => r.priority_tier === args.tier);
@@ -1319,13 +1380,29 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
         const totalMatched = rows.length;
         const limited = rows.slice(0, args.limit ?? 25).map((r) => {
           const b = bizById.get(r.business_id);
+          const ws = webById.get(r.business_id)?.signals ?? {};
+          const webSocials =
+            ws.social_links_detected &&
+            typeof ws.social_links_detected === "object" &&
+            !Array.isArray(ws.social_links_detected)
+              ? (ws.social_links_detected as Record<string, string>)
+              : {};
+          const mergedSocials = {
+            ...(b?.social_links_raw ?? {}),
+            ...webSocials,
+          };
           return {
             ...r,
             contact: {
               phone_e164: b?.phone_e164 ?? null,
               public_email: b?.public_email ?? null,
+              web_email_detected:
+                typeof ws.public_email_detected === "string" ? ws.public_email_detected : null,
               website_url: b?.website_url ?? null,
-              whatsapp_url: b?.whatsapp_url ?? null,
+              whatsapp_url:
+                b?.whatsapp_url ??
+                (typeof ws.whatsapp_url_detected === "string" ? ws.whatsapp_url_detected : null),
+              social_links: mergedSocials,
               maps_url: b?.maps_url ?? null,
               address: b?.address ?? null,
             },

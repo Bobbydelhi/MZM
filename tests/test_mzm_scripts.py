@@ -237,6 +237,146 @@ class TestMzmScripts(unittest.TestCase):
             self.assertEqual(rows[0]["phone_e164"], "'+34910111222")
             self.assertEqual(rows[0]["secondary_services"], "ai_whatsapp_automation; gbp_local_seo")
 
+        # Prefix-stripped typo dedupe: Castilla Guerrero vs Hotel Castlla Guerrero MUST merge (~34m)
+        # Nearby distinct venues: Soho Boutique Urban vs Soho Boutique Málaga MUST NOT merge (~77m)
+        malaga_raw = [
+            {
+                "name": "Castilla Guerrero",
+                "category": "hotel",
+                "address": "Calle Córdoba 7",
+                "lat": 36.7176,
+                "lng": -4.4235,
+                "source": "tier3_osm_overpass_public",
+            },
+            {
+                "name": "Hotel Castlla Guerrero",
+                "category": "hotel",
+                "address": "Calle Córdoba",
+                "lat": 36.7179,
+                "lng": -4.42355,
+                "source": "tier3_osm_overpass_public",
+            },
+            {
+                "name": "Soho Boutique Urban",
+                "category": "hotel",
+                "lat": 36.7155,
+                "lng": -4.4250,
+                "source": "tier3_osm_overpass_public",
+            },
+            {
+                "name": "Soho Boutique Málaga",
+                "category": "hotel",
+                "lat": 36.7161,
+                "lng": -4.4254,
+                "source": "tier3_osm_overpass_public",
+            },
+        ]
+        m_base, m_disc = dedupe_businesses.deduplicate_records(
+            raw_records=malaga_raw,
+            zone_id="es-soho-malaga",
+            country_code="ES",
+            locale="es-ES",
+            run_mode="deep",
+        )
+        self.assertEqual(m_base["summary"]["deduped_count"], 3)
+        self.assertEqual(m_disc["discarded_count"], 1)
+        self.assertEqual(m_disc["items"][0]["reason"], "duplicate_name_prefix_geo")
+
+        # Negative checks: blocked with score, bool score, broken evidence_ref, orphan ref w/ empty evidence, status count mismatch
+        with tempfile.TemporaryDirectory() as tmp2:
+            run_dir2 = Path(tmp2)
+            base2 = {
+                "module_id": "mzm-01-maps-zone-discovery",
+                "schema_version": "1.0",
+                "zone_id": "es-test",
+                "run_mode": "deep",
+                "country_code": "ES",
+                "locale": "es-ES",
+                "captured_at": "2026-12-23T16:50:00Z",
+                "businesses": [
+                    {
+                        "business_id": "bzm_0001",
+                        "name": "Test Cafe",
+                        "primary_category": "cafetería",
+                        "data_confidence": 0.7,
+                    }
+                ],
+                "summary": {"raw_count": 2, "deduped_count": 1, "discarded_count": 0},
+            }
+            b_errs, _, _, _ = validate_run.validate_businesses_base(base2)
+            self.assertTrue(any("raw_count" in e for e in b_errs))
+
+            empty_ev_audit = {
+                "module_id": "mzm-02-gbp-audit",
+                "schema_version": "1.0",
+                "zone_id": "es-test",
+                "run_mode": "deep",
+                "captured_at": "not-utc-timestamp",
+                "records": [
+                    {
+                        "business_id": "bzm_0001",
+                        "status": "ok",
+                        "score": 50,
+                        "confidence": 0.7,
+                        "signals": {},
+                        "gaps": [
+                            {
+                                "gap_id": "g1",
+                                "severity": "medium",
+                                "summary": "Missing X",
+                                "evidence_ref": "ev_ghost",
+                            }
+                        ],
+                        "evidence": [],
+                    }
+                ],
+                "summary": {"total_businesses": 1, "ok": 0, "partial": 1},
+            }
+            a_errs = validate_run.validate_audit_module(
+                "gbp_audit.json", "mzm-02-gbp-audit", empty_ev_audit, "es-test", {"bzm_0001"}, "deep"
+            )
+            self.assertTrue(any("unknown evidence_id" in e for e in a_errs))
+            self.assertTrue(any("summary.ok" in e for e in a_errs))
+            self.assertTrue(any("captured_at" in e for e in a_errs))
+
+            # export_csv.py --web-audit merges website-discovered contacts and socials
+            web_path = run_dir2 / "web_audit.json"
+            web_path.write_text(
+                json.dumps(
+                    {
+                        "records": [
+                            {
+                                "business_id": "bzm_0001",
+                                "signals": {
+                                    "public_email_detected": "hola@cafetest.es",
+                                    "whatsapp_url_detected": "https://wa.me/34600999888",
+                                    "social_links_detected": {"instagram": "https://instagram.com/cafetest"},
+                                },
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            opp_path = run_dir2 / "opportunities.json"
+            opp_path.write_text(
+                json.dumps({"records": [{"business_id": "bzm_0001", "name": "Test Cafe", "priority_tier": "B", "opportunity_score": 65}]}),
+                encoding="utf-8",
+            )
+            out_csv = run_dir2 / "prospects.csv"
+            export_csv.export_csv(opp_path, out_csv, None, web_path)
+            with out_csv.open("r", encoding="utf-8-sig") as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual(rows[0]["web_email_detected"], "hola@cafetest.es")
+            self.assertEqual(rows[0]["whatsapp_url"], "https://wa.me/34600999888")
+            self.assertIn("instagram:https://instagram.com/cafetest", rows[0]["social_links"])
+            # Newline and NBSP formula-injection evasion checks (CWE-1236)
+            self.assertTrue(str(export_csv.sanitize_csv_cell("\n=1+1")).startswith("'"))
+            self.assertTrue(str(export_csv.sanitize_csv_cell("\u00a0=1+1")).startswith("'"))
+            # Non-string captured_at must fail validation
+            bad_cap_base = dict(base2, captured_at=12345, summary={"raw_count": 1, "deduped_count": 1, "discarded_count": 0})
+            self.assertTrue(any("captured_at" in e for e in validate_run.validate_businesses_base(bad_cap_base)[0]))
+
     def test_validate_skills_repo_and_yaml_comment_guard(self) -> None:
         errors = validate_skills.validate_repo(REPO_ROOT)
         self.assertEqual(errors, [], msg="\n".join(errors))

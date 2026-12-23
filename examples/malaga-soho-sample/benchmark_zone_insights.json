@@ -1,0 +1,81 @@
+{
+  "peer_groups": [
+    {
+      "category": "restaurante",
+      "peer_count": 10,
+      "small_peer_group": false,
+      "leader_name": "Mesón Ibérico",
+      "leader_id": "bzm_0009",
+      "medians": {
+        "gbp": 20,
+        "web": 0,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 7,
+        "review_count": null
+      }
+    },
+    {
+      "category": "cafetería",
+      "peer_count": 10,
+      "small_peer_group": false,
+      "leader_name": "Bombon Boss",
+      "leader_id": "bzm_0037",
+      "medians": {
+        "gbp": 26.5,
+        "web": 0,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 9.5,
+        "review_count": null
+      }
+    },
+    {
+      "category": "hotel",
+      "peer_count": 9,
+      "small_peer_group": false,
+      "leader_name": "Hotel Atarazanas",
+      "leader_id": "bzm_0019",
+      "medians": {
+        "gbp": 38,
+        "web": 42.5,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 44,
+        "review_count": null
+      }
+    },
+    {
+      "category": "bar",
+      "peer_count": 10,
+      "small_peer_group": false,
+      "leader_name": "Boston",
+      "leader_id": "bzm_0039",
+      "medians": {
+        "gbp": 39,
+        "web": 22,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 24,
+        "review_count": null
+      }
+    }
+  ],
+  "whitespace_levers_es": [
+    "Solo el 8% (3/36) tiene reserva online visible: ventaja rápida para captar clientes desde móvil.",
+    "Solo el 3% (1/36) integra WhatsApp visible: fricción baja y fácil diferenciación."
+  ],
+  "paid_saturation_pct": null
+}

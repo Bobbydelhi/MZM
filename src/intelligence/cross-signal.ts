@@ -177,7 +177,7 @@ export function analyzeFunnelBatch(
       });
     }
 
-    // Scale over observable maximum if web wasn't directly accessible
+    const webMissingOsmOnly = web?.status === "not_found" && web?.signals?.missing_from_osm_only === true;
     const observableMax = webUsable ? 100 : 45;
     const finalScore = Math.max(
       0,
@@ -185,28 +185,32 @@ export function analyzeFunnelBatch(
     );
 
     const leakageRisk =
-      hasUnansweredPain || (!hasAfterHoursCapture && webUsable)
+      hasUnansweredPain
         ? "critical"
-        : !webUsable
+        : webMissingOsmOnly && !gbpUsable && !repUsable
           ? "medium"
-          : channels.length <= 2 || bookingTools.length === 0
-            ? "high"
-            : "low";
+          : !hasAfterHoursCapture && webUsable && !webMissingOsmOnly
+            ? "critical"
+            : !webUsable || webMissingOsmOnly
+              ? "medium"
+              : channels.length <= 2 || bookingTools.length === 0
+                ? "high"
+                : "low";
 
     const evidence: EvidenceItem[] = [
       {
         evidence_id: "ev_1",
         source: "mzm_09_cross_signal_synthesis",
         observed_at: now,
-        note: `Channels: ${channels.join(", ") || "none"}. Booking: ${bookingTools.join(", ") || "none"}. CRM/Chat: ${crmTools.join(", ") || "none"}. Web usable: ${webUsable}.`,
+        note: `Channels: ${channels.join(", ") || "none"}. Booking: ${bookingTools.join(", ") || "none"}. CRM/Chat: ${crmTools.join(", ") || "none"}. Web usable: ${webUsable}${webMissingOsmOnly ? " (OSM-only, unverified web absence)" : ""}.`,
       },
     ];
 
     return {
       business_id: biz.business_id,
-      status: webUsable ? "ok" : "partial",
+      status: webUsable && !webMissingOsmOnly ? "ok" : "partial",
       score: finalScore,
-      confidence: webUsable ? 0.82 : 0.48,
+      confidence: webUsable && !webMissingOsmOnly ? 0.82 : webMissingOsmOnly ? 0.42 : 0.48,
       signals: {
         contact_channels: channels,
         has_after_hours_capture: hasAfterHoursCapture,
@@ -503,21 +507,22 @@ export function benchmarkZone(
   };
 
   const compositeById = new Map<string, number>();
+  const isParked = (id: string) => webMap.get(id)?.signals?.is_parked_or_placeholder === true;
   for (const biz of businesses) {
-    const scores = [
-      validScore(gbpMap.get(biz.business_id)),
-      validScore(webMap.get(biz.business_id)),
-      validScore(seoMap.get(biz.business_id)),
-      validScore(repMap.get(biz.business_id)),
-      validScore(socialMap.get(biz.business_id)),
-      validScore(visualMap.get(biz.business_id)),
-      validScore(paidMap.get(biz.business_id)),
-    ].filter((s): s is number => s !== null);
-    if (scores.length >= 2) {
-      compositeById.set(
-        biz.business_id,
-        Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-      );
+    const weightedDims: Array<[number | null, number]> = [
+      [validScore(gbpMap.get(biz.business_id)), 0.9],
+      [validScore(webMap.get(biz.business_id)), 1.6],
+      [validScore(seoMap.get(biz.business_id)), 1.0],
+      [validScore(repMap.get(biz.business_id)), 1.4],
+      [validScore(socialMap.get(biz.business_id)), 0.7],
+      [validScore(visualMap.get(biz.business_id)), 0.7],
+      [validScore(paidMap.get(biz.business_id)), 1.0],
+    ];
+    const present = weightedDims.filter((entry): entry is [number, number] => entry[0] !== null);
+    if (present.length >= 2) {
+      const wSum = present.reduce((acc, [, w]) => acc + w, 0);
+      const val = present.reduce((acc, [s, w]) => acc + s * w, 0) / wSum;
+      compositeById.set(biz.business_id, Math.round(val));
     }
   }
 
@@ -532,9 +537,16 @@ export function benchmarkZone(
   const records: AuditRecord[] = [];
 
   for (const { display: category, peers } of groups.values()) {
-    const independents = peers.filter((p) => !p.is_chain_suspected && compositeById.has(p.business_id));
+    const activeScored = peers.filter(
+      (p) => compositeById.has(p.business_id) && !isParked(p.business_id)
+    );
+    const independents = activeScored.filter((p) => !p.is_chain_suspected);
     const pool =
-      independents.length > 0 ? independents : peers.filter((p) => compositeById.has(p.business_id));
+      independents.length > 0
+        ? independents
+        : activeScored.length > 0
+          ? activeScored
+          : peers.filter((p) => compositeById.has(p.business_id));
     const scoredPeers = [...peers]
       .filter((p) => compositeById.has(p.business_id))
       .sort((a, b) => (compositeById.get(b.business_id) ?? 0) - (compositeById.get(a.business_id) ?? 0));

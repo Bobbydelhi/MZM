@@ -1,0 +1,12 @@
+{
+  "zone_id": "es-soho-malaga-espana",
+  "captured_at": "2026-12-23T19:48:55Z",
+  "discarded_count": 1,
+  "items": [
+    {
+      "name": "Hotel Castlla Guerrero",
+      "place_id": null,
+      "reason": "duplicate_name_prefix_geo"
+    }
+  ]
+}

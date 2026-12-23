@@ -41,8 +41,28 @@ export async function auditGbpBatch(
       }
     }
 
+    const isOsmOnlySource =
+      biz.sources.length > 0 && biz.sources.every((s) => s.includes("osm_"));
     const hasRealMapsListing = Boolean(biz.place_id || (biz.maps_url && !biz.maps_url_is_synthetic));
     if (!hasRealMapsListing && !biz.address && !biz.phone_e164) {
+      if (isOsmOnlySource) {
+        return {
+          business_id: biz.business_id,
+          status: "unavailable",
+          score: null,
+          confidence: 0.25,
+          signals: { has_maps_listing: null, missing_from_osm_only: true },
+          gaps: [],
+          evidence: [
+            {
+              evidence_id: "ev_1",
+              source,
+              observed_at: now,
+              note: "OSM-only record lacks address, phone, and Maps listing; cannot infer GBP absence without Tier 1/2 or manual Maps lookup.",
+            },
+          ],
+        };
+      }
       return {
         business_id: biz.business_id,
         status: "not_found",
@@ -192,7 +212,7 @@ export async function auditGbpBatch(
 
     const score = observable > 0 ? Math.min(100, Math.round((earned / observable) * 100)) : null;
     // Places Details v1 still does not expose Google Posts or Q&A, so always note partial depth honestly
-    const status = details ? "partial" : "partial";
+    const status = "partial" as const;
     return {
       business_id: biz.business_id,
       status,
@@ -539,7 +559,8 @@ export async function auditPaidMediaBatch(
     const verifiedMeta = metaActiveCount !== null;
     const verifiedGoogle = googleActiveHint !== null;
     const verifiedLibrary = verifiedMeta || verifiedGoogle;
-    const canScore = verifiedLibrary || webOk || noWebsite;
+    const webMissingOsmOnly = noWebsite && web?.signals?.missing_from_osm_only === true;
+    const canScore = verifiedLibrary || webOk || (noWebsite && !webMissingOsmOnly);
 
     const evidence: EvidenceItem[] = [
       {

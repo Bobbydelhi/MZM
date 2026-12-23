@@ -31,8 +31,10 @@ CSV_COLUMNS = [
     "outreach_angle_es",
     "phone_e164",
     "public_email",
+    "web_email_detected",
     "website_url",
     "whatsapp_url",
+    "social_links",
     "maps_url",
     "address",
     "status",
@@ -40,7 +42,7 @@ CSV_COLUMNS = [
 ]
 
 TIER_ORDER = {"A": 0, "B": 1, "C": 2, "unscorable": 3}
-FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n")
 
 
 def sanitize_csv_cell(value: Any) -> Any:
@@ -49,7 +51,7 @@ def sanitize_csv_cell(value: Any) -> Any:
         return "" if value is None else value
     if not value:
         return value
-    stripped = value.lstrip(" ")
+    stripped = value.lstrip(" \t\r\n\u00a0")
     if stripped.startswith(FORMULA_PREFIXES):
         return f"'{value}"
     return value
@@ -59,6 +61,19 @@ def safe_join(value: Any) -> str:
     if isinstance(value, list):
         return "; ".join(str(item) for item in value if item is not None)
     return str(value) if value not in (None, "") else ""
+
+
+def format_socials(raw_base: Any, raw_web: Any) -> str:
+    merged: dict[str, str] = {}
+    if isinstance(raw_base, dict):
+        for k, v in raw_base.items():
+            if v:
+                merged[str(k)] = str(v)
+    if isinstance(raw_web, dict):
+        for k, v in raw_web.items():
+            if v and str(k) not in merged:
+                merged[str(k)] = str(v)
+    return "; ".join(f"{k}:{v}" for k, v in sorted(merged.items()))
 
 
 def safe_score_sort(value: Any) -> float:
@@ -73,6 +88,7 @@ def safe_score_sort(value: Any) -> float:
 def build_rows(
     opportunities_data: dict[str, Any],
     businesses_data: dict[str, Any] | None = None,
+    web_audit_data: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     biz_map: dict[str, dict[str, Any]] = {}
     if businesses_data:
@@ -80,12 +96,22 @@ def build_rows(
             if isinstance(b, dict) and b.get("business_id"):
                 biz_map[str(b["business_id"])] = b
 
+    web_map: dict[str, dict[str, Any]] = {}
+    if web_audit_data:
+        for r in web_audit_data.get("records") or []:
+            if isinstance(r, dict) and r.get("business_id"):
+                web_map[str(r["business_id"])] = r
+
     rows: list[dict[str, Any]] = []
     for rec in opportunities_data.get("records") or []:
         if not isinstance(rec, dict):
             continue
         bid = str(rec.get("business_id") or "")
         biz = biz_map.get(bid, {})
+        web_sig = (web_map.get(bid, {}).get("signals") or {}) if bid in web_map else {}
+        base_email = biz.get("public_email") or ""
+        web_email = web_sig.get("public_email_detected") or ""
+        effective_whatsapp = biz.get("whatsapp_url") or web_sig.get("whatsapp_url_detected") or ""
         raw_row = {
             "priority_tier": rec.get("priority_tier", ""),
             "opportunity_score": "" if rec.get("opportunity_score") is None else rec.get("opportunity_score"),
@@ -103,9 +129,11 @@ def build_rows(
             "estimated_impact": rec.get("estimated_impact") or "",
             "outreach_angle_es": rec.get("outreach_angle_es") or "",
             "phone_e164": biz.get("phone_e164") or "",
-            "public_email": biz.get("public_email") or "",
+            "public_email": base_email,
+            "web_email_detected": web_email,
             "website_url": biz.get("website_url") or "",
-            "whatsapp_url": biz.get("whatsapp_url") or "",
+            "whatsapp_url": effective_whatsapp,
+            "social_links": format_socials(biz.get("social_links_raw"), web_sig.get("social_links_detected")),
             "maps_url": biz.get("maps_url") or "",
             "address": biz.get("address") or "",
             "status": rec.get("status") or "",
@@ -127,6 +155,7 @@ def export_csv(
     opportunities_path: Path,
     output_path: Path,
     businesses_path: Path | None = None,
+    web_audit_path: Path | None = None,
 ) -> int:
     opp_data = json.loads(opportunities_path.read_text(encoding="utf-8"))
     biz_data = (
@@ -134,7 +163,12 @@ def export_csv(
         if businesses_path and businesses_path.exists()
         else None
     )
-    rows = build_rows(opp_data, biz_data)
+    web_data = (
+        json.loads(web_audit_path.read_text(encoding="utf-8"))
+        if web_audit_path and web_audit_path.exists()
+        else None
+    )
+    rows = build_rows(opp_data, biz_data, web_data)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8-sig", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=CSV_COLUMNS)
@@ -147,6 +181,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Export MZM opportunities.json to prospects.csv.")
     parser.add_argument("--opportunities", required=True, help="Path to opportunities.json")
     parser.add_argument("--businesses", required=False, help="Optional path to businesses_base.json")
+    parser.add_argument("--web-audit", required=False, help="Optional path to web_audit.json")
     parser.add_argument("--output", required=True, help="Output CSV path")
     args = parser.parse_args()
 
@@ -154,6 +189,7 @@ def main() -> int:
         opportunities_path=Path(args.opportunities),
         output_path=Path(args.output),
         businesses_path=Path(args.businesses) if args.businesses else None,
+        web_audit_path=Path(args.web_audit) if args.web_audit else None,
     )
     print(f"Exported {count} prospects to {args.output}")
     return 0

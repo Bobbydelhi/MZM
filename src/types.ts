@@ -111,6 +111,7 @@ export interface BusinessesBaseEnvelope {
     grid_cells_planned?: number;
     grid_cells_completed?: number;
     coverage_pct?: number;
+    empty_categories?: string[];
     warnings?: string[];
   };
 }

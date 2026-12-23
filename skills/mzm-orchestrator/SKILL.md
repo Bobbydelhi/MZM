@@ -18,10 +18,10 @@ Run **`deep` (exhaustive) mode** by default (unless `MZM_DEFAULT_MODE=quick` is 
 
 ## Tool-agnostic connector strategy & MCP hybrid flow
 
-When the `@bobbydelhi/mzm` MCP server (`mzm-mcp`) is connected, prefer calling its deterministic tools (`mzm_doctor` → `mzm_run_pipeline` with `run_mode="deep"` or `"quick"` → browser/web enrichment for `mzm-04`, `mzm-06`, `mzm-07` via `mzm_save_module_audit` → `mzm_score_and_export`). When running without MCP, fall back across the tiers documented in `references/architecture.md`:
+When the `@bobbydelhi/mzm` MCP server (`mzm-mcp`) is connected, prefer calling its deterministic tools (`mzm_doctor` → `mzm_run_pipeline` with `run_mode="deep"` or `"quick"` → browser/web enrichment for `mzm-04`, `mzm-06`, `mzm-07` via `mzm_save_module_audit` → `mzm_analyze_funnel_and_automation` → `mzm_benchmark_zone` → `mzm_score_and_export`). When running without MCP, fall back across the tiers documented in `references/architecture.md`:
 1. **Tier 1 (Direct API / MCP):** Google Places API, PageSpeed Insights API, Meta Ad Library API.
 2. **Tier 2 (Search / Scraper Connectors):** SerpAPI (wired); Apify/DataForSEO reserved for future connectors.
-3. **Tier 3 (Public Fallback):** OpenStreetMap Nominatim + Overpass API + SSRF-safe HTML/UX/ad-pixel crawler (or built-in web search/browser).
+3. **Tier 3 (Public Fallback):** OpenStreetMap Nominatim + multi-mirror Overpass API (`MZM_OVERPASS_URL` optional override) + Nominatim bounded POI fallback + SSRF-safe HTML/UX/ad-pixel crawler (or built-in web search/browser).
 
 Missing APIs never halt a run: degrade cleanly to the next tier and log exact sources. Do not invent missing data or bypass login walls, payment gates, or bot checks — record `status: "blocked"` or `"unavailable"` with `score: null` so downstream scoring never penalizes the business.
 
@@ -58,7 +58,7 @@ Missing APIs never halt a run: degrade cleanly to the next tier and log exact so
    - Pass file paths (`runs/<zone_id>/<YYYY-MM-DD>/businesses_base.json`), not large pasted JSON payloads.
 
 5. **Execute Phase 3 — Operations & market benchmark.**
-   - After Phase 2 outputs exist, dispatch `mzm-09-lead-funnel-followup`, `mzm-10-ai-automation-opportunities`, and `mzm-11-zone-competitive-benchmark` (emitting `benchmark_zone_insights.json` alongside `competitor_benchmark.json`).
+   - After Phase 2 outputs exist (and whenever `mzm-04`/`06`/`07` are enriched afterwards), dispatch `mzm-09-lead-funnel-followup`, `mzm-10-ai-automation-opportunities`, and `mzm-11-zone-competitive-benchmark` (emitting `benchmark_zone_insights.json` alongside `competitor_benchmark.json`).
 
 6. **Execute Phase 4 — Synthesis, offer prioritization & exports.**
    - Load `references/service-catalog.md` and run `mzm-12-diagnosis-offer-scoring` to emit:
@@ -68,16 +68,17 @@ Missing APIs never halt a run: degrade cleanly to the next tier and log exact so
      ```bash
      python3 skills/mzm-orchestrator/scripts/validate_run.py --run-dir runs/<zone_id>/<YYYY-MM-DD>
      ```
-   - Export the filterable prospect spreadsheet:
+   - Export the filterable prospect spreadsheet (passing `--web-audit` to include website-detected corporate emails, WhatsApp links, and socials):
      ```bash
      python3 skills/mzm-orchestrator/scripts/export_csv.py \
        --opportunities runs/<zone_id>/<YYYY-MM-DD>/opportunities.json \
        --businesses runs/<zone_id>/<YYYY-MM-DD>/businesses_base.json \
+       --web-audit runs/<zone_id>/<YYYY-MM-DD>/web_audit.json \
        --output runs/<zone_id>/<YYYY-MM-DD>/prospects.csv
      ```
 
 7. **Deliver concise Spanish summary.**
-   - Present total businesses analyzed (raw → deduplicated → discarded), coverage percentage, connector tiers used, Tier A count, top bottleneck services, and paths to `mzm_report_es.md`, `prospects.csv`, and `opportunities.json`.
+   - Present total businesses analyzed (raw → deduplicated → discarded), coverage percentage, any `empty_categories`, connector tiers used, Tier A count (or top Tier B leads if Tier A is 0 due to API-less confidence), top bottleneck services, and paths to `mzm_report_es.md`, `prospects.csv`, and `opportunities.json`.
    - Call out any `blocked` or `unavailable` modules transparently so the user knows where manual review or an optional API connector would add precision.
 
 ## Guardrails & transparency

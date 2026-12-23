@@ -6,7 +6,7 @@ All 12 sub-skills exchange JSON artifacts inside `runs/<zone_id>/<YYYY-MM-DD>/` 
 
 - `zone_id`: lowercase slug derived from country + region/city + area (e.g., `es-chamberi-madrid`, `co-medellin-el-poblado`, `us-tx-austin`). Inherited unchanged by every module.
 - `business_id`: stable deterministic ID assigned in `mzm-01` (format `bzm_0001`, `bzm_0002`, ...) after deduplication. Never regenerate or rename `business_id` downstream.
-- `run_mode`: `"deep"` (default) or `"quick"` (only when `/quick` is requested).
+- `run_mode`: `"deep"` (default) or `"quick"` (when `/quick` is requested or `MZM_DEFAULT_MODE=quick`).
 - `captured_at`: ISO-8601 UTC timestamp (`2026-12-23T16:50:00Z`).
 
 ## Allowed Record `status` Values
@@ -70,6 +70,7 @@ Every record in every audit module carries an explicit `status` so `mzm-12` neve
     "grid_cells_planned": 9,
     "grid_cells_completed": 9,
     "coverage_pct": 100.0,
+    "empty_categories": [],
     "warnings": []
   }
 }

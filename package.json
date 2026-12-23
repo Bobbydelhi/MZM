@@ -1,7 +1,7 @@
 {
   "name": "@bobbydelhi/mzm",
   "version": "1.0.0",
-  "description": "MZM (Money Zone Maker) — Full-featured MCP server and Agent Skill suite (1 orchestrator + 12 sub-skills, 12 coordinators + 36 sub-subagents = 48 roles) for local business discovery, digital-presence auditing, competitive benchmarking, and Spanish opportunity reporting.",
+  "description": "MZM (Money Zone Maker) — Full-featured MCP server (20 tools), Claude Code plugin (4 slash commands), and Agent Skill suite (1 orchestrator + 12 sub-skills, 12 coordinators + 36 sub-subagents = 48 roles) for local business discovery, digital-presence auditing, competitive benchmarking, and Spanish opportunity reporting.",
   "type": "module",
   "license": "MIT",
   "main": "./dist/src/server.js",
@@ -14,6 +14,10 @@
     "./config": {
       "types": "./dist/src/config.d.ts",
       "import": "./dist/src/config.js"
+    },
+    "./types": {
+      "types": "./dist/src/types.d.ts",
+      "import": "./dist/src/types.js"
     }
   },
   "bin": {
@@ -22,10 +26,15 @@
   },
   "files": [
     "dist/src",
+    "scripts",
     "skills",
     "!skills/**/__pycache__",
     "!skills/**/__pycache__/**",
     "!skills/**/*.py[cod]",
+    ".claude-plugin",
+    ".mcp.json",
+    "commands",
+    "examples",
     "README.md",
     "USAGE.md",
     "LICENSE"
@@ -35,10 +44,10 @@
   },
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "build": "npm run clean && tsc -p tsconfig.build.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755)\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755);require('fs').chmodSync('scripts/start-mcp.mjs',0o755)\"",
     "build:tests": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755)\"",
-    "prepare": "tsc -p tsconfig.build.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755)\"",
-    "prepublishOnly": "npm run test:all",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run test:all && npm run build",
     "dev": "tsc -p tsconfig.build.json --watch",
     "start": "node dist/src/index.js",
     "start:http": "node dist/src/index.js serve --http",
@@ -56,15 +65,24 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "model-context-protocol",
     "agent-skills",
+    "claude-code",
+    "claude-plugin",
+    "cursor",
+    "ai-agents",
+    "multi-agent",
     "local-seo",
     "google-maps",
+    "google-business-profile",
     "openstreetmap",
-    "overpass",
-    "local-business",
+    "overpass-api",
     "lead-generation",
     "digital-audit",
+    "business-intelligence",
+    "typescript",
+    "python",
     "mzm"
   ],
   "dependencies": {

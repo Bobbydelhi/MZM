@@ -1,4 +1,6 @@
+import { constants as fsConstants } from "node:fs";
 import fs from "node:fs";
+import fsp from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RunMode } from "./types.js";
@@ -29,6 +31,20 @@ export const REPO_ROOT = resolveRepoRoot();
 export const SKILLS_ROOT = path.join(REPO_ROOT, "skills");
 export const SCRIPTS_ROOT = path.join(SKILLS_ROOT, "mzm-orchestrator", "scripts");
 
+function readPackageVersion(): string {
+  try {
+    const raw = fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf-8");
+    const parsed = JSON.parse(raw) as { version?: unknown };
+    return typeof parsed.version === "string" && parsed.version.trim()
+      ? parsed.version.trim()
+      : "1.0.0";
+  } catch {
+    return "1.0.0";
+  }
+}
+
+export const PACKAGE_VERSION = readPackageVersion();
+
 export interface MzmEnvConfig {
   outputDir: string;
   defaultMode: RunMode;
@@ -37,6 +53,7 @@ export interface MzmEnvConfig {
   httpTimeoutMs: number;
   concurrency: number;
   userAgent: string;
+  overpassUrl: string | null;
   maxGridCellsDeep: number;
   maxGridCellsQuick: number;
   connectors: {
@@ -58,7 +75,7 @@ export function loadConfig(): MzmEnvConfig {
   const outputRaw = nonEmpty(process.env.MZM_OUTPUT_DIR) ?? path.join(process.cwd(), "runs");
   const modeRaw = (nonEmpty(process.env.MZM_DEFAULT_MODE) ?? "deep").toLowerCase();
   const timeoutRaw = Number(process.env.MZM_HTTP_TIMEOUT_MS ?? "12000");
-  const concurrencyRaw = Number(process.env.MZM_CONCURRENCY ?? "5");
+  const concurrencyRaw = Number(process.env.MZM_CONCURRENCY ?? "8");
   const maxDeepRaw = Number(process.env.MZM_MAX_CELLS_DEEP ?? "16");
   const maxQuickRaw = Number(process.env.MZM_MAX_CELLS_QUICK ?? "3");
 
@@ -76,10 +93,11 @@ export function loadConfig(): MzmEnvConfig {
     concurrency:
       Number.isFinite(concurrencyRaw) && concurrencyRaw >= 1 && concurrencyRaw <= 16
         ? Math.floor(concurrencyRaw)
-        : 5,
+        : 8,
     userAgent:
       nonEmpty(process.env.MZM_USER_AGENT) ??
-      "MZM-Auditor/1.0 (+https://github.com/Bobbydelhi/MZM; public business audit)",
+      `MZM-Auditor/${PACKAGE_VERSION} (+https://github.com/Bobbydelhi/MZM; public business audit)`,
+    overpassUrl: nonEmpty(process.env.MZM_OVERPASS_URL),
     maxGridCellsDeep:
       Number.isFinite(maxDeepRaw) && maxDeepRaw >= 1 && maxDeepRaw <= 64
         ? Math.floor(maxDeepRaw)
@@ -128,6 +146,8 @@ export function describeConnectors(config: MzmEnvConfig): ConnectorSummary {
   const tier3 = {
     osm_nominatim_geocoder: true,
     osm_overpass_places: true,
+    osm_nominatim_poi_fallback: true,
+    overpass_custom_url_configured: Boolean(config.overpassUrl),
     public_http_html_auditor: true,
     ad_pixel_scanner: true,
   };
@@ -162,6 +182,43 @@ export function describeConnectors(config: MzmEnvConfig): ConnectorSummary {
     effectiveAdsTier,
     note_es: hasActivePaidConnector
       ? "Conectores API activos detectados; los módulos sin clave usan fallback público automáticamente."
-      : "Sin API keys activas implementadas: MZM opera en modo tool-agnostic completo usando OpenStreetMap (Nominatim/Overpass) + crawler HTML/UX/píxeles público.",
+      : "Sin API keys activas implementadas: MZM opera en modo tool-agnostic completo usando OpenStreetMap (multi-mirror Overpass + fallback Nominatim POI) + crawler HTML/UX/píxeles público.",
+  };
+}
+
+export async function isOutputDirWritable(outputDir: string): Promise<boolean> {
+  try {
+    await fsp.mkdir(outputDir, { recursive: true });
+    await fsp.access(outputDir, fsConstants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function collectDoctorReport(
+  config: MzmEnvConfig,
+  deps: {
+    checkPython: () => Promise<{ ok: boolean; version: string; bin: string }>;
+    validateSkills: () => Promise<{ ok: boolean; stdout: string; stderr: string }>;
+  }
+) {
+  const [py, skills, outputDirWritable] = await Promise.all([
+    deps.checkPython(),
+    deps.validateSkills(),
+    isOutputDirWritable(config.outputDir),
+  ]);
+  return {
+    status: py.ok && skills.ok && outputDirWritable ? "healthy" : "degraded",
+    version: PACKAGE_VERSION,
+    node_version: process.version,
+    python: py,
+    skills_validation: { ok: skills.ok, detail: skills.stdout || skills.stderr },
+    output_dir: config.outputDir,
+    output_dir_writable: outputDirWritable,
+    default_mode: config.defaultMode,
+    report_language: config.reportLanguage,
+    concurrency: config.concurrency,
+    connectors: describeConnectors(config),
   };
 }

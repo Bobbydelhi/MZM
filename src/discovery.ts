@@ -3,7 +3,15 @@ import path from "node:path";
 import type { MzmEnvConfig } from "./config.js";
 import { writeJson, writeJsonl } from "./fs-bridge.js";
 import type { GridQuery, RunMode, SearchPlan } from "./types.js";
-import { fetchWithTimeout, haversineMeters, isoNow, sanitizeUrlForLog, slugifyZoneId } from "./utils.js";
+import {
+  assertSafePublicUrl,
+  fetchWithTimeout,
+  haversineMeters,
+  isoNow,
+  readBodyWithLimit,
+  sanitizeUrlForLog,
+  slugifyZoneId,
+} from "./utils.js";
 
 const DEFAULT_CATEGORIES_BY_LANG: Record<string, string[]> = {
   es: ["clínica dental", "fisioterapia", "estética", "taller mecánico", "restaurante", "abogado"],
@@ -12,9 +20,15 @@ const DEFAULT_CATEGORIES_BY_LANG: Record<string, string[]> = {
   fr: ["dentiste", "kinésithérapeute", "institut de beauté", "garage automobile", "restaurant", "avocat"],
 };
 
+const SHORT_TOKEN_WHITELIST = new Set(["bar", "pub", "spa", "gym"]);
+
 const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   dental: {
     terms: ["clínica dental", "dentista", "odontología", "ortodoncia"],
+    osmTags: ['["amenity"="dentist"]'],
+  },
+  dentista: {
+    terms: ["dentista", "clínica dental", "odontología"],
     osmTags: ['["amenity"="dentist"]'],
   },
   clinica_dental: {
@@ -35,13 +49,25 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   },
   fisio: {
     terms: ["fisioterapia", "clínica de fisioterapia", "osteopatía"],
-    osmTags: ['["healthcare"="physiotherapist"]'],
+    osmTags: ['["healthcare"="physiotherapist"]', '["healthcare"="rehabilitation"]'],
+  },
+  fisioterapia: {
+    terms: ["fisioterapia", "fisioterapeuta", "clínica de fisioterapia", "osteopatía"],
+    osmTags: ['["healthcare"="physiotherapist"]', '["healthcare"="rehabilitation"]'],
+  },
+  fisioterapeuta: {
+    terms: ["fisioterapeuta", "fisioterapia", "osteopatía"],
+    osmTags: ['["healthcare"="physiotherapist"]', '["healthcare"="rehabilitation"]'],
   },
   physiotherapy: {
     terms: ["physiotherapy", "physical therapy", "osteopathy"],
-    osmTags: ['["healthcare"="physiotherapist"]'],
+    osmTags: ['["healthcare"="physiotherapist"]', '["healthcare"="rehabilitation"]'],
   },
   restaurante: {
+    terms: ["restaurante", "gastronomía", "bar restaurante"],
+    osmTags: ['["amenity"="restaurant"]'],
+  },
+  restaurantes: {
     terms: ["restaurante", "gastronomía", "bar restaurante"],
     osmTags: ['["amenity"="restaurant"]'],
   },
@@ -52,6 +78,38 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   cafe: {
     terms: ["cafetería", "coffee shop", "café de especialidad"],
     osmTags: ['["amenity"="cafe"]'],
+  },
+  cafeteria: {
+    terms: ["cafetería", "coffee shop", "café de especialidad"],
+    osmTags: ['["amenity"="cafe"]'],
+  },
+  coffee_shop: {
+    terms: ["coffee shop", "café", "cafetería"],
+    osmTags: ['["amenity"="cafe"]'],
+  },
+  hotel: {
+    terms: ["hotel", "boutique hotel", "alojamiento"],
+    osmTags: ['["tourism"="hotel"]'],
+  },
+  hoteles: {
+    terms: ["hotel", "boutique hotel", "alojamiento"],
+    osmTags: ['["tourism"="hotel"]'],
+  },
+  bar: {
+    terms: ["bar", "pub", "taberna", "coctelería"],
+    osmTags: ['["amenity"="bar"]', '["amenity"="pub"]'],
+  },
+  pub: {
+    terms: ["pub", "bar", "cervecería"],
+    osmTags: ['["amenity"="pub"]', '["amenity"="bar"]'],
+  },
+  optica: {
+    terms: ["óptica", "centro óptico", "optometrista"],
+    osmTags: ['["shop"="optician"]'],
+  },
+  taller: {
+    terms: ["taller mecánico", "reparación de coches", "mecánico"],
+    osmTags: ['["shop"="car_repair"]'],
   },
   taller_mecanico: {
     terms: ["taller mecánico", "reparación de coches", "mecánico"],
@@ -69,12 +127,28 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
     terms: ["clínica estética", "centro de estética", "salón de belleza"],
     osmTags: ['["shop"="beauty"]', '["shop"="hairdresser"]'],
   },
+  salon_de_belleza: {
+    terms: ["salón de belleza", "centro de estética", "peluquería"],
+    osmTags: ['["shop"="beauty"]', '["shop"="hairdresser"]'],
+  },
   beauty_salon: {
     terms: ["beauty salon", "aesthetic clinic", "hair salon"],
     osmTags: ['["shop"="beauty"]', '["shop"="hairdresser"]'],
   },
+  spa: {
+    terms: ["spa", "centro de bienestar", "masajes"],
+    osmTags: ['["leisure"="spa"]', '["shop"="beauty"]', '["shop"="massage"]'],
+  },
+  peluqueria: {
+    terms: ["peluquería", "salón de belleza", "barbería"],
+    osmTags: ['["shop"="hairdresser"]'],
+  },
   abogado: {
     terms: ["abogado", "despacho de abogados", "asesoría legal"],
+    osmTags: ['["office"="lawyer"]'],
+  },
+  abogados: {
+    terms: ["abogados", "despacho de abogados", "asesoría legal"],
     osmTags: ['["office"="lawyer"]'],
   },
   lawyer: {
@@ -114,6 +188,10 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
     osmTags: ['["shop"="hairdresser"]'],
   },
   reforma: {
+    terms: ["reformas", "construcción", "contratista"],
+    osmTags: ['["craft"="builder"]', '["office"="construction_company"]'],
+  },
+  reformas: {
     terms: ["reformas", "construcción", "contratista"],
     osmTags: ['["craft"="builder"]', '["office"="construction_company"]'],
   },
@@ -192,11 +270,15 @@ export function expandCategory(category: string): { terms: string[]; osmTags: st
       osmTags: SYNONYM_MAP[key].osmTags,
     };
   }
-  // 2. Whole-token match (only for patterns >= 4 chars inside underscore token boundaries)
+  // 2. Whole-token match (only for tokens >= 4 chars or explicit 3-char whitelist)
   const keyTokens = new Set(key.split("_").filter(Boolean));
   for (const [pattern, data] of Object.entries(SYNONYM_MAP)) {
     const patternTokens = pattern.split("_").filter(Boolean);
-    if (patternTokens.every((pt) => pt.length >= 4 && keyTokens.has(pt))) {
+    if (
+      patternTokens.every(
+        (pt) => (pt.length >= 4 || SHORT_TOKEN_WHITELIST.has(pt)) && keyTokens.has(pt)
+      )
+    ) {
       return {
         terms: Array.from(new Set([category, ...data.terms])),
         osmTags: data.osmTags,
@@ -210,10 +292,16 @@ export function expandCategory(category: string): { terms: string[]; osmTags: st
       osmTags: SYNONYM_MAP.estetica.osmTags,
     };
   }
-  if (key.includes("clinica_dental") || key.includes("dental")) {
+  if (key.includes("clinica_dental") || key.includes("dental") || key.includes("dentist")) {
     return {
       terms: Array.from(new Set([category, ...SYNONYM_MAP.dental.terms])),
       osmTags: SYNONYM_MAP.dental.osmTags,
+    };
+  }
+  if (key.includes("fisioter") || key.includes("osteop")) {
+    return {
+      terms: Array.from(new Set([category, ...SYNONYM_MAP.fisioterapia.terms])),
+      osmTags: SYNONYM_MAP.fisioterapia.osmTags,
     };
   }
   if (key.includes("clinica") || key.includes("medico") || key.includes("doctor")) {
@@ -519,6 +607,7 @@ export interface DiscoveryResult {
   cells_planned: number;
   cells_completed: number;
   coverage_pct: number;
+  empty_categories: string[];
   warnings: string[];
   raw_file: string;
   log_file: string;
@@ -550,13 +639,113 @@ function roundRobinCap(rows: Record<string, unknown>[], maxResults: number): Rec
   return result;
 }
 
+function safeHost(endpoint: string): string {
+  try {
+    return new URL(endpoint).hostname || "invalid-url";
+  } catch {
+    return "invalid-url";
+  }
+}
+
 function normalizeWhatsappTag(raw: string | undefined): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+      if (
+        host === "wa.me" ||
+        host === "api.whatsapp.com" ||
+        host === "chat.whatsapp.com" ||
+        host === "whatsapp.com"
+      ) {
+        return parsed.toString();
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+  if (/^whatsapp:\/\//i.test(trimmed)) return null;
   const digits = trimmed.replace(/\D/g, "");
-  return digits.length >= 7 ? `https://wa.me/${digits}` : null;
+  return digits.length >= 7 && digits.length <= 15 ? `https://wa.me/${digits}` : null;
+}
+
+const SOCIAL_PLATFORM_HOSTS: Record<string, string[]> = {
+  instagram: ["instagram.com"],
+  facebook: ["facebook.com", "fb.com"],
+  tiktok: ["tiktok.com"],
+  x: ["x.com", "twitter.com"],
+  linkedin: ["linkedin.com"],
+  youtube: ["youtube.com", "youtu.be"],
+};
+
+function normalizeSocialTag(platform: string, raw: string | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const allowedHosts = SOCIAL_PLATFORM_HOSTS[platform] ?? [];
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+      if (!allowedHosts.some((ah) => host === ah || host.endsWith(`.${ah}`))) return null;
+      parsed.username = "";
+      parsed.password = "";
+      return parsed.toString();
+    } catch {
+      return null;
+    }
+  }
+  const handle = trimmed.replace(/^@+/, "").replace(/^\/+|\/+$/g, "");
+  if (!handle || handle.includes("..") || !/^[A-Za-z0-9._/-]+$/.test(handle)) return null;
+  if (platform === "instagram") return `https://www.instagram.com/${handle}/`;
+  if (platform === "facebook") return `https://www.facebook.com/${handle}/`;
+  if (platform === "tiktok") return `https://www.tiktok.com/@${handle}`;
+  if (platform === "x") return `https://x.com/${handle}`;
+  if (platform === "linkedin") {
+    return handle.includes("/") ? `https://www.linkedin.com/${handle}` : `https://www.linkedin.com/company/${handle}/`;
+  }
+  if (platform === "youtube") {
+    return handle.startsWith("channel/") || handle.startsWith("c/") || handle.startsWith("user/")
+      ? `https://www.youtube.com/${handle}`
+      : `https://www.youtube.com/@${handle}`;
+  }
+  return null;
+}
+
+function extractOsmSocials(t: Record<string, string>): Record<string, string> {
+  const socialRaw: Record<string, string> = {};
+  const map: Array<[string, string | undefined]> = [
+    ["instagram", t["contact:instagram"] ?? t.instagram],
+    ["facebook", t["contact:facebook"] ?? t.facebook],
+    ["tiktok", t["contact:tiktok"] ?? t.tiktok],
+    ["linkedin", t["contact:linkedin"] ?? t.linkedin],
+    ["youtube", t["contact:youtube"] ?? t.youtube],
+    ["x", t["contact:twitter"] ?? t.twitter],
+  ];
+  for (const [platform, val] of map) {
+    const normalized = normalizeSocialTag(platform, val);
+    if (normalized) socialRaw[platform] = normalized;
+  }
+  return socialRaw;
+}
+
+function isLikelyMisTaggedOsmVenue(name: string, cat: string, tags: Record<string, string>): boolean {
+  const catNorm = normalizeKey(cat);
+  const nameNorm = normalizeKey(name);
+  if (
+    (catNorm === "cafe" || catNorm === "cafeteria" || catNorm === "coffee_shop") &&
+    /\blocutorio\b/.test(nameNorm) &&
+    tags.amenity === "cafe" &&
+    !tags.cuisine
+  ) {
+    return true;
+  }
+  return false;
 }
 
 function zoomForRadius(radiusM: number): string {
@@ -740,16 +929,54 @@ async function discoverViaSerpApi(
   return { rows, completed, warnings };
 }
 
+const DEFAULT_OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.openstreetmap.fr/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+
+const OVERPASS_MAX_BYTES = 5 * 1024 * 1024;
+const OVERPASS_ERROR_REMARK_RE = /(runtime error|timed out|timeout|memory|too busy|rate limit|error)/i;
+
+async function getOverpassEndpoints(
+  config: MzmEnvConfig,
+  warnings: string[]
+): Promise<string[]> {
+  const override = config.overpassUrl?.trim();
+  if (!override) return DEFAULT_OVERPASS_ENDPOINTS;
+  try {
+    const safeUrl = (await assertSafePublicUrl(override)).toString();
+    return [safeUrl, ...DEFAULT_OVERPASS_ENDPOINTS.filter((u) => u !== safeUrl)];
+  } catch (err) {
+    warnings.push(
+      `Ignored unsafe/invalid MZM_OVERPASS_URL (${sanitizeUrlForLog((err as Error).message)}); using default public mirrors.`
+    );
+    return DEFAULT_OVERPASS_ENDPOINTS;
+  }
+}
+
 async function discoverViaOverpass(
   plan: SearchPlan,
   config: MzmEnvConfig,
   maxResults: number
-): Promise<{ rows: Record<string, unknown>[]; completed: number; warnings: string[] }> {
+): Promise<{
+  rows: Record<string, unknown>[];
+  completed: number;
+  failedCats: string[];
+  emptyCats: string[];
+  warnings: string[];
+  usedEndpoint: string | null;
+}> {
   const { ne, sw } = plan.bounding_box;
   const bbox = `${sw[0]},${sw[1]},${ne[0]},${ne[1]}`;
   const warnings: string[] = [];
   const rows: Record<string, unknown>[] = [];
+  const failedCats: string[] = [];
+  const emptyCats: string[] = [];
   let completed = 0;
+  let preferredEndpoint: string | null = null;
+  const endpoints = await getOverpassEndpoints(config, warnings);
 
   for (const cat of plan.categories) {
     const { osmTags } = expandCategory(cat);
@@ -757,58 +984,188 @@ async function discoverViaOverpass(
       .map((tag) => `node${tag}(${bbox});way${tag}(${bbox});relation${tag}(${bbox});`)
       .join("\n  ");
     const limit = Math.min(500, Math.max(50, maxResults));
-    const overpassQuery = `[out:json][timeout:20];(\n  ${clauses}\n);out center tags ${limit};`;
+    const overpassQuery = `[out:json][timeout:15];(\n  ${clauses}\n);out center tags ${limit};`;
+
+    const ordered: string[] = preferredEndpoint
+      ? [preferredEndpoint, ...endpoints.filter((e: string) => e !== preferredEndpoint)]
+      : endpoints;
+
+    let catSucceeded = false;
+    for (const endpoint of ordered) {
+      const hostLabel = safeHost(endpoint);
+      const isPreferred = endpoint === preferredEndpoint;
+      const attemptTimeout = isPreferred
+        ? Math.max(config.httpTimeoutMs, 20_000)
+        : 7_500;
+      try {
+        const res = await fetchWithTimeout(endpoint, {
+          method: "POST",
+          redirect: "manual",
+          timeoutMs: attemptTimeout,
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            Accept: "application/json",
+            "User-Agent": config.userAgent,
+          },
+          body: `data=${encodeURIComponent(overpassQuery)}`,
+        });
+        if (!res.ok) {
+          await res.body?.cancel().catch(() => undefined);
+          warnings.push(`Overpass (${hostLabel}) HTTP ${res.status} for '${cat}'`);
+          continue;
+        }
+        const rawText = await readBodyWithLimit(res, OVERPASS_MAX_BYTES);
+        const data = JSON.parse(rawText) as {
+          remark?: string;
+          elements?: Array<{
+            type: string;
+            id: number;
+            lat?: number;
+            lon?: number;
+            center?: { lat: number; lon: number };
+            tags?: Record<string, string>;
+          }>;
+        };
+        if (data.remark && OVERPASS_ERROR_REMARK_RE.test(data.remark)) {
+          const cleanRemark = data.remark.replace(/[\r\n]+/g, " ").slice(0, 140);
+          warnings.push(`Overpass (${hostLabel}) error remark for '${cat}': ${cleanRemark}`);
+          continue;
+        }
+        preferredEndpoint = endpoint;
+        catSucceeded = true;
+        let addedForCat = 0;
+        for (const el of data.elements ?? []) {
+          const t = el.tags ?? {};
+          const name = t.name?.trim();
+          if (!name) continue;
+          if (isLikelyMisTaggedOsmVenue(name, cat, t)) {
+            warnings.push(`Skipped likely mis-tagged OSM venue '${name}' for category '${cat}'.`);
+            continue;
+          }
+          const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
+          const addr = [street, t["addr:postcode"], t["addr:city"]].filter(Boolean).join(", ");
+          const socialRaw = extractOsmSocials(t);
+          const lat = el.lat ?? el.center?.lat ?? null;
+          const lng = el.lon ?? el.center?.lon ?? null;
+          rows.push({
+            place_id: null,
+            name,
+            primary_category: cat,
+            secondary_categories: [t.amenity, t.shop, t.healthcare, t.office, t.tourism].filter(Boolean),
+            address: addr || null,
+            lat,
+            lng,
+            phone: t.phone ?? t["contact:phone"] ?? null,
+            public_email: t.email ?? t["contact:email"] ?? null,
+            website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
+            whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp),
+            social_links_raw: socialRaw,
+            opening_hours: t.opening_hours ? { raw: t.opening_hours } : {},
+            maps_url:
+              lat !== null && lng !== null
+                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${lat},${lng}`)}`
+                : null,
+            maps_url_is_synthetic: true,
+            business_status: "OPERATIONAL",
+            source: "tier3_osm_overpass_public",
+            cell_id: `osm_${normalizeKey(cat)}`,
+            fetched_at: isoNow(),
+          });
+          addedForCat++;
+        }
+        if (addedForCat === 0) emptyCats.push(cat);
+        completed++;
+        break;
+      } catch (err) {
+        warnings.push(
+          `Overpass (${hostLabel}) error for '${cat}': ${sanitizeUrlForLog((err as Error).message)}`
+        );
+      }
+    }
+    if (!catSucceeded) {
+      failedCats.push(cat);
+      warnings.push(`All Overpass mirrors failed for '${cat}'.`);
+    }
+  }
+  return { rows, completed, failedCats, emptyCats, warnings, usedEndpoint: preferredEndpoint };
+}
+
+async function discoverViaNominatimPoi(
+  plan: SearchPlan,
+  categories: string[],
+  config: MzmEnvConfig,
+  maxResults: number
+): Promise<{
+  rows: Record<string, unknown>[];
+  completed: number;
+  emptyCats: string[];
+  warnings: string[];
+}> {
+  const { ne, sw } = plan.bounding_box;
+  // Nominatim viewbox order: left,top,right,bottom (west,north,east,south)
+  const viewbox = `${sw[1]},${ne[0]},${ne[1]},${sw[0]}`;
+  const warnings: string[] = [];
+  const rows: Record<string, unknown>[] = [];
+  const emptyCats: string[] = [];
+  let completed = 0;
+
+  for (let i = 0; i < categories.length; i++) {
+    const cat = categories[i];
     try {
-      const res = await fetchWithTimeout("https://overpass-api.de/api/interpreter", {
-        method: "POST",
-        timeoutMs: Math.max(config.httpTimeoutMs, 26_000),
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          "User-Agent": config.userAgent,
-        },
-        body: `data=${encodeURIComponent(overpassQuery)}`,
+      const url = new URL("https://nominatim.openstreetmap.org/search");
+      url.searchParams.set("q", cat);
+      url.searchParams.set("format", "jsonv2");
+      url.searchParams.set("extratags", "1");
+      url.searchParams.set("addressdetails", "1");
+      url.searchParams.set("bounded", "1");
+      url.searchParams.set("viewbox", viewbox);
+      url.searchParams.set(
+        "limit",
+        String(Math.min(50, Math.max(10, Math.ceil(maxResults / Math.max(1, plan.categories.length)))))
+      );
+      const res = await fetchWithTimeout(url.toString(), {
+        redirect: "manual",
+        timeoutMs: config.httpTimeoutMs,
+        headers: { "User-Agent": config.userAgent, Accept: "application/json" },
       });
       if (!res.ok) {
-        warnings.push(`Overpass HTTP ${res.status} for category '${cat}'`);
+        await res.body?.cancel().catch(() => undefined);
+        warnings.push(`Nominatim POI HTTP ${res.status} for '${cat}'`);
         continue;
       }
-      const data = (await res.json()) as {
-        remark?: string;
-        elements?: Array<{
-          type: string;
-          id: number;
-          lat?: number;
-          lon?: number;
-          center?: { lat: number; lon: number };
-          tags?: Record<string, string>;
-        }>;
-      };
-      if (data.remark) {
-        warnings.push(`Overpass remark for '${cat}': ${data.remark}`);
-      }
-      for (const el of data.elements ?? []) {
-        const t = el.tags ?? {};
-        const name = t.name;
+      const rawText = await readBodyWithLimit(res, OVERPASS_MAX_BYTES);
+      const items = JSON.parse(rawText) as Array<{
+        name?: string;
+        display_name?: string;
+        type?: string;
+        lat?: string;
+        lon?: string;
+        extratags?: Record<string, string>;
+        address?: Record<string, string>;
+      }>;
+      let addedForCat = 0;
+      for (const el of items) {
+        const name = el.name?.trim();
         if (!name) continue;
-        const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
-        const addr = [street, t["addr:postcode"], t["addr:city"]].filter(Boolean).join(", ");
-        const socialRaw: Record<string, string> = {};
-        if (t["contact:instagram"] || t.instagram) socialRaw.instagram = t["contact:instagram"] ?? t.instagram;
-        if (t["contact:facebook"] || t.facebook) socialRaw.facebook = t["contact:facebook"] ?? t.facebook;
-        if (t["contact:tiktok"] || t.tiktok) socialRaw.tiktok = t["contact:tiktok"] ?? t.tiktok;
-        if (t["contact:linkedin"] || t.linkedin) socialRaw.linkedin = t["contact:linkedin"] ?? t.linkedin;
-        if (t["contact:youtube"] || t.youtube) socialRaw.youtube = t["contact:youtube"] ?? t.youtube;
-        if (t["contact:twitter"] || t.twitter) socialRaw.x = t["contact:twitter"] ?? t.twitter;
-        const lat = el.lat ?? el.center?.lat ?? null;
-        const lng = el.lon ?? el.center?.lon ?? null;
+        const t = el.extratags ?? {};
+        if (isLikelyMisTaggedOsmVenue(name, cat, t)) {
+          warnings.push(`Skipped likely mis-tagged OSM venue '${name}' for category '${cat}'.`);
+          continue;
+        }
+        const a = el.address ?? {};
+        const street = [a.road, a.house_number].filter(Boolean).join(" ");
+        const addr = [street, a.postcode, a.city ?? a.town ?? a.village].filter(Boolean).join(", ");
+        const socialRaw = extractOsmSocials(t);
+        const lat = el.lat !== undefined ? Number(el.lat) : null;
+        const lng = el.lon !== undefined ? Number(el.lon) : null;
         rows.push({
           place_id: null,
           name,
           primary_category: cat,
-          secondary_categories: [t.amenity, t.shop, t.healthcare, t.office].filter(Boolean),
+          secondary_categories: el.type ? [el.type] : [],
           address: addr || null,
-          lat,
-          lng,
+          lat: lat !== null && Number.isFinite(lat) ? lat : null,
+          lng: lng !== null && Number.isFinite(lng) ? lng : null,
           phone: t.phone ?? t["contact:phone"] ?? null,
           public_email: t.email ?? t["contact:email"] ?? null,
           website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
@@ -816,22 +1173,29 @@ async function discoverViaOverpass(
           social_links_raw: socialRaw,
           opening_hours: t.opening_hours ? { raw: t.opening_hours } : {},
           maps_url:
-            lat !== null && lng !== null
+            lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng)
               ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${lat},${lng}`)}`
               : null,
           maps_url_is_synthetic: true,
           business_status: "OPERATIONAL",
-          source: "tier3_osm_overpass_public",
-          cell_id: `osm_${normalizeKey(cat)}`,
+          source: "tier3_osm_nominatim_poi",
+          cell_id: `nom_${normalizeKey(cat)}`,
           fetched_at: isoNow(),
         });
+        addedForCat++;
       }
-      if (!data.remark) completed++;
+      if (addedForCat === 0) emptyCats.push(cat);
+      completed++;
     } catch (err) {
-      warnings.push(`Overpass error for '${cat}': ${sanitizeUrlForLog((err as Error).message)}`);
+      warnings.push(`Nominatim POI error for '${cat}': ${sanitizeUrlForLog((err as Error).message)}`);
+    } finally {
+      // Respect Nominatim 1 req/sec public usage policy between requests (skip trailing sleep)
+      if (i < categories.length - 1) {
+        await new Promise((r) => setTimeout(r, 1050));
+      }
     }
   }
-  return { rows, completed, warnings };
+  return { rows, completed, emptyCats, warnings };
 }
 
 export async function discoverBusinesses(
@@ -849,6 +1213,7 @@ export async function discoverBusinesses(
     completed: 0,
     warnings: [],
   };
+  let emptyCategories: string[] = [];
   let planned = plan.grid_queries.length;
   const allWarnings: string[] = [];
 
@@ -871,12 +1236,28 @@ export async function discoverBusinesses(
     }
     tier = "tier3_osm_overpass_public";
     planned = plan.categories.length;
-    result = await discoverViaOverpass(plan, config, maxResults);
-    allWarnings.push(...result.warnings);
+    const ov = await discoverViaOverpass(plan, config, maxResults);
+    result = ov;
+    emptyCategories = [...ov.emptyCats];
+    allWarnings.push(...ov.warnings);
+
+    // Retry only failed categories (or all if 0 succeeded) via Nominatim bounded POI search
+    if (ov.failedCats.length > 0) {
+      allWarnings.push(
+        `Fallback to tier3_osm_nominatim_poi for ${ov.failedCats.length} failed Overpass categor${ov.failedCats.length === 1 ? "y" : "ies"}: ${ov.failedCats.join(", ")}.`
+      );
+      const nom = await discoverViaNominatimPoi(plan, ov.failedCats, config, maxResults);
+      allWarnings.push(...nom.warnings);
+      result.rows.push(...nom.rows);
+      result.completed += nom.completed;
+      emptyCategories.push(...nom.emptyCats);
+      if (ov.completed === 0) {
+        tier = "tier3_osm_nominatim_poi";
+      }
+    }
   }
 
   const trimmedRows = roundRobinCap(result.rows, maxResults);
-  // Overwrite raw_places.jsonl on re-run so counts always align with extraction_log.json
   await writeJsonl(rawFile, trimmedRows);
 
   const coveragePct = planned > 0 ? Number(((result.completed / planned) * 100).toFixed(1)) : 0;
@@ -887,6 +1268,7 @@ export async function discoverBusinesses(
     cells_planned: planned,
     cells_completed: result.completed,
     coverage_pct: coveragePct,
+    empty_categories: emptyCategories,
     raw_count: trimmedRows.length,
     warnings: allWarnings,
     captured_at: isoNow(),
@@ -898,6 +1280,7 @@ export async function discoverBusinesses(
     cells_planned: planned,
     cells_completed: result.completed,
     coverage_pct: coveragePct,
+    empty_categories: emptyCategories,
     warnings: allWarnings,
     raw_file: rawFile,
     log_file: logFile,

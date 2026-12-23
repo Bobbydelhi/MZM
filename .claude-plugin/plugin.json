@@ -1,0 +1,37 @@
+{
+  "name": "mzm",
+  "version": "1.0.0",
+  "description": "Money Zone Maker (MZM) — Full MCP server (20 tools), 4 slash commands, and 13 Agent Skills (12 coordinators + 36 sub-subagents = 48 roles) to discover local businesses in any geographic zone, audit their digital presence, benchmark competitors, and prioritize Spanish digital-service opportunities.",
+  "author": {
+    "name": "Bobbydelhi",
+    "url": "https://github.com/Bobbydelhi"
+  },
+  "homepage": "https://github.com/Bobbydelhi/MZM#readme",
+  "repository": "https://github.com/Bobbydelhi/MZM",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "agent-skills",
+    "claude-code",
+    "claude-plugin",
+    "cursor",
+    "ai-agents",
+    "multi-agent",
+    "local-seo",
+    "google-maps",
+    "google-business-profile",
+    "openstreetmap",
+    "overpass-api",
+    "lead-generation",
+    "digital-audit",
+    "business-intelligence",
+    "typescript",
+    "python",
+    "mzm"
+  ],
+  "commands": "./commands",
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
+}

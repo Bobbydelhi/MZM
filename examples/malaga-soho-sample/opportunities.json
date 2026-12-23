@@ -1,0 +1,1013 @@
+{
+  "module_id": "mzm-12-diagnosis-offer-scoring",
+  "schema_version": "1.0",
+  "zone_id": "es-soho-malaga-espana",
+  "run_mode": "deep",
+  "report_language": "es",
+  "captured_at": "2026-12-23T19:48:59Z",
+  "records": [
+    {
+      "business_id": "bzm_0032",
+      "name": "Élite Café",
+      "primary_category": "bar",
+      "status": "ok",
+      "opportunity_score": 57,
+      "priority_tier": "B",
+      "digital_maturity_score": 30,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "lead_web_conversion",
+        "ai_whatsapp_automation"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "medium",
+      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Web no adaptada a móvil",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0004",
+      "name": "Antigua Casa de Guardia",
+      "primary_category": "bar",
+      "status": "ok",
+      "opportunity_score": 51,
+      "priority_tier": "B",
+      "digital_maturity_score": 38,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Web inexistente, sin versión móvil clara o sin captura de leads/cita",
+      "primary_service_id": "lead_web_conversion",
+      "primary_service_name": "Creación o Mejora de Web con Captura de Leads",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Publicar landing móvil de 1 pantalla con botón de llamada, WhatsApp y solicitud de cita",
+      "estimated_impact": "medium",
+      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por web inexistente, sin versión móvil clara o sin captura de leads/cita.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Falta titular principal (H1)",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0023",
+      "name": "Only You Hotel Málaga",
+      "primary_category": "hotel",
+      "status": "ok",
+      "opportunity_score": 51,
+      "priority_tier": "B",
+      "digital_maturity_score": 38,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "medium",
+      "outreach_angle_es": "Destaca por su presencia física local (hotel), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Sin botón de WhatsApp",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0037",
+      "name": "Bombon Boss",
+      "primary_category": "cafetería",
+      "status": "ok",
+      "opportunity_score": 50,
+      "priority_tier": "B",
+      "digital_maturity_score": 33,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "medium",
+      "outreach_angle_es": "Destaca por su presencia física local (cafetería), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Falta titular principal (H1)",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0012",
+      "name": "El Rincón del Cervecero",
+      "primary_category": "bar",
+      "status": "ok",
+      "opportunity_score": 50,
+      "priority_tier": "B",
+      "digital_maturity_score": 41,
+      "buying_signal_score": 50,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Web inexistente, sin versión móvil clara o sin captura de leads/cita",
+      "primary_service_id": "lead_web_conversion",
+      "primary_service_name": "Creación o Mejora de Web con Captura de Leads",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Publicar landing móvil de 1 pantalla con botón de llamada, WhatsApp y solicitud de cita",
+      "estimated_impact": "medium",
+      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por web inexistente, sin versión móvil clara o sin captura de leads/cita.",
+      "evidence_gaps_summary": [
+        "mzm-02: Enlace GBP sin UTM",
+        "mzm-03: Sin HTTPS",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0003",
+      "name": "Hotel Alameda Málaga",
+      "primary_category": "hotel",
+      "status": "ok",
+      "opportunity_score": 49,
+      "priority_tier": "C",
+      "digital_maturity_score": 42,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "low",
+      "outreach_angle_es": "Destaca por su presencia física local (hotel), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Falta titular principal (H1)",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0009",
+      "name": "Mesón Ibérico",
+      "primary_category": "restaurante",
+      "status": "ok",
+      "opportunity_score": 48,
+      "priority_tier": "C",
+      "digital_maturity_score": 37,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Gestión manual de consultas, reservas o seguimiento con fuga de leads",
+      "primary_service_id": "ai_whatsapp_automation",
+      "primary_service_name": "Automatización, Agentes IA y WhatsApp",
+      "secondary_service_ids": [
+        "paid_ads"
+      ],
+      "quick_win": "Configurar flujo de WhatsApp Business con respuestas rápidas, FAQs y captura fuera de horario",
+      "estimated_impact": "low",
+      "outreach_angle_es": "Destaca por su presencia física local (restaurante), aunque tiene margen inmediato de mejora por gestión manual de consultas, reservas o seguimiento con fuga de leads.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Sin botón de WhatsApp",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0017",
+      "name": "Óleo Restaurante",
+      "primary_category": "restaurante",
+      "status": "ok",
+      "opportunity_score": 48,
+      "priority_tier": "C",
+      "digital_maturity_score": 39,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "low",
+      "outreach_angle_es": "Destaca por su presencia física local (restaurante), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Sin botón de WhatsApp",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0019",
+      "name": "Hotel Atarazanas",
+      "primary_category": "hotel",
+      "status": "ok",
+      "opportunity_score": 43,
+      "priority_tier": "C",
+      "digital_maturity_score": 54,
+      "buying_signal_score": 60,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "low",
+      "outreach_angle_es": "Destaca por su presencia física local (hotel), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Sin botón de WhatsApp",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin CRM ni analítica visible"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0016",
+      "name": "La Fábrica",
+      "primary_category": "bar",
+      "status": "ok",
+      "opportunity_score": 43,
+      "priority_tier": "C",
+      "digital_maturity_score": 49,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "low",
+      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Sin botón de WhatsApp",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin sistema de reservas"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0031",
+      "name": "Room Mate Valeria Hotel",
+      "primary_category": "hotel",
+      "status": "ok",
+      "opportunity_score": 41,
+      "priority_tier": "C",
+      "digital_maturity_score": 53,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "low",
+      "outreach_angle_es": "Destaca por su presencia física local (hotel), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Falta titular principal (H1)",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-09: Sin CRM ni analítica visible"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0039",
+      "name": "Boston",
+      "primary_category": "bar",
+      "status": "ok",
+      "opportunity_score": 36,
+      "priority_tier": "C",
+      "digital_maturity_score": 59,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_service_id": "gbp_local_seo",
+      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "secondary_service_ids": [
+        "ai_whatsapp_automation",
+        "paid_ads"
+      ],
+      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "estimated_impact": "low",
+      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "evidence_gaps_summary": [
+        "mzm-02: Faltan categorías secundarias en GBP",
+        "mzm-03: Sin botón de WhatsApp",
+        "mzm-08: Sin anuncios activos detectados",
+        "mzm-10: Sin bot/FAQs automáticos en WhatsApp"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0028",
+      "name": "87 Fusión Tapas and Drinks",
+      "primary_category": "bar",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0015",
+      "name": "Apartamento Nonos",
+      "primary_category": "hotel",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-02: unavailable",
+        "mzm-05: unavailable",
+        "mzm-08: unavailable",
+        "mzm-11: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0018",
+      "name": "Bar Los Pueblos",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0036",
+      "name": "Casa Miguel",
+      "primary_category": "restaurante",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-02: unavailable",
+        "mzm-05: unavailable",
+        "mzm-08: unavailable",
+        "mzm-11: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0007",
+      "name": "Castilla Guerrero",
+      "primary_category": "hotel",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0013",
+      "name": "Cazorla",
+      "primary_category": "restaurante",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0035",
+      "name": "Cervecería Mapamundi",
+      "primary_category": "bar",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0008",
+      "name": "Colón",
+      "primary_category": "bar",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0029",
+      "name": "Er Pichi de Caí",
+      "primary_category": "restaurante",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0011",
+      "name": "Feel Málaga Hostel Siente Turismo",
+      "primary_category": "hotel",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-03: error",
+        "mzm-05: unavailable",
+        "mzm-08: unavailable",
+        "mzm-11: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0030",
+      "name": "Grand Café Gezellig",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0024",
+      "name": "Hasta los Andares",
+      "primary_category": "bar",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0025",
+      "name": "La Carlo",
+      "primary_category": "restaurante",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0020",
+      "name": "La Cepa de Cádiz",
+      "primary_category": "bar",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0010",
+      "name": "La Cordobesa",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0006",
+      "name": "La Dispensa Italiana",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0033",
+      "name": "La Ménsula",
+      "primary_category": "restaurante",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-02: unavailable",
+        "mzm-05: unavailable",
+        "mzm-08: unavailable",
+        "mzm-11: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0001",
+      "name": "La Rambla",
+      "primary_category": "restaurante",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0005",
+      "name": "Mesón Gallego",
+      "primary_category": "restaurante",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0034",
+      "name": "Next Level",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0002",
+      "name": "Play Planet Coffee and Shop",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0014",
+      "name": "Salón Axarquia",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0022",
+      "name": "Santa Coffee",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0038",
+      "name": "Soho Boutique Málaga",
+      "primary_category": "hotel",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0027",
+      "name": "Soho Boutique Urban",
+      "primary_category": "hotel",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-02: unavailable",
+        "mzm-05: unavailable",
+        "mzm-08: unavailable",
+        "mzm-11: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0021",
+      "name": "Taberna La Antigua",
+      "primary_category": "restaurante",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0026",
+      "name": "The Cereal Boom",
+      "primary_category": "cafetería",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "estimated_impact": "low",
+      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ]
+    }
+  ],
+  "summary": {
+    "total_businesses": 39,
+    "tier_a": 0,
+    "tier_b": 5,
+    "tier_c": 7,
+    "unscorable": 27,
+    "top_service_demands": {
+      "gbp_local_seo": 9,
+      "lead_web_conversion": 2,
+      "ai_whatsapp_automation": 1
+    },
+    "warnings": []
+  }
+}

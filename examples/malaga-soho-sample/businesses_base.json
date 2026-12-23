@@ -1,0 +1,1221 @@
+{
+  "module_id": "mzm-01-maps-zone-discovery",
+  "schema_version": "1.0",
+  "zone_id": "es-soho-malaga-espana",
+  "run_mode": "deep",
+  "country_code": "ES",
+  "locale": "es-ES",
+  "captured_at": "2026-12-23T19:48:55Z",
+  "businesses": [
+    {
+      "business_id": "bzm_0001",
+      "place_id": null,
+      "name": "La Rambla",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Calle Tomás Heredia 23, 29001",
+      "lat": 36.7152945,
+      "lng": -4.4225756,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=La+Rambla+36.7152945%2C-4.4225756",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0002",
+      "place_id": null,
+      "name": "Play Planet Coffee and Shop",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Calle San Lorenzo 18, 29001, Málaga",
+      "lat": 36.7143201,
+      "lng": -4.4239585,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Play+Planet+Coffee+and+Shop+36.7143201%2C-4.4239585",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {
+        "facebook": "https://www.facebook.com/PLAY-PLANET-coffee-shop-162011937292059/"
+      },
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0003",
+      "place_id": null,
+      "name": "Hotel Alameda Málaga",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": "Calle Córdoba 15, 29001",
+      "lat": 36.7160403,
+      "lng": -4.421739,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://hotelalamedamalaga.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Hotel+Alameda+M%C3%A1laga+36.7160403%2C-4.421739",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0004",
+      "place_id": null,
+      "name": "Antigua Casa de Guardia",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "pub"
+      ],
+      "address": "Alameda Principal 18",
+      "lat": 36.7178132,
+      "lng": -4.4233107,
+      "phone_e164": "+34952214680",
+      "public_email": null,
+      "website_url": "https://antiguacasadeguardia.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Antigua+Casa+de+Guardia+36.7178132%2C-4.4233107",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {
+        "facebook": "https://www.facebook.com/casadeguardia/"
+      },
+      "opening_hours": {
+        "raw": "Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00"
+      },
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.79
+    },
+    {
+      "business_id": "bzm_0005",
+      "place_id": null,
+      "name": "Mesón Gallego",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Calle Martínez Campos 9, 29001, Málaga",
+      "lat": 36.7153997,
+      "lng": -4.4231825,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Mes%C3%B3n+Gallego+36.7153997%2C-4.4231825",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0006",
+      "place_id": null,
+      "name": "La Dispensa Italiana",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Calle Tomás Heredia 19, 29001, Mälaga",
+      "lat": 36.7156681,
+      "lng": -4.4227123,
+      "phone_e164": "+34952223373",
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=La+Dispensa+Italiana+36.7156681%2C-4.4227123",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {
+        "facebook": "https://www.facebook.com/ladispensamalaga/"
+      },
+      "opening_hours": {
+        "raw": "Mo-Fr 10:00-22:00"
+      },
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.71
+    },
+    {
+      "business_id": "bzm_0007",
+      "place_id": null,
+      "name": "Castilla Guerrero",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": "Calle Córdoba 7, 29001, Malaga",
+      "lat": 36.7165469,
+      "lng": -4.4219537,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Castilla+Guerrero+36.7165469%2C-4.4219537",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0008",
+      "place_id": null,
+      "name": "Colón",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "bar"
+      ],
+      "address": "Alameda de Colón 22, 29001",
+      "lat": 36.7144984,
+      "lng": -4.4245946,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Col%C3%B3n+36.7144984%2C-4.4245946",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0009",
+      "place_id": null,
+      "name": "Mesón Ibérico",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Calle San Lorenzo 27, 29001",
+      "lat": 36.7146773,
+      "lng": -4.4239115,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://mesoniberico.net",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Mes%C3%B3n+Ib%C3%A9rico+36.7146773%2C-4.4239115",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {
+        "raw": "Mo-Fr 13:00-17:00,20:30-24:00"
+      },
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0010",
+      "place_id": null,
+      "name": "La Cordobesa",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Calle Córdoba 7, 29001",
+      "lat": 36.7168019,
+      "lng": -4.4220587,
+      "phone_e164": "+34951514629",
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=La+Cordobesa+36.7168019%2C-4.4220587",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {
+        "instagram": "https://www.instagram.com/lacordobesamalaga/"
+      },
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0011",
+      "place_id": null,
+      "name": "Feel Málaga Hostel Siente Turismo",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": "Calle Vendeja 25, 29001",
+      "lat": 36.7160848,
+      "lng": -4.4241687,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "http://feelmalagahostel.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Feel+M%C3%A1laga+Hostel+Siente+Turismo+36.7160848%2C-4.4241687",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0012",
+      "place_id": null,
+      "name": "El Rincón del Cervecero",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "beverages",
+        "pub"
+      ],
+      "address": "Calle Casas de Campos 5, 29001",
+      "lat": 36.7162997,
+      "lng": -4.4223352,
+      "phone_e164": "+34952226426",
+      "public_email": null,
+      "website_url": "http://elrincondelcervecero.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=El+Rinc%C3%B3n+del+Cervecero+36.7162997%2C-4.4223352",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {
+        "raw": "Mo-Th 19:00-00:00; Fr,Sa 13:00-00:00; Su off"
+      },
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.71
+    },
+    {
+      "business_id": "bzm_0013",
+      "place_id": null,
+      "name": "Cazorla",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Alameda de Colón 13, 29001",
+      "lat": 36.7149743,
+      "lng": -4.4243916,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Cazorla+36.7149743%2C-4.4243916",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0014",
+      "place_id": null,
+      "name": "Salón Axarquia",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Alameda Principal 36, 29005",
+      "lat": 36.7173945,
+      "lng": -4.4247174,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Sal%C3%B3n+Axarquia+36.7173945%2C-4.4247174",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0015",
+      "place_id": null,
+      "name": "Apartamento Nonos",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": null,
+      "lat": 36.7160399,
+      "lng": -4.4231963,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Apartamento+Nonos+36.7160399%2C-4.4231963",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.43
+    },
+    {
+      "business_id": "bzm_0016",
+      "place_id": null,
+      "name": "La Fábrica",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "bar"
+      ],
+      "address": "Calle Trinidad Grund 29",
+      "lat": 36.7164705,
+      "lng": -4.4239141,
+      "phone_e164": "+34952123904",
+      "public_email": null,
+      "website_url": "https://lafabricadecerveza.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=La+F%C3%A1brica+36.7164705%2C-4.4239141",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0017",
+      "place_id": null,
+      "name": "Óleo Restaurante",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Calle Casas de Campos 4, 29001",
+      "lat": 36.7165787,
+      "lng": -4.4217637,
+      "phone_e164": "+34952219062",
+      "public_email": null,
+      "website_url": "https://oleorestaurante.es",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=%C3%93leo+Restaurante+36.7165787%2C-4.4217637",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0018",
+      "place_id": null,
+      "name": "Bar Los Pueblos",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Calle Atarazanas 17, 29005",
+      "lat": 36.7178661,
+      "lng": -4.4244207,
+      "phone_e164": "+34951253693",
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Bar+Los+Pueblos+36.7178661%2C-4.4244207",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {
+        "facebook": "https://www.facebook.com/BarLosPueblos/"
+      },
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0019",
+      "place_id": null,
+      "name": "Hotel Atarazanas",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": "Calle Atarazanas 19",
+      "lat": 36.7178234,
+      "lng": -4.4245698,
+      "phone_e164": "+34952121910",
+      "public_email": null,
+      "website_url": "https://hotel-atarazanas-malaga.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Hotel+Atarazanas+36.7178234%2C-4.4245698",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0020",
+      "place_id": null,
+      "name": "La Cepa de Cádiz",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "pub"
+      ],
+      "address": "Calle Tomás Heredia 25, 29001, Málaga",
+      "lat": 36.7151518,
+      "lng": -4.422541,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=La+Cepa+de+C%C3%A1diz+36.7151518%2C-4.422541",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0021",
+      "place_id": null,
+      "name": "Taberna La Antigua",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Calle Trinidad Grund 12",
+      "lat": 36.7172011,
+      "lng": -4.4220362,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Taberna+La+Antigua+36.7172011%2C-4.4220362",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0022",
+      "place_id": null,
+      "name": "Santa Coffee",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Calle Tomás Heredia 5",
+      "lat": 36.7168402,
+      "lng": -4.4233085,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "http://santacanelacafe.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Santa+Coffee+36.7168402%2C-4.4233085",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {
+        "raw": "Mo-Sa 00:00-24:00; Su 08:00-20:00"
+      },
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0023",
+      "place_id": null,
+      "name": "Only You Hotel Málaga",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": "Alameda Principal 1, 29001",
+      "lat": 36.7176684,
+      "lng": -4.4210419,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://onlyyouhotels.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Only+You+Hotel+M%C3%A1laga+36.7176684%2C-4.4210419",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0024",
+      "place_id": null,
+      "name": "Hasta los Andares",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "pub"
+      ],
+      "address": "Calle Casas de Campos 10",
+      "lat": 36.7163126,
+      "lng": -4.422735,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Hasta+los+Andares+36.7163126%2C-4.422735",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0025",
+      "place_id": null,
+      "name": "La Carlo",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Calle Casas de Campos 26",
+      "lat": 36.7158675,
+      "lng": -4.4243055,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=La+Carlo+36.7158675%2C-4.4243055",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0026",
+      "place_id": null,
+      "name": "The Cereal Boom",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Calle Córdoba 14, Malaga",
+      "lat": 36.7159014,
+      "lng": -4.421972,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=The+Cereal+Boom+36.7159014%2C-4.421972",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0027",
+      "place_id": null,
+      "name": "Soho Boutique Urban",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": null,
+      "lat": 36.716383,
+      "lng": -4.4224885,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Soho+Boutique+Urban+36.716383%2C-4.4224885",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.43
+    },
+    {
+      "business_id": "bzm_0028",
+      "place_id": null,
+      "name": "87 Fusión Tapas and Drinks",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "pub"
+      ],
+      "address": "Calle Vendeja 29, 29001",
+      "lat": 36.7160224,
+      "lng": -4.4244559,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=87+Fusi%C3%B3n+Tapas+and+Drinks+36.7160224%2C-4.4244559",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {
+        "instagram": "https://www.instagram.com/87.fusiontapas.drinks/"
+      },
+      "opening_hours": {
+        "raw": "Mo-Sa 13:00-24:00; Su 13:00-17:00"
+      },
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0029",
+      "place_id": null,
+      "name": "Er Pichi de Caí",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Calle Trinidad Grund 8",
+      "lat": 36.717286,
+      "lng": -4.4217091,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Er+Pichi+de+Ca%C3%AD+36.717286%2C-4.4217091",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0030",
+      "place_id": null,
+      "name": "Grand Café Gezellig",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Calle Trinidad Grund 33-35, 29001",
+      "lat": 36.7164454,
+      "lng": -4.4243082,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Grand+Caf%C3%A9+Gezellig+36.7164454%2C-4.4243082",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0031",
+      "place_id": null,
+      "name": "Room Mate Valeria Hotel",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": "5, 29001",
+      "lat": 36.7172449,
+      "lng": -4.4209669,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://room-matehotels.com/en/valeria",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Room+Mate+Valeria+Hotel+36.7172449%2C-4.4209669",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0032",
+      "place_id": null,
+      "name": "Élite Café",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "pub"
+      ],
+      "address": "Calle Vendeja 30, 29001",
+      "lat": 36.7164001,
+      "lng": -4.4234387,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://elitecafe.es",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=%C3%89lite+Caf%C3%A9+36.7164001%2C-4.4234387",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0033",
+      "place_id": null,
+      "name": "La Ménsula",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": null,
+      "lat": 36.7167367,
+      "lng": -4.4237139,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=La+M%C3%A9nsula+36.7167367%2C-4.4237139",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.43
+    },
+    {
+      "business_id": "bzm_0034",
+      "place_id": null,
+      "name": "Next Level",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Calle Panaderos 14, 29005",
+      "lat": 36.7178047,
+      "lng": -4.4241271,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Next+Level+36.7178047%2C-4.4241271",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0035",
+      "place_id": null,
+      "name": "Cervecería Mapamundi",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "pub"
+      ],
+      "address": "Calle Trinidad Grund 7, 29001, Málaga",
+      "lat": 36.7172381,
+      "lng": -4.4214812,
+      "phone_e164": "[REDACTED_PERSONAL_MOBILE]",
+      "public_email": "[REDACTED_PERSONAL_EMAIL]",
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Cervecer%C3%ADa+Mapamundi+36.7172381%2C-4.4214812",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.71
+    },
+    {
+      "business_id": "bzm_0036",
+      "place_id": null,
+      "name": "Casa Miguel",
+      "primary_category": "restaurante",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": null,
+      "lat": 36.7158977,
+      "lng": -4.422323,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Casa+Miguel+36.7158977%2C-4.422323",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.43
+    },
+    {
+      "business_id": "bzm_0037",
+      "place_id": null,
+      "name": "Bombon Boss",
+      "primary_category": "cafetería",
+      "secondary_categories": [
+        "cafe"
+      ],
+      "address": "Alameda de Colón 13",
+      "lat": 36.7147723,
+      "lng": -4.4243199,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://bombonboss.com",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Bombon+Boss+36.7147723%2C-4.4243199",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0038",
+      "place_id": null,
+      "name": "Soho Boutique Málaga",
+      "primary_category": "hotel",
+      "secondary_categories": [
+        "hotel"
+      ],
+      "address": "Calle Córdoba 5, 29001",
+      "lat": 36.7169984,
+      "lng": -4.4221033,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://sohohoteles.com/hotel-soho-boutique-malaga-en-malaga",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Soho+Boutique+M%C3%A1laga+36.7169984%2C-4.4221033",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0039",
+      "place_id": null,
+      "name": "Boston",
+      "primary_category": "bar",
+      "secondary_categories": [
+        "pub"
+      ],
+      "address": "Alameda de Colón 26, 29001",
+      "lat": 36.7141306,
+      "lng": -4.4245418,
+      "phone_e164": "+34952061829",
+      "public_email": "cerveza@savis.es",
+      "website_url": "https://bostonmalaga.makro.rest",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Boston+36.7141306%2C-4.4245418",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {
+        "instagram": "https://www.instagram.com/boston.malaga/",
+        "facebook": "https://www.facebook.com/Boston-CoffeSandwichBar-1390465084436995/"
+      },
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.79
+    }
+  ],
+  "summary": {
+    "raw_count": 40,
+    "deduped_count": 39,
+    "discarded_count": 1,
+    "warnings": [],
+    "grid_cells_planned": 5,
+    "grid_cells_completed": 5,
+    "coverage_pct": 100,
+    "empty_categories": [
+      "clínica dental"
+    ]
+  }
+}

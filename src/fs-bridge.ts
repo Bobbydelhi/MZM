@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -23,6 +24,10 @@ export interface ScriptResult {
 
 let cachedPythonBin: string | null = null;
 
+function isPython3Version(versionOutput: string): boolean {
+  return /\bPython\s+3\.\d+/i.test(versionOutput);
+}
+
 async function resolvePythonBin(): Promise<string> {
   if (cachedPythonBin) return cachedPythonBin;
   const candidates = [
@@ -33,9 +38,12 @@ async function resolvePythonBin(): Promise<string> {
 
   for (const bin of candidates) {
     try {
-      await execFileAsync(bin, ["--version"], { timeout: 5000 });
-      cachedPythonBin = bin;
-      return bin;
+      const { stdout, stderr } = await execFileAsync(bin, ["--version"], { timeout: 5000 });
+      const combined = `${stdout} ${stderr}`.trim();
+      if (isPython3Version(combined)) {
+        cachedPythonBin = bin;
+        return bin;
+      }
     } catch {
       // try next candidate
     }
@@ -87,8 +95,9 @@ export async function runPythonScript(
 export async function checkPythonAvailable(): Promise<{ ok: boolean; version: string; bin: string }> {
   const pythonBin = await resolvePythonBin();
   try {
-    const { stdout } = await execFileAsync(pythonBin, ["--version"], { timeout: 5000 });
-    return { ok: true, version: stdout.trim(), bin: pythonBin };
+    const { stdout, stderr } = await execFileAsync(pythonBin, ["--version"], { timeout: 5000 });
+    const version = (stdout || stderr).trim();
+    return { ok: isPython3Version(version), version: version || "unknown", bin: pythonBin };
   } catch {
     return { ok: false, version: "not_found", bin: pythonBin };
   }
@@ -99,9 +108,14 @@ export async function checkPythonAvailable(): Promise<{ ok: boolean; version: st
  */
 export async function writeJson(filePath: string, data: unknown): Promise<void> {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2) + "\n", "utf-8");
-  await fs.rename(tmpPath, filePath);
+  const tmpPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
+  try {
+    await fs.writeFile(tmpPath, JSON.stringify(data, null, 2) + "\n", "utf-8");
+    await fs.rename(tmpPath, filePath);
+  } catch (err) {
+    await fs.unlink(tmpPath).catch(() => undefined);
+    throw err;
+  }
 }
 
 export async function readJsonIfExists<T>(filePath: string): Promise<T | null> {
@@ -127,9 +141,14 @@ export async function fileExists(filePath: string): Promise<boolean> {
 export async function writeJsonl(filePath: string, rows: unknown[]): Promise<void> {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   const payload = rows.length > 0 ? rows.map((r) => JSON.stringify(r)).join("\n") + "\n" : "";
-  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-  await fs.writeFile(tmpPath, payload, "utf-8");
-  await fs.rename(tmpPath, filePath);
+  const tmpPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
+  try {
+    await fs.writeFile(tmpPath, payload, "utf-8");
+    await fs.rename(tmpPath, filePath);
+  } catch (err) {
+    await fs.unlink(tmpPath).catch(() => undefined);
+    throw err;
+  }
 }
 
 export async function appendJsonl(filePath: string, rows: unknown[]): Promise<void> {

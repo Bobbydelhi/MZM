@@ -37,8 +37,8 @@
 - **Input:** Outputs from 2.1 + 2.2 + baseline record.
 - **Task:**
   1. Check for unclaimed profile signals ("Own this business?" / "Reclama esta empresa"), unanswered Owner Q&A entries, keyword stuffing in name, or suspected duplicate listings for the same brand/address.
-  2. Handle unavailable fields gracefully (set `status: "partial"` and lower `confidence`; never assume a field is missing if the connector didn't return it — distinguish verified absence from connector omission).
-  3. Compute `score` (0–100): Categories & attributes (25), Hours & core NAP fields (20), Description/Services/Links (25), Posts & Q&A activity (15), Claim/health integrity (15). Normalize over observed dimensions when `partial`.
+  2. Handle unavailable fields gracefully: set `status: "partial"` and lower `confidence`; for sparse OSM-only records lacking address, phone, and real Maps listing, emit `status: "unavailable"` with `score: null` rather than fabricating `missing_gbp_listing`.
+  3. Compute `score` (0–100) aligned with the MCP runtime rubric: Primary category (15), Secondary categories >= 2 (15), Opening hours (15), Phone (10), Website link (15), Editorial description (10, Tier 1), Attributes (10, Tier 1), WhatsApp link (5), and Website UTM tracking (5, when observable pre-normalization). Total = 100; normalize over observed dimensions when `partial`.
   4. Emit crisp `gaps[]` with `gap_id`, `severity`, `summary`, and `evidence_ref`.
 - **Output:** Complete record entries assembled into `gbp_audit.json`.
 
