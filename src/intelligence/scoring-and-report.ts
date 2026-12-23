@@ -496,14 +496,16 @@ export function scoreAndPackageOffers(
       rankedCandidates.push({ id: "social_content", weight: 70 });
     }
 
-    // Hard rule: paid_ads NEVER ranks #1 without verified healthy website AND healthy reputation
+    // Hard rule: paid_ads NEVER ranks #1 without verified healthy website AND verified healthy reputation
     const paidChecked = paid?.status === "ok" || paid?.status === "partial";
+    const hasHealthyReputation =
+      !hasCriticalRep &&
+      ((repScore !== null && repScore >= 45) || (ratingVal !== null && ratingVal >= 4.0 && (reviews ?? 0) >= 10));
     const paidEligibleFirst =
       webScore !== null &&
       webScore >= 55 &&
       !noWebsite &&
-      !hasCriticalRep &&
-      (repScore === null || repScore >= 45);
+      hasHealthyReputation;
     if (paidChecked && paid?.signals?.has_active_ads !== true) {
       rankedCandidates.push({
         id: "paid_ads",
@@ -511,13 +513,23 @@ export function scoreAndPackageOffers(
       });
     }
 
+    const safeFallbackService: ServiceId =
+      nicheProfile.preferred_service_ids.find((s) => s !== "paid_ads") ??
+      (noWebsite ? "lead_web_conversion" : "gbp_local_seo");
+
     if (rankedCandidates.length === 0) {
       rankedCandidates.push({
-        id: nicheProfile.preferred_service_ids[0] ?? "ai_whatsapp_automation",
+        id: paidEligibleFirst
+          ? (nicheProfile.preferred_service_ids[0] ?? "ai_whatsapp_automation")
+          : safeFallbackService,
         weight: 50,
       });
     }
     rankedCandidates.sort((a, b) => b.weight - a.weight);
+
+    if (rankedCandidates[0].id === "paid_ads" && !paidEligibleFirst) {
+      rankedCandidates.unshift({ id: safeFallbackService, weight: 50 });
+    }
 
     const primaryServiceId = rankedCandidates[0].id;
     const secondaryServiceIds = rankedCandidates

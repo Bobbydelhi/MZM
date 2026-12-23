@@ -614,4 +614,62 @@ describe("MZM MCP Server (full integration & security)", () => {
     assert.ok(!sanitizeMermaidLabel('Bad "node" [x]\n<script>;|').includes("\n"));
     assert.ok(!sanitizeMermaidLabel('Bad "node" [x]\n<script>;|').includes("["));
   });
+
+  it("never ranks paid_ads #1 without verified healthy website and reputation even for a Google Ads niche", () => {
+    const biz = {
+      business_id: "bzm_paid_guard",
+      name: "Test Bistro",
+      primary_category: "restaurant",
+      business_status: "OPERATIONAL",
+      sources: ["test"],
+      data_confidence: 0.9,
+    };
+    // Case 1: web is unavailable, gbp/seo/rep/paid are ok (no active ads), niche = "Google Ads"
+    const env1 = scoreAndPackageOffers(
+      "es-test",
+      "deep",
+      [biz],
+      {
+        gbp: [{ business_id: biz.business_id, status: "ok", score: 85, confidence: 0.9, signals: {}, gaps: [], evidence: [] }],
+        web: [{ business_id: biz.business_id, status: "unavailable", score: null, confidence: 0.1, signals: {}, gaps: [], evidence: [] }],
+        seo: [{ business_id: biz.business_id, status: "ok", score: 80, confidence: 0.9, signals: {}, gaps: [], evidence: [] }],
+        reputation: [{ business_id: biz.business_id, status: "ok", score: 82, confidence: 0.9, signals: { google_rating: 4.6, google_review_count: 50 }, gaps: [], evidence: [] }],
+        paid: [{ business_id: biz.business_id, status: "ok", score: 40, confidence: 0.8, signals: { has_active_ads: false }, gaps: [], evidence: [] }],
+      },
+      { niche: "Google Ads" }
+    );
+    assert.notEqual(env1.records[0].primary_service_id, "paid_ads");
+
+    // Case 2: web is healthy (80), reputation is unavailable, niche = "Google Ads"
+    const env2 = scoreAndPackageOffers(
+      "es-test",
+      "deep",
+      [biz],
+      {
+        gbp: [{ business_id: biz.business_id, status: "ok", score: 85, confidence: 0.9, signals: {}, gaps: [], evidence: [] }],
+        web: [{ business_id: biz.business_id, status: "ok", score: 80, confidence: 0.9, signals: { has_own_domain: true }, gaps: [], evidence: [] }],
+        seo: [{ business_id: biz.business_id, status: "ok", score: 80, confidence: 0.9, signals: {}, gaps: [], evidence: [] }],
+        reputation: [{ business_id: biz.business_id, status: "unavailable", score: null, confidence: 0.1, signals: {}, gaps: [], evidence: [] }],
+        paid: [{ business_id: biz.business_id, status: "ok", score: 40, confidence: 0.8, signals: { has_active_ads: false }, gaps: [], evidence: [] }],
+      },
+      { niche: "Google Ads" }
+    );
+    assert.notEqual(env2.records[0].primary_service_id, "paid_ads");
+
+    // Case 3: both web (80) and reputation (82) are verified healthy -> paid_ads IS allowed #1
+    const env3 = scoreAndPackageOffers(
+      "es-test",
+      "deep",
+      [biz],
+      {
+        gbp: [{ business_id: biz.business_id, status: "ok", score: 85, confidence: 0.9, signals: {}, gaps: [], evidence: [] }],
+        web: [{ business_id: biz.business_id, status: "ok", score: 80, confidence: 0.9, signals: { has_own_domain: true }, gaps: [], evidence: [] }],
+        seo: [{ business_id: biz.business_id, status: "ok", score: 80, confidence: 0.9, signals: {}, gaps: [], evidence: [] }],
+        reputation: [{ business_id: biz.business_id, status: "ok", score: 82, confidence: 0.9, signals: { google_rating: 4.6, google_review_count: 50 }, gaps: [], evidence: [] }],
+        paid: [{ business_id: biz.business_id, status: "ok", score: 40, confidence: 0.8, signals: { has_active_ads: false }, gaps: [], evidence: [] }],
+      },
+      { niche: "Google Ads" }
+    );
+    assert.equal(env3.records[0].primary_service_id, "paid_ads");
+  });
 });
