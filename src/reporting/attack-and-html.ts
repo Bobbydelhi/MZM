@@ -387,10 +387,14 @@ export function generateHtmlReport(params: {
       const prioClass = prio === "High" ? "sel-high" : prio === "Medium" ? "sel-med" : "sel-low";
 
       const cw = r.contact_window ?? pb?.contact_window;
+      const cwStatus = cw
+        ? cw.verified
+          ? t("Verified mzm-02", "Verificado mzm-02")
+          : t("Heuristic", "Heurística")
+        : "";
+      const cwCsv = cw ? `${cw.label} (${cwStatus})` : "";
       const cwHtml = cw
-        ? `<div>${escapeHtml(cw.label)}</div><div class="${cw.verified ? "cw-ok" : "cw-heur"}">${escapeHtml(
-            cw.verified ? t("Verified mzm-02", "Verificado mzm-02") : t("Heuristic", "Heurística")
-          )}</div>`
+        ? `<div>${escapeHtml(cw.label)}</div><div class="${cw.verified ? "cw-ok" : "cw-heur"}">${escapeHtml(cwStatus)}</div>`
         : `<span class="muted">—</span>`;
 
       const bid = escapeHtml(r.business_id);
@@ -413,7 +417,7 @@ export function generateHtmlReport(params: {
             <option value="Low"${prio === "Low" ? " selected" : ""}>${escapeHtml(t("Low", "Baja"))}</option>
           </select>
         </td>
-        <td class="col-win">${cwHtml}</td>
+        <td class="col-win" data-csv-win="${escapeHtml(cwCsv)}">${cwHtml}</td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for ${escapeHtml(r.name)}">
             <option value="Not Started" selected>${escapeHtml(t("Not Started", "Sin iniciar"))}</option>
@@ -447,13 +451,14 @@ export function generateHtmlReport(params: {
           <div><strong>${escapeHtml(t("Window:", "Ventana:"))}</strong> ${escapeHtml(p.contact_window.label)} <span class="muted">— ${escapeHtml(p.contact_window.source_note)}</span></div>
         </div>
         <details class="mm-wrap">
-          <summary>${escapeHtml(t("Mermaid outreach diagram", "Diagrama Mermaid"))}</summary>
+          <summary>${escapeHtml(t("Mermaid outreach diagram", "Diagrama Mermaid"))} <button type="button" class="btn-sm btn-copy-mm" data-target="mm-${idx}">${escapeHtml(t("Copy Mermaid", "Copiar Mermaid"))}</button></summary>
           <pre class="mermaid" id="mm-${idx}">${escapeHtml(p.mermaid)}</pre>
         </details>
       </div>`;
     })
     .join("\n");
 
+  const totalRows = params.opportunities.records.length;
   const htmlLang = lang === "es" ? "es" : "en";
   return `<!DOCTYPE html>
 <html lang="${htmlLang}">
@@ -464,24 +469,30 @@ export function generateHtmlReport(params: {
 <style>
 :root{--bg:#f4f5f7;--surface:#ffffff;--ink:#0f172a;--muted:#475569;--grid:#cbd5e1;--head-bg:#1e293b;--head-ink:#f8fafc;--bar-bg:#0f172a;--bar-ink:#ffffff;--accent:#1d4ed8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow-x:hidden}
 .titlebar{background:var(--bar-bg);color:var(--bar-ink);padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #020617}
 .titlebar h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
-.titlebar .meta{font-size:12px;color:#cbd5e1;margin-top:2px}
+.titlebar .meta{font-size:12px;color:#cbd5e1;margin-top:2px;word-break:break-word}
 .tag{background:#334155;color:#f8fafc;padding:3px 8px;font-size:11px;font-weight:600;border-radius:3px;border:1px solid #475569}
 .wrap{max-width:1440px;margin:0 auto;padding:12px 14px;display:grid;gap:12px}
-.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));background:var(--surface);border:1px solid var(--grid)}
-.kpi{padding:8px 10px;border-right:1px solid var(--grid)}.kpi:last-child{border-right:0}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1px;background:var(--grid);border:1px solid var(--grid)}
+.kpi{padding:8px 10px;background:var(--surface)}
 .kpi .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-.panel{background:var(--surface);border:1px solid var(--grid)}
+.panel{background:var(--surface);border:1px solid var(--grid);min-width:0}
 .panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--grid);background:#f8fafc}
+.panel-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .panel-head h2{margin:0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.count-badge{font-size:11px;font-weight:600;color:var(--muted);background:#e2e8f0;padding:2px 7px;border-radius:3px;font-variant-numeric:tabular-nums}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.toolbar input,.toolbar select,.btn{height:28px;padding:0 8px;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);font:inherit;font-size:12px;border-radius:2px}
-.toolbar input{min-width:210px}
+.toolbar input,.toolbar select,.btn,.btn-sec{height:28px;padding:0 8px;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);font:inherit;font-size:12px;border-radius:2px}
+.toolbar input{flex:1 1 190px;min-width:160px}
 .btn{cursor:pointer;font-weight:600;background:#0f172a;color:#ffffff;border-color:#0f172a}
 .btn:hover{background:#1e293b}
-.tbl-scroll{overflow-x:auto;max-height:68vh;overflow-y:auto}
+.btn-sec{cursor:pointer;font-weight:600;background:#f1f5f9;color:var(--ink);border-color:#94a3b8}
+.btn-sec:hover{background:#e2e8f0}
+.btn-sm{margin-left:8px;padding:1px 7px;font-size:11px;font-weight:600;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);border-radius:2px;cursor:pointer}
+.btn-sm:hover{background:#f1f5f9}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:68vh;overflow-y:auto}
 table.grid{width:100%;border-collapse:collapse;table-layout:auto}
 table.grid thead th{position:sticky;top:0;z-index:2;background:var(--head-bg);color:var(--head-ink);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;text-align:left;border-right:1px solid #334155;border-bottom:2px solid #0f172a;white-space:nowrap}
 table.grid thead th:last-child{border-right:0}
@@ -489,11 +500,12 @@ table.grid tbody td{padding:6px 8px;border-right:1px solid var(--grid);border-bo
 table.grid tbody td:last-child{border-right:0}
 table.grid tbody tr:nth-child(even){background:#f8fafc}
 table.grid tbody tr:hover{background:#eff6ff}
+.empty-row td{text-align:center;padding:18px;color:var(--muted);font-style:italic;background:#ffffff}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .biz-name{font-weight:700;color:var(--ink)}.biz-meta{font-size:11px;color:var(--muted);margin-top:2px}
 .links a{color:var(--accent);text-decoration:none;font-weight:600}.links a:hover{text-decoration:underline}
 .muted{color:var(--muted);font-size:11px}
-.col-tier{text-align:center;width:54px}.col-prio{width:108px}.col-status{width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
+.col-biz{min-width:190px}.col-tier{text-align:center;width:54px}.col-prio{width:108px}.col-status{width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
 .pill{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;border:1px solid transparent}
 .pill-a{background:#dcfce7;color:#14532d;border-color:#86efac}
 .pill-b{background:#fef3c7;color:#78350f;border-color:#fcd34d}
@@ -512,10 +524,16 @@ table.grid tbody tr:hover{background:#eff6ff}
 .note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .pb-card{padding:10px;border-bottom:1px solid var(--grid)}.pb-card:last-child{border-bottom:0}
 .pb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center}
-.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 12px;font-size:12px}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 12px;font-size:12px}
 .mm-wrap{margin-top:6px}.mm-wrap summary{cursor:pointer;color:var(--accent);font-size:11.5px;font-weight:600}
 pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(--grid);overflow-x:auto;font-size:11.5px;line-height:1.35}
 .foot{padding:8px 10px;font-size:11.5px;color:var(--muted);background:var(--surface);border:1px solid var(--grid)}
+@media (max-width:640px){
+  .titlebar{padding:10px 12px}
+  .wrap{padding:8px}
+  .toolbar{width:100%}
+  .toolbar input,.toolbar select,.btn,.btn-sec{flex:1 1 130px}
+}
 </style>
 </head>
 <body>
@@ -539,9 +557,12 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
 
   <section class="panel">
     <div class="panel-head">
-      <h2>${escapeHtml(t("Client / Task Tracker", "Panel de seguimiento"))}</h2>
+      <div class="panel-title">
+        <h2>${escapeHtml(t("Client / Task Tracker", "Panel de seguimiento"))}</h2>
+        <span class="count-badge" id="row-count">${totalRows} / ${totalRows}</span>
+      </div>
       <div class="toolbar">
-        <input id="f-search" type="search" placeholder="${escapeHtml(t("Search client, category, bottleneck...", "Buscar negocio, rubro, cuello de botella..."))}">
+        <input id="f-search" type="search" placeholder="${escapeHtml(t("Search client, category, notes...", "Buscar negocio, rubro, notas..."))}">
         <select id="f-tier">
           <option value="">${escapeHtml(t("All Tiers", "Todos los Tiers"))}</option>
           <option value="A">Tier A</option>
@@ -562,6 +583,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           <option value="Completed">${escapeHtml(t("Completed", "Completado"))}</option>
           <option value="Closed">${escapeHtml(t("Closed", "Cerrado"))}</option>
         </select>
+        <button type="button" class="btn-sec" id="btn-reset">${escapeHtml(t("Reset", "Limpiar"))}</button>
         <button type="button" class="btn" id="btn-export">${escapeHtml(t("Export CSV", "Exportar CSV"))}</button>
       </div>
     </div>
@@ -581,6 +603,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
         </thead>
         <tbody>
           ${tableRows}
+          <tr id="empty-row" class="empty-row" style="display:none"><td colspan="8">${escapeHtml(t("No matching leads. Adjust or reset filters.", "Sin resultados. Ajusta o limpia los filtros."))}</td></tr>
         </tbody>
       </table>
     </div>
@@ -596,7 +619,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     <div class="tbl-scroll">
       <table class="grid">
         <thead><tr><th>${escapeHtml(t("Dimension", "Dimensión"))}</th><th class="num">${escapeHtml(t("Evaluated", "Evaluados"))}</th><th class="num">${escapeHtml(t("Avg (0-100)", "Media (0-100)"))}</th><th>${escapeHtml(t("Most Frequent Gap", "Brecha Principal"))}</th></tr></thead>
-        <tbody>${dimRows}</tbody>
+        <tbody>${dimRows || `<tr class="empty-row"><td colspan="4">${escapeHtml(t("No dimension averages provided for this snapshot.", "Sin medias de dimensión para esta muestra."))}</td></tr>`}</tbody>
       </table>
     </div>
   </section>
@@ -627,7 +650,22 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     if(t&&/^[=+\\-@\\t\\r\\n]/.test(t))s="'"+s;
     return '"'+s.replace(/"/g,'""')+'"';
   }
-  var rows=Array.from(document.querySelectorAll('#tracker tbody tr'));
+  var rows=Array.from(document.querySelectorAll('#tracker tbody tr[data-id]'));
+  var emptyRow=document.getElementById('empty-row');
+  var countEl=document.getElementById('row-count');
+  var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
+  function applyFilters(){
+    var s=(q.value||'').toLowerCase().trim(),tr=ft.value,pr=fp.value,st=fs.value,vis=0;
+    rows.forEach(function(r){
+      var noteVal=((r.querySelector('[data-field="notes"]')||{}).value||'').toLowerCase();
+      var hay=(r.dataset.search||'')+' '+noteVal;
+      var ok=(!tr||r.dataset.tier===tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||hay.indexOf(s)!==-1);
+      r.style.display=ok?'':'none';
+      if(ok)vis++;
+    });
+    if(countEl)countEl.textContent=vis+' / '+rows.length;
+    if(emptyRow)emptyRow.style.display=vis===0?'':'none';
+  }
   rows.forEach(function(r){
     var id=r.dataset.id||'';
     var st=saved[id]||{};
@@ -639,17 +677,20 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     if(typeof st.notes==='string'&&nEl){nEl.value=st.notes;}
     if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=saved[id]||{};saved[id].priority=pEl.value;persist();applyFilters();});}
     if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=saved[id]||{};saved[id].status=sEl.value;persist();applyFilters();});}
-    if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();});}
+    if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();if((q.value||'').trim())applyFilters();});}
   });
-  var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
-  function applyFilters(){
-    var s=(q.value||'').toLowerCase().trim(),tr=ft.value,pr=fp.value,st=fs.value;
-    rows.forEach(function(r){
-      var ok=(!tr||r.dataset.tier===tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||(r.dataset.search||'').indexOf(s)!==-1);
-      r.style.display=ok?'':'none';
-    });
-  }
   q.addEventListener('input',applyFilters);ft.addEventListener('change',applyFilters);fp.addEventListener('change',applyFilters);fs.addEventListener('change',applyFilters);
+  document.getElementById('btn-reset').addEventListener('click',function(){q.value='';ft.value='';fp.value='';fs.value='';applyFilters();});
+  applyFilters();
+  document.querySelectorAll('.btn-copy-mm').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      var el=document.getElementById(btn.dataset.target||'');
+      if(!el||!navigator.clipboard)return;
+      var orig=btn.textContent;
+      navigator.clipboard.writeText(el.textContent||'').then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent=orig;},1200);}).catch(function(){});
+    });
+  });
   document.getElementById('btn-export').addEventListener('click',function(){
     var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes'].map(csvCell).join(',')];
     rows.forEach(function(r){
@@ -659,12 +700,13 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       var niche=(r.querySelector('.col-niche')||{}).textContent||'';
       var gap=(r.querySelector('.col-gap')||{}).textContent||'';
       var prio=(r.querySelector('[data-field="priority"]')||{}).value||'';
-      var win=((r.querySelector('.col-win')||{}).textContent||'').replace(/\\s+/g,' ').trim();
+      var winCell=r.querySelector('.col-win');
+      var win=(winCell&&winCell.dataset.csvWin)||((winCell||{}).textContent||'').replace(/\\s+/g,' ').trim();
       var status=(r.querySelector('[data-field="status"]')||{}).value||'';
       var notes=(r.querySelector('[data-field="notes"]')||{}).value||'';
       lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes].map(csvCell).join(','));
     });
-    var blob=new Blob(['\\uFEFF'+lines.join('\\n')],{type:'text/csv;charset=utf-8;'});
+    var blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=KEY+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
   });
 })();

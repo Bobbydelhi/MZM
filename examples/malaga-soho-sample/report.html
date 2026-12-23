@@ -7,24 +7,30 @@
 <style>
 :root{--bg:#f4f5f7;--surface:#ffffff;--ink:#0f172a;--muted:#475569;--grid:#cbd5e1;--head-bg:#1e293b;--head-ink:#f8fafc;--bar-bg:#0f172a;--bar-ink:#ffffff;--accent:#1d4ed8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow-x:hidden}
 .titlebar{background:var(--bar-bg);color:var(--bar-ink);padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #020617}
 .titlebar h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
-.titlebar .meta{font-size:12px;color:#cbd5e1;margin-top:2px}
+.titlebar .meta{font-size:12px;color:#cbd5e1;margin-top:2px;word-break:break-word}
 .tag{background:#334155;color:#f8fafc;padding:3px 8px;font-size:11px;font-weight:600;border-radius:3px;border:1px solid #475569}
 .wrap{max-width:1440px;margin:0 auto;padding:12px 14px;display:grid;gap:12px}
-.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));background:var(--surface);border:1px solid var(--grid)}
-.kpi{padding:8px 10px;border-right:1px solid var(--grid)}.kpi:last-child{border-right:0}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1px;background:var(--grid);border:1px solid var(--grid)}
+.kpi{padding:8px 10px;background:var(--surface)}
 .kpi .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-.panel{background:var(--surface);border:1px solid var(--grid)}
+.panel{background:var(--surface);border:1px solid var(--grid);min-width:0}
 .panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--grid);background:#f8fafc}
+.panel-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .panel-head h2{margin:0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.count-badge{font-size:11px;font-weight:600;color:var(--muted);background:#e2e8f0;padding:2px 7px;border-radius:3px;font-variant-numeric:tabular-nums}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.toolbar input,.toolbar select,.btn{height:28px;padding:0 8px;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);font:inherit;font-size:12px;border-radius:2px}
-.toolbar input{min-width:210px}
+.toolbar input,.toolbar select,.btn,.btn-sec{height:28px;padding:0 8px;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);font:inherit;font-size:12px;border-radius:2px}
+.toolbar input{flex:1 1 190px;min-width:160px}
 .btn{cursor:pointer;font-weight:600;background:#0f172a;color:#ffffff;border-color:#0f172a}
 .btn:hover{background:#1e293b}
-.tbl-scroll{overflow-x:auto;max-height:68vh;overflow-y:auto}
+.btn-sec{cursor:pointer;font-weight:600;background:#f1f5f9;color:var(--ink);border-color:#94a3b8}
+.btn-sec:hover{background:#e2e8f0}
+.btn-sm{margin-left:8px;padding:1px 7px;font-size:11px;font-weight:600;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);border-radius:2px;cursor:pointer}
+.btn-sm:hover{background:#f1f5f9}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:68vh;overflow-y:auto}
 table.grid{width:100%;border-collapse:collapse;table-layout:auto}
 table.grid thead th{position:sticky;top:0;z-index:2;background:var(--head-bg);color:var(--head-ink);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;text-align:left;border-right:1px solid #334155;border-bottom:2px solid #0f172a;white-space:nowrap}
 table.grid thead th:last-child{border-right:0}
@@ -32,11 +38,12 @@ table.grid tbody td{padding:6px 8px;border-right:1px solid var(--grid);border-bo
 table.grid tbody td:last-child{border-right:0}
 table.grid tbody tr:nth-child(even){background:#f8fafc}
 table.grid tbody tr:hover{background:#eff6ff}
+.empty-row td{text-align:center;padding:18px;color:var(--muted);font-style:italic;background:#ffffff}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .biz-name{font-weight:700;color:var(--ink)}.biz-meta{font-size:11px;color:var(--muted);margin-top:2px}
 .links a{color:var(--accent);text-decoration:none;font-weight:600}.links a:hover{text-decoration:underline}
 .muted{color:var(--muted);font-size:11px}
-.col-tier{text-align:center;width:54px}.col-prio{width:108px}.col-status{width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
+.col-biz{min-width:190px}.col-tier{text-align:center;width:54px}.col-prio{width:108px}.col-status{width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
 .pill{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;border:1px solid transparent}
 .pill-a{background:#dcfce7;color:#14532d;border-color:#86efac}
 .pill-b{background:#fef3c7;color:#78350f;border-color:#fcd34d}
@@ -55,10 +62,16 @@ table.grid tbody tr:hover{background:#eff6ff}
 .note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .pb-card{padding:10px;border-bottom:1px solid var(--grid)}.pb-card:last-child{border-bottom:0}
 .pb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center}
-.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 12px;font-size:12px}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 12px;font-size:12px}
 .mm-wrap{margin-top:6px}.mm-wrap summary{cursor:pointer;color:var(--accent);font-size:11.5px;font-weight:600}
 pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(--grid);overflow-x:auto;font-size:11.5px;line-height:1.35}
 .foot{padding:8px 10px;font-size:11.5px;color:var(--muted);background:var(--surface);border:1px solid var(--grid)}
+@media (max-width:640px){
+  .titlebar{padding:10px 12px}
+  .wrap{padding:8px}
+  .toolbar{width:100%}
+  .toolbar input,.toolbar select,.btn,.btn-sec{flex:1 1 130px}
+}
 </style>
 </head>
 <body>
@@ -82,9 +95,12 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
 
   <section class="panel">
     <div class="panel-head">
-      <h2>Client / Task Tracker</h2>
+      <div class="panel-title">
+        <h2>Client / Task Tracker</h2>
+        <span class="count-badge" id="row-count">39 / 39</span>
+      </div>
       <div class="toolbar">
-        <input id="f-search" type="search" placeholder="Search client, category, bottleneck...">
+        <input id="f-search" type="search" placeholder="Search client, category, notes...">
         <select id="f-tier">
           <option value="">All Tiers</option>
           <option value="A">Tier A</option>
@@ -105,6 +121,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           <option value="Completed">Completed</option>
           <option value="Closed">Closed</option>
         </select>
+        <button type="button" class="btn-sec" id="btn-reset">Reset</button>
         <button type="button" class="btn" id="btn-export">Export CSV</button>
       </div>
     </div>
@@ -138,7 +155,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-win" data-csv-win="Tue-Thu 10:30-12:00 or 16:30-18:00 (Heuristic)"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Élite Café">
             <option value="Not Started" selected>Not Started</option>
@@ -166,7 +183,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win"><div>Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-win" data-csv-win="Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak) (Heuristic)"><div>Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)</div><div class="cw-heur">Heuristic</div></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Antigua Casa de Guardia">
             <option value="Not Started" selected>Not Started</option>
@@ -194,7 +211,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-win" data-csv-win="Tue-Thu 10:30-12:00 or 16:30-18:00 (Heuristic)"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Only You Hotel Málaga">
             <option value="Not Started" selected>Not Started</option>
@@ -222,7 +239,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-win" data-csv-win="Tue-Thu 10:30-12:00 or 16:30-18:00 (Heuristic)"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Bombon Boss">
             <option value="Not Started" selected>Not Started</option>
@@ -250,7 +267,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win"><div>Wed-Fri 16:30-18:15 (pre-opening)</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-win" data-csv-win="Wed-Fri 16:30-18:15 (pre-opening) (Heuristic)"><div>Wed-Fri 16:30-18:15 (pre-opening)</div><div class="cw-heur">Heuristic</div></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for El Rincón del Cervecero">
             <option value="Not Started" selected>Not Started</option>
@@ -278,7 +295,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Hotel Alameda Málaga">
             <option value="Not Started" selected>Not Started</option>
@@ -306,7 +323,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Mesón Ibérico">
             <option value="Not Started" selected>Not Started</option>
@@ -334,7 +351,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Óleo Restaurante">
             <option value="Not Started" selected>Not Started</option>
@@ -362,7 +379,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Hotel Atarazanas">
             <option value="Not Started" selected>Not Started</option>
@@ -390,7 +407,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Fábrica">
             <option value="Not Started" selected>Not Started</option>
@@ -418,7 +435,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Room Mate Valeria Hotel">
             <option value="Not Started" selected>Not Started</option>
@@ -446,7 +463,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Boston">
             <option value="Not Started" selected>Not Started</option>
@@ -474,7 +491,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for 87 Fusión Tapas and Drinks">
             <option value="Not Started" selected>Not Started</option>
@@ -502,7 +519,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Apartamento Nonos">
             <option value="Not Started" selected>Not Started</option>
@@ -530,7 +547,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Bar Los Pueblos">
             <option value="Not Started" selected>Not Started</option>
@@ -558,7 +575,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Casa Miguel">
             <option value="Not Started" selected>Not Started</option>
@@ -586,7 +603,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Castilla Guerrero">
             <option value="Not Started" selected>Not Started</option>
@@ -614,7 +631,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Cazorla">
             <option value="Not Started" selected>Not Started</option>
@@ -642,7 +659,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Cervecería Mapamundi">
             <option value="Not Started" selected>Not Started</option>
@@ -670,7 +687,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Colón">
             <option value="Not Started" selected>Not Started</option>
@@ -698,7 +715,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Er Pichi de Caí">
             <option value="Not Started" selected>Not Started</option>
@@ -726,7 +743,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Feel Málaga Hostel Siente Turismo">
             <option value="Not Started" selected>Not Started</option>
@@ -754,7 +771,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Grand Café Gezellig">
             <option value="Not Started" selected>Not Started</option>
@@ -782,7 +799,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Hasta los Andares">
             <option value="Not Started" selected>Not Started</option>
@@ -810,7 +827,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Carlo">
             <option value="Not Started" selected>Not Started</option>
@@ -838,7 +855,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Cepa de Cádiz">
             <option value="Not Started" selected>Not Started</option>
@@ -866,7 +883,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Cordobesa">
             <option value="Not Started" selected>Not Started</option>
@@ -894,7 +911,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Dispensa Italiana">
             <option value="Not Started" selected>Not Started</option>
@@ -922,7 +939,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Ménsula">
             <option value="Not Started" selected>Not Started</option>
@@ -950,7 +967,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for La Rambla">
             <option value="Not Started" selected>Not Started</option>
@@ -978,7 +995,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Mesón Gallego">
             <option value="Not Started" selected>Not Started</option>
@@ -1006,7 +1023,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Next Level">
             <option value="Not Started" selected>Not Started</option>
@@ -1034,7 +1051,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Play Planet Coffee and Shop">
             <option value="Not Started" selected>Not Started</option>
@@ -1062,7 +1079,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Salón Axarquia">
             <option value="Not Started" selected>Not Started</option>
@@ -1090,7 +1107,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Santa Coffee">
             <option value="Not Started" selected>Not Started</option>
@@ -1118,7 +1135,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Soho Boutique Málaga">
             <option value="Not Started" selected>Not Started</option>
@@ -1146,7 +1163,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Soho Boutique Urban">
             <option value="Not Started" selected>Not Started</option>
@@ -1174,7 +1191,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Taberna La Antigua">
             <option value="Not Started" selected>Not Started</option>
@@ -1202,7 +1219,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win"><span class="muted">—</span></td>
+        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
         <td class="col-status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for The Cereal Boom">
             <option value="Not Started" selected>Not Started</option>
@@ -1215,6 +1232,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           <input type="text" class="note-in" data-field="notes" placeholder="Add note..." value="">
         </td>
       </tr>
+          <tr id="empty-row" class="empty-row" style="display:none"><td colspan="8">No matching leads. Adjust or reset filters.</td></tr>
         </tbody>
       </table>
     </div>
@@ -1222,7 +1240,176 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
 
   <section class="panel">
     <div class="panel-head"><h2>Outreach Playbooks &amp; Mermaid Diagrams</h2></div>
-    <div class="pb-card muted">No scorable leads available for playbooks.</div>
+    <div class="pb-card">
+        <div class="pb-head">
+          <div><span class="pill pill-b">Tier B</span> <strong>Élite Café</strong> <span class="muted">(bar · 57/100)</span></div>
+          <span class="cw-heur">Heuristic (unverified)</span>
+        </div>
+        <div class="pb-grid">
+          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Élite Café while reviewing local bar businesses — got 30 seconds?</div>
+          <div><strong>Hook:</strong> Website is live (score 54), yet shows no direct WhatsApp contact button.</div>
+          <div><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
+          <div><strong>Window:</strong> Tue-Thu 10:30-12:00 or 16:30-18:00 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div>
+        </div>
+        <details class="mm-wrap">
+          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-0">Copy Mermaid</button></summary>
+          <pre class="mermaid" id="mm-0">flowchart LR
+  subgraph D[&quot;1. Diagnosis&quot;]
+    D1[&quot;Élite Café (bar)&quot;]
+    D2[&quot;Low Google Maps visibility or incomplete profile vs. local peers&quot;]
+    D3[&quot;Offer: Google Maps &amp; Local SEO Optimization&quot;]
+    D1 --&gt; D2 --&gt; D3
+  end
+  subgraph A[&quot;2. Attack sequence&quot;]
+    A1[&quot;Opener: Hi, this is (Your name). I saw Élite Café while reviewing local bar businesses — got 30 seconds?&quot;]
+    A2[&quot;Real hook: Website is live (score 54), yet shows no direct WhatsApp contact button.&quot;]
+    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
+    A4[&quot;CTA: Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Élite Café?&quot;]
+    A1 --&gt; A2 --&gt; A3 --&gt; A4
+  end
+  subgraph W[&quot;3. Contact window&quot;]
+    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00&quot;]
+  end
+  D3 --&gt; A1
+  A4 --&gt; W1</pre>
+        </details>
+      </div>
+<div class="pb-card">
+        <div class="pb-head">
+          <div><span class="pill pill-b">Tier B</span> <strong>Antigua Casa de Guardia</strong> <span class="muted">(bar · 51/100)</span></div>
+          <span class="cw-heur">Heuristic (unverified)</span>
+        </div>
+        <div class="pb-grid">
+          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Antigua Casa de Guardia while reviewing local bar businesses — got 30 seconds?</div>
+          <div><strong>Hook:</strong> Website is live (score 53), yet shows no direct WhatsApp contact button.</div>
+          <div><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
+          <div><strong>Window:</strong> Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak) <span class="muted">— General heuristic (unverified in GBP — mzm-02 partial; OSM hours: Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00)</span></div>
+        </div>
+        <details class="mm-wrap">
+          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-1">Copy Mermaid</button></summary>
+          <pre class="mermaid" id="mm-1">flowchart LR
+  subgraph D[&quot;1. Diagnosis&quot;]
+    D1[&quot;Antigua Casa de Guardia (bar)&quot;]
+    D2[&quot;Missing, non-mobile, or low-converting website without clear lead capture&quot;]
+    D3[&quot;Offer: Lead-Capture Website Build or Upgrade&quot;]
+    D1 --&gt; D2 --&gt; D3
+  end
+  subgraph A[&quot;2. Attack sequence&quot;]
+    A1[&quot;Opener: Hi, this is (Your name). I saw Antigua Casa de Guardia while reviewing local bar businesses — got 30 seconds?&quot;]
+    A2[&quot;Real hook: Website is live (score 53), yet shows no direct WhatsApp contact button.&quot;]
+    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
+    A4[&quot;CTA: Can I send a 2-minute sample of Lead-Capture Website Build or Upgrade tailored to Antigua Casa de Guardia?&quot;]
+    A1 --&gt; A2 --&gt; A3 --&gt; A4
+  end
+  subgraph W[&quot;3. Contact window&quot;]
+    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)&quot;]
+  end
+  D3 --&gt; A1
+  A4 --&gt; W1</pre>
+        </details>
+      </div>
+<div class="pb-card">
+        <div class="pb-head">
+          <div><span class="pill pill-b">Tier B</span> <strong>Only You Hotel Málaga</strong> <span class="muted">(hotel · 51/100)</span></div>
+          <span class="cw-heur">Heuristic (unverified)</span>
+        </div>
+        <div class="pb-grid">
+          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Only You Hotel Málaga while reviewing local hotel businesses — got 30 seconds?</div>
+          <div><strong>Hook:</strong> Website is live (score 75), yet shows no direct WhatsApp contact button.</div>
+          <div><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
+          <div><strong>Window:</strong> Tue-Thu 10:30-12:00 or 16:30-18:00 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div>
+        </div>
+        <details class="mm-wrap">
+          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-2">Copy Mermaid</button></summary>
+          <pre class="mermaid" id="mm-2">flowchart LR
+  subgraph D[&quot;1. Diagnosis&quot;]
+    D1[&quot;Only You Hotel Málaga (hotel)&quot;]
+    D2[&quot;Low Google Maps visibility or incomplete profile vs. local peers&quot;]
+    D3[&quot;Offer: Google Maps &amp; Local SEO Optimization&quot;]
+    D1 --&gt; D2 --&gt; D3
+  end
+  subgraph A[&quot;2. Attack sequence&quot;]
+    A1[&quot;Opener: Hi, this is (Your name). I saw Only You Hotel Málaga while reviewing local hotel businesses — got 30 seconds?&quot;]
+    A2[&quot;Real hook: Website is live (score 75), yet shows no direct WhatsApp contact button.&quot;]
+    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
+    A4[&quot;CTA: Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Only You Hotel Málaga?&quot;]
+    A1 --&gt; A2 --&gt; A3 --&gt; A4
+  end
+  subgraph W[&quot;3. Contact window&quot;]
+    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00&quot;]
+  end
+  D3 --&gt; A1
+  A4 --&gt; W1</pre>
+        </details>
+      </div>
+<div class="pb-card">
+        <div class="pb-head">
+          <div><span class="pill pill-b">Tier B</span> <strong>Bombon Boss</strong> <span class="muted">(cafetería · 50/100)</span></div>
+          <span class="cw-heur">Heuristic (unverified)</span>
+        </div>
+        <div class="pb-grid">
+          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Bombon Boss while reviewing local cafetería businesses — got 30 seconds?</div>
+          <div><strong>Hook:</strong> Website is live (score 59), yet shows no direct WhatsApp contact button.</div>
+          <div><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
+          <div><strong>Window:</strong> Tue-Thu 10:30-12:00 or 16:30-18:00 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div>
+        </div>
+        <details class="mm-wrap">
+          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-3">Copy Mermaid</button></summary>
+          <pre class="mermaid" id="mm-3">flowchart LR
+  subgraph D[&quot;1. Diagnosis&quot;]
+    D1[&quot;Bombon Boss (cafetería)&quot;]
+    D2[&quot;Low Google Maps visibility or incomplete profile vs. local peers&quot;]
+    D3[&quot;Offer: Google Maps &amp; Local SEO Optimization&quot;]
+    D1 --&gt; D2 --&gt; D3
+  end
+  subgraph A[&quot;2. Attack sequence&quot;]
+    A1[&quot;Opener: Hi, this is (Your name). I saw Bombon Boss while reviewing local cafetería businesses — got 30 seconds?&quot;]
+    A2[&quot;Real hook: Website is live (score 59), yet shows no direct WhatsApp contact button.&quot;]
+    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
+    A4[&quot;CTA: Can I send a 2-minute sample of Google Maps &amp; Local SEO Optimization tailored to Bombon Boss?&quot;]
+    A1 --&gt; A2 --&gt; A3 --&gt; A4
+  end
+  subgraph W[&quot;3. Contact window&quot;]
+    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00&quot;]
+  end
+  D3 --&gt; A1
+  A4 --&gt; W1</pre>
+        </details>
+      </div>
+<div class="pb-card">
+        <div class="pb-head">
+          <div><span class="pill pill-b">Tier B</span> <strong>El Rincón del Cervecero</strong> <span class="muted">(bar · 50/100)</span></div>
+          <span class="cw-heur">Heuristic (unverified)</span>
+        </div>
+        <div class="pb-grid">
+          <div><strong>Opener:</strong> Hi, this is (Your name). I saw El Rincón del Cervecero while reviewing local bar businesses — got 30 seconds?</div>
+          <div><strong>Hook:</strong> Website is live (score 44), yet shows no direct WhatsApp contact button.</div>
+          <div><strong>Objection:</strong> Objection: No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
+          <div><strong>Window:</strong> Wed-Fri 16:30-18:15 (pre-opening) <span class="muted">— General heuristic (unverified in GBP — mzm-02 partial; OSM hours: Mo-Th 19:00-00:00; Fr,Sa 13:00-00:00; Su off)</span></div>
+        </div>
+        <details class="mm-wrap">
+          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-4">Copy Mermaid</button></summary>
+          <pre class="mermaid" id="mm-4">flowchart LR
+  subgraph D[&quot;1. Diagnosis&quot;]
+    D1[&quot;El Rincón del Cervecero (bar)&quot;]
+    D2[&quot;Missing, non-mobile, or low-converting website without clear lead capture&quot;]
+    D3[&quot;Offer: Lead-Capture Website Build or Upgrade&quot;]
+    D1 --&gt; D2 --&gt; D3
+  end
+  subgraph A[&quot;2. Attack sequence&quot;]
+    A1[&quot;Opener: Hi, this is (Your name). I saw El Rincón del Cervecero while reviewing local bar businesses — got 30 seconds?&quot;]
+    A2[&quot;Real hook: Website is live (score 44), yet shows no direct WhatsApp contact button.&quot;]
+    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
+    A4[&quot;CTA: Can I send a 2-minute sample of Lead-Capture Website Build or Upgrade tailored to El Rincón del Cervecero?&quot;]
+    A1 --&gt; A2 --&gt; A3 --&gt; A4
+  end
+  subgraph W[&quot;3. Contact window&quot;]
+    W1[&quot;HEURISTIC UNVERIFIED: Wed-Fri 16:30-18:15 (pre-opening)&quot;]
+  end
+  D3 --&gt; A1
+  A4 --&gt; W1</pre>
+        </details>
+      </div>
   </section>
 
   <section class="panel">
@@ -1230,7 +1417,60 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     <div class="tbl-scroll">
       <table class="grid">
         <thead><tr><th>Dimension</th><th class="num">Evaluated</th><th class="num">Avg (0-100)</th><th>Most Frequent Gap</th></tr></thead>
-        <tbody></tbody>
+        <tbody><tr>
+        <td>Google Business Profile (02)</td>
+        <td class="num">35 <span class="muted">(4 n/a)</span></td>
+        <td class="num"><strong>35</strong></td>
+        <td class="muted">Missing GBP secondary categories (34)</td>
+      </tr>
+<tr>
+        <td>Website &amp; Conversion (03)</td>
+        <td class="num">38 <span class="muted">(1 n/a)</span></td>
+        <td class="num"><strong>22</strong></td>
+        <td class="muted">No own website (24)</td>
+      </tr>
+<tr>
+        <td>Local SEO &amp; NAP (04)</td>
+        <td class="num">0</td>
+        <td class="num"><strong>—</strong></td>
+        <td class="muted">No verified data in this run</td>
+      </tr>
+<tr>
+        <td>Reputation &amp; Reviews (05)</td>
+        <td class="num">0 <span class="muted">(39 n/a)</span></td>
+        <td class="num"><strong>—</strong></td>
+        <td class="muted">No verified data in this run</td>
+      </tr>
+<tr>
+        <td>Social Presence (06)</td>
+        <td class="num">0</td>
+        <td class="num"><strong>—</strong></td>
+        <td class="muted">No verified data in this run</td>
+      </tr>
+<tr>
+        <td>Visual Content (07)</td>
+        <td class="num">0</td>
+        <td class="num"><strong>—</strong></td>
+        <td class="muted">No verified data in this run</td>
+      </tr>
+<tr>
+        <td>Paid Media (08)</td>
+        <td class="num">12 <span class="muted">(27 n/a)</span></td>
+        <td class="num"><strong>2</strong></td>
+        <td class="muted">No active paid ads detected (12)</td>
+      </tr>
+<tr>
+        <td>Lead Capture &amp; Journey (09)</td>
+        <td class="num">39</td>
+        <td class="num"><strong>15</strong></td>
+        <td class="muted">No online booking system (33)</td>
+      </tr>
+<tr>
+        <td>Ops Leverage &amp; Automation (10)</td>
+        <td class="num">39</td>
+        <td class="num"><strong>3</strong></td>
+        <td class="muted">No automated WhatsApp/FAQ assistant (38)</td>
+      </tr></tbody>
       </table>
     </div>
   </section>
@@ -1239,7 +1479,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     <strong>Integrity:</strong>
     blocked/unavailable/error records carry score: null and never penalize a business. Contact windows labeled Heuristic are unverified and are NOT live GBP hours.
     
-    
+     · Pending modules: mzm-04 (local SEO/NAP), mzm-06 (social presence), mzm-07 (visual content)
   </footer>
 </main>
 <script>
@@ -1261,7 +1501,22 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     if(t&&/^[=+\-@\t\r\n]/.test(t))s="'"+s;
     return '"'+s.replace(/"/g,'""')+'"';
   }
-  var rows=Array.from(document.querySelectorAll('#tracker tbody tr'));
+  var rows=Array.from(document.querySelectorAll('#tracker tbody tr[data-id]'));
+  var emptyRow=document.getElementById('empty-row');
+  var countEl=document.getElementById('row-count');
+  var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
+  function applyFilters(){
+    var s=(q.value||'').toLowerCase().trim(),tr=ft.value,pr=fp.value,st=fs.value,vis=0;
+    rows.forEach(function(r){
+      var noteVal=((r.querySelector('[data-field="notes"]')||{}).value||'').toLowerCase();
+      var hay=(r.dataset.search||'')+' '+noteVal;
+      var ok=(!tr||r.dataset.tier===tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||hay.indexOf(s)!==-1);
+      r.style.display=ok?'':'none';
+      if(ok)vis++;
+    });
+    if(countEl)countEl.textContent=vis+' / '+rows.length;
+    if(emptyRow)emptyRow.style.display=vis===0?'':'none';
+  }
   rows.forEach(function(r){
     var id=r.dataset.id||'';
     var st=saved[id]||{};
@@ -1273,17 +1528,20 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     if(typeof st.notes==='string'&&nEl){nEl.value=st.notes;}
     if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=saved[id]||{};saved[id].priority=pEl.value;persist();applyFilters();});}
     if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=saved[id]||{};saved[id].status=sEl.value;persist();applyFilters();});}
-    if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();});}
+    if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();if((q.value||'').trim())applyFilters();});}
   });
-  var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
-  function applyFilters(){
-    var s=(q.value||'').toLowerCase().trim(),tr=ft.value,pr=fp.value,st=fs.value;
-    rows.forEach(function(r){
-      var ok=(!tr||r.dataset.tier===tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||(r.dataset.search||'').indexOf(s)!==-1);
-      r.style.display=ok?'':'none';
-    });
-  }
   q.addEventListener('input',applyFilters);ft.addEventListener('change',applyFilters);fp.addEventListener('change',applyFilters);fs.addEventListener('change',applyFilters);
+  document.getElementById('btn-reset').addEventListener('click',function(){q.value='';ft.value='';fp.value='';fs.value='';applyFilters();});
+  applyFilters();
+  document.querySelectorAll('.btn-copy-mm').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      var el=document.getElementById(btn.dataset.target||'');
+      if(!el||!navigator.clipboard)return;
+      var orig=btn.textContent;
+      navigator.clipboard.writeText(el.textContent||'').then(function(){btn.textContent='Copied';setTimeout(function(){btn.textContent=orig;},1200);}).catch(function(){});
+    });
+  });
   document.getElementById('btn-export').addEventListener('click',function(){
     var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes'].map(csvCell).join(',')];
     rows.forEach(function(r){
@@ -1293,12 +1551,13 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       var niche=(r.querySelector('.col-niche')||{}).textContent||'';
       var gap=(r.querySelector('.col-gap')||{}).textContent||'';
       var prio=(r.querySelector('[data-field="priority"]')||{}).value||'';
-      var win=((r.querySelector('.col-win')||{}).textContent||'').replace(/\s+/g,' ').trim();
+      var winCell=r.querySelector('.col-win');
+      var win=(winCell&&winCell.dataset.csvWin)||((winCell||{}).textContent||'').replace(/\s+/g,' ').trim();
       var status=(r.querySelector('[data-field="status"]')||{}).value||'';
       var notes=(r.querySelector('[data-field="notes"]')||{}).value||'';
       lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes].map(csvCell).join(','));
     });
-    var blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+    var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=KEY+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
   });
 })();
