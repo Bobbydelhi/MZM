@@ -69,6 +69,7 @@ export async function runPythonScript(
     const { stdout, stderr } = await execFileAsync(pythonBin, [scriptPath, ...args], {
       maxBuffer: 10 * 1024 * 1024,
       timeout: 60_000,
+      env: { ...process.env, PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" },
     });
     return { ok: true, stdout: stdout.trim(), stderr: stderr.trim(), exitCode: 0 };
   } catch (err: unknown) {

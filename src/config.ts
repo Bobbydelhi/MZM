@@ -71,42 +71,32 @@ function nonEmpty(value: string | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
+function clampInt(raw: string | undefined, min: number, max: number, fallback: number): number {
+  const trimmed = raw?.trim();
+  if (!trimmed) return fallback;
+  const n = Number(trimmed);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.floor(n)));
+}
+
 export function loadConfig(): MzmEnvConfig {
   const outputRaw = nonEmpty(process.env.MZM_OUTPUT_DIR) ?? path.join(process.cwd(), "runs");
   const modeRaw = (nonEmpty(process.env.MZM_DEFAULT_MODE) ?? "deep").toLowerCase();
   const langRaw = (nonEmpty(process.env.MZM_REPORT_LANGUAGE) ?? "en").toLowerCase();
-  const timeoutRaw = Number(process.env.MZM_HTTP_TIMEOUT_MS ?? "12000");
-  const concurrencyRaw = Number(process.env.MZM_CONCURRENCY ?? "8");
-  const maxDeepRaw = Number(process.env.MZM_MAX_CELLS_DEEP ?? "16");
-  const maxQuickRaw = Number(process.env.MZM_MAX_CELLS_QUICK ?? "3");
 
   return {
     outputDir: path.resolve(outputRaw),
     defaultMode: modeRaw === "quick" ? "quick" : "deep",
     reportLanguage: langRaw === "es" ? "es" : "en",
     includeClosed: (process.env.MZM_INCLUDE_CLOSED ?? "false").toLowerCase() === "true",
-    httpTimeoutMs:
-      Number.isFinite(timeoutRaw) && timeoutRaw >= 2000 && timeoutRaw <= 120_000
-        ? Math.floor(timeoutRaw)
-        : timeoutRaw > 120_000
-          ? 120_000
-          : 12_000,
-    concurrency:
-      Number.isFinite(concurrencyRaw) && concurrencyRaw >= 1 && concurrencyRaw <= 16
-        ? Math.floor(concurrencyRaw)
-        : 8,
+    httpTimeoutMs: clampInt(process.env.MZM_HTTP_TIMEOUT_MS, 2000, 120_000, 12_000),
+    concurrency: clampInt(process.env.MZM_CONCURRENCY, 1, 16, 8),
     userAgent:
       nonEmpty(process.env.MZM_USER_AGENT) ??
       `MZM-Auditor/${PACKAGE_VERSION} (+https://github.com/Bobbydelhi/MZM; public business audit)`,
     overpassUrl: nonEmpty(process.env.MZM_OVERPASS_URL),
-    maxGridCellsDeep:
-      Number.isFinite(maxDeepRaw) && maxDeepRaw >= 1 && maxDeepRaw <= 64
-        ? Math.floor(maxDeepRaw)
-        : 16,
-    maxGridCellsQuick:
-      Number.isFinite(maxQuickRaw) && maxQuickRaw >= 1 && maxQuickRaw <= 10
-        ? Math.floor(maxQuickRaw)
-        : 3,
+    maxGridCellsDeep: clampInt(process.env.MZM_MAX_CELLS_DEEP, 1, 64, 16),
+    maxGridCellsQuick: clampInt(process.env.MZM_MAX_CELLS_QUICK, 1, 10, 3),
     connectors: {
       googlePlacesKey: nonEmpty(process.env.GOOGLE_PLACES_API_KEY),
       googlePagespeedKey:
