@@ -117,6 +117,11 @@ class TestMzmScripts(unittest.TestCase):
         self.assertEqual(zone_id, "es-chamberi-madrid")
 
     def test_validate_run_and_export_csv_security(self) -> None:
+        self.assertEqual(export_csv.sanitize_csv_cell("\tfoo"), "'\tfoo")
+        self.assertEqual(export_csv.sanitize_csv_cell("\r\nbar"), "'\r\nbar")
+        self.assertEqual(export_csv.sanitize_csv_cell("  \u00a0=1+1"), "'  \u00a0=1+1")
+        self.assertEqual(export_csv.sanitize_csv_cell("+34910111222"), "'+34910111222")
+        self.assertEqual(export_csv.sanitize_csv_cell("Normal Name"), "Normal Name")
         with tempfile.TemporaryDirectory() as tmp:
             run_dir = Path(tmp)
             base = {

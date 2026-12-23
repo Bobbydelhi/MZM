@@ -663,7 +663,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   function csvCell(v){
     var s=String(v==null?'':v);
     var t=s.replace(/^[\\s\\u00a0]+/,'');
-    if(t&&/^[=+\\-@\\t\\r\\n]/.test(t))s="'"+s;
+    if(/^[\\t\\r\\n]/.test(s)||(t&&/^[=+\\-@]/.test(t)))s="'"+s;
     return '"'+s.replace(/"/g,'""')+'"';
   }
   var tbody=document.querySelector('#tracker tbody');

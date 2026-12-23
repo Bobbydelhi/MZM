@@ -46,7 +46,8 @@ CSV_COLUMNS = [
 ]
 
 TIER_ORDER = {"A": 0, "B": 1, "C": 2, "unscorable": 3}
-FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n")
+FORMULA_PREFIXES = ("=", "+", "-", "@")
+CONTROL_PREFIXES = ("\t", "\r", "\n")
 
 
 def sanitize_csv_cell(value: Any) -> Any:
@@ -55,6 +56,8 @@ def sanitize_csv_cell(value: Any) -> Any:
         return "" if value is None else value
     if not value:
         return value
+    if value.startswith(CONTROL_PREFIXES):
+        return f"'{value}"
     stripped = value.lstrip(" \t\r\n\u00a0")
     if stripped.startswith(FORMULA_PREFIXES):
         return f"'{value}"
