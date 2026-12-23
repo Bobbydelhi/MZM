@@ -171,7 +171,7 @@ export interface ParsedDirectCliRun {
  */
 export function parseDirectCliInvocation(args: string[]): ParsedDirectCliRun | null {
   if (args.length < 2) return null;
-  const reserved = new Set(["serve", "install-skills", "doctor"]);
+  const reserved = new Set(["serve", "install-skills", "doctor", "runs", "list-runs", "version"]);
   if (args[0].startsWith("-") || reserved.has(args[0])) return null;
 
   const niche = args[0].trim();
@@ -184,13 +184,24 @@ export function parseDirectCliInvocation(args: string[]): ParsedDirectCliRun | n
   let categories: string[] | undefined;
   let includePagespeed = true;
 
+  const takeValue = (eqVal: string | undefined, idx: number): { val: string; nextIdx: number } => {
+    if (eqVal !== undefined) return { val: eqVal, nextIdx: idx };
+    return { val: args[idx + 1] ?? "", nextIdx: idx + 1 };
+  };
+
   for (let i = 1; i < args.length; i++) {
-    const tok = args[i];
+    const raw = args[i];
+    const eqPos = raw.startsWith("--") ? raw.indexOf("=") : -1;
+    const tok = eqPos > 0 ? raw.slice(0, eqPos) : raw;
+    const eqVal = eqPos > 0 ? raw.slice(eqPos + 1) : undefined;
+
     if (tok === "--quick") {
+      if (runMode === "deep") throw new Error("Specify only one of --quick or --deep.");
       runMode = "quick";
       continue;
     }
     if (tok === "--deep") {
+      if (runMode === "quick") throw new Error("Specify only one of --quick or --deep.");
       runMode = "deep";
       continue;
     }
@@ -199,7 +210,9 @@ export function parseDirectCliInvocation(args: string[]): ParsedDirectCliRun | n
       continue;
     }
     if (tok === "--max-results") {
-      const val = Number(args[++i]);
+      const taken = takeValue(eqVal, i);
+      i = taken.nextIdx;
+      const val = Number(taken.val);
       if (!Number.isInteger(val) || val < 1 || val > 300) {
         throw new Error("--max-results must be an integer between 1 and 300.");
       }
@@ -207,7 +220,9 @@ export function parseDirectCliInvocation(args: string[]): ParsedDirectCliRun | n
       continue;
     }
     if (tok === "--country") {
-      const val = (args[++i] ?? "").trim().toUpperCase();
+      const taken = takeValue(eqVal, i);
+      i = taken.nextIdx;
+      const val = taken.val.trim().toUpperCase();
       if (!/^[A-Z]{2}$/.test(val)) {
         throw new Error("--country must be an ISO 2-letter country code.");
       }
@@ -215,7 +230,9 @@ export function parseDirectCliInvocation(args: string[]): ParsedDirectCliRun | n
       continue;
     }
     if (tok === "--locale") {
-      const val = (args[++i] ?? "").trim();
+      const taken = takeValue(eqVal, i);
+      i = taken.nextIdx;
+      const val = taken.val.trim();
       if (!/^[a-zA-Z]{2}(-[a-zA-Z0-9]{2,8})?$/.test(val)) {
         throw new Error("--locale must look like en-US or es-ES.");
       }
@@ -223,7 +240,9 @@ export function parseDirectCliInvocation(args: string[]): ParsedDirectCliRun | n
       continue;
     }
     if (tok === "--lang") {
-      const val = (args[++i] ?? "").trim().toLowerCase();
+      const taken = takeValue(eqVal, i);
+      i = taken.nextIdx;
+      const val = taken.val.trim().toLowerCase();
       if (val !== "en" && val !== "es") {
         throw new Error("--lang must be 'en' or 'es'.");
       }
@@ -231,7 +250,9 @@ export function parseDirectCliInvocation(args: string[]): ParsedDirectCliRun | n
       continue;
     }
     if (tok === "--categories") {
-      const val = (args[++i] ?? "").trim();
+      const taken = takeValue(eqVal, i);
+      i = taken.nextIdx;
+      const val = taken.val.trim();
       categories = val
         .split(",")
         .map((c) => c.trim())
@@ -242,9 +263,9 @@ export function parseDirectCliInvocation(args: string[]): ParsedDirectCliRun | n
       continue;
     }
     if (tok.startsWith("-")) {
-      throw new Error(`Unknown option '${tok}'. Run 'mzm-mcp --help' for usage.`);
+      throw new Error(`Unknown option '${raw}'. Run 'mzm-mcp --help' for usage.`);
     }
-    zoneTokens.push(tok);
+    zoneTokens.push(raw);
   }
 
   const zoneQuery = zoneTokens.join(" ").trim();

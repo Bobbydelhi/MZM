@@ -571,6 +571,14 @@ describe("MZM MCP Server (full integration & security)", () => {
     });
     assert.equal(parseDirectCliInvocation(["serve"]), null);
     assert.equal(parseDirectCliInvocation(["doctor"]), null);
+    assert.equal(parseDirectCliInvocation(["runs", "extra"]), null);
+    assert.equal(parseDirectCliInvocation(["version", "extra"]), null);
+    const parsedEq = parseDirectCliInvocation(["web development", "Madrid", "--max-results=40", "--country=ES", "--lang=es", "--categories=dental,bar"]);
+    assert.equal(parsedEq?.maxResults, 40);
+    assert.equal(parsedEq?.countryCode, "ES");
+    assert.equal(parsedEq?.reportLanguage, "es");
+    assert.deepEqual(parsedEq?.categories, ["dental", "bar"]);
+    assert.throws(() => parseDirectCliInvocation(["web development", "Madrid", "--quick", "--deep"]));
 
     // Contact window honesty: verified ONLY when mzm-02 status === 'ok'
     const biz = {
