@@ -1,8 +1,8 @@
 ---
-description: Run a fast MZM sampling scan (quick mode, ~25 businesses) on a geographic zone.
-argument-hint: <zone_query> [categories...]
+description: Run a fast MZM sampling scan (quick mode, ~25 businesses) for an optional quoted niche and zone. Default output is English; override to Spanish when the user writes in Spanish.
+argument-hint: ["<niche>"] <zone_query> [categories...]
 ---
 
-If `$ARGUMENTS` is empty, ask one concise question in **Spanish** for the target city or neighborhood before executing.
+If `$ARGUMENTS` is empty, ask one concise question for the target zone and optional `"<niche>"`.
 
-Otherwise, run MZM (Money Zone Maker) in **`quick` mode** (`run_mode: "quick"`, `max_results: 25`) for `$ARGUMENTS`: execute `mzm_run_pipeline` (or follow `skills/mzm-orchestrator/SKILL.md` with `/quick`), confirm validation via `mzm_validate_run` / `validate_run.py --run-dir <run_dir>`, and deliver a concise **Spanish** summary with Tier A (or Tier B if none reached Tier A) prospects, bottleneck services, and paths to `mzm_report_es.md`, `opportunities.json`, and `prospects.csv`.
+Run `mzm_run_pipeline` with `run_mode: "quick"`, `max_results: 25`, optional `niche` (`tech` vs `non_tech`), and `report_language: "es"` only if the user explicitly wrote in Spanish (default `"en"`). Emit `report.html` immediately as an interactive **Artifact** in Claude (or return its file path elsewhere). Summarize Tier A (or Tier B fallback), offer fit, unverified contact-window caveats, and paths to `mzm_report.md`, `report.html`, `opportunities.json`, and `prospects.csv`.

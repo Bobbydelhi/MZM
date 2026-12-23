@@ -219,8 +219,8 @@ def validate_opportunities(
         errors.append("opportunities.json module_id must be 'mzm-12-diagnosis-offer-scoring'")
     if data.get("schema_version") != "1.0":
         errors.append(f"opportunities.json schema_version must be '1.0', got {data.get('schema_version')!r}")
-    if data.get("report_language") != "es":
-        errors.append("opportunities.json report_language must be 'es'")
+    if data.get("report_language") not in ("en", "es"):
+        errors.append("opportunities.json report_language must be 'en' or 'es'")
     if expected_zone_id and data.get("zone_id") != expected_zone_id:
         errors.append(f"opportunities.json zone_id mismatch: '{data.get('zone_id')}' != '{expected_zone_id}'")
     if expected_run_mode and data.get("run_mode") != expected_run_mode:
@@ -249,7 +249,7 @@ def validate_opportunities(
         if known_business_ids and bid not in known_business_ids:
             errors.append(f"opportunities.json unknown business_id {bid}")
 
-        for req in ("name", "primary_category", "primary_bottleneck", "quick_win", "outreach_angle_es"):
+        for req in ("name", "primary_category", "primary_bottleneck", "quick_win", "outreach_angle"):
             if not rec.get(req):
                 errors.append(f"opportunities.json {bid} missing required field '{req}'")
         if rec.get("estimated_impact") not in ALLOWED_IMPACTS:

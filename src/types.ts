@@ -12,6 +12,17 @@ export type GapSeverity = "critical" | "high" | "medium" | "low";
 
 export type PriorityTier = "A" | "B" | "C" | "unscorable";
 
+export type NicheType = "tech" | "non_tech" | "general";
+
+export type ReportLanguage = "en" | "es";
+
+export interface ContactWindow {
+  label: string;
+  verified: boolean;
+  source_note: string;
+  hours_raw?: string | null;
+}
+
 export type ServiceId =
   | "gbp_local_seo"
   | "lead_web_conversion"
@@ -141,6 +152,8 @@ export interface SearchPlan {
   category_synonyms: Record<string, string[]>;
   grid_queries: GridQuery[];
   excluded_terms: string[];
+  niche?: string | null;
+  niche_type?: NicheType;
   geocode_source: string;
   created_at: string;
 }
@@ -161,7 +174,9 @@ export interface OpportunityRecord {
   secondary_service_ids: ServiceId[];
   quick_win: string;
   estimated_impact: "high" | "medium" | "low";
-  outreach_angle_es: string;
+  outreach_angle: string;
+  contact_window?: ContactWindow;
+  attack_diagram_mermaid?: string;
   evidence_gaps_summary: string[];
   limitations: string[];
 }
@@ -171,7 +186,9 @@ export interface OpportunitiesEnvelope {
   schema_version: string;
   zone_id: string;
   run_mode: RunMode;
-  report_language: "es";
+  report_language: ReportLanguage;
+  niche?: string | null;
+  niche_type?: NicheType;
   captured_at: string;
   records: OpportunityRecord[];
   summary: {
@@ -191,7 +208,9 @@ export interface RunManifest {
   country_code: string;
   locale: string;
   run_mode: RunMode;
-  report_language: "es";
+  report_language: ReportLanguage;
+  niche?: string | null;
+  niche_type?: NicheType;
   categories: string[];
   date: string;
   created_at: string;
@@ -229,11 +248,24 @@ export const EXPECTED_SKILLS = [
   "mzm-12-diagnosis-offer-scoring",
 ] as const;
 
-export const SERVICE_NAMES_ES: Record<ServiceId, string> = {
-  gbp_local_seo: "Optimización de Google Maps y SEO Local",
-  lead_web_conversion: "Creación o Mejora de Web con Captura de Leads",
-  reputation_reviews: "Gestión de Reseñas y Reputación",
-  paid_ads: "Campañas de Publicidad Digital (Google Ads / Meta Ads)",
-  social_content: "Contenido Visual y Gestión de Redes Sociales",
-  ai_whatsapp_automation: "Automatización, Agentes IA y WhatsApp",
+export const SERVICE_NAMES_EN: Record<ServiceId, string> = {
+  gbp_local_seo: "Google Maps & Local SEO Optimization",
+  lead_web_conversion: "Lead-Capture Website Build or Upgrade",
+  reputation_reviews: "Reputation & Review Generation",
+  paid_ads: "Paid Media Campaigns (Google Ads / Meta Ads)",
+  social_content: "Visual Content & Social Media Management",
+  ai_whatsapp_automation: "Workflow Automation, AI Agents & WhatsApp",
+};
+
+/** Runtime-only localized labels used solely when user explicitly writes in Spanish. */
+export const SERVICE_NAMES_BY_LANG: Record<ReportLanguage, Record<ServiceId, string>> = {
+  en: SERVICE_NAMES_EN,
+  es: {
+    gbp_local_seo: "Optimización de Google Maps y SEO Local",
+    lead_web_conversion: "Creación o Mejora de Web con Captura de Leads",
+    reputation_reviews: "Gestión de Reseñas y Reputación",
+    paid_ads: "Campañas de Publicidad Digital (Google Ads / Meta Ads)",
+    social_content: "Contenido Visual y Gestión de Redes Sociales",
+    ai_whatsapp_automation: "Automatización, Agentes IA y WhatsApp",
+  },
 };

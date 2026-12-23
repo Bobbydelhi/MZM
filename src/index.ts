@@ -7,13 +7,23 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { collectDoctorReport, loadConfig, PACKAGE_VERSION, SKILLS_ROOT } from "./config.js";
 import { checkPythonAvailable, runPythonScript } from "./fs-bridge.js";
+import { parseDirectCliInvocation } from "./niche.js";
+import { executeMzmPipeline } from "./pipeline.js";
 import { createMzmServer } from "./server.js";
 import { EXPECTED_SKILLS } from "./types.js";
 
 function printHelp(): void {
-  process.stderr.write(`MZM (Money Zone Maker) v${PACKAGE_VERSION} — MCP Server & Agent Skills CLI
+  process.stderr.write(`MZM (Money Zone Maker) v${PACKAGE_VERSION} — MCP Server, Agent Skills & Niche CLI
 
 Usage:
+  mzm "<niche>" <zone> [opts]                Run end-to-end audit for a quoted offer/niche and zone
+    --quick                                  Fast sampling mode (~25 businesses; default: deep)
+    --max-results <N>                        Cap discovered results (1–300)
+    --country <CC>                           ISO 2-letter country code hint (e.g. ES, US)
+    --locale <loc>                           Search locale override (e.g. es-ES, en-US)
+    --lang <en|es>                           Report language override (default: en; Spanish prompt overrides to es)
+    --categories <a,b,c>                     Comma-separated business categories override
+    --no-pagespeed                           Skip Google PageSpeed API calls
   mzm-mcp [serve]                            Start MCP server over stdio (default)
   mzm-mcp serve --http [--port N] [--host H] Start Streamable HTTP MCP server (default 127.0.0.1:3141)
   mzm-mcp install-skills [opts]              Install MZM Agent Skills into a local directory
@@ -356,6 +366,28 @@ async function main(): Promise<void> {
     }
     const host = getFlagValue(serveArgs, "--host") ?? (process.env.MZM_HOST?.trim() || "127.0.0.1");
     await startHttp(port, host);
+    return;
+  }
+
+  const direct = parseDirectCliInvocation(args);
+  if (direct) {
+    const config = loadConfig();
+    const res = await executeMzmPipeline(
+      {
+        zone_query: direct.zoneQuery,
+        niche: direct.niche,
+        categories: direct.categories,
+        country_code: direct.countryCode,
+        locale: direct.locale,
+        run_mode: direct.runMode,
+        report_language: direct.reportLanguage,
+        max_results: direct.maxResults,
+        include_pagespeed: direct.includePagespeed,
+      },
+      config
+    );
+    process.stdout.write(JSON.stringify(res, null, 2) + "\n");
+    if (!res.validation_ok) process.exitCode = 1;
     return;
   }
 

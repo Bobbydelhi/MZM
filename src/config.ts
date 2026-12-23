@@ -48,7 +48,7 @@ export const PACKAGE_VERSION = readPackageVersion();
 export interface MzmEnvConfig {
   outputDir: string;
   defaultMode: RunMode;
-  reportLanguage: "es";
+  reportLanguage: "en" | "es";
   includeClosed: boolean;
   httpTimeoutMs: number;
   concurrency: number;
@@ -74,6 +74,7 @@ function nonEmpty(value: string | undefined): string | null {
 export function loadConfig(): MzmEnvConfig {
   const outputRaw = nonEmpty(process.env.MZM_OUTPUT_DIR) ?? path.join(process.cwd(), "runs");
   const modeRaw = (nonEmpty(process.env.MZM_DEFAULT_MODE) ?? "deep").toLowerCase();
+  const langRaw = (nonEmpty(process.env.MZM_REPORT_LANGUAGE) ?? "en").toLowerCase();
   const timeoutRaw = Number(process.env.MZM_HTTP_TIMEOUT_MS ?? "12000");
   const concurrencyRaw = Number(process.env.MZM_CONCURRENCY ?? "8");
   const maxDeepRaw = Number(process.env.MZM_MAX_CELLS_DEEP ?? "16");
@@ -82,7 +83,7 @@ export function loadConfig(): MzmEnvConfig {
   return {
     outputDir: path.resolve(outputRaw),
     defaultMode: modeRaw === "quick" ? "quick" : "deep",
-    reportLanguage: "es",
+    reportLanguage: langRaw === "es" ? "es" : "en",
     includeClosed: (process.env.MZM_INCLUDE_CLOSED ?? "false").toLowerCase() === "true",
     httpTimeoutMs:
       Number.isFinite(timeoutRaw) && timeoutRaw >= 2000 && timeoutRaw <= 120_000
@@ -127,7 +128,7 @@ export interface ConnectorSummary {
   effectiveDiscoveryTier: string;
   effectivePagespeedTier: string;
   effectiveAdsTier: string;
-  note_es: string;
+  note: string;
 }
 
 export function describeConnectors(config: MzmEnvConfig): ConnectorSummary {
@@ -180,9 +181,9 @@ export function describeConnectors(config: MzmEnvConfig): ConnectorSummary {
     effectiveDiscoveryTier,
     effectivePagespeedTier,
     effectiveAdsTier,
-    note_es: hasActivePaidConnector
-      ? "Conectores API activos detectados; los módulos sin clave usan fallback público automáticamente."
-      : "Sin API keys activas implementadas: MZM opera en modo tool-agnostic completo usando OpenStreetMap (multi-mirror Overpass + fallback Nominatim POI) + crawler HTML/UX/píxeles público.",
+    note: hasActivePaidConnector
+      ? "Active API connectors detected; unconfigured modules automatically use public fallback."
+      : "No active paid API keys configured: MZM runs tool-agnostically via OpenStreetMap (multi-mirror Overpass + Nominatim POI fallback) + public HTML/UX/pixel crawler.",
   };
 }
 

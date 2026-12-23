@@ -1,59 +1,31 @@
-# MZM Architecture — 12 Sub-Skills × 3 Sub-Subagents (36 Operational Units)
+# MZM Architecture
 
-## Execution Phases
+## Execution Graph
+`Phase 1 (mzm-01)` → `Phase 2 parallel (mzm-02..08)` → `Phase 3 (mzm-09..11)` → `Phase 4 (mzm-12)`
 
-MZM executes in four structured phases over any user-specified geographic zone (`neighborhood`, `city`, `region`, or `country`).
+| Phase | Modules | MCP / Script | Artifact |
+|---|---|---|---|
+| 1 | `mzm-01` | `mzm_plan_zone_grid`, `mzm_discover_businesses`, `dedupe_businesses.py` | `search_plan.json`, `raw_places.jsonl`, `businesses_base.json`, `discarded.json` |
+| 2 | `mzm-02`, `03`, `05`, `08` | `mzm_audit_gbp`, `mzm_audit_website`, `mzm_audit_reputation`, `mzm_audit_paid_signals` | `gbp_audit.json`, `web_audit.json`, `reputation_audit.json`, `paid_media_audit.json` |
+| 2 (enrich) | `mzm-04`, `06`, `07` | Web/browser inspection → `mzm_save_module_audit` | `seo_local_audit.json`, `social_audit.json`, `visual_audit.json` |
+| 3 | `mzm-09`, `10`, `11` | `mzm_analyze_funnel_and_automation`, `mzm_benchmark_zone` | `funnel_audit.json`, `automation_audit.json`, `competitor_benchmark.json`, `benchmark_zone_insights.json` |
+| 4 | `mzm-12` | `mzm_score_and_export`, `export_csv.py`, `validate_run.py` | `opportunities.json`, `mzm_report.md`, `report.html`, `prospects.csv` |
 
-```text
-Phase 1 (Sequential Gate)
-  └── mzm-01-maps-zone-discovery  ──► businesses_base.json (+ raw_places.jsonl, discarded.json)
+## Connector Fallback Tiers
+| Capability | Tier 1 (Paid API) | Tier 2 | Tier 3 (Zero-key default) |
+|---|---|---|---|
+| Discovery (`01`) | `GOOGLE_PLACES_API_KEY` | `SERPAPI_API_KEY` | OSM Nominatim + 4-mirror Overpass (`MZM_OVERPASS_URL` optional) + Nominatim POI fallback |
+| GBP / Reviews (`02`, `05`) | `GOOGLE_PLACES_API_KEY` | — | Honest `partial` / `unavailable` (`score: null` when sparse) |
+| Web / Speed (`03`) | `GOOGLE_PAGESPEED_API_KEY` (or Places key) | — | SSRF-safe Cheerio HTML crawler + TTFB heuristic + parked-domain detector |
+| Paid Signals (`08`) | `META_AD_LIBRARY_TOKEN` | `SERPAPI_API_KEY` | Ad pixel detector from `web_audit.json` |
 
-Phase 2 (Parallel Fan-Out)
-  ├── mzm-02-gbp-audit            ──► gbp_audit.json
-  ├── mzm-03-web-conversion-audit ──► web_audit.json
-  ├── mzm-04-local-seo-audit      ──► seo_local_audit.json
-  ├── mzm-05-reputation-reviews   ──► reputation_audit.json
-  ├── mzm-06-social-presence      ──► social_audit.json
-  ├── mzm-07-visual-content-audit ──► visual_audit.json
-  └── mzm-08-paid-media-detection ──► paid_media_audit.json
+*Reserved env vars (detected by `doctor`, not wired at runtime):* `APIFY_TOKEN`, `DATAFORSEO_AUTH`.
 
-Phase 3 (Cross-Signal Analysis — Parallelizable after Phase 2)
-  ├── mzm-09-lead-funnel-followup        ──► funnel_audit.json
-  ├── mzm-10-ai-automation-opportunities ──► automation_audit.json
-  └── mzm-11-zone-competitive-benchmark  ──► competitor_benchmark.json
+## Mode Boundaries
+- `deep` (default): full grid (up to `MZM_MAX_CELLS_DEEP=16`), `max_results=150`, all enrichment modules attempted.
+- `quick` (`/quick`): 1-cell sample, `max_results=25`, fast triage.
 
-Phase 4 (Synthesis & Prioritization)
-  └── mzm-12-diagnosis-offer-scoring ──► opportunities.json
-                                     ──► mzm_report_es.md (via report-template.md)
-                                     ──► prospects.csv    (via scripts/export_csv.py)
-```
-
-## Non-Overlap Boundary Rules
-
-Assign exactly one owner to each signal to prevent conflicting scores or duplicated tool calls:
-
-- **Discovery vs. Audit:** `mzm-01` captures baseline identity, location, categories, status, and initial metadata only. It does **not** score GBP completeness, review sentiment, or website quality.
-- **GBP vs. Reviews vs. Visual:** `mzm-02` audits the Google Business Profile listing (categories, attributes, hours, services, posts, Q&A). `mzm-05` audits reviews, ratings, recency, sentiment, and owner responses. `mzm-07` audits photo/video quality and visual branding across GBP, website, and social profiles.
-- **Web vs. Local SEO vs. Funnel:** `mzm-03` evaluates website availability, technical performance, mobile UX, and conversion elements. `mzm-04` evaluates organic local rankings, target keywords, NAP consistency, and directory citations. `mzm-09` evaluates the end-to-end contact/lead journey, booking tools, CRM/tracking signals, and follow-up friction.
-- **Social vs. Paid:** `mzm-06` evaluates organic social presence and cadence. `mzm-08` detects active/historical paid advertising in Google Ads, Local Services Ads, Meta Ad Library, and other paid networks.
-- **Operations vs. Automation:** `mzm-09` diagnoses lead capture and follow-up gaps. `mzm-10` identifies repetitive business workflows suitable for AI agents, WhatsApp automation, booking flows, and reminders.
-- **Facts vs. Benchmark vs. Commercial Priority:** `mzm-01` through `mzm-10` report factual findings per business. `mzm-11` compares each business against real local leaders in the same zone and category. `mzm-12` is the sole module responsible for opportunity scoring, bottleneck ranking, and digital service recommendations.
-
-## Exhaustive (`deep`) vs. `/quick` Execution Modes
-
-- **Default (`deep`):** Always run exhaustive mode unless the user explicitly passes `/quick`. Subdivide large zones into overlapping grid cells, paginate every available result source, extract all publicly available business fields (secondary categories, attributes, social links, WhatsApp, emails published on business sites, booking links, review samples, ad checks, competitor benchmarks), and audit every deduplicated operational business.
-- **`/quick` override:** Triggered only when the user explicitly requests `/quick`. Uses coarse grid sampling (typically top 15–25 businesses per main query) and abbreviated evidence depth while preserving the exact same JSON schemas and `business_id` integrity.
-
-## Tool-Agnostic Connector Priority Matrix
-
-Every sub-skill probes available capabilities at runtime and picks the highest-fidelity available tier, logging the exact `source` used per field:
-
-| Tier | Connector Examples | When to Use |
-|---|---|---|
-| 1 — Direct API / MCP | Google Places API, PageSpeed Insights API, Meta Ad Library API, `@bobbydelhi/mzm` MCP (`mzm-mcp`, 20 tools) | Available in environment with valid config/credentials |
-| 2 — Specialized Scraper / Search Connector | SerpAPI (wired in `mzm-mcp`); Apify/DataForSEO reserved for future connectors | Available via MCP, CLI, or configured API |
-| 3 — Public Fallback | OpenStreetMap Nominatim + Overpass API + SSRF-safe HTTP/HTML/ad-pixel crawler, or built-in web search/browser | Always available fallback when Tier 1 & Tier 2 are absent |
-
-*(Note: `mzm-08-paid-media-detection` can run after `mzm-03` to reuse `ad_tags_detected` without double-fetching each website.)*
-
-If a source is unavailable, blocked, or rate-limited, record `status: "unavailable"` or `status: "blocked"` with `score: null` and the reason, then fall back to the next tier. Do not fabricate or guess missing values. Note explicitly in the Spanish executive report whenever a finding relied on fallback coverage.
+## Security Boundaries
+- Network: `assertSafePublicUrl()` rejects private/loopback/link-local/NAT64/mapped IPv6/metadata IPs on every redirect hop; 2 MB streaming cap; HTML timeout `<= 7s`.
+- Filesystem: `resolveSafeRunDir()` + `assertInsideOutputDirReal()` prevent path traversal and symlink escapes out of `MZM_OUTPUT_DIR`.
+- Exports: `escapeHtml()` + `sanitizeHref()` (`http:`, `https:`, `tel:`, `mailto:` only) + `sanitizeMermaidLabel()` in `report.html`; CWE-1236 formula prefix quoting in `export_csv.py`.

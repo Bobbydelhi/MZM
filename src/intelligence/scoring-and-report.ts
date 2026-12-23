@@ -1,10 +1,18 @@
-import { SERVICE_NAMES_ES } from "../types.js";
+import { classifyNiche, type NicheProfile } from "../niche.js";
+import {
+  buildAttackPlan,
+  generateHtmlReport,
+  selectPlaybookTargets,
+  type ProspectAttackPlan,
+} from "../reporting/attack-and-html.js";
+import { SERVICE_NAMES_BY_LANG } from "../types.js";
 import type {
   AuditRecord,
   BusinessBase,
   OpportunitiesEnvelope,
   OpportunityRecord,
   PriorityTier,
+  ReportLanguage,
   RunMode,
   ServiceId,
 } from "../types.js";
@@ -28,6 +36,11 @@ function escapeMdCell(value: string | number | null | undefined): string {
     .trim();
 }
 
+function capitalizeFirst(value: string): string {
+  const s = value.trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
 export interface RunModulesBundle {
   gbp?: AuditRecord[];
   web?: AuditRecord[];
@@ -41,7 +54,17 @@ export interface RunModulesBundle {
   benchmark?: AuditRecord[];
 }
 
-const BOTTLENECK_LABELS_ES: Record<ServiceId, string> = {
+const BOTTLENECK_LABELS_EN: Record<ServiceId, string> = {
+  reputation_reviews: "Insufficient review volume or rating to establish local trust",
+  gbp_local_seo: "Low Google Maps visibility or incomplete profile vs. local peers",
+  lead_web_conversion: "Missing, non-mobile, or low-converting website without clear lead capture",
+  ai_whatsapp_automation: "Manual inquiry handling, booking, or follow-up causing lead leakage",
+  social_content: "Inactive social channels or weak visual assets vs. nearby competitors",
+  paid_ads: "No active paid acquisition despite solid foundational web and reputation",
+};
+
+/** Runtime-only Spanish override strings used solely when user explicitly prompts in Spanish. */
+const BOTTLENECK_LABELS_OVERRIDE_ES: Record<ServiceId, string> = {
   reputation_reviews: "Reputación o volumen de reseñas insuficiente para generar confianza",
   gbp_local_seo: "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
   lead_web_conversion: "Web inexistente, sin versión móvil clara o sin captura de leads/cita",
@@ -50,7 +73,16 @@ const BOTTLENECK_LABELS_ES: Record<ServiceId, string> = {
   paid_ads: "Ausencia de captación pagada teniendo ya bases digitales sólidas",
 };
 
-const QUICK_WINS_ES: Record<ServiceId, string> = {
+const QUICK_WINS_EN: Record<ServiceId, string> = {
+  reputation_reviews: "Deploy a systematic review-capture flow and respond to the latest 10 reviews",
+  gbp_local_seo: "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
+  lead_web_conversion: "Launch a 1-screen mobile landing page with click-to-call, WhatsApp, and booking CTA",
+  ai_whatsapp_automation: "Set up WhatsApp Business quick replies, FAQs, and after-hours lead capture",
+  social_content: "Produce 3 short real-venue videos and link bio directly to contact/booking",
+  paid_ads: "Launch a tight geo-radius campaign to the conversion landing page with call/WhatsApp tracking",
+};
+
+const QUICK_WINS_OVERRIDE_ES: Record<ServiceId, string> = {
   reputation_reviews:
     "Activar solicitud automática de reseñas por WhatsApp y responder las últimas 10 críticas",
   gbp_local_seo:
@@ -65,7 +97,48 @@ const QUICK_WINS_ES: Record<ServiceId, string> = {
     "Lanzar campaña local acotada por radio hacia la landing de conversión con tracking de llamadas/WhatsApp",
 };
 
-const GAP_LABELS_ES: Record<string, string> = {
+const GAP_LABELS_EN: Record<string, string> = {
+  no_website: "No own website",
+  parked_or_placeholder_site: "Parked domain or placeholder page",
+  http_error_status: "Website HTTP error",
+  no_https: "No HTTPS",
+  not_mobile_responsive: "Not mobile responsive",
+  slow_mobile_pagespeed: "Slow mobile PageSpeed",
+  slow_ttfb: "Slow initial response (TTFB)",
+  missing_h1_offer: "Missing primary headline (H1)",
+  missing_whatsapp_cta: "No WhatsApp CTA",
+  missing_contact_form: "No lead-capture form",
+  missing_booking_cta: "No online booking",
+  high_form_friction: "Contact form has too many fields",
+  missing_gbp_listing: "No verified Google Maps listing",
+  missing_secondary_categories: "Missing GBP secondary categories",
+  missing_opening_hours: "Incomplete GBP opening hours",
+  missing_phone: "Missing business phone",
+  missing_website_on_gbp: "No website linked on GBP",
+  missing_gbp_description: "Missing GBP description",
+  missing_gbp_attributes: "Missing GBP attributes",
+  gbp_website_missing_utm: "GBP website link missing UTM",
+  rating_below_4_2: "Rating below 4.2★",
+  low_review_volume: "Low review count",
+  low_review_velocity: "Stale review recency",
+  no_active_paid_ads: "No active paid ads detected",
+  pixel_installed_but_no_ads: "Ad pixel installed without active ads",
+  missing_conversion_pixel: "Missing conversion pixel",
+  no_booking_system: "No online booking system",
+  no_crm_or_tracking: "No visible CRM or analytics",
+  no_after_hours_capture: "No after-hours lead capture",
+  high_contact_friction: "High contact friction",
+  verified_unanswered_calls: "Verified complaints of slow replies/missed calls",
+  manual_booking_only: "Manual booking/appointment handling",
+  manual_quote_triage: "Manual quote triage",
+  no_whatsapp_faq_bot: "No automated WhatsApp/FAQ assistant",
+  no_missed_call_textback: "No missed-call WhatsApp fallback",
+  no_review_request_automation: "No systematic review-capture flow",
+  below_median_web_conversion: "Web conversion below local median",
+  far_behind_leader_reviews: "Far behind category leader on reviews",
+};
+
+const GAP_LABELS_OVERRIDE_ES: Record<string, string> = {
   no_website: "Sin sitio web propio",
   parked_or_placeholder_site: "Dominio aparcado o página en construcción",
   http_error_status: "Error HTTP en la web",
@@ -106,23 +179,99 @@ const GAP_LABELS_ES: Record<string, string> = {
   far_behind_leader_reviews: "Muy por detrás del líder en reseñas",
 };
 
-const SOURCE_LABELS_ES: Record<string, string> = {
+const SOURCE_LABELS: Record<string, string> = {
   tier1_google_places_api: "Google Places API (Tier 1)",
   tier2_serpapi_google_maps: "SerpAPI Google Maps (Tier 2)",
   tier3_osm_overpass_public: "OpenStreetMap Overpass multi-mirror (Tier 3)",
   tier3_osm_nominatim_poi: "OpenStreetMap Nominatim POI fallback (Tier 3)",
 };
 
+function tailQuickWin(
+  serviceId: ServiceId,
+  nicheProfile: NicheProfile,
+  lang: ReportLanguage
+): string {
+  if (nicheProfile.is_nfc_or_reviews && (serviceId === "reputation_reviews" || serviceId === "gbp_local_seo")) {
+    return lang === "es"
+      ? `Colocar "${nicheProfile.niche}" en mostrador/caja para convertir clientes satisfechos en reseñas verificadas en 5 segundos`
+      : `Place "${nicheProfile.niche}" at the counter/checkout to convert happy walk-ins into verified reviews in 5 seconds`;
+  }
+  if (nicheProfile.is_visual_or_social && serviceId === "social_content") {
+    return lang === "es"
+      ? `Entregar piloto de "${nicheProfile.niche}" (3 piezas verticales del local/equipo) y enlazar bio a contacto directo`
+      : `Deliver a "${nicheProfile.niche}" pilot (3 vertical venue/team clips) with bio linked to direct booking`;
+  }
+  if (nicheProfile.niche && serviceId === "lead_web_conversion" && nicheProfile.is_web_or_app) {
+    return lang === "es"
+      ? `Proponer prototipo móvil de "${nicheProfile.niche}" centrado en llamada, WhatsApp y reserva en <7 días`
+      : `Pitch a mobile prototype for "${nicheProfile.niche}" focused on call, WhatsApp, and booking within 7 days`;
+  }
+  if (nicheProfile.niche && nicheProfile.niche_type === "non_tech" && serviceId === "ai_whatsapp_automation") {
+    return lang === "es"
+      ? `Ofrecer una acción rápida de "${nicheProfile.niche}" sobre el punto de mayor fuga comercial detectado`
+      : `Pitch a fast "${nicheProfile.niche}" starter targeting the highest-friction customer touchpoint`;
+  }
+  return lang === "es" ? QUICK_WINS_OVERRIDE_ES[serviceId] : QUICK_WINS_EN[serviceId];
+}
+
+function buildOutreachAngle(
+  biz: BusinessBase,
+  ratingVal: number | null,
+  reviews: number | null,
+  primaryServiceId: ServiceId,
+  nicheProfile: NicheProfile,
+  lang: ReportLanguage
+): string {
+  const bottleneckText =
+    lang === "es" ? BOTTLENECK_LABELS_OVERRIDE_ES[primaryServiceId] : BOTTLENECK_LABELS_EN[primaryServiceId];
+  const bottleneckLowerFirst = bottleneckText.charAt(0).toLowerCase() + bottleneckText.slice(1);
+  const nicheClause = nicheProfile.niche
+    ? lang === "es"
+      ? ` Encaje directo para "${nicheProfile.niche}".`
+      : ` Direct fit for "${nicheProfile.niche}".`
+    : "";
+
+  if (lang === "es") {
+    const strengthText =
+      ratingVal !== null && reviews !== null && reviews >= 10 && ratingVal >= 4.2
+        ? `su buena reputación en Google (${ratingVal.toFixed(1)}★ y ${reviews} reseñas)`
+        : biz.address
+          ? `su presencia física local (${biz.primary_category})`
+          : `su actividad como ${biz.primary_category}`;
+    return `Destaca por ${strengthText}, aunque tiene margen inmediato de mejora por ${bottleneckLowerFirst}.${nicheClause}`;
+  }
+
+  const strengthText =
+    ratingVal !== null && reviews !== null && reviews >= 10 && ratingVal >= 4.2
+      ? `its strong Google reputation (${ratingVal.toFixed(1)}★ across ${reviews} reviews)`
+      : biz.address
+        ? `its established local storefront (${biz.primary_category})`
+        : `its active ${biz.primary_category} presence`;
+  return `Stands out for ${strengthText}, with immediate upside addressing ${bottleneckLowerFirst}.${nicheClause}`;
+}
+
+export interface ScoringOptions {
+  niche?: string | null;
+  reportLanguage?: ReportLanguage;
+}
+
 /**
- * MZM-12: Deterministic opportunity scoring, bottleneck service packaging,
- * and tailored Spanish outreach copy.
+ * MZM-12: Deterministic multi-niche opportunity scoring, bottleneck service packaging,
+ * English-first output (with Spanish override), contact window, and Mermaid attack diagrams.
  */
 export function scoreAndPackageOffers(
   zoneId: string,
   runMode: RunMode,
   businesses: BusinessBase[],
-  modules: RunModulesBundle
+  modules: RunModulesBundle,
+  options?: ScoringOptions
 ): OpportunitiesEnvelope {
+  const nicheProfile = classifyNiche(options?.niche);
+  const lang: ReportLanguage = options?.reportLanguage ?? "en";
+  const serviceNames = SERVICE_NAMES_BY_LANG[lang];
+  const bottleneckLabels = lang === "es" ? BOTTLENECK_LABELS_OVERRIDE_ES : BOTTLENECK_LABELS_EN;
+  const gapLabels = lang === "es" ? GAP_LABELS_OVERRIDE_ES : GAP_LABELS_EN;
+
   const gbpMap = mapById(modules.gbp);
   const webMap = mapById(modules.web);
   const seoMap = mapById(modules.seo);
@@ -167,7 +316,6 @@ export function scoreAndPackageOffers(
     pushPrimary("visual", visual, 0.7);
     pushPrimary("paid", paid, 0.7);
 
-    // Derived modules (09, 10) contribute lightly to maturity without masking missing primary sources
     const allObserved = [...primaryObserved];
     const funnelScore = usableScore(funnel);
     const autoScore = usableScore(auto);
@@ -175,30 +323,33 @@ export function scoreAndPackageOffers(
       allObserved.push({ id: "funnel", score: funnelScore, weight: 0.7, conf: funnel?.confidence ?? 0.6 });
     }
     if (autoScore !== null) {
-      // mzm-10 score is automation maturity (higher = more automated), same polarity as other modules
       allObserved.push({ id: "auto", score: autoScore, weight: 0.6, conf: auto?.confidence ?? 0.6 });
     }
 
     const limitations: string[] = [];
-    const checkLim = (label: string, r: AuditRecord | undefined) => {
+    for (const [label, r] of [
+      ["mzm-02", gbp],
+      ["mzm-03", web],
+      ["mzm-04", seo],
+      ["mzm-05", rep],
+      ["mzm-06", social],
+      ["mzm-07", visual],
+      ["mzm-08", paid],
+      ["mzm-09", funnel],
+      ["mzm-10", auto],
+      ["mzm-11", bench],
+    ] as Array<[string, AuditRecord | undefined]>) {
       if (r && (r.status === "blocked" || r.status === "unavailable" || r.status === "error")) {
         limitations.push(`${label}: ${r.status}`);
       }
-    };
-    checkLim("mzm-02", gbp);
-    checkLim("mzm-03", web);
-    checkLim("mzm-04", seo);
-    checkLim("mzm-05", rep);
-    checkLim("mzm-06", social);
-    checkLim("mzm-07", visual);
-    checkLim("mzm-08", paid);
-    checkLim("mzm-09", funnel);
-    checkLim("mzm-10", auto);
-    checkLim("mzm-11", bench);
+    }
 
-    // Require at least 3 usable PRIMARY audit modules (02–08) to score reliably
     if (primaryObserved.length < 3) {
       unscorable++;
+      const angle =
+        lang === "es"
+          ? "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto."
+          : "Insufficient verified public evidence to draft an outreach angle.";
       records.push({
         business_id: biz.business_id,
         name: biz.name,
@@ -209,14 +360,19 @@ export function scoreAndPackageOffers(
         digital_maturity_score: null,
         buying_signal_score: null,
         data_confidence: 0.25,
-        primary_bottleneck: "Datos insuficientes para priorizar con rigor",
+        primary_bottleneck:
+          lang === "es"
+            ? "Datos insuficientes para priorizar con rigor"
+            : "Insufficient verified data to prioritize reliably",
         primary_service_id: null,
         primary_service_name: null,
         secondary_service_ids: [],
-        quick_win: "Completar auditoría manual o activar conectores API Tier 1/2",
+        quick_win:
+          lang === "es"
+            ? "Completar auditoría manual o activar conectores API Tier 1/2"
+            : "Complete manual review or enable Tier 1/2 API connectors",
         estimated_impact: "low",
-        outreach_angle_es:
-          "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+        outreach_angle: angle,
         evidence_gaps_summary: [],
         limitations,
       });
@@ -235,7 +391,7 @@ export function scoreAndPackageOffers(
       ).toFixed(2)
     );
 
-    // Buying signal / business vitality (0–100)
+    // Buying signal / business vitality (0–100) + niche-fit adjustment
     let buyingSignal = 35;
     const reviews =
       typeof rep?.signals?.google_review_count === "number"
@@ -264,18 +420,119 @@ export function scoreAndPackageOffers(
       buyingSignal += 15;
     }
     if ((biz.secondary_categories?.length ?? 0) >= 2) buyingSignal += 5;
+
+    // Niche-fit vitality bump for storefronts matching physical/non-tech foot-traffic offers
+    const catLower = biz.primary_category
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+    if (
+      nicheProfile.is_nfc_or_reviews &&
+      /restaur|cafe|coffee|bar|pub|peluq|barber|bellez|beauty|estet|dent|clin|fisio|hotel|taller/.test(
+        catLower
+      )
+    ) {
+      buyingSignal += 10;
+    }
+    if (nicheProfile.is_visual_or_social && /restaur|cafe|bar|hotel|estet|peluq|gimnas|gym|bellez/.test(catLower)) {
+      buyingSignal += 8;
+    }
     if (biz.is_chain_suspected) buyingSignal = Math.max(20, buyingSignal - 15);
     buyingSignal = Math.max(0, Math.min(100, buyingSignal));
 
+    // Bottleneck Selection Hierarchy + niche alignment (NEVER allows paid_ads #1 without healthy site & trust)
+    const gbpScore = usableScore(gbp);
+    const webScore = usableScore(web);
+    const seoScore = usableScore(seo);
+    const repScore = usableScore(rep);
+    const socialScore = usableScore(social);
+    const visualScore = usableScore(visual);
+    const hasCriticalRep = Boolean(rep?.gaps.some((g) => g.severity === "critical"));
+    const noWebsite = web?.status === "not_found" || web?.signals?.has_own_domain === false;
+    const hasUnansweredPain = Boolean(funnel?.signals?.verified_response_pain);
+
+    const prefBonus = (sid: ServiceId): number => {
+      const idx = nicheProfile.preferred_service_ids.indexOf(sid);
+      if (idx === -1) return 0;
+      return idx === 0 ? 10 : 5;
+    };
+
+    const rankedCandidates: Array<{ id: ServiceId; weight: number }> = [];
+    if (hasCriticalRep || (repScore !== null && repScore < 45)) {
+      rankedCandidates.push({ id: "reputation_reviews", weight: 95 + prefBonus("reputation_reviews") });
+    } else if (nicheProfile.is_nfc_or_reviews && (repScore === null || repScore < 75)) {
+      rankedCandidates.push({ id: "reputation_reviews", weight: 88 });
+    }
+
+    if (
+      gbp?.status === "not_found" ||
+      (gbpScore !== null && gbpScore < 55) ||
+      (seoScore !== null && seoScore < 50)
+    ) {
+      rankedCandidates.push({
+        id: "gbp_local_seo",
+        weight: (gbp?.status === "not_found" ? 94 : 84) + prefBonus("gbp_local_seo"),
+      });
+    }
+    if (noWebsite || (webScore !== null && webScore < 55)) {
+      rankedCandidates.push({
+        id: "lead_web_conversion",
+        weight: (noWebsite ? 92 : 82) + prefBonus("lead_web_conversion"),
+      });
+    }
+    if (
+      hasUnansweredPain ||
+      (funnelScore !== null && funnelScore < 55) ||
+      (autoScore !== null && autoScore < 40)
+    ) {
+      rankedCandidates.push({
+        id: "ai_whatsapp_automation",
+        weight: (hasUnansweredPain ? 89 : 74) + prefBonus("ai_whatsapp_automation"),
+      });
+    }
+    if ((socialScore !== null && socialScore < 50) || (visualScore !== null && visualScore < 50)) {
+      rankedCandidates.push({ id: "social_content", weight: 64 + prefBonus("social_content") });
+    } else if (nicheProfile.is_visual_or_social && (socialScore === null || visualScore === null)) {
+      rankedCandidates.push({ id: "social_content", weight: 70 });
+    }
+
+    // Hard rule: paid_ads NEVER ranks #1 without verified healthy website AND healthy reputation
+    const paidChecked = paid?.status === "ok" || paid?.status === "partial";
+    const paidEligibleFirst =
+      webScore !== null &&
+      webScore >= 55 &&
+      !noWebsite &&
+      !hasCriticalRep &&
+      (repScore === null || repScore >= 45);
+    if (paidChecked && paid?.signals?.has_active_ads !== true) {
+      rankedCandidates.push({
+        id: "paid_ads",
+        weight: paidEligibleFirst ? 60 + prefBonus("paid_ads") : 30,
+      });
+    }
+
+    if (rankedCandidates.length === 0) {
+      rankedCandidates.push({
+        id: nicheProfile.preferred_service_ids[0] ?? "ai_whatsapp_automation",
+        weight: 50,
+      });
+    }
+    rankedCandidates.sort((a, b) => b.weight - a.weight);
+
+    const primaryServiceId = rankedCandidates[0].id;
+    const secondaryServiceIds = rankedCandidates
+      .slice(1)
+      .map((c) => c.id)
+      .filter((id, idx, arr) => id !== primaryServiceId && arr.indexOf(id) === idx)
+      .slice(0, 2);
+
+    const nicheAligned = nicheProfile.preferred_service_ids.includes(primaryServiceId);
     const benchScore = usableScore(bench);
     const lagComponent = benchScore !== null ? 100 - benchScore : 100 - digitalMaturity;
-    const oppScore = Math.max(
-      0,
-      Math.min(
-        100,
-        Math.round((100 - digitalMaturity) * 0.55 + buyingSignal * 0.3 + lagComponent * 0.15)
-      )
+    const rawOppScore = Math.round(
+      (100 - digitalMaturity) * 0.55 + buyingSignal * 0.3 + lagComponent * 0.15 + (nicheAligned ? 4 : 0)
     );
+    const oppScore = Math.max(0, Math.min(100, rawOppScore));
 
     let tier: PriorityTier = "C";
     if (oppScore >= 70 && dataConfidence >= 0.55) {
@@ -287,73 +544,6 @@ export function scoreAndPackageOffers(
     } else {
       tierC++;
     }
-
-    // Bottleneck Selection Hierarchy aligned strictly with service-catalog.md
-    const gbpScore = usableScore(gbp);
-    const webScore = usableScore(web);
-    const seoScore = usableScore(seo);
-    const repScore = usableScore(rep);
-    const socialScore = usableScore(social);
-    const visualScore = usableScore(visual);
-    const hasCriticalRep = Boolean(rep?.gaps.some((g) => g.severity === "critical"));
-    const noWebsite = web?.status === "not_found" || web?.signals?.has_own_domain === false;
-    const hasUnansweredPain = Boolean(funnel?.signals?.verified_response_pain);
-
-    const rankedCandidates: Array<{ id: ServiceId; weight: number }> = [];
-    // 1. Trust / broken reputation
-    if (hasCriticalRep || (repScore !== null && repScore < 45)) {
-      rankedCandidates.push({ id: "reputation_reviews", weight: 95 });
-    }
-    // 2. Discoverability (Maps / Local SEO)
-    if (
-      gbp?.status === "not_found" ||
-      (gbpScore !== null && gbpScore < 55) ||
-      (seoScore !== null && seoScore < 50)
-    ) {
-      rankedCandidates.push({ id: "gbp_local_seo", weight: gbp?.status === "not_found" ? 94 : 84 });
-    }
-    // 3. Leaky bucket (no website or weak conversion)
-    if (noWebsite || (webScore !== null && webScore < 55)) {
-      rankedCandidates.push({ id: "lead_web_conversion", weight: noWebsite ? 92 : 82 });
-    }
-    // 4. Manual response / automation bottleneck
-    if (
-      hasUnansweredPain ||
-      (funnelScore !== null && funnelScore < 55) ||
-      (autoScore !== null && autoScore < 40)
-    ) {
-      rankedCandidates.push({ id: "ai_whatsapp_automation", weight: hasUnansweredPain ? 89 : 74 });
-    }
-    // 5. Visual differentiation & social cadence
-    if ((socialScore !== null && socialScore < 50) || (visualScore !== null && visualScore < 50)) {
-      rankedCandidates.push({ id: "social_content", weight: 64 });
-    }
-    // 6. Ready to scale via paid ads — NEVER #1 without verified healthy website and trust
-    const paidChecked = paid?.status === "ok" || paid?.status === "partial";
-    const paidEligibleFirst =
-      webScore !== null &&
-      webScore >= 55 &&
-      !noWebsite &&
-      !hasCriticalRep &&
-      (repScore === null || repScore >= 45);
-    if (paidChecked && paid?.signals?.has_active_ads !== true) {
-      rankedCandidates.push({
-        id: "paid_ads",
-        weight: paidEligibleFirst ? 60 : 30,
-      });
-    }
-
-    if (rankedCandidates.length === 0) {
-      rankedCandidates.push({ id: "ai_whatsapp_automation", weight: 50 });
-    }
-    rankedCandidates.sort((a, b) => b.weight - a.weight);
-
-    const primaryServiceId = rankedCandidates[0].id;
-    const secondaryServiceIds = rankedCandidates
-      .slice(1)
-      .map((c) => c.id)
-      .filter((id, idx, arr) => id !== primaryServiceId && arr.indexOf(id) === idx)
-      .slice(0, 2);
 
     demandCount[primaryServiceId] = (demandCount[primaryServiceId] ?? 0) + 1;
 
@@ -372,24 +562,12 @@ export function scoreAndPackageOffers(
     ] as Array<[string, AuditRecord | undefined]>) {
       const topGap = rec?.gaps?.[0];
       if (topGap) {
-        const esLabel = GAP_LABELS_ES[topGap.gap_id] ?? topGap.summary;
-        evidenceSummary.push(`${label}: ${esLabel}`);
+        evidenceSummary.push(`${label}: ${gapLabels[topGap.gap_id] ?? topGap.summary}`);
       }
       if (evidenceSummary.length >= 4) break;
     }
 
-    const strengthText =
-      ratingVal !== null && reviews !== null && reviews >= 10 && ratingVal >= 4.2
-        ? `su buena reputación en Google (${ratingVal.toFixed(1)}★ y ${reviews} reseñas)`
-        : biz.address
-          ? `su presencia física local (${biz.primary_category})`
-          : `su actividad como ${biz.primary_category}`;
-
-    // Preserve proper capitalization ("Google Maps") instead of calling .toLowerCase()
-    const bottleneckText = BOTTLENECK_LABELS_ES[primaryServiceId];
-    const bottleneckLowerFirst =
-      bottleneckText.charAt(0).toLowerCase() + bottleneckText.slice(1);
-    const outreachAngleEs = `Destaca por ${strengthText}, aunque tiene margen inmediato de mejora por ${bottleneckLowerFirst}.`;
+    const angle = buildOutreachAngle(biz, ratingVal, reviews, primaryServiceId, nicheProfile, lang);
 
     records.push({
       business_id: biz.business_id,
@@ -401,13 +579,13 @@ export function scoreAndPackageOffers(
       digital_maturity_score: digitalMaturity,
       buying_signal_score: buyingSignal,
       data_confidence: dataConfidence,
-      primary_bottleneck: bottleneckText,
+      primary_bottleneck: bottleneckLabels[primaryServiceId],
       primary_service_id: primaryServiceId,
-      primary_service_name: SERVICE_NAMES_ES[primaryServiceId],
+      primary_service_name: serviceNames[primaryServiceId],
       secondary_service_ids: secondaryServiceIds,
-      quick_win: QUICK_WINS_ES[primaryServiceId],
+      quick_win: tailQuickWin(primaryServiceId, nicheProfile, lang),
       estimated_impact: oppScore >= 70 ? "high" : oppScore >= 50 ? "medium" : "low",
-      outreach_angle_es: outreachAngleEs,
+      outreach_angle: angle,
       evidence_gaps_summary: evidenceSummary,
       limitations,
     });
@@ -421,12 +599,30 @@ export function scoreAndPackageOffers(
       a.name.localeCompare(b.name)
   );
 
+  // Attach verified/heuristic contact_window + Mermaid attack diagram to top targets
+  const bizById = new Map(businesses.map((b) => [b.business_id, b]));
+  for (const target of selectPlaybookTargets(records, 8)) {
+    const plan = buildAttackPlan(
+      target,
+      bizById.get(target.business_id),
+      gbpMap.get(target.business_id),
+      webMap.get(target.business_id),
+      repMap.get(target.business_id),
+      nicheProfile,
+      lang
+    );
+    target.contact_window = plan.contact_window;
+    target.attack_diagram_mermaid = plan.mermaid;
+  }
+
   return {
     module_id: "mzm-12-diagnosis-offer-scoring",
     schema_version: "1.0",
     zone_id: zoneId,
     run_mode: runMode,
-    report_language: "es",
+    report_language: lang,
+    niche: nicheProfile.niche,
+    niche_type: nicheProfile.niche_type,
     captured_at: isoNow(),
     records,
     summary: {
@@ -441,21 +637,15 @@ export function scoreAndPackageOffers(
   };
 }
 
-function capitalizeFirst(value: string): string {
-  const s = value.trim();
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-}
-
-/**
- * Populate the Spanish executive report matching skills/mzm-orchestrator/assets/report-template.md.
- */
-export function generateSpanishReport(params: {
+export interface ReportBundleInput {
   zoneQuery: string;
   zoneId: string;
   countryCode: string;
   locale: string;
   date: string;
   runMode: RunMode;
+  reportLanguage?: ReportLanguage;
+  niche?: string | null;
   rawCount: number;
   dedupedCount: number;
   discardedCount: number;
@@ -464,6 +654,7 @@ export function generateSpanishReport(params: {
   coveragePct?: number;
   emptyCategories?: string[];
   sources: string[];
+  businesses: BusinessBase[];
   opportunities: OpportunitiesEnvelope;
   modules: RunModulesBundle;
   peerGroups?: Array<{
@@ -471,18 +662,17 @@ export function generateSpanishReport(params: {
     peer_count: number;
     leader_name: string | null;
   }>;
-  whitespaceLeversEs?: string[];
+  whitespaceLevers?: string[];
   paidSaturationPct?: number | null;
-}): string {
-  const { opportunities, modules } = params;
-  const scorableTotal = Math.max(
-    1,
-    opportunities.records.length - opportunities.summary.unscorable
-  );
+}
 
-  const avgModule = (
-    recs: AuditRecord[] | undefined
-  ): { count: number; unavailableCount: number; avg: string; topGap: string } => {
+function summarizeReportData(params: ReportBundleInput) {
+  const lang: ReportLanguage = params.reportLanguage ?? params.opportunities.report_language ?? "en";
+  const nicheProfile = classifyNiche(params.niche ?? params.opportunities.niche);
+  const gapLabels = lang === "es" ? GAP_LABELS_OVERRIDE_ES : GAP_LABELS_EN;
+  const { modules, opportunities } = params;
+
+  const avgModule = (recs: AuditRecord[] | undefined) => {
     const all = recs ?? [];
     const usable = all.filter(
       (r) =>
@@ -491,83 +681,176 @@ export function generateSpanishReport(params: {
         r.status !== "error" &&
         typeof r.score === "number"
     );
-    const unavailableCount = all.filter(
+    const unavailable = all.filter(
       (r) => r.status === "blocked" || r.status === "unavailable" || r.status === "error"
     ).length;
     if (usable.length === 0) {
-      return { count: 0, unavailableCount, avg: "—", topGap: "Sin datos en esta ejecución" };
+      return {
+        evaluated: 0,
+        unavailable,
+        avg: null as number | null,
+        topGap: lang === "es" ? "Sin datos en esta ejecución" : "No verified data in this run",
+      };
     }
     const avg = Math.round(usable.reduce((acc, r) => acc + (r.score ?? 0), 0) / usable.length);
     const gapCounts = new Map<string, number>();
     for (const r of usable) {
-      for (const g of r.gaps) {
-        gapCounts.set(g.gap_id, (gapCounts.get(g.gap_id) ?? 0) + 1);
-      }
+      for (const g of r.gaps) gapCounts.set(g.gap_id, (gapCounts.get(g.gap_id) ?? 0) + 1);
     }
     const top = Array.from(gapCounts.entries()).sort((a, b) => b[1] - a[1])[0];
-    const topLabel = top ? `${GAP_LABELS_ES[top[0]] ?? top[0]} (${top[1]})` : "Ninguna crítica";
-    return { count: usable.length, unavailableCount, avg: `${avg}`, topGap: topLabel };
+    const topGap = top
+      ? `${gapLabels[top[0]] ?? top[0]} (${top[1]})`
+      : lang === "es"
+        ? "Ninguna crítica"
+        : "No critical gaps";
+    return { evaluated: usable.length, unavailable, avg, topGap };
   };
 
-  const rows: Array<[string, string, AuditRecord[] | undefined]> = [
-    ["mzm-02", "Google Business Profile (02)", modules.gbp],
-    ["mzm-03", "Web y Conversión (03)", modules.web],
-    ["mzm-04", "SEO Local y NAP (04)", modules.seo],
-    ["mzm-05", "Reputación y Reseñas (05)", modules.reputation],
-    ["mzm-06", "Redes Sociales (06)", modules.social],
-    ["mzm-07", "Contenido Visual (07)", modules.visual],
-    ["mzm-08", "Publicidad Digital (08)", modules.paid],
-    ["mzm-09", "Captación, Leads y Seguimiento (09)", modules.funnel],
-    ["mzm-10", "Automatización e IA Operativa (10)", modules.automation],
-  ];
+  const rows: Array<[string, string, AuditRecord[] | undefined]> =
+    lang === "es"
+      ? [
+          ["mzm-02", "Google Business Profile (02)", modules.gbp],
+          ["mzm-03", "Web y Conversión (03)", modules.web],
+          ["mzm-04", "SEO Local y NAP (04)", modules.seo],
+          ["mzm-05", "Reputación y Reseñas (05)", modules.reputation],
+          ["mzm-06", "Redes Sociales (06)", modules.social],
+          ["mzm-07", "Contenido Visual (07)", modules.visual],
+          ["mzm-08", "Publicidad Digital (08)", modules.paid],
+          ["mzm-09", "Captación y Seguimiento (09)", modules.funnel],
+          ["mzm-10", "Automatización y Palancas (10)", modules.automation],
+        ]
+      : [
+          ["mzm-02", "Google Business Profile (02)", modules.gbp],
+          ["mzm-03", "Website & Conversion (03)", modules.web],
+          ["mzm-04", "Local SEO & NAP (04)", modules.seo],
+          ["mzm-05", "Reputation & Reviews (05)", modules.reputation],
+          ["mzm-06", "Social Presence (06)", modules.social],
+          ["mzm-07", "Visual Content (07)", modules.visual],
+          ["mzm-08", "Paid Media (08)", modules.paid],
+          ["mzm-09", "Lead Capture & Journey (09)", modules.funnel],
+          ["mzm-10", "Ops Leverage & Automation (10)", modules.automation],
+        ];
 
-  const dimTable = rows
-    .map(([, label, recs]) => {
-      const s = avgModule(recs);
-      return `| ${escapeMdCell(label)} | ${s.count} | ${s.avg} | ${escapeMdCell(s.topGap)} |`;
-    })
+  const moduleAverages = rows.map(([code, label, recs]) => ({
+    code,
+    label,
+    ...avgModule(recs),
+  }));
+
+  const pendingModules: string[] = [];
+  if (!modules.seo?.length) {
+    pendingModules.push(lang === "es" ? "`mzm-04` (SEO local/NAP)" : "`mzm-04` (local SEO/NAP)");
+  }
+  if (!modules.social?.length) {
+    pendingModules.push(lang === "es" ? "`mzm-06` (redes sociales)" : "`mzm-06` (social presence)");
+  }
+  if (!modules.visual?.length) {
+    pendingModules.push(lang === "es" ? "`mzm-07` (contenido visual)" : "`mzm-07` (visual content)");
+  }
+
+  const bizById = new Map(params.businesses.map((b) => [b.business_id, b]));
+  const gbpMap = mapById(modules.gbp);
+  const webMap = mapById(modules.web);
+  const repMap = mapById(modules.reputation);
+
+  const playbooks: ProspectAttackPlan[] = selectPlaybookTargets(opportunities.records, 6).map((r) =>
+    buildAttackPlan(
+      r,
+      bizById.get(r.business_id),
+      gbpMap.get(r.business_id),
+      webMap.get(r.business_id),
+      repMap.get(r.business_id),
+      nicheProfile,
+      lang
+    )
+  );
+
+  return { lang, nicheProfile, moduleAverages, rows, pendingModules, playbooks, avgModule };
+}
+
+export function generateReports(params: ReportBundleInput): {
+  language: ReportLanguage;
+  markdown: string;
+  html: string;
+  playbooks: ProspectAttackPlan[];
+} {
+  const { lang, nicheProfile, moduleAverages, rows, pendingModules, playbooks, avgModule } =
+    summarizeReportData(params);
+  const { opportunities, modules } = params;
+  const serviceNames = SERVICE_NAMES_BY_LANG[lang];
+  const scorableTotal = Math.max(
+    1,
+    opportunities.records.length - opportunities.summary.unscorable
+  );
+
+  const dimTable = moduleAverages
+    .map((m) => `| ${escapeMdCell(m.label)} | ${m.evaluated} | ${m.avg ?? "—"} | ${escapeMdCell(m.topGap)} |`)
     .join("\n");
 
-  const serviceRows = (Object.keys(SERVICE_NAMES_ES) as ServiceId[])
+  const serviceRows = (Object.keys(serviceNames) as ServiceId[])
     .map((sid) => {
       const n = opportunities.summary.top_service_demands[sid] ?? 0;
-      const pct = (
+      const pctRaw =
         opportunities.summary.total_businesses > opportunities.summary.unscorable
           ? ((n / scorableTotal) * 100).toFixed(1)
-          : "0.0"
-      ).replace(".", ",");
-      return `| ${escapeMdCell(SERVICE_NAMES_ES[sid])} | ${n} | ${pct}% |`;
+          : "0.0";
+      const pct = lang === "es" ? pctRaw.replace(".", ",") : pctRaw;
+      return `| ${escapeMdCell(serviceNames[sid])} | ${n} | ${pct}% |`;
     })
     .join("\n");
 
   const topTierA = opportunities.records.filter((r) => r.priority_tier === "A").slice(0, 15);
   const topTierB = opportunities.records.filter((r) => r.priority_tier === "B").slice(0, 10);
+
   const tierATable =
     topTierA.length > 0
       ? topTierA
           .map(
             (r, i) =>
-              `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_bottleneck)} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} | ${escapeMdCell(r.outreach_angle_es)} |`
+              `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_bottleneck)} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} | ${escapeMdCell(r.outreach_angle)} |`
           )
           .join("\n")
-      : "| — | Ningún prospecto alcanzó Tier A con la cobertura actual (revisa Tier B en `prospects.csv`) | — | — | — | — | — | — |";
+      : lang === "es"
+        ? "| — | Ningún prospecto alcanzó Tier A con la cobertura actual (revisa Tier B en `prospects.csv`) | — | — | — | — | — | — |"
+        : "| — | No prospect reached Tier A with current coverage (see Tier B in `prospects.csv`) | — | — | — | — | — | — |";
 
   const tierBSection =
     topTierA.length === 0 && topTierB.length > 0
-      ? `\n### Mejores oportunidades Tier B (muestra para prospección inicial)\n\n| # | Negocio | Rubro | Puntuación | Servicio #1 recomendado | Quick win (< 7 días) |\n|---|---|---|---:|---|---|\n${topTierB
-          .map(
-            (r, i) =>
-              `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} |`
-          )
-          .join("\n")}\n`
+      ? lang === "es"
+        ? `\n### Mejores oportunidades Tier B (muestra inicial)\n\n| # | Negocio | Rubro | Puntuación | Servicio #1 recomendado | Quick win (< 7 días) |\n|---|---|---|---:|---|---|\n${topTierB
+            .map(
+              (r, i) =>
+                `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} |`
+            )
+            .join("\n")}\n`
+        : `\n### Top Tier B opportunities (initial sample)\n\n| # | Business | Category | Score | #1 Offer / Service | Quick win (<7d) |\n|---|---|---|---:|---|---|\n${topTierB
+            .map(
+              (r, i) =>
+                `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} |`
+            )
+            .join("\n")}\n`
       : "";
+
+  const mermaidSection =
+    playbooks.length > 0
+      ? playbooks
+          .map(
+            (p) =>
+              `### ${escapeMdCell(p.name)} (Tier ${p.tier} · ${p.score ?? "—"}/100)\n\n- **${lang === "es" ? "Ventana de contacto" : "Contact window"}:** ${escapeMdCell(p.contact_window.label)} — *${escapeMdCell(p.contact_window.source_note)}*\n\n\`\`\`mermaid\n${p.mermaid}\n\`\`\`\n`
+          )
+          .join("\n")
+      : lang === "es"
+        ? "_No hay prospectos evaluables para generar diagramas._\n"
+        : "_No scorable prospects available for attack diagrams._\n";
 
   const topServiceEntry = Object.entries(opportunities.summary.top_service_demands).sort(
     (a, b) => b[1] - a[1]
   )[0];
   const topServiceLabel = topServiceEntry
-    ? SERVICE_NAMES_ES[topServiceEntry[0] as ServiceId] ?? topServiceEntry[0]
-    : "sin demanda dominante aún";
+    ? serviceNames[topServiceEntry[0] as ServiceId] ?? topServiceEntry[0]
+    : lang === "es"
+      ? "sin demanda dominante aún"
+      : "no dominant bottleneck yet";
 
   const leadersText =
     params.peerGroups && params.peerGroups.some((p) => p.leader_name)
@@ -575,30 +858,33 @@ export function generateSpanishReport(params: {
           .filter((p) => p.leader_name)
           .map(
             (p) =>
-              `${escapeMdCell(capitalizeFirst(p.category))}: **${escapeMdCell(p.leader_name)}** (${p.peer_count} ${p.peer_count === 1 ? "negocio" : "negocios"})`
+              `${escapeMdCell(capitalizeFirst(p.category))}: **${escapeMdCell(p.leader_name)}** (${p.peer_count})`
           )
           .join(" · ")
-      : "No disponible (muestra insuficiente por categoría)";
+      : lang === "es"
+        ? "No disponible (muestra insuficiente por categoría)"
+        : "Unavailable (insufficient sample per category)";
 
+  const leversRaw = params.whitespaceLevers ?? [];
   const leversList =
-    params.whitespaceLeversEs && params.whitespaceLeversEs.length > 0
-      ? params.whitespaceLeversEs.map((l) => `- ${l}`).join("\n")
-      : "- Revisa `competitor_benchmark.json` para el detalle por categoría.";
+    leversRaw.length > 0
+      ? leversRaw.map((l) => `- ${l}`).join("\n")
+      : lang === "es"
+        ? "- Revisa `competitor_benchmark.json` para el detalle por categoría."
+        : "- See `competitor_benchmark.json` for category-level detail.";
 
   const sourcesLabel =
     params.sources.length > 0
-      ? params.sources.map((s) => SOURCE_LABELS_ES[s] ?? s).join(", ")
-      : "fallback público";
-
-  const missingModules: string[] = [];
-  if (!modules.seo?.length) missingModules.push("`mzm-04` (SEO local/NAP)");
-  if (!modules.social?.length) missingModules.push("`mzm-06` (redes sociales)");
-  if (!modules.visual?.length) missingModules.push("`mzm-07` (contenido visual)");
+      ? params.sources.map((s) => SOURCE_LABELS[s] ?? s).join(", ")
+      : "public fallback";
 
   const unavailBreakdownParts: string[] = [];
   let totalUnavailable = 0;
-  for (const [modCode, , recs] of [...rows, ["mzm-11", "Benchmark (11)", modules.benchmark] as [string, string, AuditRecord[] | undefined]]) {
-    const cnt = avgModule(recs).unavailableCount;
+  for (const [modCode, , recs] of [
+    ...rows,
+    ["mzm-11", "Benchmark (11)", modules.benchmark] as [string, string, AuditRecord[] | undefined],
+  ]) {
+    const cnt = avgModule(recs).unavailable;
     if (cnt > 0) {
       totalUnavailable += cnt;
       unavailBreakdownParts.push(`${modCode}: ${cnt}`);
@@ -606,29 +892,42 @@ export function generateSpanishReport(params: {
   }
   const unavailDetail =
     unavailBreakdownParts.length > 0
-      ? `${totalUnavailable} (${unavailBreakdownParts.join(", ")}); llevan \`score: null\` y **no penalizan** a ningún negocio.`
+      ? lang === "es"
+        ? `${totalUnavailable} (${unavailBreakdownParts.join(", ")}); llevan \`score: null\` y **no penalizan** a ningún negocio.`
+        : `${totalUnavailable} (${unavailBreakdownParts.join(", ")}); carry \`score: null\` and **never penalize** a business.`
       : "0.";
 
   const coverageDetail =
     params.coveragePct !== undefined
       ? params.gridCellsPlanned !== undefined && params.gridCellsCompleted !== undefined
-        ? `${params.coveragePct}% (${params.gridCellsCompleted}/${params.gridCellsPlanned} consultas/celdas)`
+        ? `${params.coveragePct}% (${params.gridCellsCompleted}/${params.gridCellsPlanned})`
         : `${params.coveragePct}%`
       : "N/A";
 
   const emptyCatNote =
     params.emptyCategories && params.emptyCategories.length > 0
-      ? `\n- **Categorías sin resultados en esta fuente:** ${params.emptyCategories.map((c) => `\`${escapeMdCell(c)}\``).join(", ")}`
+      ? lang === "es"
+        ? `\n- **Categorías sin resultados en esta fuente:** ${params.emptyCategories.map((c) => `\`${escapeMdCell(c)}\``).join(", ")}`
+        : `\n- **Empty categories in this source:** ${params.emptyCategories.map((c) => `\`${escapeMdCell(c)}\``).join(", ")}`
       : "";
 
-  const firstStepText =
-    opportunities.summary.tier_a > 0
-      ? "Filtrar `prospects.csv` por `priority_tier = A` y contactar empezando por los casos con `quick_win` más directo."
-      : "Ningún negocio alcanzó Tier A (requiere confianza ≥ 0,55): filtrar `prospects.csv` por `priority_tier = B` (y verificar reseñas/GBP manualmente o con `GOOGLE_PLACES_API_KEY`) antes de contactar.";
+  const nicheLine = nicheProfile.niche
+    ? `\`${escapeMdCell(nicheProfile.niche)}\` (\`${nicheProfile.niche_type}\`)`
+    : `\`general\``;
 
-  return `# Informe MZM (Money Zone Maker) — ${escapeMdCell(params.zoneQuery)}
+  const paidSatText =
+    params.paidSaturationPct !== null && params.paidSaturationPct !== undefined
+      ? `${lang === "es" ? String(params.paidSaturationPct).replace(".", ",") : String(params.paidSaturationPct)}%`
+      : lang === "es"
+        ? "No verificada"
+        : "Unverified";
+
+  const markdown =
+    lang === "es"
+      ? `# Informe MZM (Money Zone Maker) — ${escapeMdCell(params.zoneQuery)}
 
 - **Zona analizada:** ${escapeMdCell(params.zoneQuery)} (\`${params.zoneId}\`)
+- **Nicho / oferta:** ${nicheLine}
 - **País / idioma de búsqueda:** ${params.countryCode} / ${params.locale}
 - **Fecha de ejecución:** ${params.date}
 - **Modo de ejecución:** ${params.runMode === "deep" ? "Exhaustivo (`deep`)" : "Rápido (`/quick`)"}
@@ -637,7 +936,7 @@ export function generateSpanishReport(params: {
 
 ## 1. Resumen ejecutivo
 
-Se analizaron **${params.dedupedCount} negocios únicos** en **${escapeMdCell(params.zoneQuery)}**. Se identificaron **${opportunities.summary.tier_a} prospectos Tier A** (alta oportunidad con evidencia verificada), **${opportunities.summary.tier_b} Tier B**, **${opportunities.summary.tier_c} Tier C** y **${opportunities.summary.unscorable} sin datos suficientes**. El cuello de botella comercial más frecuente en la zona apunta a **${topServiceLabel}**.
+Se analizaron **${params.dedupedCount} negocios únicos** en **${escapeMdCell(params.zoneQuery)}**. Resultado: **${opportunities.summary.tier_a} Tier A**, **${opportunities.summary.tier_b} Tier B**, **${opportunities.summary.tier_c} Tier C** y **${opportunities.summary.unscorable} sin score**. Cuello de botella dominante: **${topServiceLabel}**.
 
 ## 2. Panorama digital de la zona
 
@@ -647,39 +946,120 @@ ${dimTable}
 
 ## 3. Distribución de oportunidades y demanda por servicio
 
-- **Prioridad A (Alta / listo para contactar):** ${opportunities.summary.tier_a} negocios
-- **Prioridad B (Media):** ${opportunities.summary.tier_b} negocios
-- **Prioridad C (Baja / maduro o bajo potencial):** ${opportunities.summary.tier_c} negocios
-- **Sin datos suficientes / bloqueados:** ${opportunities.summary.unscorable} negocios
+- **Tier A:** ${opportunities.summary.tier_a} · **Tier B:** ${opportunities.summary.tier_b} · **Tier C:** ${opportunities.summary.tier_c} · **Sin score:** ${opportunities.summary.unscorable}
 
-| Servicio digital prioritario | Nº negocios donde es cuello de botella #1 | % sobre evaluables |
+| Servicio prioritario | Nº negocios #1 | % sobre evaluables |
 |---|---:|---:|
 ${serviceRows}
 
 ## 4. Top prospectos prioritarios (Tier A)
 
-| # | Negocio | Rubro | Puntuación | Cuello de botella principal | Servicio #1 recomendado | Quick win (< 7 días) | Ángulo de contacto |
+| # | Negocio | Rubro | Score | Cuello de botella principal | Servicio #1 | Quick win (< 7 días) | Ángulo de contacto |
 |---|---|---|---:|---|---|---|---|
 ${tierATable}
 ${tierBSection}
-*(El listado completo filtrable se entrega en \`prospects.csv\` y el detalle con evidencias en \`opportunities.json\`.)*
+*(Detalle completo en \`opportunities.json\`, tabla filtrable en \`prospects.csv\` y vista visual en \`report.html\`.)*
 
-## 5. Benchmark competitivo de la zona (\`mzm-11\`)
+## 5. Diagramas Mermaid de ataque comercial
 
-- **Líderes digitales por rubro:** ${leadersText}
-- **Saturación publicitaria detectada:** ${params.paidSaturationPct !== null && params.paidSaturationPct !== undefined ? `${String(params.paidSaturationPct).replace(".", ",")}%` : "No verificada"}
+${mermaidSection}
+## 6. Benchmark competitivo (\`mzm-11\`)
+
+- **Líderes por rubro:** ${leadersText}
+- **Saturación publicitaria detectada:** ${paidSatText}
 ${leversList}
 
-## 6. Limitaciones, cobertura y calidad de datos
+## 7. Limitaciones y calidad de datos
 
-- **Cobertura de extracción (\`mzm-01\`):** ${coverageDetail}${emptyCatNote}
-- **Registros bloqueados/no disponibles/error (suma en módulos 02–11):** ${unavailDetail}
-- **Módulos opcionales pendientes de enriquecimiento:** ${missingModules.length > 0 ? missingModules.join(", ") : "Ninguno — los 10 módulos de auditoría están presentes."}
+- **Cobertura (\`mzm-01\`):** ${coverageDetail}${emptyCatNote}
+- **Registros bloqueados/no disponibles/error (02–11):** ${unavailDetail}
+- **Módulos pendientes:** ${pendingModules.length > 0 ? pendingModules.join(", ") : "Ninguno."}
 
-## 7. Siguientes pasos recomendados
+## 8. Siguientes pasos
 
-1. ${firstStepText}
-2. Usar **${topServiceLabel}** como oferta gancho principal para la prospección en ${escapeMdCell(params.zoneQuery)}.
-3. Para mayor profundidad en futuras ejecuciones, configura opcionalmente \`GOOGLE_PLACES_API_KEY\`, \`GOOGLE_PAGESPEED_API_KEY\`, \`META_AD_LIBRARY_TOKEN\` o \`SERPAPI_API_KEY\`.
+1. ${opportunities.summary.tier_a > 0 ? "Filtrar `prospects.csv` por `priority_tier = A` y ejecutar los playbooks de la sección 5." : "Ningún negocio alcanzó Tier A: revisar Tier B en `prospects.csv` y verificar GBP/reseñas antes de escalar contacto."}
+2. Abrir \`report.html\` en navegador (o como Artifact en Claude) para filtrar y revisar las secuencias visuales.
+3. Opcional: configurar \`GOOGLE_PLACES_API_KEY\`, \`GOOGLE_PAGESPEED_API_KEY\`, \`META_AD_LIBRARY_TOKEN\` o \`SERPAPI_API_KEY\` para mayor cobertura.
+`
+      : `# MZM Report (Money Zone Maker) — ${escapeMdCell(params.zoneQuery)}
+
+- **Zone:** ${escapeMdCell(params.zoneQuery)} (\`${params.zoneId}\`)
+- **Niche / offer:** ${nicheLine}
+- **Country / search locale:** ${params.countryCode} / ${params.locale}
+- **Run date:** ${params.date}
+- **Run mode:** ${params.runMode === "deep" ? "Exhaustive (`deep`)" : "Quick (`/quick`)"}
+- **Businesses (raw → unique → discarded):** ${params.rawCount} → ${params.dedupedCount} → ${params.discardedCount}
+- **Sources / connectors:** ${sourcesLabel}
+
+## 1. Executive Summary
+
+Audited **${params.dedupedCount} unique businesses** in **${escapeMdCell(params.zoneQuery)}**: **${opportunities.summary.tier_a} Tier A**, **${opportunities.summary.tier_b} Tier B**, **${opportunities.summary.tier_c} Tier C**, and **${opportunities.summary.unscorable} unscorable**. Dominant bottleneck: **${topServiceLabel}**.
+
+## 2. Digital Health Overview
+
+| Dimension | Evaluated | Avg maturity (0–100) | Top gap |
+|---|---:|---:|---|
+${dimTable}
+
+## 3. Opportunity Distribution & Offer Demand
+
+- **Tier A:** ${opportunities.summary.tier_a} · **Tier B:** ${opportunities.summary.tier_b} · **Tier C:** ${opportunities.summary.tier_c} · **Unscorable:** ${opportunities.summary.unscorable}
+
+| Priority offer / service | #1 bottleneck count | % of scorable |
+|---|---:|---:|
+${serviceRows}
+
+## 4. Top Priority Prospects (Tier A)
+
+| # | Business | Category | Score | Primary bottleneck | #1 Offer / Service | Quick win (<7d) | Outreach angle |
+|---|---|---|---:|---|---|---|---|
+${tierATable}
+${tierBSection}
+*(Full evidence in \`opportunities.json\`, filterable table in \`prospects.csv\`, self-contained interactive report in \`report.html\`.)*
+
+## 5. Commercial Attack Diagrams (Mermaid)
+
+${mermaidSection}
+## 6. Competitive Benchmark (\`mzm-11\`)
+
+- **Category leaders:** ${leadersText}
+- **Ad saturation:** ${paidSatText}
+${leversList}
+
+## 7. Data Quality & Limitations
+
+- **Extraction coverage (\`mzm-01\`):** ${coverageDetail}${emptyCatNote}
+- **Blocked/unavailable/error records (02–11):** ${unavailDetail}
+- **Pending enrichment modules:** ${pendingModules.length > 0 ? pendingModules.join(", ") : "None."}
+
+## 8. Next Steps
+
+1. ${opportunities.summary.tier_a > 0 ? "Filter `prospects.csv` by `priority_tier = A` and run the Section 5 playbooks." : "No prospect reached Tier A: review Tier B in `prospects.csv` and verify GBP/reviews before outreach."}
+2. Open \`report.html\` locally (or render it as an Artifact in Claude) to filter prospects and copy Mermaid blocks.
+3. Optional: configure \`GOOGLE_PLACES_API_KEY\`, \`GOOGLE_PAGESPEED_API_KEY\`, \`META_AD_LIBRARY_TOKEN\`, or \`SERPAPI_API_KEY\` for deeper coverage.
 `;
+
+  const html = generateHtmlReport({
+    zoneQuery: params.zoneQuery,
+    zoneId: params.zoneId,
+    countryCode: params.countryCode,
+    locale: params.locale,
+    date: params.date,
+    runMode: params.runMode,
+    reportLanguage: lang,
+    nicheProfile,
+    rawCount: params.rawCount,
+    dedupedCount: params.dedupedCount,
+    discardedCount: params.discardedCount,
+    coveragePct: params.coveragePct,
+    sources: params.sources,
+    opportunities,
+    businesses: params.businesses,
+    moduleAverages,
+    playbooks,
+    pendingModules: pendingModules.map((p) => p.replace(/`/g, "")),
+    paidSaturationPct: params.paidSaturationPct,
+  });
+
+  return { language: lang, markdown, html, playbooks };
 }

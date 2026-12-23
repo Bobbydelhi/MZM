@@ -3,15 +3,29 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Audita la ficha de Google Business Profile de los negocios en businesses_base.json sin puntuar reseñas ni calidad de fotos.",
-      "expected_output": "Emits gbp_audit.json with categories, hours, services, posts, claim status, and evidence references; leaves review sentiment and photo aesthetics untouched.",
-      "files": []
+      "prompt": "Audit GBP completeness for Antigua Casa de Guardia (Soho, Málaga) in Tier 3 without GOOGLE_PLACES_API_KEY",
+      "expected_output": "Returns status='partial', score=69, preserves OSM opening_hours ('Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00'), and does NOT allow mzm-12 to label the contact window as verified GBP hours.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0004",
+        "name": "Antigua Casa de Guardia",
+        "status": "partial",
+        "score": 69,
+        "opening_hours_raw": "Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00"
+      }
     },
     {
       "id": 2,
-      "prompt": "Evalúa una empresa local que no tiene ficha de Google Maps creada aún.",
-      "expected_output": "Records status='not_found' with an opportunity gap for GBP creation rather than failing or guessing listing details.",
-      "files": []
+      "prompt": "Audit sparse OSM-only listing Peluquería Árabe (Centro Histórico, Málaga) with no phone, website, or hours",
+      "expected_output": "Returns status='unavailable', score=null, gaps=[] without fabricating missing_gbp_listing.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0012",
+        "name": "Peluquería Árabe",
+        "status": "unavailable",
+        "score": null,
+        "gaps": []
+      }
     }
   ]
 }

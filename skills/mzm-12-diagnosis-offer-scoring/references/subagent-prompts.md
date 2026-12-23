@@ -1,54 +1,22 @@
-# MZM 12 — Subagent Prompts (`diagnosis-offer-coordinator` + 3 Sub-Subagents)
+# mzm-12 Subagent Prompts
 
 ## Coordinator Subagent: `diagnosis-offer-coordinator`
-
-**Mission:** Synthesize `01–11` into commercially actionable, evidence-backed prioritization and practical digital-service recommendations. **All customer-facing text (`primary_bottleneck`, `primary_service_name`, `quick_win`, `outreach_angle_es`, `mzm_report_es.md`) must be written in Spanish.**
-
----
+- **Role:** Synthesize objective audits into niche-aligned commercial prioritization, Mermaid attack playbooks, and validated HTML/Markdown/CSV deliverables.
+- **Input:** `businesses_base.json`, `mzm-02`..`mzm-11` envelopes, `niche?`, `report_language` (`"en"` default | `"es"` override).
+- **Rules:** Enforce `<3` primary modules → `unscorable` (`score: null`), anti-`paid_ads` #1 guard, English-first with Spanish override, XSS-safe `report.html`, and unverified contact-window labeling.
+- **Output:** `opportunities.json`, `mzm_report.md`, `report.html`, `prospects.csv`.
 
 ### Sub-subagent 12.1 — `opportunity-solvency-scorer`
-
-- **Role:** Commercial opportunity & buying-signal scorer.
-- **Input:** `businesses_base.json` + available audit JSONs (`02–11`).
-- **Task:**
-  1. Compute `digital_maturity_score` (0–100) as a weighted average of observed modules (excluding `blocked`, `unavailable`, `error`). Do **not** invert `mzm-10` — its `score` is already automation maturity (low = heavily manual = lower maturity), matching every other module's polarity. Inversion happens once in `100 - digital_maturity_score`.
-  2. Compute `buying_signal_score` (0–100) from observable business vitality: baseline operational status (35), review volume (`>=10`: +10, `>=40`: +20, `>=100`: +30), strong rating+volume (`>=4.3★` & `>=30` reviews: +10), owned domain (+10), active ads or ad tags (+15), multi-service categories (+5), chain adjustment (`is_chain_suspected`: -15, floor 20).
-  3. Compute `opportunity_score` (0–100): **need/gap** (`100 - digital_maturity_score`, 55%), **buying signal** (`buying_signal_score`, 30%), and **relative competitive lag** (`100 - mzm-11.score`, 15%).
-  4. Assign `priority_tier`:
-     - **`A`:** `opportunity_score >= 70` AND `data_confidence >= 0.55`
-     - **`B`:** `opportunity_score 50–69` (or `>= 70` with `data_confidence < 0.55`)
-     - **`C`:** `opportunity_score < 50` (already mature or weak buying signals)
-     - **`unscorable`:** fewer than 3 usable **primary** audit modules (`02–08`); emit `opportunity_score: null`, `digital_maturity_score: null`, `buying_signal_score: null`, `primary_service_id: null`, `primary_service_name: null`, `secondary_service_ids: []`.
-- **Output:** Scored ranking table with `data_confidence`, `digital_maturity_score`, `buying_signal_score`, `opportunity_score`, `priority_tier`, and `limitations[]` (across `mzm-02`..`mzm-11`).
-
----
+- **Input:** Modules `02`–`11`, `businesses_base.json`, `niche_type`.
+- **Task:** Compute weighted `digital_maturity_score` (keeping `mzm-10` maturity polarity aligned with other modules), `buying_signal_score` (reviews, domain, ads, chain penalty, storefront fit for `non_tech` niches), `data_confidence`, and `opportunity_score`. Assign Tier A (`opp >= 70 && conf >= 0.55`), Tier B (`opp >= 50`), Tier C (`<50`), or `unscorable` (`<3` primary modules).
+- **Output:** Score & tier fields per business.
 
 ### Sub-subagent 12.2 — `bottleneck-offer-packager`
+- **Input:** Scores, gap lists, `service-catalog.md`, `niche` / `niche_type`.
+- **Task:** Rank candidate offers using bottleneck severity plus niche-alignment bonus (never allow `paid_ads` `#1` without verified healthy website and reputation). Output `primary_bottleneck`, `primary_service_id`, `primary_service_name`, `secondary_service_ids` (max 2 unique), niche-tailored `<7d` `quick_win`, and `outreach_angle`.
+- **Output:** Packaged commercial records in `opportunities.json`.
 
-- **Role:** Digital-service strategist & bottleneck matcher.
-- **Input:** Scored records from 12.1 + `gaps[]` from `02–11` + `../mzm-orchestrator/references/service-catalog.md`.
-- **Task:**
-  1. For `unscorable` records, keep `primary_service_id: null` and suggest completing missing manual/API audits as `quick_win`.
-  2. For scorable records, apply the bottleneck hierarchy from `../mzm-orchestrator/references/service-catalog.md` to select **1 `primary_service_id`** using the canonical Spanish names:
-     - `gbp_local_seo` — `Optimización de Google Maps y SEO Local`
-     - `lead_web_conversion` — `Creación o Mejora de Web con Captura de Leads`
-     - `reputation_reviews` — `Gestión de Reseñas y Reputación`
-     - `paid_ads` — `Campañas de Publicidad Digital (Google Ads / Meta Ads)`
-     - `social_content` — `Contenido Visual y Gestión de Redes Sociales`
-     - `ai_whatsapp_automation` — `Automatización, Agentes IA y WhatsApp`
-  3. **Sanity rule:** never recommend `paid_ads` as #1 unless `mzm-03` verified a healthy website (`score >= 55`), there is no critical `mzm-05` reputation risk (`repScore >= 45` when observed), and `mzm-08` actually ran (`ok` or `partial`).
-  4. Select up to **2 unique `secondary_service_ids`** (never duplicating `primary_service_id`) as logical next-phase upsells, set `estimated_impact` (`high` if `>=70`, `medium` if `50–69`, `low` otherwise), and define **1 concrete `quick_win`** deliverable in `< 7 days`.
-  5. Summarize the 2–4 strongest factual evidence items in `evidence_gaps_summary[]` in Spanish (checking `mzm-02` through `mzm-11`).
-- **Output:** Complete structured offer fields merged into `opportunities.json`.
-
----
-
-### Sub-subagent 12.3 — `spanish-executive-writer`
-
-- **Role:** Spanish commercial copywriter & executive analyst.
-- **Input:** Completed `opportunities.json`, `businesses_base.json`, `competitor_benchmark.json` (plus `benchmark_zone_insights.json` when available), and `../mzm-orchestrator/assets/report-template.md`.
-- **Task:**
-  1. Write a concise, respectful, non-pushy `outreach_angle_es` (1–2 sentences) per prospect referencing a *verified* strength + a *verified* bottleneck (preserving proper noun capitalization like `"Google Maps"`).
-  2. Populate `mzm_report_es.md` in Spanish following `../mzm-orchestrator/assets/report-template.md`, escaping any Markdown `|` pipes in table cells, omitting empty benchmark sections honestly if `competitor_benchmark.json` is absent, and listing real `blocked`/`unavailable` counts and pending enrichment modules.
-  3. Run `python3 skills/mzm-orchestrator/scripts/export_csv.py` to generate `prospects.csv` and `python3 skills/mzm-orchestrator/scripts/validate_run.py --run-dir <run_dir>` to verify all run files.
-- **Output:** Finalized `opportunities.json`, `mzm_report_es.md`, and `prospects.csv`.
+### Sub-subagent 12.3 — `executive-report-writer`
+- **Input:** Packaged opportunities, `businesses_base.json`, `mzm-02` `opening_hours` + status, `benchmark_zone_insights.json`, `report_language`.
+- **Task:** Default output is **English**; override to **Spanish** only when the user explicitly writes in Spanish or passes `report_language="es"`. Build top Tier A (or Tier B fallback) Mermaid `flowchart LR` attack diagrams: Diagnosis (what it sells, bottleneck, `<niche>` offer) → Cold-call sequence (opener, audited hook, objection reply, CTA) → Contact window (`verified: true` ONLY if `mzm-02` is `ok` with hours; otherwise mark **Heuristic (unverified)**). Emit `mzm_report.md`, self-contained XSS-escaped `report.html` (interactive Artifact in Claude; path inside `MZM_OUTPUT_DIR` elsewhere), run `export_csv.py`, and pass `validate_run.py`.
+- **Output:** Final reports, diagrams, CSV, and validation result.

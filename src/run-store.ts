@@ -131,7 +131,8 @@ export interface RunOverview {
   businesses_count: number;
   modules_present: string[];
   has_opportunities: boolean;
-  has_report_es: boolean;
+  has_report_md: boolean;
+  has_report_html: boolean;
   has_csv: boolean;
   tier_a: number | null;
   warnings?: string[];
@@ -189,7 +190,8 @@ export async function listRuns(outputDir: string): Promise<RunOverview[]> {
         businesses_count: base?.businesses?.length ?? 0,
         modules_present: modulesPresent,
         has_opportunities: Boolean(opp),
-        has_report_es: await fileExists(path.join(runDir, "mzm_report_es.md")),
+        has_report_md: await fileExists(path.join(runDir, "mzm_report.md")),
+        has_report_html: await fileExists(path.join(runDir, "report.html")),
         has_csv: await fileExists(path.join(runDir, "prospects.csv")),
         tier_a: opp?.summary?.tier_a ?? null,
         ...(warnings.length > 0 ? { warnings } : {}),

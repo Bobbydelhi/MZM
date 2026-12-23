@@ -3,15 +3,28 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Audita la web y la conversión móvil de una clínica que solo enlaza a un perfil de Instagram.",
-      "expected_output": "Flags has_own_domain=false, marks status='not_found' with critical gap 'no_website', and documents Instagram link as evidence.",
-      "files": []
+      "prompt": "Audit Santa Coffee's website (Soho, Málaga) where the domain serves a parked/placeholder stub",
+      "expected_output": "Returns status='partial', score=8, signals.is_parked_or_placeholder=true, preventing mzm-11 from naming it a category leader.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0022",
+        "name": "Santa Coffee",
+        "status": "partial",
+        "score": 8,
+        "is_parked_or_placeholder": true
+      }
     },
     {
       "id": 2,
-      "prompt": "Analiza un sitio web protegido por Cloudflare que devuelve 403 al rastreador.",
-      "expected_output": "Marks status='blocked' and score=null rather than labeling the website as broken.",
-      "files": []
+      "prompt": "Audit Dentix and Biopeluquería Organic (Centro Histórico, Málaga) when HTTP fetch fails",
+      "expected_output": "Returns status='error', score=null with sanitized error note in evidence[] and never assigns 0.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0001",
+        "name": "Dentix",
+        "status": "error",
+        "score": null
+      }
     }
   ]
 }

@@ -25,7 +25,7 @@ class TestMzmScripts(unittest.TestCase):
         raw = [
             {
                 "place_id": "ChIJ_1",
-                "name": "Clínica Dental Sol",
+                "name": "Sol Dental Clinic",
                 "category": "dental_clinic",
                 "phone": "910 111 222",
                 "website": "https://www.clinicadentalsol.es/?utm_source=gmb",
@@ -36,7 +36,7 @@ class TestMzmScripts(unittest.TestCase):
             },
             {
                 "place_id": "ChIJ_1",
-                "name": "Clinica Dental Sol",
+                "name": "Sol Dental Clìnic",
                 "category": "dental_clinic",
                 "public_email": "INFO@CLINICADENTALSOL.ES",
                 "whatsapp_url": "https://wa.me/34600111222",
@@ -46,11 +46,11 @@ class TestMzmScripts(unittest.TestCase):
             },
             {
                 "place_id": "ChIJ_2",
-                "name": "Clínica Cerrada",
+                "name": "Closed Clinic",
                 "business_status": "CLOSED_PERMANENTLY",
             },
             {
-                "name": "Estudio Dental Norte",
+                "name": "North Dental Studio",
                 "phone": "+34910333444",
                 "website": "https://estudiopnorte.es",
                 "lat": 40.435,
@@ -58,7 +58,7 @@ class TestMzmScripts(unittest.TestCase):
                 "source": "web_search_fallback",
             },
             {
-                "name": "Estudio Dental Norte S.L.",
+                "name": "North Dental Studio S.L.",
                 "phone": "910333444",
                 "lat": 40.4351,
                 "lng": -3.7011,
@@ -66,14 +66,14 @@ class TestMzmScripts(unittest.TestCase):
             },
             # Different businesses sharing central toll-free phone MUST NOT merge
             {
-                "name": "Óptica Centro",
+                "name": "Center Optics",
                 "phone": "+34900123456",
                 "lat": 40.41,
                 "lng": -3.70,
                 "source": "test",
             },
             {
-                "name": "Fisioterapia Valle",
+                "name": "Valley Physio",
                 "phone": "+34900123456",
                 "lat": 41.39,
                 "lng": 2.17,
@@ -173,7 +173,9 @@ class TestMzmScripts(unittest.TestCase):
                 "schema_version": "1.0",
                 "zone_id": "es-chamberi-madrid",
                 "run_mode": "deep",
-                "report_language": "es",
+                "report_language": "en",
+                "niche": "NFC review cards",
+                "niche_type": "non_tech",
                 "captured_at": "2026-12-23T17:00:00Z",
                 "records": [
                     {
@@ -186,13 +188,14 @@ class TestMzmScripts(unittest.TestCase):
                         "digital_maturity_score": 52,
                         "buying_signal_score": 80,
                         "data_confidence": 0.88,
-                        "primary_bottleneck": "Sin reserva online ni WhatsApp rápido",
+                        "primary_bottleneck": "No online booking or direct WhatsApp CTA",
                         "primary_service_id": "lead_web_conversion",
-                        "primary_service_name": "Creación o Mejora de Web con Captura de Leads",
+                        "primary_service_name": "Lead-Capture Website Build or Upgrade",
                         "secondary_service_ids": ["ai_whatsapp_automation", "gbp_local_seo"],
-                        "quick_win": "Añadir botón de WhatsApp y categorías secundarias en GBP",
+                        "quick_win": "Add WhatsApp CTA and GBP secondary categories",
                         "estimated_impact": "high",
-                        "outreach_angle_es": "Buena reputación local, pero fricción móvil al pedir cita.",
+                        "outreach_angle": "Strong local reputation with mobile booking friction.",
+                        "contact_window": {"label": "Tue-Thu 10:30-12:00", "verified": False},
                         "limitations": [],
                     }
                 ],
@@ -236,6 +239,31 @@ class TestMzmScripts(unittest.TestCase):
             self.assertEqual(rows[0]["name"], "'=CMD|' /C calc'!A0")
             self.assertEqual(rows[0]["phone_e164"], "'+34910111222")
             self.assertEqual(rows[0]["secondary_services"], "ai_whatsapp_automation; gbp_local_seo")
+            self.assertEqual(rows[0]["niche"], "NFC review cards")
+            self.assertEqual(rows[0]["niche_type"], "non_tech")
+            self.assertEqual(rows[0]["contact_window_verified"], "false")
+            self.assertNotIn("outreach_angle_es", rows[0])
+
+            # Reject missing outreach_angle, invalid report_language, and neutralize formula in outreach_angle
+            opp_missing_angle = json.loads(json.dumps(opp))
+            opp_missing_angle["records"][0].pop("outreach_angle", None)
+            self.assertTrue(
+                any("outreach_angle" in e for e in validate_run.validate_opportunities(opp_missing_angle, "es-chamberi-madrid", {"bzm_0001"}, "deep"))
+            )
+            opp_bad_lang = json.loads(json.dumps(opp))
+            opp_bad_lang["report_language"] = "fr"
+            self.assertTrue(
+                any("report_language" in e for e in validate_run.validate_opportunities(opp_bad_lang, "es-chamberi-madrid", {"bzm_0001"}, "deep"))
+            )
+            opp_formula = json.loads(json.dumps(opp))
+            opp_formula["records"][0]["outreach_angle"] = "=HYPERLINK('http://evil')"
+            opp_formula_path = run_dir / "opportunities_formula.json"
+            opp_formula_path.write_text(json.dumps(opp_formula), encoding="utf-8")
+            out_formula_csv = run_dir / "prospects_formula.csv"
+            export_csv.export_csv(opp_formula_path, out_formula_csv, run_dir / "businesses_base.json")
+            with out_formula_csv.open("r", encoding="utf-8-sig") as fh:
+                formula_rows = list(csv.DictReader(fh))
+            self.assertTrue(formula_rows[0]["outreach_angle"].startswith("'="))
 
         # Prefix-stripped typo dedupe: Castilla Guerrero vs Hotel Castlla Guerrero MUST merge (~34m)
         # Nearby distinct venues: Soho Boutique Urban vs Soho Boutique Málaga MUST NOT merge (~77m)
@@ -297,7 +325,7 @@ class TestMzmScripts(unittest.TestCase):
                     {
                         "business_id": "bzm_0001",
                         "name": "Test Cafe",
-                        "primary_category": "cafetería",
+                        "primary_category": "cafe",
                         "data_confidence": 0.7,
                     }
                 ],
@@ -348,7 +376,7 @@ class TestMzmScripts(unittest.TestCase):
                             {
                                 "business_id": "bzm_0001",
                                 "signals": {
-                                    "public_email_detected": "hola@cafetest.es",
+                                    "public_email_detected": "hello@cafetest.example",
                                     "whatsapp_url_detected": "https://wa.me/34600999888",
                                     "social_links_detected": {"instagram": "https://instagram.com/cafetest"},
                                 },
@@ -367,7 +395,7 @@ class TestMzmScripts(unittest.TestCase):
             export_csv.export_csv(opp_path, out_csv, None, web_path)
             with out_csv.open("r", encoding="utf-8-sig") as fh:
                 rows = list(csv.DictReader(fh))
-            self.assertEqual(rows[0]["web_email_detected"], "hola@cafetest.es")
+            self.assertEqual(rows[0]["web_email_detected"], "hello@cafetest.example")
             self.assertEqual(rows[0]["whatsapp_url"], "https://wa.me/34600999888")
             self.assertIn("instagram:https://instagram.com/cafetest", rows[0]["social_links"])
             # Newline and NBSP formula-injection evasion checks (CWE-1236)

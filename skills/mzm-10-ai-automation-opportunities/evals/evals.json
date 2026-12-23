@@ -3,15 +3,29 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Propón oportunidades realistas de automatización/IA para un taller de reformas que da presupuestos por teléfono y WhatsApp manualmente.",
-      "expected_output": "Prioritizes structured quote-intake flow on WhatsApp + follow-up reminders + review request automation with realistic ROI/complexity.",
-      "files": []
+      "prompt": "Evaluate operational leverage for Tapeo de Cervantes (Centro Histórico, Málaga) pitching non_tech 'NFC review cards'",
+      "expected_output": "Emits niche_type='non_tech', includes nfc_review_capture recommendation noting Tier 3 review volume is unverified, and preserves maturity-score polarity (higher = more automated).",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0035",
+        "name": "Tapeo de Cervantes",
+        "primary_category": "restaurante",
+        "web_score": 76,
+        "reputation_score": null
+      }
     },
     {
       "id": 2,
-      "prompt": "Evalúa automatización para un negocio dental con citas manuales y 0 automatización de reseñas.",
-      "expected_output": "Reports low automation maturity score, concrete appointment reminder & post-visit review workflows, and ties each to Phase 2 evidence.",
-      "files": []
+      "prompt": "Evaluate workflow automation for El Mesón de Cervantes (Centro Histórico, Málaga) pitching tech 'WhatsApp booking bot'",
+      "expected_output": "Emits niche_type='tech', ranks booking/WhatsApp FAQ leverage by (impact, complexity), and outputs score=null only if zero usable sources exist.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0031",
+        "name": "El Mesón de Cervantes",
+        "primary_category": "restaurante",
+        "web_score": 82,
+        "reputation_score": null
+      }
     }
   ]
 }

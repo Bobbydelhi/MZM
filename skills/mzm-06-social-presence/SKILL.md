@@ -1,38 +1,20 @@
 ---
 name: mzm-06-social-presence
-description: Discovers official social media channels (Instagram, Facebook, TikTok, LinkedIn, YouTube, X) for local businesses and audits activity cadence, content formats, audience alignment, bio clarity, and profile-to-lead links. Trigger during MZM Phase 2 or whenever the user asks to evaluate social media presence for local businesses, even without naming MZM.
-compatibility: Tool-agnostic (Tier 1/2 social search connectors or Apify, Tier 3 public web search & profile snippet inspection; handles login-walled platforms honestly).
+description: Discover active social profiles, posting cadence, format mix, and bio-to-lead conversion paths across Instagram, Facebook, TikTok, LinkedIn, X, and YouTube via web/browser inspection persisted via mzm_save_module_audit.
+compatibility: Agent web/browser tools; consumes social_links_raw from mzm-01 and mzm-03.
 ---
 
-# MZM 06 — Social Media Presence Audit
+# mzm-06-social-presence
 
-Assess which social channels each business actively maintains, whether they publish consistently in formats suited to their local audience, and whether bios drive followers toward contact or booking. Leave visual quality/design aesthetics to `mzm-07-visual-content-audit` and paid ads detection to `mzm-08-paid-media-detection`.
+## Inputs
+- `businesses_base.json`, `web_audit.json` (`social_links_detected`).
 
-## Specialist hierarchy (1 coordinator + 3 sub-subagents)
+## Pipeline (1 Coordinator + 3 Units)
+1. `social-profile-discoverer`: validate existing links and locate missing official local handles.
+2. `social-cadence-format-analyst`: record latest post date, cadence, and short-video/reel usage.
+3. `social-bio-conversion-auditor`: inspect bio link, WhatsApp/booking CTA, location/hours clarity → `social_audit.json`.
 
-Load `references/subagent-prompts.md` before delegating.
-
-- **Coordinator subagent:** `social-presence-coordinator`
-  - **Input:** `businesses_base.json` (`business_id`, `name`, `website_url`, `social_links_raw`, `primary_category`, `zone_id`, `locale`).
-  - **Output:** `social_audit.json` conforming to `references/output-schema.json`.
-
-### Sub-subagent units
-
-1. **`social-profile-discoverer` (6.1)** — Finds and verifies official Instagram, Facebook, TikTok, LinkedIn, YouTube, and X profiles (matching brand, city, phone, or website to avoid lookalike accounts).
-2. **`social-cadence-format-analyst` (6.2)** — Checks posting recency, frequency, format mix (short video/Reels, carousels, stories hints, static posts), visible engagement cues, and local audience relevance.
-3. **`social-bio-conversion-auditor` (6.3)** — Evaluates bio clarity (service + location), action links (WhatsApp, booking, Linktree, website), contact buttons, highlights structure, and computes the 0–100 social presence score.
-
-## Workflow
-
-1. Start from `social_links_raw` in `businesses_base.json`, extract additional footer links from `website_url`, and verify missing channels via public web search.
-2. Mark login-walled or rate-limited profiles as `status: "partial"` or `"blocked"` (never fabricate follower counts or engagement numbers). When no official profile exists after active search, emit `status: "not_found"`.
-3. Merge outputs of 6.1 → 6.2 → 6.3 into `social_audit.json` (using `score: null` for `blocked`/`unavailable`/`error`).
-4. Validate `social_audit.json` against `references/output-schema.json`.
-
-## Output contract
-
-Emit `social_audit.json` (`module_id: "mzm-06-social-presence"`, `schema_version: "1.0"`). Summarize findings in Spanish when reporting directly to the user.
-
-## Evaluation
-
-Use `evals/evals.json` to test channel discovery, dormant profiles, and login-wall handling.
+## Rules & Errors
+- Login walls, bot gates, or rate limits → `status: "blocked"`, `score: null` (never bypass gates).
+- Keep exact allowlisted platform hosts; persist verified results via `mzm_save_module_audit`.
+- Prompt ref: `references/subagent-prompts.md` · Schema: `references/output-schema.json`.

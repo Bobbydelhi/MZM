@@ -1,3 +1,4 @@
+import { classifyNiche } from "../niche.js";
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
 import { isoNow } from "../utils.js";
 
@@ -23,7 +24,7 @@ function normalizeCategory(value: string): string {
 }
 
 /**
- * MZM-09: Lead Capture, Funnel & Follow-Up Analyzer
+ * MZM-09: Lead Capture, Customer Journey & Follow-Up Analyzer (multi-niche)
  * Returns status='unavailable' (score=null) when no real Phase 2 evidence exists
  * so blocked/unavailable businesses are never penalized downstream.
  */
@@ -35,8 +36,10 @@ export function analyzeFunnelBatch(
     reputation?: AuditRecord[];
     social?: AuditRecord[];
     paid?: AuditRecord[];
-  }
+  },
+  options?: { niche?: string | null }
 ): AuditRecord[] {
+  const nicheProfile = classifyNiche(options?.niche);
   const gbpMap = byIdMap(modules.gbp);
   const webMap = byIdMap(modules.web);
   const repMap = byIdMap(modules.reputation);
@@ -220,6 +223,8 @@ export function analyzeFunnelBatch(
         analytics_detected: analytics,
         verified_response_pain: hasUnansweredPain,
         lead_leakage_risk: leakageRisk,
+        niche: nicheProfile.niche,
+        niche_type: nicheProfile.niche_type,
       },
       gaps,
       evidence,
@@ -228,8 +233,8 @@ export function analyzeFunnelBatch(
 }
 
 /**
- * MZM-10: Operational AI & Automation Opportunities
- * Note: score = automation maturity (LOW score = manual operations = HIGH opportunity).
+ * MZM-10: Operational Leverage & Automation Opportunities (multi-niche: tech & non-tech)
+ * Note: score = operational/automation maturity (LOW score = manual workflow = HIGH opportunity).
  */
 export function analyzeAutomationBatch(
   businesses: BusinessBase[],
@@ -238,8 +243,10 @@ export function analyzeAutomationBatch(
     web?: AuditRecord[];
     reputation?: AuditRecord[];
     funnel?: AuditRecord[];
-  }
+  },
+  options?: { niche?: string | null; reportLanguage?: "en" | "es" }
 ): AuditRecord[] {
+  const nicheProfile = classifyNiche(options?.niche);
   const gbpMap = byIdMap(modules.gbp);
   const webMap = byIdMap(modules.web);
   const repMap = byIdMap(modules.reputation);
@@ -312,9 +319,10 @@ export function analyzeAutomationBatch(
     const lowReviews = reviewCount !== null && reviewCount < 40;
     const hasUnansweredPain = Boolean(funnel?.signals?.verified_response_pain);
 
+    const outLang = options?.reportLanguage ?? "en";
     const candidates: Array<{
       workflow_id: string;
-      title_es: string;
+      title: string;
       impact: "high" | "medium" | "low";
       complexity: "low" | "medium" | "high";
       reason: string;
@@ -329,7 +337,10 @@ export function analyzeAutomationBatch(
     } else if (isAppointmentVertical || isHospitality) {
       candidates.push({
         workflow_id: "auto_booking_reminders",
-        title_es: "Reserva automática y recordatorios por WhatsApp (anti no-show)",
+        title:
+          outLang === "es"
+            ? "Reserva automática y recordatorios por WhatsApp (anti no-show)"
+            : "Automated online booking and WhatsApp reminders (anti no-show)",
         impact: "high",
         complexity: "low",
         reason: "Appointment/hospitality vertical with no online booking tool detected.",
@@ -343,7 +354,10 @@ export function analyzeAutomationBatch(
     } else if (isQuoteVertical) {
       candidates.push({
         workflow_id: "quote_intake_flow",
-        title_es: "Cualificación automática de presupuestos por WhatsApp/formulario",
+        title:
+          outLang === "es"
+            ? "Cualificación automática de presupuestos por WhatsApp/formulario"
+            : "Automated quote qualification via WhatsApp/form",
         impact: "high",
         complexity: "low",
         reason: "Quote-driven vertical benefits from pre-collecting specs/photos before quoting.",
@@ -361,7 +375,10 @@ export function analyzeAutomationBatch(
     } else {
       candidates.push({
         workflow_id: "whatsapp_faq_ai",
-        title_es: "Asistente IA en WhatsApp/web para FAQs, horarios y captación 24/7",
+        title:
+          outLang === "es"
+            ? "Asistente IA en WhatsApp/web para FAQs, horarios y captación 24/7"
+            : "24/7 WhatsApp/web FAQ and lead-capture assistant",
         impact: hasUnansweredPain ? "high" : "medium",
         complexity: "low",
         reason: hasUnansweredPain
@@ -381,7 +398,10 @@ export function analyzeAutomationBatch(
     } else if (biz.phone_e164) {
       candidates.push({
         workflow_id: "missed_call_whatsapp",
-        title_es: "Respuesta automática por WhatsApp ante llamadas perdidas",
+        title:
+          outLang === "es"
+            ? "Respuesta automática por WhatsApp ante llamadas perdidas"
+            : "Automated WhatsApp text-back for missed calls",
         impact: hasUnansweredPain ? "high" : "medium",
         complexity: "low",
         reason: "Phone-first business with no visible WhatsApp capture link.",
@@ -396,16 +416,24 @@ export function analyzeAutomationBatch(
 
     if (lowReviews) {
       candidates.push({
-        workflow_id: "auto_review_loop",
-        title_es: "Flujo automático de solicitud de reseñas en Google tras cada servicio",
+        workflow_id: nicheProfile.is_nfc_or_reviews ? "nfc_review_capture" : "auto_review_loop",
+        title: nicheProfile.is_nfc_or_reviews
+          ? outLang === "es"
+            ? "Tarjetas NFC / QR en mostrador para captar reseñas Google en el acto"
+            : "Countertop NFC / QR review cards for instant Google review capture"
+          : outLang === "es"
+            ? "Flujo automático de solicitud de reseñas en Google tras cada servicio"
+            : "Automated post-service Google review request flow",
         impact: "high",
         complexity: "low",
         reason: `Review count (${reviewCount}) indicates manual or absent review generation.`,
       });
       gaps.push({
         gap_id: "no_review_request_automation",
-        severity: "medium",
-        summary: "Low review count suggests missing automated post-service review requests.",
+        severity: nicheProfile.is_nfc_or_reviews ? "high" : "medium",
+        summary: nicheProfile.is_nfc_or_reviews
+          ? "Low review count signals strong fit for point-of-sale NFC/QR review capture."
+          : "Low review count suggests missing automated post-service review requests.",
         evidence_ref: "ev_1",
       });
     } else if (reviewCount !== null && reviewCount >= 80) {
@@ -413,11 +441,28 @@ export function analyzeAutomationBatch(
     } else if (reviewCount !== null && reviewCount >= 40) {
       maturity += 12;
       candidates.push({
-        workflow_id: "auto_review_loop",
-        title_es: "Sistematizar solicitud de reseñas para alcanzar el liderazgo local",
-        impact: "medium",
+        workflow_id: nicheProfile.is_nfc_or_reviews ? "nfc_review_capture" : "auto_review_loop",
+        title: nicheProfile.is_nfc_or_reviews
+          ? outLang === "es"
+            ? "Reforzar captación presencial con NFC/QR para liderar la zona"
+            : "Scale in-store NFC/QR review capture to lead the local area"
+          : outLang === "es"
+            ? "Sistematizar solicitud de reseñas para alcanzar el liderazgo local"
+            : "Systematize review requests to reach local leadership",
+        impact: nicheProfile.is_nfc_or_reviews ? "high" : "medium",
         complexity: "low",
         reason: `Moderate review count (${reviewCount}); room to accelerate velocity.`,
+      });
+    } else if (nicheProfile.is_nfc_or_reviews && reviewCount === null) {
+      candidates.push({
+        workflow_id: "nfc_review_capture",
+        title:
+          outLang === "es"
+            ? "Evaluar implantación de tarjetas NFC/QR para captación continua de reseñas"
+            : "Assess in-store NFC/QR review card rollout for continuous review capture",
+        impact: "medium",
+        complexity: "low",
+        reason: "Review volume unverified in Tier 3; confirm on GBP before pitching volume.",
       });
     }
 
@@ -439,6 +484,8 @@ export function analyzeAutomationBatch(
         has_booking_automation: bookingTools.length > 0,
         has_chat_or_crm: crmTools.length > 0,
         has_whatsapp_channel: hasWhatsapp,
+        niche: nicheProfile.niche,
+        niche_type: nicheProfile.niche_type,
         automation_candidates: candidates.slice(0, 3),
         top_automations: candidates.slice(0, 3),
       },
@@ -448,7 +495,7 @@ export function analyzeAutomationBatch(
           evidence_id: "ev_1",
           source: "mzm_10_workflow_synthesis",
           observed_at: now,
-          note: `Vertical=${biz.primary_category}; booking=${bookingTools.length}; crm=${crmTools.length}; whatsapp=${hasWhatsapp}; reviews=${reviewCount ?? "unknown"}`,
+          note: `Vertical=${biz.primary_category}; niche=${nicheProfile.niche ?? "general"} (${nicheProfile.niche_type}); booking=${bookingTools.length}; crm=${crmTools.length}; whatsapp=${hasWhatsapp}; reviews=${reviewCount ?? "unknown"}`,
         },
       ],
     };
@@ -458,6 +505,8 @@ export function analyzeAutomationBatch(
 export interface BenchmarkZoneResult {
   records: AuditRecord[];
   zoneInsights: {
+    niche?: string | null;
+    niche_type?: string;
     peer_groups: Array<{
       category: string;
       peer_count: number;
@@ -466,13 +515,13 @@ export interface BenchmarkZoneResult {
       leader_id: string | null;
       medians: Record<string, number | null>;
     }>;
-    whitespace_levers_es: string[];
+    whitespace_levers: string[];
     paid_saturation_pct: number | null;
   };
 }
 
 /**
- * MZM-11: Zone Competitive Benchmark
+ * MZM-11: Zone Competitive Benchmark (multi-niche)
  */
 export function benchmarkZone(
   businesses: BusinessBase[],
@@ -484,8 +533,11 @@ export function benchmarkZone(
     social?: AuditRecord[];
     visual?: AuditRecord[];
     paid?: AuditRecord[];
-  }
+  },
+  options?: { niche?: string | null; reportLanguage?: "en" | "es" }
 ): BenchmarkZoneResult {
+  const nicheProfile = classifyNiche(options?.niche);
+  const outLang = options?.reportLanguage ?? "en";
   const gbpMap = byIdMap(modules.gbp);
   const webMap = byIdMap(modules.web);
   const seoMap = byIdMap(modules.seo);
@@ -681,6 +733,7 @@ export function benchmarkZone(
 
   // Compute whitespace levers only over businesses actually audited for each signal
   const levers: string[] = [];
+  let paidSatPct: number | null = null;
   if (businesses.length > 0) {
     const auditedWeb = businesses.filter((b) => {
       const st = webMap.get(b.business_id)?.status;
@@ -692,16 +745,40 @@ export function benchmarkZone(
         return Array.isArray(bt) && bt.length > 0;
       }).length;
       if (bookingCount / auditedWeb.length < 0.25) {
+        const pct = Math.round((bookingCount / auditedWeb.length) * 100);
         levers.push(
-          `Solo el ${Math.round((bookingCount / auditedWeb.length) * 100)}% (${bookingCount}/${auditedWeb.length}) tiene reserva online visible: ventaja rápida para captar clientes desde móvil.`
+          outLang === "es"
+            ? `Solo el ${pct}% (${bookingCount}/${auditedWeb.length}) tiene reserva online visible: ventaja rápida para captar clientes desde móvil.`
+            : `Only ${pct}% (${bookingCount}/${auditedWeb.length}) show online booking: fast mobile-conversion differentiator.`
         );
       }
       const whatsappCount = auditedWeb.filter(
         (b) => b.whatsapp_url || webMap.get(b.business_id)?.signals?.has_whatsapp === true
       ).length;
       if (whatsappCount / auditedWeb.length < 0.35) {
+        const pct = Math.round((whatsappCount / auditedWeb.length) * 100);
         levers.push(
-          `Solo el ${Math.round((whatsappCount / auditedWeb.length) * 100)}% (${whatsappCount}/${auditedWeb.length}) integra WhatsApp visible: fricción baja y fácil diferenciación.`
+          outLang === "es"
+            ? `Solo el ${pct}% (${whatsappCount}/${auditedWeb.length}) integra WhatsApp visible: fricción baja y fácil diferenciación.`
+            : `Only ${pct}% (${whatsappCount}/${auditedWeb.length}) show a direct WhatsApp CTA: low-friction quick win.`
+        );
+      }
+    }
+
+    if (nicheProfile.is_nfc_or_reviews) {
+      const withReviews = businesses.filter((b) => reviewCountFor(b) !== null);
+      const lowVol = withReviews.filter((b) => (reviewCountFor(b) ?? 0) < 40).length;
+      if (withReviews.length > 0 && lowVol > 0) {
+        levers.push(
+          outLang === "es"
+            ? `${lowVol}/${withReviews.length} negocios con reseñas verificadas tienen <40 reseñas: hueco claro para captación presencial NFC/QR.`
+            : `${lowVol}/${withReviews.length} businesses with verified review counts have <40 reviews: strong local whitespace for NFC/QR review capture.`
+        );
+      } else if (withReviews.length === 0) {
+        levers.push(
+          outLang === "es"
+            ? "El volumen de reseñas no está verificado en Tier 3; revisa GBP manualmente o activa GOOGLE_PLACES_API_KEY antes de estimar ROI."
+            : "Review volume is unverified in Tier 3; inspect live GBP listings or set GOOGLE_PLACES_API_KEY before pitching review-volume ROI."
         );
       }
     }
@@ -710,7 +787,6 @@ export function benchmarkZone(
       const rec = paidMap.get(b.business_id);
       return rec && rec.signals?.transparency_checked === true;
     });
-    var paidSatPct: number | null = null;
     if (auditedPaid.length > 0) {
       const active = auditedPaid.filter(
         (b) => paidMap.get(b.business_id)?.signals?.has_active_ads === true
@@ -718,26 +794,22 @@ export function benchmarkZone(
       paidSatPct = Number(((active / auditedPaid.length) * 100).toFixed(1));
       if (paidSatPct < 20) {
         levers.push(
-          `Baja saturación publicitaria (${paidSatPct}% en ${auditedPaid.length} negocios verificados en bibliotecas de anuncios): ventana atractiva para captación pagada en negocios ya maduros.`
+          outLang === "es"
+            ? `Baja saturación publicitaria (${paidSatPct}% en ${auditedPaid.length} negocios verificados en bibliotecas de anuncios): ventana atractiva para captación pagada en negocios ya maduros.`
+            : `Low ad saturation (${paidSatPct}% across ${auditedPaid.length} ad-library-verified businesses): attractive window for already-mature operators.`
         );
       }
     }
-    return {
-      records,
-      zoneInsights: {
-        peer_groups: peerGroupSummaries,
-        whitespace_levers_es: levers,
-        paid_saturation_pct: paidSatPct,
-      },
-    };
   }
 
   return {
     records,
     zoneInsights: {
+      niche: nicheProfile.niche,
+      niche_type: nicheProfile.niche_type,
       peer_groups: peerGroupSummaries,
-      whitespace_levers_es: levers,
-      paid_saturation_pct: null,
+      whitespace_levers: levers,
+      paid_saturation_pct: paidSatPct,
     },
   };
 }

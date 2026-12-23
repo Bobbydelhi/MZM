@@ -3,21 +3,52 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Analiza las clínicas dentales de Chamberí, Madrid y dime qué servicios digitales necesitan.",
-      "expected_output": "Runs in deep mode by default, creates runs/es-chamberi-madrid/<date>/ with validated JSON artifacts across phases 1-4, produces mzm_report_es.md in Spanish and prospects.csv, and logs connector tiers honestly.",
-      "files": []
+      "prompt": "mzm \"NFC review cards\" Soho, Málaga",
+      "expected_output": "Classifies niche='NFC review cards' as non_tech, keeps report_language='en' (city name alone does not override to Spanish), runs deep mode, aligns mzm-09..12 to physical review capture, emits mzm_report.md + XSS-safe report.html (Artifact in Claude) + Mermaid attack playbooks with contact_window marked Heuristic (unverified) because Tier 3 mzm-02 is partial/unavailable, and exports prospects.csv.",
+      "files": [],
+      "reference_snapshot": {
+        "zone_id": "es-soho-malaga-espana",
+        "sample_business": "Antigua Casa de Guardia",
+        "gbp_status": "partial",
+        "gbp_score": 69,
+        "web_status": "ok",
+        "web_score": 53,
+        "reputation_status": "unavailable",
+        "reputation_score": null
+      }
     },
     {
       "id": 2,
-      "prompt": "/quick Dame un barrido rápido de cafeterías de especialidad en El Poblado, Medellín.",
-      "expected_output": "Honors /quick override with run_mode='quick', keeps identical JSON schemas and business_id keys, prioritizes practical bottlenecks in Spanish, and generates CSV + Markdown + JSON.",
-      "files": []
+      "prompt": "Explicit Spanish-override check: user writes in Spanish requesting a /quick audit for 'web development' in Centro Histórico, Málaga (report_language='es').",
+      "expected_output": "Classifies niche='web development' as tech, overrides report_language='es' solely because the user explicitly prompted in Spanish, runs quick mode, writes mzm_report.md + report.html + prospects.csv in Spanish, preserves web error score=null on Dentix and Biopeluquería Organic, and labels unverified opening hours as general heuristic.",
+      "files": [],
+      "reference_snapshot": {
+        "zone_id": "es-centro-historico-malaga-espana",
+        "sample_business": "Dentix",
+        "gbp_status": "partial",
+        "gbp_score": 69,
+        "web_status": "error",
+        "web_score": null,
+        "reputation_status": "unavailable",
+        "reputation_score": null
+      }
     },
     {
       "id": 3,
-      "prompt": "Prospecta talleres mecánicos en Austin, TX sin APIs de Google Places configuradas.",
-      "expected_output": "Degrades gracefully to Tier 3 public web search/navigation fallback, uses English search queries for Austin while writing the final report and summary in Spanish, and marks unavailable fields explicitly.",
-      "files": []
+      "prompt": "Run MZM on Soho, Málaga and handle Santa Coffee's parked domain safely without falsely promoting it as a category leader",
+      "expected_output": "Detects is_parked_or_placeholder=true on Santa Coffee (web status='partial', score=8), excludes it from mzm-11 cafe category leadership, keeps reputation score=null (unavailable), and outputs unscorable (opportunity_score=null) when fewer than 3 primary modules are usable.",
+      "files": [],
+      "reference_snapshot": {
+        "zone_id": "es-soho-malaga-espana",
+        "sample_business": "Santa Coffee",
+        "gbp_status": "partial",
+        "gbp_score": 56,
+        "web_status": "partial",
+        "web_score": 8,
+        "is_parked_or_placeholder": true,
+        "reputation_status": "unavailable",
+        "reputation_score": null
+      }
     }
   ]
 }

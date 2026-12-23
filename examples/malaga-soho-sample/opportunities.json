@@ -3,8 +3,10 @@
   "schema_version": "1.0",
   "zone_id": "es-soho-malaga-espana",
   "run_mode": "deep",
-  "report_language": "es",
-  "captured_at": "2026-12-23T19:48:59Z",
+  "report_language": "en",
+  "niche": null,
+  "niche_type": "general",
+  "captured_at": "2026-12-23T23:26:15Z",
   "records": [
     {
       "business_id": "bzm_0032",
@@ -16,25 +18,32 @@
       "digital_maturity_score": 30,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "lead_web_conversion",
         "ai_whatsapp_automation"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "medium",
-      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (bar), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Web no adaptada a móvil",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: Not mobile responsive",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
-      ]
+      ],
+      "contact_window": {
+        "label": "Tue-Thu 10:30-12:00 or 16:30-18:00",
+        "verified": false,
+        "source_note": "General heuristic (unverified — mzm-02 partial without opening hours)",
+        "hours_raw": null
+      },
+      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Élite Café (bar)\"]\n    D2[\"Low Google Maps visibility or incomplete profile vs. local peers\"]\n    D3[\"Offer: Google Maps & Local SEO Optimization\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Élite Café while reviewing local bar businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 54), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of Google Maps & Local SEO Optimization tailored to Élite Café?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00\"]\n  end\n  D3 --> A1\n  A4 --> W1"
     },
     {
       "business_id": "bzm_0004",
@@ -46,25 +55,32 @@
       "digital_maturity_score": 38,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Web inexistente, sin versión móvil clara o sin captura de leads/cita",
+      "primary_bottleneck": "Missing, non-mobile, or low-converting website without clear lead capture",
       "primary_service_id": "lead_web_conversion",
-      "primary_service_name": "Creación o Mejora de Web con Captura de Leads",
+      "primary_service_name": "Lead-Capture Website Build or Upgrade",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Publicar landing móvil de 1 pantalla con botón de llamada, WhatsApp y solicitud de cita",
+      "quick_win": "Launch a 1-screen mobile landing page with click-to-call, WhatsApp, and booking CTA",
       "estimated_impact": "medium",
-      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por web inexistente, sin versión móvil clara o sin captura de leads/cita.",
+      "outreach_angle": "Stands out for its established local storefront (bar), with immediate upside addressing missing, non-mobile, or low-converting website without clear lead capture.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Falta titular principal (H1)",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: Missing primary headline (H1)",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
-      ]
+      ],
+      "contact_window": {
+        "label": "Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)",
+        "verified": false,
+        "source_note": "General heuristic (unverified in GBP — mzm-02 partial; OSM hours: Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00)",
+        "hours_raw": "Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00"
+      },
+      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Antigua Casa de Guardia (bar)\"]\n    D2[\"Missing, non-mobile, or low-converting website without clear lead capture\"]\n    D3[\"Offer: Lead-Capture Website Build or Upgrade\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Antigua Casa de Guardia while reviewing local bar businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 53), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of Lead-Capture Website Build or Upgrade tailored to Antigua Casa de Guardia?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)\"]\n  end\n  D3 --> A1\n  A4 --> W1"
     },
     {
       "business_id": "bzm_0023",
@@ -76,25 +92,32 @@
       "digital_maturity_score": 38,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "medium",
-      "outreach_angle_es": "Destaca por su presencia física local (hotel), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (hotel), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Sin botón de WhatsApp",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: No WhatsApp CTA",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
-      ]
+      ],
+      "contact_window": {
+        "label": "Tue-Thu 10:30-12:00 or 16:30-18:00",
+        "verified": false,
+        "source_note": "General heuristic (unverified — mzm-02 partial without opening hours)",
+        "hours_raw": null
+      },
+      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Only You Hotel Málaga (hotel)\"]\n    D2[\"Low Google Maps visibility or incomplete profile vs. local peers\"]\n    D3[\"Offer: Google Maps & Local SEO Optimization\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Only You Hotel Málaga while reviewing local hotel businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 75), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of Google Maps & Local SEO Optimization tailored to Only You Hotel Málaga?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00\"]\n  end\n  D3 --> A1\n  A4 --> W1"
     },
     {
       "business_id": "bzm_0037",
@@ -106,25 +129,32 @@
       "digital_maturity_score": 33,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "medium",
-      "outreach_angle_es": "Destaca por su presencia física local (cafetería), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (cafetería), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Falta titular principal (H1)",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: Missing primary headline (H1)",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
-      ]
+      ],
+      "contact_window": {
+        "label": "Tue-Thu 10:30-12:00 or 16:30-18:00",
+        "verified": false,
+        "source_note": "General heuristic (unverified — mzm-02 partial without opening hours)",
+        "hours_raw": null
+      },
+      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Bombon Boss (cafetería)\"]\n    D2[\"Low Google Maps visibility or incomplete profile vs. local peers\"]\n    D3[\"Offer: Google Maps & Local SEO Optimization\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Bombon Boss while reviewing local cafetería businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 59), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of Google Maps & Local SEO Optimization tailored to Bombon Boss?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:30-12:00 or 16:30-18:00\"]\n  end\n  D3 --> A1\n  A4 --> W1"
     },
     {
       "business_id": "bzm_0012",
@@ -136,25 +166,32 @@
       "digital_maturity_score": 41,
       "buying_signal_score": 50,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Web inexistente, sin versión móvil clara o sin captura de leads/cita",
+      "primary_bottleneck": "Missing, non-mobile, or low-converting website without clear lead capture",
       "primary_service_id": "lead_web_conversion",
-      "primary_service_name": "Creación o Mejora de Web con Captura de Leads",
+      "primary_service_name": "Lead-Capture Website Build or Upgrade",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Publicar landing móvil de 1 pantalla con botón de llamada, WhatsApp y solicitud de cita",
+      "quick_win": "Launch a 1-screen mobile landing page with click-to-call, WhatsApp, and booking CTA",
       "estimated_impact": "medium",
-      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por web inexistente, sin versión móvil clara o sin captura de leads/cita.",
+      "outreach_angle": "Stands out for its established local storefront (bar), with immediate upside addressing missing, non-mobile, or low-converting website without clear lead capture.",
       "evidence_gaps_summary": [
-        "mzm-02: Enlace GBP sin UTM",
-        "mzm-03: Sin HTTPS",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: GBP website link missing UTM",
+        "mzm-03: No HTTPS",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
-      ]
+      ],
+      "contact_window": {
+        "label": "Wed-Fri 16:30-18:15 (pre-opening)",
+        "verified": false,
+        "source_note": "General heuristic (unverified in GBP — mzm-02 partial; OSM hours: Mo-Th 19:00-00:00; Fr,Sa 13:00-00:00; Su off)",
+        "hours_raw": "Mo-Th 19:00-00:00; Fr,Sa 13:00-00:00; Su off"
+      },
+      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"El Rincón del Cervecero (bar)\"]\n    D2[\"Missing, non-mobile, or low-converting website without clear lead capture\"]\n    D3[\"Offer: Lead-Capture Website Build or Upgrade\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw El Rincón del Cervecero while reviewing local bar businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 44), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of Lead-Capture Website Build or Upgrade tailored to El Rincón del Cervecero?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Wed-Fri 16:30-18:15 (pre-opening)\"]\n  end\n  D3 --> A1\n  A4 --> W1"
     },
     {
       "business_id": "bzm_0003",
@@ -166,21 +203,21 @@
       "digital_maturity_score": 42,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "low",
-      "outreach_angle_es": "Destaca por su presencia física local (hotel), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (hotel), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Falta titular principal (H1)",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: Missing primary headline (H1)",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
@@ -196,20 +233,20 @@
       "digital_maturity_score": 37,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Gestión manual de consultas, reservas o seguimiento con fuga de leads",
+      "primary_bottleneck": "Manual inquiry handling, booking, or follow-up causing lead leakage",
       "primary_service_id": "ai_whatsapp_automation",
-      "primary_service_name": "Automatización, Agentes IA y WhatsApp",
+      "primary_service_name": "Workflow Automation, AI Agents & WhatsApp",
       "secondary_service_ids": [
         "paid_ads"
       ],
-      "quick_win": "Configurar flujo de WhatsApp Business con respuestas rápidas, FAQs y captura fuera de horario",
+      "quick_win": "Set up WhatsApp Business quick replies, FAQs, and after-hours lead capture",
       "estimated_impact": "low",
-      "outreach_angle_es": "Destaca por su presencia física local (restaurante), aunque tiene margen inmediato de mejora por gestión manual de consultas, reservas o seguimiento con fuga de leads.",
+      "outreach_angle": "Stands out for its established local storefront (restaurante), with immediate upside addressing manual inquiry handling, booking, or follow-up causing lead leakage.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Sin botón de WhatsApp",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: No WhatsApp CTA",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
@@ -225,21 +262,21 @@
       "digital_maturity_score": 39,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "low",
-      "outreach_angle_es": "Destaca por su presencia física local (restaurante), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (restaurante), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Sin botón de WhatsApp",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: No WhatsApp CTA",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
@@ -255,21 +292,21 @@
       "digital_maturity_score": 54,
       "buying_signal_score": 60,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "low",
-      "outreach_angle_es": "Destaca por su presencia física local (hotel), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (hotel), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Sin botón de WhatsApp",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin CRM ni analítica visible"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: No WhatsApp CTA",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No visible CRM or analytics"
       ],
       "limitations": [
         "mzm-05: unavailable"
@@ -285,21 +322,21 @@
       "digital_maturity_score": 49,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "low",
-      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (bar), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Sin botón de WhatsApp",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin sistema de reservas"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: No WhatsApp CTA",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
@@ -315,21 +352,21 @@
       "digital_maturity_score": 53,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "low",
-      "outreach_angle_es": "Destaca por su presencia física local (hotel), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (hotel), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Falta titular principal (H1)",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-09: Sin CRM ni analítica visible"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: Missing primary headline (H1)",
+        "mzm-08: No active paid ads detected",
+        "mzm-09: No visible CRM or analytics"
       ],
       "limitations": [
         "mzm-05: unavailable"
@@ -345,21 +382,21 @@
       "digital_maturity_score": 59,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Baja visibilidad en Google Maps / ficha incompleta frente a su zona",
+      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
       "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Optimización de Google Maps y SEO Local",
+      "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "ai_whatsapp_automation",
         "paid_ads"
       ],
-      "quick_win": "Completar categorías secundarias, horarios, enlace UTM y primer post en Google Business Profile",
+      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
       "estimated_impact": "low",
-      "outreach_angle_es": "Destaca por su presencia física local (bar), aunque tiene margen inmediato de mejora por baja visibilidad en Google Maps / ficha incompleta frente a su zona.",
+      "outreach_angle": "Stands out for its established local storefront (bar), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers.",
       "evidence_gaps_summary": [
-        "mzm-02: Faltan categorías secundarias en GBP",
-        "mzm-03: Sin botón de WhatsApp",
-        "mzm-08: Sin anuncios activos detectados",
-        "mzm-10: Sin bot/FAQs automáticos en WhatsApp"
+        "mzm-02: Missing GBP secondary categories",
+        "mzm-03: No WhatsApp CTA",
+        "mzm-08: No active paid ads detected",
+        "mzm-10: No automated WhatsApp/FAQ assistant"
       ],
       "limitations": [
         "mzm-05: unavailable"
@@ -375,13 +412,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -398,13 +435,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-02: unavailable",
@@ -423,13 +460,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -446,13 +483,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-02: unavailable",
@@ -471,13 +508,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -494,13 +531,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -517,13 +554,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -540,13 +577,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -563,13 +600,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -586,13 +623,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-03: error",
@@ -611,13 +648,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -634,13 +671,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -657,13 +694,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -680,13 +717,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -703,13 +740,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -726,13 +763,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -749,13 +786,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-02: unavailable",
@@ -774,13 +811,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -797,13 +834,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -820,13 +857,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -843,13 +880,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -866,13 +903,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -889,13 +926,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -912,13 +949,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -935,13 +972,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-02: unavailable",
@@ -960,13 +997,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",
@@ -983,13 +1020,13 @@
       "digital_maturity_score": null,
       "buying_signal_score": null,
       "data_confidence": 0.25,
-      "primary_bottleneck": "Datos insuficientes para priorizar con rigor",
+      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
       "primary_service_id": null,
       "primary_service_name": null,
       "secondary_service_ids": [],
-      "quick_win": "Completar auditoría manual o activar conectores API Tier 1/2",
+      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
       "estimated_impact": "low",
-      "outreach_angle_es": "No hay suficiente evidencia pública verificada para redactar un ángulo de contacto.",
+      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
       "evidence_gaps_summary": [],
       "limitations": [
         "mzm-05: unavailable",

@@ -3,15 +3,29 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Audita redes sociales de una cafetería en Madrid con Instagram abandonado hace 8 meses y sin enlace de reserva/menú.",
-      "expected_output": "Flags dormant_instagram and missing_bio_cta with evidence and records accurate last-post timeframe.",
-      "files": []
+      "prompt": "Enrich social presence for Tapeo de Cervantes (Centro Histórico, Málaga) without bypassing login walls",
+      "expected_output": "Validates allowlisted official social URLs only; returns status='blocked' and score=null if login wall blocks post cadence inspection.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0035",
+        "name": "Tapeo de Cervantes",
+        "primary_category": "restaurante",
+        "status": "unavailable",
+        "score": null
+      }
     },
     {
       "id": 2,
-      "prompt": "Busca canales sociales para una empresa cuyo Instagram exige login y no permite ver posts.",
-      "expected_output": "Verifies account URL when possible, marks access as blocked/partial, and refuses to fabricate follower or engagement numbers.",
-      "files": []
+      "prompt": "Audit bio conversion links for La Dispensa Italiana (Soho, Málaga) with no website listed in OSM",
+      "expected_output": "Checks accessible public profiles for direct WhatsApp/booking/address CTA; outputs unavailable/score=null if no official handle is verified.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0006",
+        "name": "La Dispensa Italiana",
+        "primary_category": "cafetería",
+        "status": "unavailable",
+        "score": null
+      }
     }
   ]
 }

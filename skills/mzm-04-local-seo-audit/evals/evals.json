@@ -3,15 +3,29 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Revisa la consistencia NAP y visibilidad SEO local de una clínica en Valencia cuyo teléfono en su web no coincide con Google Maps.",
-      "expected_output": "Flags mismatch_phone with exact conflicting values in evidence and lowers NAP consistency score.",
-      "files": []
+      "prompt": "Enrich local SEO / NAP for Mesón Ibérico (Soho, Málaga) using public web search",
+      "expected_output": "Compares canonical name/address/phone against website and directories, attaches evidence URLs for every gap, and persists via mzm_save_module_audit.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0009",
+        "name": "Mesón Ibérico",
+        "primary_category": "restaurante",
+        "status": "unavailable",
+        "score": null
+      }
     },
     {
       "id": 2,
-      "prompt": "Evalúa citas y directorios locales para un restaurante en Austin, TX.",
-      "expected_output": "Uses US/restaurant-appropriate directories (e.g., Yelp, TripAdvisor, Apple/Bing Places) instead of Spanish directories.",
-      "files": []
+      "prompt": "Handle SERP block when checking local keyword rankings for Brunchit (Centro Histórico, Málaga)",
+      "expected_output": "Records status='blocked' or 'unavailable' with score=null and never fabricates local-pack ranks.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0013",
+        "name": "Brunchit",
+        "primary_category": "restaurante",
+        "status": "unavailable",
+        "score": null
+      }
     }
   ]
 }

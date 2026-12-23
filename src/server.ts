@@ -27,10 +27,12 @@ import {
   benchmarkZone,
 } from "./intelligence/cross-signal.js";
 import {
-  generateSpanishReport,
+  generateReports,
   scoreAndPackageOffers,
   type RunModulesBundle,
 } from "./intelligence/scoring-and-report.js";
+import { classifyNiche, detectReportLanguage } from "./niche.js";
+import { executeMzmPipeline, runDedupeStep } from "./pipeline.js";
 import { listRuns, resolveRunDirArg, saveAuditModule } from "./run-store.js";
 import {
   EXPECTED_SKILLS,
@@ -139,43 +141,7 @@ async function runDedupeHelper(
   if (!(await fileExists(rawFile))) {
     throw new Error(`Missing raw_places.jsonl in ${runDir}. Run mzm_discover_businesses or mzm_ingest_raw_places first.`);
   }
-  const args = [
-    "--input",
-    rawFile,
-    "--zone-id",
-    zoneId,
-    "--country-code",
-    countryCode,
-    "--locale",
-    locale,
-    "--run-mode",
-    runMode,
-    "--out-dir",
-    runDir,
-  ];
-  if (includeClosed) args.push("--include-closed");
-  const result = await runPythonScript("dedupe_businesses.py", args);
-  if (!result.ok) {
-    throw new Error(`dedupe_businesses.py failed: ${result.stderr || result.stdout}`);
-  }
-  const basePath = path.join(runDir, "businesses_base.json");
-  const base = await readJsonIfExists<BusinessesBaseEnvelope>(basePath);
-  const log = await readJsonIfExists<{
-    cells_planned?: number;
-    cells_completed?: number;
-    coverage_pct?: number;
-    empty_categories?: string[];
-  }>(path.join(runDir, "extraction_log.json"));
-  if (base && log) {
-    base.summary.grid_cells_planned = log.cells_planned;
-    base.summary.grid_cells_completed = log.cells_completed;
-    base.summary.coverage_pct = log.coverage_pct;
-    if (Array.isArray(log.empty_categories)) {
-      base.summary.empty_categories = log.empty_categories;
-    }
-    await writeJson(basePath, base);
-  }
-  return { result, base };
+  return runDedupeStep(runDir, zoneId, countryCode, locale, runMode, includeClosed);
 }
 
 export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
@@ -214,7 +180,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
       name: "mzm-service-catalog",
       uri: "mzm://service-catalog",
       relPath: "mzm-orchestrator/references/service-catalog.md",
-      desc: "Practical local-business digital service catalog and bottleneck selection hierarchy.",
+      desc: "Multi-niche commercial service catalog (tech and non-tech offers) and bottleneck selection hierarchy.",
     },
     {
       name: "mzm-subagents-index",
@@ -226,7 +192,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
       name: "mzm-report-template",
       uri: "mzm://report-template",
       relPath: "mzm-orchestrator/assets/report-template.md",
-      desc: "Spanish executive report Markdown template.",
+      desc: "Executive report Markdown template (English default, Spanish override) with Mermaid attack diagrams.",
     },
   ];
 
@@ -305,23 +271,27 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerPrompt(
     "mzm_full_audit",
     {
-      description: "Run an exhaustive MZM audit (deep mode) on any geographic zone and deliver Spanish findings.",
+      description: "Run an exhaustive MZM audit (deep mode) for any niche and zone. Default output: English; override to Spanish when the user writes in Spanish.",
       argsSchema: {
         zone_query: z.string().describe("City, neighborhood, region, or country to analyze"),
+        niche: z.string().optional().describe("Quoted commercial offer/niche (e.g. 'NFC review cards', 'web development')"),
         categories: z.string().optional().describe("Comma-separated business categories (optional)"),
+        report_language: z.enum(["en", "es"]).optional().describe("Default 'en'; set 'es' when user prompt is in Spanish"),
       },
     },
-    ({ zone_query, categories }) => ({
+    ({ zone_query, niche, categories, report_language }) => ({
       messages: [
         {
           role: "user",
           content: {
             type: "text",
-            text: `Run MZM (Money Zone Maker) in exhaustive DEEP mode for "${zone_query}"${categories ? ` focusing on: ${categories}` : ""}.
+            text: `Run MZM (Money Zone Maker) in exhaustive DEEP mode for "${zone_query}"${niche ? ` pitching niche "${niche}"` : ""}${categories ? ` focusing on: ${categories}` : ""}.
+Language rule: Default ALL reports, summaries, Mermaid diagrams, and outreach angles to English. Override to Spanish ONLY if the user's prompt is in Spanish (or report_language="es").${report_language ? ` Requested report_language="${report_language}".` : ""}
 1. Call mzm_doctor to verify connector tiers.
-2. Call mzm_run_pipeline (run_mode="deep") to execute discovery, dedupe, GBP, website HTML/PageSpeed, reputation, paid tags, funnel, AI automation, zone benchmark, scoring, Spanish report, and CSV export.
-3. Enrich modules mzm-04 (local SEO/NAP), mzm-06 (social presence), and mzm-07 (visual content) using web/browser inspection if available, saving verified records via mzm_save_module_audit and re-running mzm_score_and_export.
-4. Present the final summary in Spanish highlighting Tier A prospects, top bottlenecks, quick wins, and file paths.`,
+2. Call mzm_run_pipeline (run_mode="deep"${niche ? `, niche="${niche}"` : ""}${report_language ? `, report_language="${report_language}"` : ""}) to execute discovery, dedupe, GBP, website HTML/PageSpeed, reputation, paid tags, funnel, operational leverage, zone benchmark, scoring, mzm_report.md, report.html, Mermaid attack diagrams, and prospects.csv.
+3. Enrich mzm-04 (local SEO/NAP), mzm-06 (social presence), and mzm-07 (visual content) via web/browser inspection if available, persist via mzm_save_module_audit, re-run Phase 3 and mzm_score_and_export.
+4. In Claude (Desktop/Code/Web), emit report.html immediately as an interactive Artifact; in Antigravity/other environments, return the saved path to report.html.
+5. Present the final summary in the resolved output language (default English, Spanish override) highlighting Tier A prospects (or Tier B fallback), bottlenecks, quick wins, contact windows (flag heuristic windows as unverified), and artifact paths.`,
           },
         },
       ],
@@ -331,19 +301,23 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerPrompt(
     "mzm_quick_scan",
     {
-      description: "Run a fast /quick MZM sampling scan on a geographic zone.",
+      description: "Run a fast /quick MZM sampling scan. Default output: English; override to Spanish when the user writes in Spanish.",
       argsSchema: {
         zone_query: z.string().describe("City, neighborhood, region, or country"),
+        niche: z.string().optional().describe("Commercial offer/niche (tech or non-tech)"),
         categories: z.string().optional().describe("Comma-separated categories"),
+        report_language: z.enum(["en", "es"]).optional().describe("Default 'en'; 'es' when user writes in Spanish"),
       },
     },
-    ({ zone_query, categories }) => ({
+    ({ zone_query, niche, categories, report_language }) => ({
       messages: [
         {
           role: "user",
           content: {
             type: "text",
-            text: `Execute mzm_run_pipeline in QUICK mode (run_mode="quick", max_results=25) for "${zone_query}"${categories ? ` categories: ${categories}` : ""}. Return a concise Spanish executive summary with Tier A prospects and paths to mzm_report_es.md and prospects.csv.`,
+            text: `Execute mzm_run_pipeline in QUICK mode (run_mode="quick", max_results=25${niche ? `, niche="${niche}"` : ""}${report_language ? `, report_language="${report_language}"` : ""}) for "${zone_query}"${categories ? ` categories: ${categories}` : ""}.
+Language rule: Default output to English; override to Spanish ONLY if the user wrote in Spanish (or report_language="es").
+Emit report.html as an interactive Artifact in Claude (or return its file path elsewhere). Return a concise summary with Tier A (or Tier B fallback), offer fit, unverified contact-window caveats, and paths to mzm_report.md, report.html, and prospects.csv.`,
           },
         },
       ],
@@ -353,20 +327,23 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerPrompt(
     "mzm_outreach_batch",
     {
-      description: "Generate personalized Spanish cold-outreach messages for top prospects of an existing MZM run.",
+      description: "Generate personalized cold-outreach drafts and attack-window notes for top prospects. Default output: English; override to Spanish when the user writes in Spanish.",
       argsSchema: {
         zone_id: z.string(),
         date: z.string().describe("YYYY-MM-DD"),
         tier: z.enum(["A", "B", "C"]).optional(),
+        report_language: z.enum(["en", "es"]).optional().describe("Default 'en'; 'es' when user writes in Spanish"),
       },
     },
-    ({ zone_id, date, tier }) => ({
+    ({ zone_id, date, tier, report_language }) => ({
       messages: [
         {
           role: "user",
           content: {
             type: "text",
-            text: `Call mzm_query_prospects for zone_id="${zone_id}", date="${date}", tier="${tier ?? "A"}", limit=10. For each prospect, write a respectful, non-spammy Spanish outreach message (WhatsApp + short email subject/body) grounded strictly in its verified strength, primary_bottleneck, evidence_gaps_summary, and quick_win. Never invent facts not present in the tool output.`,
+            text: `Call mzm_query_prospects for zone_id="${zone_id}", date="${date}", tier="${tier ?? "A"}", limit=10.
+Language rule: Default drafts to English; override to Spanish ONLY if the user wrote in Spanish (or report_language="es").${report_language ? ` Requested report_language="${report_language}".` : ""}
+For each prospect, write a respectful, non-spammy outreach message (short call opener + WhatsApp + email subject/body) grounded strictly in its verified strength, primary_bottleneck, evidence_gaps_summary, quick_win, and contact_window (mark heuristic windows explicitly as unverified). Never invent facts absent from tool output.`,
           },
         },
       ],
@@ -397,13 +374,15 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_init_run",
     {
-      description: "Initialize a persistent MZM run folder (runs/<zone_id>/<YYYY-MM-DD>/) with run_manifest.json. Defaults to exhaustive 'deep' mode unless run_mode='quick'.",
+      description: "Initialize a persistent MZM run folder (runs/<zone_id>/<YYYY-MM-DD>/) with run_manifest.json. Defaults to exhaustive 'deep' mode and English reports unless overridden.",
       inputSchema: {
         zone_query: z.string().min(2).describe("Neighborhood, city, region, or country"),
+        niche: z.string().optional().describe("Target offer/niche (auto-classified as tech or non_tech)"),
         country_code: z.string().length(2).optional().describe("ISO 2-letter country code"),
         locale: z.string().optional().describe("Search locale (e.g. es-ES, en-US)"),
         categories: z.array(z.string()).optional().describe("Target business categories"),
         run_mode: z.enum(["deep", "quick"]).optional(),
+        report_language: z.enum(["en", "es"]).optional(),
         date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       },
     },
@@ -415,13 +394,20 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
         const runDir = await assertInsideOutputDirReal(config.outputDir, lexicalRunDir);
         await fs.mkdir(runDir, { recursive: true });
         const connectors = describeConnectors(config);
+        const nicheProfile = classifyNiche(args.niche);
+        const reportLanguage = detectReportLanguage(
+          args.niche,
+          args.report_language ?? (config.reportLanguage === "es" ? "es" : undefined)
+        );
         const manifest: RunManifest = {
           zone_id: zoneId,
           zone_query: args.zone_query,
           country_code: (args.country_code ?? "XX").toUpperCase(),
           locale: args.locale ?? "en-US",
           run_mode: args.run_mode ?? config.defaultMode,
-          report_language: "es",
+          report_language: reportLanguage,
+          niche: nicheProfile.niche,
+          niche_type: nicheProfile.niche_type,
           categories: args.categories ?? [],
           date,
           created_at: isoNow(),
@@ -456,9 +442,10 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_plan_zone_grid",
     {
-      description: "MZM-01 (unit 1.1): Geocode any geographic zone (Google Geocoding or OSM Nominatim fallback), expand category synonyms, and generate overlapping grid search cells in search_plan.json.",
+      description: "MZM-01 (unit 1.1): Geocode any geographic zone (Google Geocoding or OSM Nominatim fallback), classify optional <niche> (tech vs non_tech), expand category synonyms, and generate overlapping grid cells in search_plan.json.",
       inputSchema: {
         zone_query: z.string().min(2),
+        niche: z.string().optional().describe("Quoted offer/niche injected to expand local synonyms and default categories"),
         categories: z.array(z.string()).optional(),
         country_code: z.string().length(2).optional(),
         locale: z.string().optional(),
@@ -836,11 +823,12 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_analyze_funnel_and_automation",
     {
-      description: "MZM-09 & MZM-10: Synthesize Phase 1–2 data to compute lead-capture friction/CRM/SLA leakage (funnel_audit.json) and ROI-prioritized WhatsApp/AI automation opportunities (automation_audit.json).",
+      description: "MZM-09 & MZM-10: Synthesize Phase 1–2 data to compute multi-niche lead-capture friction/journey gaps (funnel_audit.json) and operational leverage opportunities (automation_audit.json).",
       inputSchema: {
         run_dir: z.string().optional(),
         zone_id: z.string().optional(),
         date: z.string().optional(),
+        niche: z.string().optional().describe("Optional offer/niche override (defaults to run_manifest.json niche)"),
       },
     },
     async (args) => {
@@ -850,8 +838,10 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           path.join(runDir, "businesses_base.json")
         );
         if (!base) return errorContent(`Missing businesses_base.json in ${runDir}.`);
+        const manifest = await readJsonIfExists<RunManifest>(path.join(runDir, "run_manifest.json"));
+        const niche = args.niche ?? manifest?.niche ?? null;
         const mods = await loadModulesBundle(runDir);
-        const funnelRecs = analyzeFunnelBatch(base.businesses, mods);
+        const funnelRecs = analyzeFunnelBatch(base.businesses, mods, { niche });
         const savedFunnel = await saveAuditModule(
           runDir,
           "mzm-09-lead-funnel-followup",
@@ -859,12 +849,20 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           base.run_mode,
           funnelRecs
         );
-        const autoRecs = analyzeAutomationBatch(base.businesses, {
-          gbp: mods.gbp,
-          web: mods.web,
-          reputation: mods.reputation,
-          funnel: funnelRecs,
-        });
+        const reportLanguage = detectReportLanguage(
+          niche,
+          manifest?.report_language ?? (config.reportLanguage === "es" ? "es" : undefined)
+        );
+        const autoRecs = analyzeAutomationBatch(
+          base.businesses,
+          {
+            gbp: mods.gbp,
+            web: mods.web,
+            reputation: mods.reputation,
+            funnel: funnelRecs,
+          },
+          { niche, reportLanguage }
+        );
         const savedAuto = await saveAuditModule(
           runDir,
           "mzm-10-ai-automation-opportunities",
@@ -873,6 +871,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           autoRecs
         );
         return jsonContent({
+          niche,
           funnel: { output_file: savedFunnel.path, summary: savedFunnel.envelope.summary },
           automation: { output_file: savedAuto.path, summary: savedAuto.envelope.summary },
         });
@@ -886,11 +885,12 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_benchmark_zone",
     {
-      description: "MZM-11: Benchmark every business against real local category leaders, compute medians/deltas, paid saturation, and underexploited zone whitespace levers. Saves competitor_benchmark.json.",
+      description: "MZM-11: Benchmark every business against real local category leaders, compute medians/deltas, paid saturation, and niche-aligned zone whitespace levers. Saves competitor_benchmark.json.",
       inputSchema: {
         run_dir: z.string().optional(),
         zone_id: z.string().optional(),
         date: z.string().optional(),
+        niche: z.string().optional().describe("Optional offer/niche override"),
       },
     },
     async (args) => {
@@ -900,8 +900,14 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           path.join(runDir, "businesses_base.json")
         );
         if (!base) return errorContent(`Missing businesses_base.json in ${runDir}.`);
+        const manifest = await readJsonIfExists<RunManifest>(path.join(runDir, "run_manifest.json"));
+        const niche = args.niche ?? manifest?.niche ?? null;
+        const reportLanguage = detectReportLanguage(
+          niche,
+          manifest?.report_language ?? (config.reportLanguage === "es" ? "es" : undefined)
+        );
         const mods = await loadModulesBundle(runDir);
-        const bench = benchmarkZone(base.businesses, mods);
+        const bench = benchmarkZone(base.businesses, mods, { niche, reportLanguage });
         const saved = await saveAuditModule(
           runDir,
           "mzm-11-zone-competitive-benchmark",
@@ -925,11 +931,13 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_score_and_export",
     {
-      description: "MZM-12: Score opportunity vs. buying signals, assign Tier A/B/C, package #1 bottleneck service + secondary services + <7d quick win + Spanish outreach angle, write opportunities.json + mzm_report_es.md, validate via Python, and export prospects.csv.",
+      description: "MZM-12: Score niche-aligned opportunity vs. buying signals, assign Tier A/B/C, generate Mermaid commercial attack diagrams + contact windows (flagging heuristic windows when mzm-02 is partial/unavailable), write opportunities.json + mzm_report.md + self-contained report.html, validate via Python, and export prospects.csv.",
       inputSchema: {
         run_dir: z.string().optional(),
         zone_id: z.string().optional(),
         date: z.string().optional(),
+        niche: z.string().optional().describe("Optional offer/niche override (defaults to run_manifest.json)"),
+        report_language: z.enum(["en", "es"]).optional().describe("Default 'en'; override 'es' only when user writes in Spanish"),
       },
     },
     async (args) => {
@@ -940,19 +948,27 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
         );
         if (!base) return errorContent(`Missing businesses_base.json in ${runDir}.`);
         const manifest = await readJsonIfExists<RunManifest>(path.join(runDir, "run_manifest.json"));
+        const niche = args.niche ?? manifest?.niche ?? null;
+        const reportLanguage = detectReportLanguage(
+          args.niche ?? manifest?.niche,
+          args.report_language ?? manifest?.report_language ?? (config.reportLanguage === "es" ? "es" : undefined)
+        );
         const insights = await readJsonIfExists<{
           peer_groups?: Array<{
             category: string;
             peer_count: number;
             leader_name: string | null;
           }>;
-          whitespace_levers_es?: string[];
+          whitespace_levers?: string[];
           paid_saturation_pct?: number | null;
         }>(path.join(runDir, "benchmark_zone_insights.json"));
 
         const mods = await loadModulesBundle(runDir);
         const staleWarnings = await detectStalePhase3Warnings(runDir);
-        const opportunities = scoreAndPackageOffers(base.zone_id, base.run_mode, base.businesses, mods);
+        const opportunities = scoreAndPackageOffers(base.zone_id, base.run_mode, base.businesses, mods, {
+          niche,
+          reportLanguage,
+        });
         if (staleWarnings.length > 0) {
           opportunities.summary.warnings.push(...staleWarnings);
         }
@@ -962,13 +978,15 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
         const allSources = Array.from(
           new Set(base.businesses.flatMap((b) => b.sources ?? []))
         );
-        const reportMd = generateSpanishReport({
+        const rendered = generateReports({
           zoneQuery: manifest?.zone_query ?? base.zone_id,
           zoneId: base.zone_id,
           countryCode: base.country_code,
           locale: base.locale,
           date: manifest?.date ?? path.basename(runDir),
           runMode: base.run_mode,
+          reportLanguage,
+          niche,
           rawCount: base.summary.raw_count,
           dedupedCount: base.summary.deduped_count,
           discardedCount: base.summary.discarded_count,
@@ -977,14 +995,18 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
           coveragePct: base.summary.coverage_pct,
           emptyCategories: base.summary.empty_categories,
           sources: allSources,
+          businesses: base.businesses,
           opportunities,
           modules: mods,
           peerGroups: insights?.peer_groups,
-          whitespaceLeversEs: insights?.whitespace_levers_es,
+          whitespaceLevers: insights?.whitespace_levers,
           paidSaturationPct: insights?.paid_saturation_pct,
         });
-        const reportPath = path.join(runDir, "mzm_report_es.md");
-        await fs.writeFile(reportPath, reportMd, "utf-8");
+
+        const reportMdPath = await assertInsideOutputDirReal(config.outputDir, path.join(runDir, "mzm_report.md"));
+        const reportHtmlPath = await assertInsideOutputDirReal(config.outputDir, path.join(runDir, "report.html"));
+        await fs.writeFile(reportMdPath, rendered.markdown, "utf-8");
+        await fs.writeFile(reportHtmlPath, rendered.html, "utf-8");
 
         const csvPath = path.join(runDir, "prospects.csv");
         const webAuditPath = path.join(runDir, MODULE_FILENAMES["mzm-03-web-conversion-audit"]);
@@ -1004,12 +1026,18 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
 
         return jsonContent({
           run_dir: runDir,
+          niche: opportunities.niche,
+          niche_type: opportunities.niche_type,
+          report_language: reportLanguage,
           summary: opportunities.summary,
           artifacts: {
             opportunities_json: oppPath,
-            report_es_md: reportPath,
+            report_md: reportMdPath,
+            report_html: reportHtmlPath,
             prospects_csv: csvPath,
           },
+          artifact_hint:
+            "In Claude (Desktop/Code/Web), emit report.html immediately as an interactive Artifact. Elsewhere, open report.html from the returned path.",
           warnings: staleWarnings,
           csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
           validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
@@ -1025,13 +1053,15 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
   server.registerTool(
     "mzm_run_pipeline",
     {
-      description: "Run the full automated MZM pipeline end-to-end for ANY geographic zone: init -> plan grid -> discover (Tier 1/2/3) -> dedupe -> GBP -> website HTML/PageSpeed -> reviews -> paid signals -> funnel -> AI automation -> zone benchmark -> Tier A/B/C scoring -> Spanish report -> CSV export -> validation. Exhaustive 'deep' mode is the default unless run_mode='quick'.",
+      description: "Run the full automated MZM pipeline end-to-end for ANY <niche> and geographic zone: init -> classify niche (tech/non_tech) -> plan grid -> discover (Tier 1/2/3) -> dedupe -> GBP -> website HTML/PageSpeed -> reviews -> paid signals -> funnel -> operational leverage -> zone benchmark -> Tier A/B/C scoring -> Mermaid attack diagrams -> mzm_report.md + self-contained report.html -> CSV export -> validation. Default: 'deep' mode & English output (override to Spanish only when user writes in Spanish).",
       inputSchema: {
         zone_query: z.string().min(2).describe("Any neighborhood, city, region, or country"),
+        niche: z.string().optional().describe("Quoted commercial offer/niche (auto-classified tech vs non_tech, e.g. 'NFC review cards', 'web development')"),
         categories: z.array(z.string()).optional(),
         country_code: z.string().length(2).optional(),
         locale: z.string().optional(),
         run_mode: z.enum(["deep", "quick"]).optional(),
+        report_language: z.enum(["en", "es"]).optional().describe("Default 'en'; override 'es' when user prompt is in Spanish"),
         max_results: z.number().int().min(1).max(300).optional(),
         include_pagespeed: z.boolean().optional(),
         bounding_box: z
@@ -1044,176 +1074,8 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
     },
     async (args) => {
       try {
-        const runMode = args.run_mode ?? config.defaultMode;
-        const maxResults = args.max_results ?? (runMode === "quick" ? 25 : 150);
-        const date = todayDate();
-        const plan = await planZoneGrid(
-          {
-            zone_query: args.zone_query,
-            categories: args.categories,
-            country_code: args.country_code,
-            locale: args.locale,
-            run_mode: runMode,
-            bounding_box: args.bounding_box,
-          },
-          config
-        );
-        const lexicalRunDir = resolveSafeRunDir(config.outputDir, plan.zone_id, date);
-        const runDir = await assertInsideOutputDirReal(config.outputDir, lexicalRunDir);
-        await fs.mkdir(runDir, { recursive: true });
-        await writeJson(path.join(runDir, "search_plan.json"), plan);
-
-        const connectors = describeConnectors(config);
-        const manifest: RunManifest = {
-          zone_id: plan.zone_id,
-          zone_query: plan.zone_query,
-          country_code: plan.country_code,
-          locale: plan.locale,
-          run_mode: runMode,
-          report_language: "es",
-          categories: plan.categories,
-          date,
-          created_at: isoNow(),
-          connector_tiers: {
-            discovery: connectors.effectiveDiscoveryTier,
-            pagespeed: connectors.effectivePagespeedTier,
-            ads: connectors.effectiveAdsTier,
-          },
-        };
-        await writeJson(path.join(runDir, "run_manifest.json"), manifest);
-
-        const discovery = await discoverBusinesses(plan, runDir, config, maxResults);
-        const { base } = await runDedupeHelper(
-          runDir,
-          plan.zone_id,
-          plan.country_code,
-          plan.locale,
-          runMode,
-          config.includeClosed
-        );
-        if (!base) {
-          throw new Error("Deduplication did not produce businesses_base.json");
-        }
-
-        // Phase 2 parallel execution (02, 03, 05 then 08 using 03 tags)
-        const [gbpRecs, webRecs, repRecs] = await Promise.all([
-          auditGbpBatch(base.businesses, config),
-          auditWebsitesBatch(base.businesses, config, args.include_pagespeed ?? true),
-          auditReputationBatch(base.businesses, config),
-        ]);
-        const paidRecs = await auditPaidMediaBatch(base.businesses, webRecs, base.country_code, config);
-
-        await Promise.all([
-          saveAuditModule(runDir, "mzm-02-gbp-audit", base.zone_id, runMode, gbpRecs),
-          saveAuditModule(runDir, "mzm-03-web-conversion-audit", base.zone_id, runMode, webRecs),
-          saveAuditModule(runDir, "mzm-05-reputation-reviews", base.zone_id, runMode, repRecs),
-          saveAuditModule(runDir, "mzm-08-paid-media-detection", base.zone_id, runMode, paidRecs),
-        ]);
-
-        // Phase 3
-        const funnelRecs = analyzeFunnelBatch(base.businesses, {
-          gbp: gbpRecs,
-          web: webRecs,
-          reputation: repRecs,
-          paid: paidRecs,
-        });
-        const autoRecs = analyzeAutomationBatch(base.businesses, {
-          gbp: gbpRecs,
-          web: webRecs,
-          reputation: repRecs,
-          funnel: funnelRecs,
-        });
-        const bench = benchmarkZone(base.businesses, {
-          gbp: gbpRecs,
-          web: webRecs,
-          reputation: repRecs,
-          paid: paidRecs,
-        });
-
-        await Promise.all([
-          saveAuditModule(runDir, "mzm-09-lead-funnel-followup", base.zone_id, runMode, funnelRecs),
-          saveAuditModule(runDir, "mzm-10-ai-automation-opportunities", base.zone_id, runMode, autoRecs),
-          saveAuditModule(runDir, "mzm-11-zone-competitive-benchmark", base.zone_id, runMode, bench.records),
-          writeJson(path.join(runDir, "benchmark_zone_insights.json"), bench.zoneInsights),
-        ]);
-
-        // Phase 4
-        const mods: RunModulesBundle = {
-          gbp: gbpRecs,
-          web: webRecs,
-          reputation: repRecs,
-          paid: paidRecs,
-          funnel: funnelRecs,
-          automation: autoRecs,
-          benchmark: bench.records,
-        };
-        const opportunities = scoreAndPackageOffers(base.zone_id, runMode, base.businesses, mods);
-        const oppPath = path.join(runDir, "opportunities.json");
-        await writeJson(oppPath, opportunities);
-
-        const reportPath = path.join(runDir, "mzm_report_es.md");
-        const reportMd = generateSpanishReport({
-          zoneQuery: plan.zone_query,
-          zoneId: plan.zone_id,
-          countryCode: plan.country_code,
-          locale: plan.locale,
-          date,
-          runMode,
-          rawCount: base.summary.raw_count,
-          dedupedCount: base.summary.deduped_count,
-          discardedCount: base.summary.discarded_count,
-          gridCellsCompleted: base.summary.grid_cells_completed,
-          gridCellsPlanned: base.summary.grid_cells_planned,
-          coveragePct: base.summary.coverage_pct,
-          emptyCategories: discovery.empty_categories,
-          sources: Array.from(new Set(base.businesses.flatMap((b) => b.sources ?? []))),
-          opportunities,
-          modules: mods,
-          peerGroups: bench.zoneInsights.peer_groups,
-          whitespaceLeversEs: bench.zoneInsights.whitespace_levers_es,
-          paidSaturationPct: bench.zoneInsights.paid_saturation_pct,
-        });
-        await fs.writeFile(reportPath, reportMd, "utf-8");
-
-        const csvPath = path.join(runDir, "prospects.csv");
-        const csvRes = await runPythonScript("export_csv.py", [
-          "--opportunities",
-          oppPath,
-          "--businesses",
-          path.join(runDir, "businesses_base.json"),
-          "--web-audit",
-          path.join(runDir, MODULE_FILENAMES["mzm-03-web-conversion-audit"]),
-          "--output",
-          csvPath,
-        ]);
-        const valRes = await runPythonScript("validate_run.py", ["--run-dir", runDir]);
-
-        return jsonContent({
-          run_dir: runDir,
-          zone_id: plan.zone_id,
-          run_mode: runMode,
-          discovery_tier: discovery.source_tier,
-          coverage_pct: discovery.coverage_pct,
-          empty_categories: discovery.empty_categories,
-          counts: {
-            raw: base.summary.raw_count,
-            deduped: base.summary.deduped_count,
-            discarded: base.summary.discarded_count,
-          },
-          opportunities_summary: opportunities.summary,
-          artifacts: {
-            businesses_base: path.join(runDir, "businesses_base.json"),
-            opportunities_json: oppPath,
-            report_es_md: reportPath,
-            prospects_csv: csvPath,
-          },
-          enrichment_hint_es:
-            "Para máxima profundidad, puedes complementar mzm-04 (SEO local/NAP), mzm-06 (redes sociales) y mzm-07 (contenido visual) con subagentes web/browser y guardar sus resultados con mzm_save_module_audit.",
-          csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
-          validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
-          validation_ok: valRes.ok,
-          top_tier_a: opportunities.records.filter((r) => r.priority_tier === "A").slice(0, 5),
-        });
+        const result = await executeMzmPipeline(args, config);
+        return jsonContent(result);
       } catch (err) {
         return errorContent((err as Error).message);
       }
@@ -1374,7 +1236,7 @@ export function createMzmServer(overrideConfig?: MzmEnvConfig): McpServer {
             (r) =>
               r.name.toLowerCase().includes(q) ||
               r.primary_bottleneck.toLowerCase().includes(q) ||
-              r.outreach_angle_es.toLowerCase().includes(q)
+              (r.outreach_angle ?? "").toLowerCase().includes(q)
           );
         }
         const totalMatched = rows.length;

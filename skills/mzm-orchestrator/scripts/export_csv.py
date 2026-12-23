@@ -28,7 +28,11 @@ CSV_COLUMNS = [
     "primary_bottleneck",
     "quick_win",
     "estimated_impact",
-    "outreach_angle_es",
+    "niche",
+    "niche_type",
+    "outreach_angle",
+    "contact_window",
+    "contact_window_verified",
     "phone_e164",
     "public_email",
     "web_email_detected",
@@ -112,6 +116,9 @@ def build_rows(
         base_email = biz.get("public_email") or ""
         web_email = web_sig.get("public_email_detected") or ""
         effective_whatsapp = biz.get("whatsapp_url") or web_sig.get("whatsapp_url_detected") or ""
+        cw = rec.get("contact_window") if isinstance(rec.get("contact_window"), dict) else {}
+        cw_label = cw.get("label") or ""
+        cw_verified = "true" if cw.get("verified") is True else ("false" if cw else "")
         raw_row = {
             "priority_tier": rec.get("priority_tier", ""),
             "opportunity_score": "" if rec.get("opportunity_score") is None else rec.get("opportunity_score"),
@@ -127,7 +134,11 @@ def build_rows(
             "primary_bottleneck": rec.get("primary_bottleneck") or "",
             "quick_win": rec.get("quick_win") or "",
             "estimated_impact": rec.get("estimated_impact") or "",
-            "outreach_angle_es": rec.get("outreach_angle_es") or "",
+            "niche": opportunities_data.get("niche") or "",
+            "niche_type": opportunities_data.get("niche_type") or "",
+            "outreach_angle": rec.get("outreach_angle") or "",
+            "contact_window": cw_label,
+            "contact_window_verified": cw_verified,
             "phone_e164": biz.get("phone_e164") or "",
             "public_email": base_email,
             "web_email_detected": web_email,

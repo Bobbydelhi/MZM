@@ -29,7 +29,23 @@
       ]
     },
     "report_language": {
-      "const": "es"
+      "enum": [
+        "en",
+        "es"
+      ]
+    },
+    "niche": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "niche_type": {
+      "enum": [
+        "tech",
+        "non_tech",
+        "general"
+      ]
     },
     "captured_at": {
       "type": "string",
@@ -55,7 +71,7 @@
           "secondary_service_ids",
           "quick_win",
           "estimated_impact",
-          "outreach_angle_es",
+          "outreach_angle",
           "evidence_gaps_summary",
           "limitations"
         ],
@@ -64,51 +80,26 @@
             "type": "string",
             "pattern": "^bzm_[0-9]{4,}$"
           },
-          "name": {
-            "type": "string"
-          },
-          "primary_category": {
-            "type": "string"
-          },
+          "name": { "type": "string" },
+          "primary_category": { "type": "string" },
           "status": {
-            "enum": [
-              "ok",
-              "partial",
-              "not_found",
-              "blocked",
-              "unavailable",
-              "error"
-            ]
+            "enum": ["ok", "partial", "not_found", "blocked", "unavailable", "error"]
           },
           "opportunity_score": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "minimum": 0,
             "maximum": 100
           },
           "priority_tier": {
-            "enum": [
-              "A",
-              "B",
-              "C",
-              "unscorable"
-            ]
+            "enum": ["A", "B", "C", "unscorable"]
           },
           "digital_maturity_score": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "minimum": 0,
             "maximum": 100
           },
           "buying_signal_score": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "minimum": 0,
             "maximum": 100
           },
@@ -117,9 +108,7 @@
             "minimum": 0,
             "maximum": 1
           },
-          "primary_bottleneck": {
-            "type": "string"
-          },
+          "primary_bottleneck": { "type": "string" },
           "primary_service_id": {
             "enum": [
               "gbp_local_seo",
@@ -131,12 +120,7 @@
               null
             ]
           },
-          "primary_service_name": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
+          "primary_service_name": { "type": ["string", "null"] },
           "secondary_service_ids": {
             "type": "array",
             "maxItems": 2,
@@ -152,36 +136,30 @@
             },
             "uniqueItems": true
           },
-          "quick_win": {
-            "type": "string"
+          "quick_win": { "type": "string" },
+          "estimated_impact": { "enum": ["high", "medium", "low"] },
+          "outreach_angle": { "type": "string" },
+          "contact_window": {
+            "type": "object",
+            "properties": {
+              "label": { "type": "string" },
+              "verified": { "type": "boolean" },
+              "source_note": { "type": "string" },
+              "hours_raw": { "type": ["string", "null"] }
+            }
           },
-          "estimated_impact": {
-            "enum": [
-              "high",
-              "medium",
-              "low"
-            ]
-          },
-          "outreach_angle_es": {
-            "type": "string"
-          },
+          "attack_diagram_mermaid": { "type": "string" },
           "evidence_gaps_summary": {
             "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "items": { "type": "string" }
           },
           "limitations": {
             "type": "array",
-            "items": {
-              "type": "string"
-            }
+            "items": { "type": "string" }
           }
         }
       }
     },
-    "summary": {
-      "type": "object"
-    }
+    "summary": { "type": "object" }
   }
 }

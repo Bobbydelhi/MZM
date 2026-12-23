@@ -3,15 +3,30 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Analiza las reseñas de un taller mecánico con 4.0 estrellas, 18 reseñas y cero respuestas del propietario.",
-      "expected_output": "Flags rating_below_4_2, low_review_volume, and unanswered_negative_reviews/low_reply_rate with verifiable evidence.",
-      "files": []
+      "prompt": "Run reputation audit for El Mesón de Cervantes (Centro Histórico, Málaga) without GOOGLE_PLACES_API_KEY",
+      "expected_output": "Returns status='unavailable', score=null, gaps=[] because OSM does not supply verified ratings or review text.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0031",
+        "name": "El Mesón de Cervantes",
+        "status": "unavailable",
+        "score": null,
+        "google_rating": null,
+        "google_review_count": null
+      }
     },
     {
       "id": 2,
-      "prompt": "Evalúa un negocio donde el conector solo devuelve nota media y conteo total sin texto de reseñas.",
-      "expected_output": "Records status='partial', lowers confidence, and avoids inventing complaint themes.",
-      "files": []
+      "prompt": "Analyze verified review metrics when Tier 1 Places API is enabled for a local bar in Soho, Málaga",
+      "expected_output": "Quantifies rating/count/recency strictly from observed Places payload, flags operational pain signals only when present in review text, and links every gap to evidence_ref.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0012",
+        "name": "El Rincón del Cervecero",
+        "status": "unavailable",
+        "score": null,
+        "note": "Tier 3 baseline; requires Tier 1 Places key for live reviews"
+      }
     }
   ]
 }

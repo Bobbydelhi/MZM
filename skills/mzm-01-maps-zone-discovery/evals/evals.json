@@ -3,15 +3,29 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Extrae de forma exhaustiva todas las clínicas de fisioterapia en Eixample, Barcelona.",
-      "expected_output": "Creates overlapping grid cells across Eixample using Spanish/Catalan physiotherapy terms, deduplicates via dedupe_businesses.py, excludes permanently closed clinics, logs coverage_pct, and outputs valid businesses_base.json.",
-      "files": []
+      "prompt": "Plan and discover businesses for mzm \"NFC review cards\" Soho, Málaga",
+      "expected_output": "search_plan.json records niche='NFC review cards', niche_type='non_tech', injects hospitality/clinic/salon default categories and niche synonyms, executes Tier 3 Overpass multi-mirror + Nominatim fallback, and dedupes Castilla Guerrero / Hotel Castlla Guerrero into raw_count == deduped_count + discarded_count.",
+      "files": [],
+      "reference_snapshot": {
+        "zone_id": "es-soho-malaga-espana",
+        "raw_count": 40,
+        "deduped_count": 39,
+        "discarded_count": 1,
+        "merged_reason": "duplicate_name_prefix_geo"
+      }
     },
     {
       "id": 2,
-      "prompt": "/quick Encuentra los principales salones de belleza en Palermo, Buenos Aires sin API keys.",
-      "expected_output": "Runs in quick mode using Tier 3 public web search fallback, normalizes +54 phone numbers, logs exact sources, and emits valid business_id keys without fabricated fields.",
-      "files": []
+      "prompt": "Discover local clinics and salons in Centro Histórico, Málaga without API keys",
+      "expected_output": "Uses Tier 3 OSM Overpass/Nominatim fallback, retains opening_hours.raw when tagged (e.g. Dentix 'Mo-Sa 09:00-21:00', Biopeluquería Organic 'Mo-Fr 10:00-18:30'), marks synthetic Maps URLs clearly, and leaves unavailable fields null.",
+      "files": [],
+      "reference_snapshot": {
+        "zone_id": "es-centro-historico-malaga-espana",
+        "raw_count": 40,
+        "deduped_count": 40,
+        "discarded_count": 0,
+        "sample_opening_hours": "Mo-Sa 09:00-21:00"
+      }
     }
   ]
 }

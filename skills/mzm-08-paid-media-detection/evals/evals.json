@@ -3,15 +3,30 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Detecta si una clínica con Meta Pixel instalado en su web tiene anuncios activos en Meta Ad Library o Google Ads.",
-      "expected_output": "Distinguishes pixel presence from verified active ads, flags pixel_installed_but_no_ads if inactive, and logs source evidence.",
-      "files": []
+      "prompt": "Detect paid media signals for El Rincón del Cervecero (Soho, Málaga) without Meta/SerpAPI keys",
+      "expected_output": "Inspects ad tags from web_audit.json only, sets transparency_checked=false when no ad-library API ran, and avoids claiming zero active ad spend.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0012",
+        "name": "El Rincón del Cervecero",
+        "web_status": "ok",
+        "web_score": 44,
+        "transparency_checked": false
+      }
     },
     {
       "id": 2,
-      "prompt": "Evalúa un anunciante activo en Google Ads que dirige todos sus clics a la home genérica.",
-      "expected_output": "Flags ads_to_generic_homepage and records concrete ad/URL alignment evidence.",
-      "files": []
+      "prompt": "Evaluate paid signals for sparse OSM-only listing 87 Fusión Tapas and Drinks with no accessible website",
+      "expected_output": "Returns status='unavailable', score=null when neither website HTML nor ad-library API is available.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0028",
+        "name": "87 Fusión Tapas and Drinks",
+        "web_status": "not_found",
+        "web_score": 0,
+        "paid_status": "unavailable",
+        "paid_score": null
+      }
     }
   ]
 }

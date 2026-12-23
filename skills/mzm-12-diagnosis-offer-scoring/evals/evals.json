@@ -3,15 +3,32 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Prioriza un negocio con buenas reseñas (4.7, 140 reseñas), sin web propia y sin anuncios activos.",
-      "expected_output": "Assigns Tier A and recommends lead_web_conversion as primary_service_id (never paid_ads before fixing the missing website), with Spanish outreach_angle_es and quick_win.",
-      "files": []
+      "prompt": "Score Soho, Málaga for non_tech niche 'NFC review cards' in English and emit report.html + Mermaid attack diagram",
+      "expected_output": "Outputs report_language='en', aligns Antigua Casa de Guardia / El Rincón del Cervecero offers and quick_win to NFC review capture, marks contact_window.verified=false (Heuristic unverified — mzm-02 partial OSM hours), never ranks paid_ads #1 without healthy web/reputation, and generates XSS-safe report.html + Mermaid flowchart LR.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0004",
+        "name": "Antigua Casa de Guardia",
+        "tier_baseline": "B",
+        "opp_score_baseline": 51,
+        "gbp_status": "partial",
+        "opening_hours_raw": "Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00",
+        "expected_contact_window_verified": false
+      }
     },
     {
       "id": 2,
-      "prompt": "Evalúa un negocio cuyos módulos 02–08 quedaron bloqueados por fallos externos.",
-      "expected_output": "Assigns priority_tier='unscorable' with explicit limitations instead of penalizing opportunity/maturity scores.",
-      "files": []
+      "prompt": "Explicit Spanish-override check: generate the final report for Centro Histórico, Málaga targeting 'web development' with report_language='es'.",
+      "expected_output": "Overrides report_language='es', emits mzm_report.md + report.html + prospects.csv in Spanish, keeps Dentix/Biopeluquería Organic unscorable (opportunity_score=null) because web status='error' and reputation='unavailable', and includes Spanish Mermaid attack sequence.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0001",
+        "name": "Dentix",
+        "web_status": "error",
+        "reputation_status": "unavailable",
+        "priority_tier": "unscorable",
+        "opportunity_score": null
+      }
     }
   ]
 }

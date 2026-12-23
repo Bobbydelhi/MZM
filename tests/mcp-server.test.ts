@@ -11,6 +11,17 @@ import { describeConnectors, loadConfig } from "../src/config.js";
 import { expandCategory } from "../src/discovery.js";
 import { analyzeAutomationBatch, benchmarkZone } from "../src/intelligence/cross-signal.js";
 import { scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
+import {
+  classifyNiche,
+  detectReportLanguage,
+  parseDirectCliInvocation,
+} from "../src/niche.js";
+import {
+  deriveContactWindow,
+  escapeHtml,
+  sanitizeHref,
+  sanitizeMermaidLabel,
+} from "../src/reporting/attack-and-html.js";
 import { createMzmServer } from "../src/server.js";
 import {
   assertInsideOutputDirReal,
@@ -61,7 +72,7 @@ describe("MZM MCP Server (full integration & security)", () => {
     const noSite = await auditSingleWebsite(
       {
         business_id: "bzm_0001",
-        name: "Sin Web",
+        name: "No Website Biz",
         primary_category: "dental_clinic",
         website_url: null,
         business_status: "OPERATIONAL",
@@ -77,7 +88,7 @@ describe("MZM MCP Server (full integration & security)", () => {
     const igOnly = await auditSingleWebsite(
       {
         business_id: "bzm_0002",
-        name: "Solo IG",
+        name: "IG Only Cafe",
         primary_category: "cafe",
         website_url: "instagram.com/soloig", // missing scheme caught!
         business_status: "OPERATIONAL",
@@ -91,7 +102,7 @@ describe("MZM MCP Server (full integration & security)", () => {
     assert.equal(igOnly.score, 0);
     assert.equal(igOnly.signals.has_own_domain, false);
 
-    // No false substring matches in expandCategory, plus new ES synonyms & 3-char whitelist
+    // No false substring matches in expandCategory, plus Spanish synonyms & 3-char whitelist
     assert.ok(!expandCategory("autoescuela").osmTags.some((t) => t.includes("car_repair")));
     assert.ok(!expandCategory("clínica").osmTags.includes('["amenity"="dentist"]'));
     assert.ok(!expandCategory("---").osmTags.includes('["amenity"="dentist"]'));
@@ -115,12 +126,12 @@ describe("MZM MCP Server (full integration & security)", () => {
     // Sparse OSM-only business must be 'unavailable' (not fake critical missing_gbp_listing)
     const sparseOsmBiz = {
       business_id: "bzm_osm_sparse",
-      name: "Apartamento Ejemplo",
+      name: "Sample Apartment",
       primary_category: "hotel",
       address: null,
       phone_e164: null,
       website_url: null,
-      maps_url: "https://www.google.com/maps/search/?api=1&query=Apartamento",
+      maps_url: "https://www.google.com/maps/search/?api=1&query=SampleApartment",
       maps_url_is_synthetic: true,
       business_status: "OPERATIONAL",
       sources: ["tier3_osm_overpass_public"],
@@ -153,7 +164,7 @@ describe("MZM MCP Server (full integration & security)", () => {
         {
           business_id: "bzm_stub",
           name: "Cafe Parked",
-          primary_category: "cafetería",
+          primary_category: "cafe",
           business_status: "OPERATIONAL",
           sources: ["tier3_osm_overpass_public"],
           data_confidence: 0.6,
@@ -161,7 +172,7 @@ describe("MZM MCP Server (full integration & security)", () => {
         {
           business_id: "bzm_real",
           name: "Cafe Real",
-          primary_category: "cafetería",
+          primary_category: "cafe",
           business_status: "OPERATIONAL",
           sources: ["tier3_osm_overpass_public"],
           data_confidence: 0.8,
@@ -185,7 +196,7 @@ describe("MZM MCP Server (full integration & security)", () => {
       [
         {
           business_id: "bzm_0003",
-          name: "Centro Estética Alba",
+          name: "Alba Beauty Center",
           primary_category: "estética",
           business_status: "OPERATIONAL",
           sources: ["test"],
@@ -231,7 +242,7 @@ describe("MZM MCP Server (full integration & security)", () => {
       [
         {
           business_id: "bzm_0009",
-          name: "Negocio Bloqueado",
+          name: "Blocked Business",
           primary_category: "general",
           business_status: "OPERATIONAL",
           sources: ["test"],
@@ -290,10 +301,12 @@ describe("MZM MCP Server (full integration & security)", () => {
         name: "mzm_init_run",
         arguments: {
           zone_query: "Chamberí, Madrid",
+          niche: "web development",
           country_code: "ES",
           locale: "es-ES",
-          categories: ["clínica dental"],
+          categories: ["dental clinic"],
           run_mode: "deep",
+          report_language: "es",
           date: "2026-12-23",
         },
       });
@@ -306,7 +319,7 @@ describe("MZM MCP Server (full integration & security)", () => {
           zone_query: "Chamberí, Madrid",
           country_code: "ES",
           locale: "es-ES",
-          categories: ["clínica dental"],
+          categories: ["dental clinic"],
           run_mode: "deep",
           bounding_box: { ne: [40.44, -3.69], sw: [40.42, -3.72] },
           run_dir: runDir,
@@ -323,6 +336,8 @@ describe("MZM MCP Server (full integration & security)", () => {
       const brief = JSON.parse((briefRes.content as Array<{ text: string }>)[0].text);
       assert.ok(brief.skill_md.includes("#1 bottleneck"));
       assert.ok(!brief.subagent_prompts_md.includes("inverting `mzm-10`"));
+      assert.ok(brief.subagent_prompts_md.includes("executive-report-writer"));
+      assert.ok(!brief.subagent_prompts_md.includes("spanish-executive-writer"));
 
       await client.callTool({
         name: "mzm_ingest_raw_places",
@@ -331,8 +346,8 @@ describe("MZM MCP Server (full integration & security)", () => {
           records: [
             {
               place_id: "ChIJ_1",
-              name: "Clínica Dental Chamberí | Centro",
-              category: "clínica dental",
+              name: "Chamberí Dental Clinic | Center",
+              category: "dental clinic",
               phone: "910 222 333",
               website_url: null,
               rating_raw: 4.3,
@@ -343,8 +358,8 @@ describe("MZM MCP Server (full integration & security)", () => {
             },
             {
               place_id: "ChIJ_2",
-              name: "Dental Premium Norte",
-              category: "clínica dental",
+              name: "Dental Premium North",
+              category: "dental clinic",
               phone: "910 444 555",
               website_url: "https://example.org",
               rating_raw: 4.9,
@@ -355,8 +370,8 @@ describe("MZM MCP Server (full integration & security)", () => {
             },
             {
               place_id: "ChIJ_3",
-              name: "Odontología Plaza",
-              category: "clínica dental",
+              name: "Plaza Dental",
+              category: "dental clinic",
               phone: "910 666 777",
               rating_raw: 3.6,
               review_count_raw: 12,
@@ -453,10 +468,13 @@ describe("MZM MCP Server (full integration & security)", () => {
       const scoreData = JSON.parse((scoreRes.content as Array<{ text: string }>)[0].text);
       assert.equal(scoreData.validation.ok, true, scoreData.validation.detail);
       assert.equal(scoreData.csv_export.ok, true, scoreData.csv_export.detail);
+      assert.ok(scoreData.artifacts.report_md.endsWith("mzm_report.md"));
 
       const listRes = await client.callTool({ name: "mzm_list_runs", arguments: {} });
       const listData = JSON.parse((listRes.content as Array<{ text: string }>)[0].text);
       assert.equal(listData.count, 1);
+      assert.equal(listData.runs[0].has_report_md, true);
+      assert.equal("has_report_es" in listData.runs[0], false);
 
       const valRes = await client.callTool({ name: "mzm_validate_run", arguments: { run_dir: runDir } });
       assert.equal(JSON.parse((valRes.content as Array<{ text: string }>)[0].text).ok, true);
@@ -464,18 +482,44 @@ describe("MZM MCP Server (full integration & security)", () => {
       const csvRes = await client.callTool({ name: "mzm_export_csv", arguments: { run_dir: runDir } });
       assert.ok(JSON.parse((csvRes.content as Array<{ text: string }>)[0].text).detail.includes("Exported 3"));
 
-      // Verify escaped Markdown pipe in report table & dynamic pending modules
-      const reportMd = await fs.readFile(path.join(runDir, "mzm_report_es.md"), "utf-8");
-      assert.ok(reportMd.includes("Clínica Dental Chamberí \\| Centro"));
-      assert.ok(reportMd.includes("Saturación publicitaria detectada:"));
-      assert.ok(reportMd.includes("`mzm-07` (contenido visual)"));
-      assert.ok(!reportMd.includes("`mzm-04` (SEO local/NAP)"));
+      // Verify Spanish override writes to canonical mzm_report.md (never mzm_report_es.md)
+      const esReportMd = await fs.readFile(path.join(runDir, "mzm_report.md"), "utf-8");
+      assert.ok(esReportMd.includes("Chamberí Dental Clinic \\| Center"));
+      assert.ok(esReportMd.includes("Saturación publicitaria detectada:"));
+      assert.ok(esReportMd.includes("`mzm-07` (contenido visual)"));
+      assert.ok(!esReportMd.includes("`mzm-04` (SEO local/NAP)"));
+      assert.ok(esReportMd.includes("```mermaid"));
+      assert.ok(esReportMd.includes("flowchart LR"));
+      await assert.rejects(() => fs.access(path.join(runDir, "mzm_report_es.md")));
+
+      const reportHtml = await fs.readFile(path.join(runDir, "report.html"), "utf-8");
+      assert.ok(reportHtml.includes("<!DOCTYPE html>"));
+      assert.ok(reportHtml.includes("flowchart LR"));
+      assert.ok(reportHtml.includes("Chamberí Dental Clinic | Center"));
 
       const queryRes = await client.callTool({ name: "mzm_query_prospects", arguments: { run_dir: runDir } });
       const queryData = JSON.parse((queryRes.content as Array<{ text: string }>)[0].text);
       const clinic = queryData.prospects.find((p: { business_id: string }) => p.business_id === "bzm_0001");
       assert.ok(clinic);
+      assert.equal("outreach_angle_es" in clinic, false);
+      assert.ok(clinic.outreach_angle);
       assert.notEqual(clinic.primary_service_id, "paid_ads");
+      assert.ok(clinic.contact_window);
+      assert.equal(clinic.contact_window.verified, false);
+
+      // Re-export in default English mode + non_tech niche and confirm English output + NFC offer fit
+      const enScoreRes = await client.callTool({
+        name: "mzm_score_and_export",
+        arguments: { run_dir: runDir, niche: "NFC review cards", report_language: "en" },
+      });
+      const enScoreData = JSON.parse((enScoreRes.content as Array<{ text: string }>)[0].text);
+      assert.equal(enScoreData.report_language, "en");
+      assert.equal(enScoreData.niche_type, "non_tech");
+      assert.equal(enScoreData.validation.ok, true, enScoreData.validation.detail);
+      const enMd = await fs.readFile(path.join(runDir, "mzm_report.md"), "utf-8");
+      assert.ok(enMd.includes("# MZM Report (Money Zone Maker)"));
+      assert.ok(enMd.includes("NFC review cards"));
+      assert.ok(enMd.includes("```mermaid"));
 
       const webJson = JSON.parse(await fs.readFile(path.join(runDir, "web_audit.json"), "utf-8"));
       assert.equal(webJson.records.find((r: { business_id: string }) => r.business_id === "bzm_0003").score, null);
@@ -485,5 +529,79 @@ describe("MZM MCP Server (full integration & security)", () => {
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("classifies tech vs non_tech niches, enforces English-first + Spanish override, parses quoted CLI, and neutralizes XSS/Mermaid injection", () => {
+    assert.equal(classifyNiche("NFC review cards").niche_type, "non_tech");
+    assert.equal(classifyNiche("event photography and video").niche_type, "non_tech");
+    assert.equal(classifyNiche("web development").niche_type, "tech");
+    assert.equal(classifyNiche("WhatsApp booking bot").niche_type, "tech");
+    assert.equal(classifyNiche(undefined).niche_type, "general");
+
+    // English-first: Spanish city names alone do NOT flip language to Spanish
+    assert.equal(detectReportLanguage(undefined), "en");
+    assert.equal(detectReportLanguage("NFC review cards"), "en");
+    assert.equal(detectReportLanguage("web development"), "en");
+    assert.equal(detectReportLanguage("NFC review cards", "es"), "es");
+    assert.equal(detectReportLanguage("tarjetas de reseñas"), "es");
+    assert.equal(detectReportLanguage("desarrollo web", "en"), "en");
+
+    // Quoted CLI invocation parser
+    const parsed = parseDirectCliInvocation(["NFC review cards", "Pamplona", "--quick", "--country", "ES", "--lang", "en"]);
+    assert.deepEqual(parsed, {
+      niche: "NFC review cards",
+      zoneQuery: "Pamplona",
+      runMode: "quick",
+      maxResults: undefined,
+      countryCode: "ES",
+      locale: undefined,
+      reportLanguage: "en",
+      categories: undefined,
+      includePagespeed: true,
+    });
+    assert.equal(parseDirectCliInvocation(["serve"]), null);
+    assert.equal(parseDirectCliInvocation(["doctor"]), null);
+
+    // Contact window honesty: verified ONLY when mzm-02 status === 'ok'
+    const biz = {
+      business_id: "bzm_0004",
+      name: "Antigua Casa de Guardia",
+      primary_category: "bar",
+      opening_hours: { raw: "Mo-Th 10:00-22:00" },
+      business_status: "OPERATIONAL",
+      sources: ["tier3_osm_overpass_public"],
+      data_confidence: 0.7,
+    };
+    const verifiedWin = deriveContactWindow(
+      biz,
+      { business_id: "bzm_0004", status: "ok", score: 80, confidence: 0.9, signals: {}, gaps: [], evidence: [] },
+      "en"
+    );
+    assert.equal(verifiedWin.verified, true);
+    const partialWin = deriveContactWindow(
+      biz,
+      { business_id: "bzm_0004", status: "partial", score: 69, confidence: 0.5, signals: {}, gaps: [], evidence: [] },
+      "en"
+    );
+    assert.equal(partialWin.verified, false);
+    assert.ok(partialWin.source_note.toLowerCase().includes("heuristic"));
+
+    const unavailWin = deriveContactWindow(
+      { ...biz, opening_hours: undefined },
+      { business_id: "bzm_0004", status: "unavailable", score: null, confidence: 0.2, signals: {}, gaps: [], evidence: [] },
+      "es"
+    );
+    assert.equal(unavailWin.verified, false);
+    assert.ok(unavailWin.source_note.toLowerCase().includes("heurística"));
+
+    // XSS, href scheme, and Mermaid label sanitization
+    assert.equal(escapeHtml('<script>alert("x")</script>'), "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;");
+    assert.equal(sanitizeHref("javascript:alert(1)"), null);
+    assert.equal(sanitizeHref("data:text/html,<script>"), null);
+    assert.equal(sanitizeHref("https://example.org/"), "https://example.org/");
+    assert.equal(sanitizeHref("tel:+34900000000"), "tel:+34900000000");
+    assert.ok(!sanitizeMermaidLabel('Bad "node" [x]\n<script>;|').includes('"'));
+    assert.ok(!sanitizeMermaidLabel('Bad "node" [x]\n<script>;|').includes("\n"));
+    assert.ok(!sanitizeMermaidLabel('Bad "node" [x]\n<script>;|').includes("["));
   });
 });

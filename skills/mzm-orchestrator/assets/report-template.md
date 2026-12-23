@@ -1,68 +1,58 @@
-# Informe MZM (Money Zone Maker) — [Nombre de la Zona]
+# MZM Report (Money Zone Maker) — {{ZONE_QUERY}}
 
-- **Zona analizada:** [zone_query] (`[zone_id]`)
-- **País / idioma de búsqueda:** [country_code] / [locale]
-- **Fecha de ejecución:** [YYYY-MM-DD]
-- **Modo de ejecución:** [Exhaustivo (`deep`) | Rápido (`/quick`)]
-- **Negocios detectados (bruto → únicos → descartados):** [raw_count] → [deduped_count] → [discarded_count]
-- **Fuentes / conectores usados:** [lista real de Tier 1 / 2 / 3 utilizados]
+- **Zone:** {{ZONE_QUERY}} (`{{ZONE_ID}}`)
+- **Niche / offer:** `{{NICHE}}` (`{{NICHE_TYPE}}`)
+- **Country / locale:** {{COUNTRY_CODE}} / {{LOCALE}}
+- **Date / mode:** {{DATE}} / {{RUN_MODE}}
+- **Businesses (raw → unique → discarded):** {{RAW_COUNT}} → {{DEDUPED_COUNT}} → {{DISCARDED_COUNT}}
+- **Sources:** {{SOURCES}}
 
-## 1. Resumen ejecutivo
+## 1. Executive Summary
+Audited **{{DEDUPED_COUNT}}** businesses: **{{TIER_A}} Tier A**, **{{TIER_B}} Tier B**, **{{TIER_C}} Tier C**, **{{UNSCORABLE}} unscorable**. Top bottleneck/offer: **{{TOP_SERVICE}}**.
 
-[3–5 líneas claras con el estado digital medio de la zona, los cuellos de botella dominantes y dónde está el mayor potencial comercial inmediato.]
-
-## 2. Panorama digital de la zona
-
-| Dimensión | Negocios evaluados | Madurez media (0–100) | Brecha más frecuente |
+## 2. Digital Health Overview
+| Dimension | Evaluated | Avg (0–100) | Top gap |
 |---|---:|---:|---|
-| Google Business Profile (02) | | | |
-| Web y Conversión (03) | | | |
-| SEO Local y NAP (04) | | | |
-| Reputación y Reseñas (05) | | | |
-| Redes Sociales (06) | | | |
-| Contenido Visual (07) | | | |
-| Publicidad Digital (08) | | | |
-| Captación, Leads y Seguimiento (09) | | | |
-| Automatización e IA Operativa (10) | | | |
+{{DIMENSION_ROWS}}
 
-## 3. Distribución de oportunidades y demanda por servicio
-
-- **Prioridad A (Alta / listo para contactar):** [N] negocios
-- **Prioridad B (Media):** [N] negocios
-- **Prioridad C (Baja / maduro o bajo potencial):** [N] negocios
-- **Sin datos suficientes / bloqueados:** [N] negocios
-
-| Servicio digital prioritario | Nº negocios donde es cuello de botella #1 | % sobre evaluables |
+## 3. Opportunity Distribution & Offer Demand
+| Offer / Service | #1 Count | % Scorable |
 |---|---:|---:|
-| Optimización de Google Maps y SEO Local | | |
-| Creación o Mejora de Web con Captura de Leads | | |
-| Gestión de Reseñas y Reputación | | |
-| Campañas de Publicidad Digital (Google Ads / Meta Ads) | | |
-| Contenido Visual y Gestión de Redes Sociales | | |
-| Automatización, Agentes IA y WhatsApp | | |
+{{SERVICE_ROWS}}
 
-## 4. Top prospectos prioritarios (Tier A)
-
-| # | Negocio | Rubro | Score Oportunidad | Cuello de botella principal | Servicio #1 recomendado | Quick win (< 7 días) | Ángulo de contacto |
+## 4. Top Prospects (Tier A; Tier B fallback when Tier A = 0)
+| # | Business | Category | Score | Bottleneck | #1 Offer | Quick win (<7d) | Outreach angle |
 |---|---|---|---:|---|---|---|---|
-| 1 | | | | | | | |
+{{PROSPECT_ROWS}}
 
-*(El listado completo filtrable se entrega en `prospects.csv` y el detalle con evidencias en `opportunities.json`.)*
+## 5. Commercial Attack Diagrams (Mermaid)
+```mermaid
+flowchart LR
+  subgraph D["1. Diagnosis"]
+    D1["{{NAME}} ({{CATEGORY}})"] --> D2["{{BOTTLENECK}}"] --> D3["Offer: {{OFFER}}"]
+  end
+  subgraph A["2. Attack sequence"]
+    A1["Opener"] --> A2["Audited hook"] --> A3["Objection reply"] --> A4["CTA"]
+  end
+  subgraph W["3. Contact window"]
+    W1["{{VERIFIED_OR_HEURISTIC_WINDOW}}"]
+  end
+  D3 --> A1
+  A4 --> W1
+```
 
-## 5. Benchmark competitivo de la zona (Resumen `mzm-11`)
+## 6. Competitive Benchmark (`mzm-11`)
+- **Leaders:** {{LEADERS}}
+- **Ad saturation:** {{PAID_SATURATION}}
+{{WHITESPACE_LEVERS}}
 
-- **Líderes digitales por rubro:** [negocio líder + por qué gana]
-- **Palancas subutilizadas en la zona:** [ej. pocos usan WhatsApp/reserva online o Ads activos]
-- **Nivel de saturación publicitaria:** [bajo / medio / alto + evidencia]
+## 7. Data Quality & Limitations
+- **Coverage (`mzm-01`):** {{COVERAGE}}
+- **Blocked/unavailable/error (02–11):** {{UNAVAILABLE_BREAKDOWN}} (`score: null`, no penalty)
+- **Pending modules:** {{PENDING_MODULES}}
+- **Contact windows:** mark `Heuristic (unverified)` whenever `mzm-02` is `partial`/`unavailable`/`error` or lacks opening hours.
 
-## 6. Limitaciones, cobertura y calidad de datos
-
-- **Cobertura de cuadrícula (`mzm-01`):** [coverage_pct]% ([grid_cells_completed]/[grid_cells_planned] celdas)
-- **Registros bloqueados o no verificables:** [resumen honesto de módulos `blocked`/`unavailable`, sin penalizar a esos negocios]
-- **Supuestos o fallbacks aplicados:** [indicar explícitamente si algún módulo usó búsqueda web pública en vez de API/MCP]
-
-## 7. Siguientes pasos recomendados
-
-1. [Acción de prospección inmediata sobre Tier A]
-2. [Oferta gancho recomendada para la zona]
-3. [Si aplica, qué conector/API añadir para ampliar aún más la cobertura en futuras ejecuciones]
+## 8. Outputs
+- `mzm_report.md` (English by default; Spanish only on explicit Spanish user prompt)
+- `report.html` (self-contained interactive Artifact in Claude; file inside `MZM_OUTPUT_DIR` elsewhere)
+- `opportunities.json` · `prospects.csv`

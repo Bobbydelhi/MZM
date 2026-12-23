@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import path from "node:path";
 import type { MzmEnvConfig } from "./config.js";
 import { writeJson, writeJsonl } from "./fs-bridge.js";
-import type { GridQuery, RunMode, SearchPlan } from "./types.js";
+import { classifyNiche } from "./niche.js";
+import type { GridQuery, NicheType, RunMode, SearchPlan } from "./types.js";
 import {
   assertSafePublicUrl,
   fetchWithTimeout,
@@ -539,6 +540,7 @@ export function buildGridCells(
 export async function planZoneGrid(
   params: {
     zone_query: string;
+    niche?: string;
     categories?: string[];
     country_code?: string;
     locale?: string;
@@ -550,6 +552,7 @@ export async function planZoneGrid(
   config: MzmEnvConfig
 ): Promise<SearchPlan> {
   const runMode = params.run_mode ?? config.defaultMode;
+  const nicheProfile = classifyNiche(params.niche);
   const geo = await geocodeZone(
     params.zone_query,
     params.country_code,
@@ -558,14 +561,21 @@ export async function planZoneGrid(
   );
   const locale = params.locale ?? COUNTRY_TO_LOCALE[geo.countryCode] ?? "en-US";
   const lang = locale.split("-")[0].toLowerCase();
+  const nicheDefaults =
+    nicheProfile.niche !== null
+      ? nicheProfile.localized_categories[lang] ?? nicheProfile.localized_categories.en
+      : null;
   const categories =
     params.categories && params.categories.length > 0
       ? params.categories
-      : DEFAULT_CATEGORIES_BY_LANG[lang] ?? DEFAULT_CATEGORIES_BY_LANG.en;
+      : nicheDefaults ?? DEFAULT_CATEGORIES_BY_LANG[lang] ?? DEFAULT_CATEGORIES_BY_LANG.en;
 
   const categorySynonyms: Record<string, string[]> = {};
   for (const cat of categories) {
-    categorySynonyms[cat] = expandCategory(cat).terms;
+    const expanded = expandCategory(cat).terms;
+    categorySynonyms[cat] = nicheProfile.niche
+      ? Array.from(new Set([...expanded, nicheProfile.niche]))
+      : expanded;
   }
 
   const maxCells = runMode === "deep" ? config.maxGridCellsDeep : config.maxGridCellsQuick;
@@ -591,6 +601,8 @@ export async function planZoneGrid(
     category_synonyms: categorySynonyms,
     grid_queries: gridQueries,
     excluded_terms: ["cerrado permanentemente", "permanently closed"],
+    niche: nicheProfile.niche,
+    niche_type: nicheProfile.niche_type as NicheType,
     geocode_source: geo.source,
     created_at: isoNow(),
   };

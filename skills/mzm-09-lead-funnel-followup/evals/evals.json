@@ -3,15 +3,31 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Evalúa el embudo de captación de una clínica que solo acepta llamadas L–V de 9 a 14h y tiene reseñas quejándose de que no cogen el teléfono.",
-      "expected_output": "Flags verified_unanswered_calls, no_after_hours_capture, and high/critical lead_leakage_risk backed by mzm-05 evidence.",
-      "files": []
+      "prompt": "Analyze customer journey and follow-up friction for Mesón Ibérico (Soho, Málaga) under non_tech niche 'NFC review cards'",
+      "expected_output": "Propagates niche='NFC review cards' (niche_type='non_tech'), inventories objective channels without assuming CRM-only fixes, and reports verified web/form/booking signals.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0009",
+        "name": "Mesón Ibérico",
+        "web_status": "ok",
+        "web_score": 70,
+        "niche": "NFC review cards",
+        "niche_type": "non_tech"
+      }
     },
     {
       "id": 2,
-      "prompt": "Comprueba el tiempo de respuesta de un negocio local.",
-      "expected_output": "Infers SLA risk strictly from public hours, tooling, and reviews without submitting fake lead forms or test messages.",
-      "files": []
+      "prompt": "Analyze funnel leakage for Brunchit (Centro Histórico, Málaga) when mzm-05 is unavailable",
+      "expected_output": "Never fabricates unanswered-call complaints; keeps confidence honest and marks verified_response_pain=false.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0013",
+        "name": "Brunchit",
+        "web_status": "ok",
+        "web_score": 86,
+        "reputation_status": "unavailable",
+        "reputation_score": null
+      }
     }
   ]
 }

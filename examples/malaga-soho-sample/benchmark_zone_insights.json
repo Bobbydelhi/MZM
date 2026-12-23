@@ -1,4 +1,6 @@
 {
+  "niche": null,
+  "niche_type": "general",
   "peer_groups": [
     {
       "category": "restaurante",
@@ -73,9 +75,9 @@
       }
     }
   ],
-  "whitespace_levers_es": [
-    "Solo el 8% (3/36) tiene reserva online visible: ventaja rápida para captar clientes desde móvil.",
-    "Solo el 3% (1/36) integra WhatsApp visible: fricción baja y fácil diferenciación."
+  "whitespace_levers": [
+    "Only 8% (3/36) show online booking: fast mobile-conversion differentiator.",
+    "Only 3% (1/36) show a direct WhatsApp CTA: low-friction quick win."
   ],
   "paid_saturation_pct": null
 }

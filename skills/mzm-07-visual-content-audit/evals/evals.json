@@ -3,15 +3,32 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Evalúa la calidad visual de una clínica estética que solo usa fotos de banco de imágenes y no tiene vídeos reales.",
-      "expected_output": "Flags heavy_stock_imagery, no_video_assets, and not_ad_creative_ready with evidence refs.",
-      "files": []
+      "prompt": "Audit visual assets for Room Mate Valeria Hotel (Soho, Málaga) from its public website (web score 86)",
+      "expected_output": "Evaluates real venue imagery, identity consistency, and usable vertical/ad assets with evidence URLs; persists via mzm_save_module_audit.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0031",
+        "name": "Room Mate Valeria Hotel",
+        "primary_category": "hotel",
+        "web_status": "ok",
+        "web_score": 86,
+        "visual_status": "unavailable",
+        "visual_score": null
+      }
     },
     {
       "id": 2,
-      "prompt": "Audita activos visuales cuando el entorno solo tiene acceso a texto plano sin navegador ni imágenes.",
-      "expected_output": "Marks status='unavailable' or 'partial' with low confidence and avoids inventing aesthetic critiques.",
-      "files": []
+      "prompt": "Handle inaccessible media for Biopeluquería Organic (Centro Histórico, Málaga) where website returned error",
+      "expected_output": "Returns status='unavailable', score=null without guessing photo quality.",
+      "files": [],
+      "reference_snapshot": {
+        "business_id": "bzm_0030",
+        "name": "Biopeluquería Organic",
+        "web_status": "error",
+        "web_score": null,
+        "visual_status": "unavailable",
+        "visual_score": null
+      }
     }
   ]
 }
