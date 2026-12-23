@@ -1,5 +1,10 @@
 # MZM — Money Zone Maker
 
+[![CI](https://github.com/Bobbydelhi/MZM/actions/workflows/ci.yml/badge.svg)](https://github.com/Bobbydelhi/MZM/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@bobbydelhi/mzm?label=%40bobbydelhi%2Fmzm)](https://www.npmjs.com/package/@bobbydelhi/mzm)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0f172a.svg)](LICENSE)
+[![MCP Server](https://img.shields.io/badge/MCP-20%20Tools%20%7C%208%20Resources%20%7C%203%20Prompts-1d4ed8.svg)](USAGE.md)
+
 Multi-niche local-business prospecting and digital-audit suite shipping in one repository:
 - **Claude Code Plugin** (`.claude-plugin/plugin.json`, `marketplace.json`, 4 slash commands, auto-building `scripts/start-mcp.mjs`)
 - **MCP Server (`@bobbydelhi/mzm`)**: **20 tools**, **8 resources** (`mzm://...`, 5 static + 3 templates / 18 listable / 42 resolvable URIs), **3 prompts** (`stdio` + `Streamable HTTP`)

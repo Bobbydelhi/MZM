@@ -1,9 +1,13 @@
 {
   "name": "@bobbydelhi/mzm",
   "version": "1.0.0",
-  "description": "MZM (Money Zone Maker) — Full-featured MCP server (20 tools), Claude Code plugin (4 slash commands), and Agent Skill suite (1 orchestrator + 12 sub-skills, 12 coordinators + 36 sub-subagents = 48 roles) for local business discovery, digital-presence auditing, competitive benchmarking, and Spanish opportunity reporting.",
+  "description": "MZM (Money Zone Maker) — Full-featured MCP server (20 tools), Claude Code plugin (4 slash commands), and Agent Skill suite (1 orchestrator + 12 sub-skills, 12 coordinators + 36 sub-subagents = 48 roles) for multi-niche local business discovery, digital-presence auditing, competitive benchmarking, and interactive HTML client tracking.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://github.com/Bobbydelhi/MZM#readme",
+  "bugs": {
+    "url": "https://github.com/Bobbydelhi/MZM/issues"
+  },
   "main": "./dist/src/server.js",
   "types": "./dist/src/server.d.ts",
   "exports": {
