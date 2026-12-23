@@ -485,7 +485,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-
 .count-badge{font-size:11px;font-weight:600;color:var(--muted);background:#e2e8f0;padding:2px 7px;border-radius:3px;font-variant-numeric:tabular-nums}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .toolbar input,.toolbar select,.btn,.btn-sec{height:28px;padding:0 8px;border:1px solid #94a3b8;background:#ffffff;color:var(--ink);font:inherit;font-size:12px;border-radius:2px}
-.toolbar input{flex:1 1 190px;min-width:160px}
+.toolbar input{width:205px;flex:0 1 205px;min-width:150px}
 .btn{cursor:pointer;font-weight:600;background:#0f172a;color:#ffffff;border-color:#0f172a}
 .btn:hover{background:#1e293b}
 .btn-sec{cursor:pointer;font-weight:600;background:#f1f5f9;color:var(--ink);border-color:#94a3b8}
