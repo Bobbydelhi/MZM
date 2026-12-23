@@ -123,6 +123,17 @@ class TestMzmScripts(unittest.TestCase):
         self.assertEqual(export_csv.sanitize_csv_cell("+34910111222"), "'+34910111222")
         self.assertEqual(export_csv.sanitize_csv_cell("Normal Name"), "Normal Name")
         with tempfile.TemporaryDirectory() as tmp:
+            bad_html = Path(tmp) / "bad.html"
+            bad_html.write_text(
+                '<!DOCTYPE html><table id="tracker"></table><a href="javascript:alert(1)">x</a><script></script><script src="https://evil.example/x.js"></script>',
+                encoding="utf-8",
+            )
+            html_errs = validate_run.validate_html_report(bad_html)
+            self.assertGreaterEqual(len(html_errs), 3)
+            good_html = Path(tmp) / "good.html"
+            good_html.write_text('<!DOCTYPE html><table id="tracker"></table><script>/* ok */</script>', encoding="utf-8")
+            self.assertEqual(validate_run.validate_html_report(good_html), [])
+        with tempfile.TemporaryDirectory() as tmp:
             run_dir = Path(tmp)
             base = {
                 "module_id": "mzm-01-maps-zone-discovery",

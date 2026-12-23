@@ -308,6 +308,29 @@ def load_json_safe(path: Path) -> tuple[Any | None, str | None]:
         return None, f"Failed to parse {path.name}: {exc}"
 
 
+def validate_html_report(html_path: Path) -> list[str]:
+    """Verify report.html is self-contained and free of injected scripts or dangerous href schemes."""
+    errors: list[str] = []
+    try:
+        html = html_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        return [f"Failed to read report.html: {exc}"]
+    if not html.lstrip().lower().startswith("<!doctype html>"):
+        errors.append("report.html must start with <!DOCTYPE html>")
+    if 'id="tracker"' not in html:
+        errors.append("report.html missing tracker table (#tracker)")
+    script_tags = re.findall(r"<script\b[^>]*>", html, flags=re.IGNORECASE)
+    if len(script_tags) > 1:
+        errors.append(f"report.html contains {len(script_tags)} <script> tags (expected <= 1; possible XSS injection)")
+    if re.search(r"<script\b[^>]*\bsrc\s*=", html, flags=re.IGNORECASE):
+        errors.append("report.html must be self-contained without external <script src=...>")
+    if re.search(r'<link\b[^>]*\bhref\s*=\s*["\']https?://', html, flags=re.IGNORECASE):
+        errors.append("report.html must be self-contained without external stylesheet links")
+    if re.search(r'\bhref\s*=\s*["\']\s*(?:javascript|data):', html, flags=re.IGNORECASE):
+        errors.append("report.html contains forbidden javascript: or data: href")
+    return errors
+
+
 def validate_run_dir(run_dir: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -343,6 +366,10 @@ def validate_run_dir(run_dir: Path) -> tuple[list[str], list[str]]:
             errors.extend(validate_opportunities(opp_data, zone_id, known_ids, run_mode))
     elif present_audits == len(AUDIT_FILENAMES):
         warnings.append("All audit artifacts present, but opportunities.json is missing.")
+
+    html_path = run_dir / "report.html"
+    if html_path.exists():
+        errors.extend(validate_html_report(html_path))
 
     return errors, warnings
 
