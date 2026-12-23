@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-07-visual-content-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Evalúa la calidad visual de una clínica estética que solo usa fotos de banco de imágenes y no tiene vídeos reales.",
+      "expected_output": "Flags heavy_stock_imagery, no_video_assets, and not_ad_creative_ready with evidence refs.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Audita activos visuales cuando el entorno solo tiene acceso a texto plano sin navegador ni imágenes.",
+      "expected_output": "Marks status='unavailable' or 'partial' with low confidence and avoids inventing aesthetic critiques.",
+      "files": []
+    }
+  ]
+}

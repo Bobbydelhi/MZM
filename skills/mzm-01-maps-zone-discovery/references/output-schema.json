@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MZM 01 businesses_base.json",
+  "type": "object",
+  "required": [
+    "module_id",
+    "schema_version",
+    "zone_id",
+    "run_mode",
+    "country_code",
+    "locale",
+    "captured_at",
+    "businesses",
+    "summary"
+  ],
+  "properties": {
+    "module_id": {
+      "const": "mzm-01-maps-zone-discovery"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "zone_id": {
+      "type": "string"
+    },
+    "run_mode": {
+      "enum": [
+        "deep",
+        "quick"
+      ]
+    },
+    "country_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "captured_at": {
+      "type": "string"
+    },
+    "businesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "business_id",
+          "name",
+          "primary_category",
+          "business_status",
+          "sources",
+          "data_confidence"
+        ],
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "pattern": "^bzm_[0-9]{4,}$"
+          },
+          "place_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "primary_category": {
+            "type": "string"
+          },
+          "secondary_categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lat": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lng": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "phone_e164": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "maps_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "whatsapp_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "social_links_raw": {
+            "type": "object"
+          },
+          "opening_hours": {
+            "type": "object"
+          },
+          "price_level": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ]
+          },
+          "rating_raw": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "review_count_raw": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "business_status": {
+            "type": "string"
+          },
+          "is_chain_suspected": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "maps_url_is_synthetic": {
+            "type": "boolean"
+          },
+          "website_has_utm_raw": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "raw_count",
+        "deduped_count",
+        "discarded_count"
+      ],
+      "properties": {
+        "raw_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deduped_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "discarded_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "grid_cells_planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "grid_cells_completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

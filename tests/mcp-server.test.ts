@@ -1,0 +1,398 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { auditSingleWebsite } from "../src/auditors/website-auditor.js";
+import { describeConnectors, loadConfig } from "../src/config.js";
+import { expandCategory } from "../src/discovery.js";
+import { analyzeAutomationBatch } from "../src/intelligence/cross-signal.js";
+import { scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
+import { createMzmServer } from "../src/server.js";
+import { assertInsideOutputDirReal, assertSafePublicUrl, isPrivateIp, resolveSafeRunDir } from "../src/utils.js";
+
+describe("MZM MCP Server (full integration & security)", () => {
+  it("blocks SSRF private/mapped/NAT64 IPs, IPv6 brackets, symlinks, and root path writes", async () => {
+    assert.equal(isPrivateIp("127.0.0.1"), true);
+    assert.equal(isPrivateIp("169.254.169.254"), true);
+    assert.equal(isPrivateIp("10.0.0.5"), true);
+    assert.equal(isPrivateIp("192.168.1.10"), true);
+    assert.equal(isPrivateIp("::1"), true);
+    assert.equal(isPrivateIp("[::1]"), true);
+    assert.equal(isPrivateIp("::ffff:7f00:1"), true);
+    assert.equal(isPrivateIp("::ffff:a9fe:a9fe"), true);
+    assert.equal(isPrivateIp("64:ff9b::7f00:1"), true);
+    assert.equal(isPrivateIp("198.51.100.1"), true);
+    assert.equal(isPrivateIp("8.8.8.8"), false);
+
+    await assert.rejects(() => assertSafePublicUrl("http://127.0.0.1:8080/admin"));
+    await assert.rejects(() => assertSafePublicUrl("http://[::1]/"));
+    await assert.rejects(() => assertSafePublicUrl("http://[::ffff:127.0.0.1]/"));
+    await assert.rejects(() => assertSafePublicUrl("http://localhost./"));
+    await assert.rejects(() => assertSafePublicUrl("file:///etc/passwd"));
+    assert.throws(() => resolveSafeRunDir("/tmp/mzm-runs", "../evil", "2026-12-23"));
+    assert.throws(() => resolveSafeRunDir("/tmp/mzm-runs", "es-chamberi", "2026-02-31"));
+
+    // Symlink escape guard
+    const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-sym-base-"));
+    const tmpOutside = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-sym-out-"));
+    try {
+      const linkPath = path.join(tmpBase, "escape");
+      await fs.symlink(tmpOutside, linkPath);
+      await assert.rejects(() => assertInsideOutputDirReal(tmpBase, linkPath));
+      await assert.rejects(() => assertInsideOutputDirReal(tmpBase, tmpBase));
+    } finally {
+      await fs.rm(tmpBase, { recursive: true, force: true });
+      await fs.rm(tmpOutside, { recursive: true, force: true });
+    }
+  });
+
+  it("handles missing/social-only websites, category expansion, accents, unscorable, and Apify honesty", async () => {
+    const cfg = loadConfig();
+    const noSite = await auditSingleWebsite(
+      {
+        business_id: "bzm_0001",
+        name: "Sin Web",
+        primary_category: "dental_clinic",
+        website_url: null,
+        business_status: "OPERATIONAL",
+        sources: ["test"],
+        data_confidence: 0.9,
+      },
+      cfg,
+      false
+    );
+    assert.equal(noSite.status, "not_found");
+    assert.equal(noSite.score, 0);
+
+    const igOnly = await auditSingleWebsite(
+      {
+        business_id: "bzm_0002",
+        name: "Solo IG",
+        primary_category: "cafe",
+        website_url: "instagram.com/soloig", // missing scheme caught!
+        business_status: "OPERATIONAL",
+        sources: ["test"],
+        data_confidence: 0.9,
+      },
+      cfg,
+      false
+    );
+    assert.equal(igOnly.status, "not_found");
+    assert.equal(igOnly.score, 0);
+    assert.equal(igOnly.signals.has_own_domain, false);
+
+    // No false substring matches in expandCategory
+    assert.ok(!expandCategory("autoescuela").osmTags.some((t) => t.includes("car_repair")));
+    assert.ok(!expandCategory("clínica").osmTags.includes('["amenity"="dentist"]'));
+    assert.ok(!expandCategory("---").osmTags.includes('["amenity"="dentist"]'));
+
+    // Accented Spanish vertical matches mzm-10 appointment flow
+    const autoRecs = analyzeAutomationBatch(
+      [
+        {
+          business_id: "bzm_0003",
+          name: "Centro Estética Alba",
+          primary_category: "estética",
+          business_status: "OPERATIONAL",
+          sources: ["test"],
+          data_confidence: 0.8,
+        },
+      ],
+      {
+        web: [
+          {
+            business_id: "bzm_0003",
+            status: "ok",
+            score: 60,
+            confidence: 0.8,
+            signals: { has_own_domain: true },
+            gaps: [],
+            evidence: [],
+          },
+        ],
+      }
+    );
+    assert.ok(autoRecs[0].gaps.some((g) => g.gap_id === "manual_booking_only"));
+
+    // APIFY_TOKEN alone must NOT falsely claim tier2_apify_maps discovery
+    const fakeApifyCfg = {
+      ...cfg,
+      connectors: {
+        googlePlacesKey: null,
+        googlePagespeedKey: null,
+        metaAdLibraryToken: null,
+        serpApiKey: null,
+        apifyToken: "fake",
+        dataForSeoAuth: null,
+      },
+    };
+    const conn = describeConnectors(fakeApifyCfg);
+    assert.equal(conn.effectiveDiscoveryTier, "tier3_osm_overpass_public");
+    assert.equal(conn.reserved_not_yet_wired.apify_token_present, true);
+
+    // Unscorable when fewer than 3 primary modules exist (even if funnel+auto exist)
+    const oppRes = scoreAndPackageOffers(
+      "es-test",
+      "deep",
+      [
+        {
+          business_id: "bzm_0009",
+          name: "Negocio Bloqueado",
+          primary_category: "general",
+          business_status: "OPERATIONAL",
+          sources: ["test"],
+          data_confidence: 0.5,
+        },
+      ],
+      {
+        web: [
+          { business_id: "bzm_0009", status: "blocked", score: null, confidence: 0.2, signals: {}, gaps: [], evidence: [] },
+        ],
+        funnel: [
+          { business_id: "bzm_0009", status: "partial", score: 20, confidence: 0.4, signals: {}, gaps: [], evidence: [] },
+        ],
+        automation: [
+          { business_id: "bzm_0009", status: "partial", score: 10, confidence: 0.4, signals: {}, gaps: [], evidence: [] },
+        ],
+      }
+    );
+    assert.equal(oppRes.records[0].priority_tier, "unscorable");
+    assert.equal(oppRes.records[0].opportunity_score, null);
+  });
+
+  it("exposes all 20 tools, 8 resources (18 listable), and 3 prompts and completes Phase 1-4", async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-mcp-test-"));
+    try {
+      const testCfg = { ...loadConfig(), outputDir: tmpDir };
+      const server = createMzmServer(testCfg);
+      const client = new Client({ name: "mzm-test-client", version: "1.0.0" });
+      const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+      await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+
+      const tools = await client.listTools();
+      assert.equal(tools.tools.length, 20);
+
+      const resources = await client.listResources();
+      assert.equal(resources.resources.length, 18); // 5 static + 13 SKILL.md
+      const templates = await client.listResourceTemplates();
+      assert.equal(templates.resourceTemplates.length, 3);
+
+      const prompts = await client.listPrompts();
+      assert.equal(prompts.prompts.length, 3);
+      const fullPrompt = await client.getPrompt({
+        name: "mzm_full_audit",
+        arguments: { zone_query: "Chamberí, Madrid" },
+      });
+      const promptContent = fullPrompt.messages[0].content;
+      assert.equal(promptContent.type, "text");
+      assert.ok(promptContent.text.includes('run_mode="deep"'));
+
+      // Check doctor, planner with manual bbox, list_runs, validate_run, export_csv
+      const docRes = await client.callTool({ name: "mzm_doctor", arguments: {} });
+      const docData = JSON.parse((docRes.content as Array<{ text: string }>)[0].text);
+      assert.equal(docData.status, "healthy");
+
+      const initRes = await client.callTool({
+        name: "mzm_init_run",
+        arguments: {
+          zone_query: "Chamberí, Madrid",
+          country_code: "ES",
+          locale: "es-ES",
+          categories: ["clínica dental"],
+          run_mode: "deep",
+          date: "2026-12-23",
+        },
+      });
+      const initData = JSON.parse((initRes.content as Array<{ text: string }>)[0].text);
+      const runDir: string = initData.run_dir;
+
+      const planRes = await client.callTool({
+        name: "mzm_plan_zone_grid",
+        arguments: {
+          zone_query: "Chamberí, Madrid",
+          country_code: "ES",
+          locale: "es-ES",
+          categories: ["clínica dental"],
+          run_mode: "deep",
+          bounding_box: { ne: [40.44, -3.69], sw: [40.42, -3.72] },
+          run_dir: runDir,
+        },
+      });
+      const planData = JSON.parse((planRes.content as Array<{ text: string }>)[0].text);
+      assert.equal(planData.zone_id, "es-chamberi-madrid");
+      assert.ok(planData.grid_queries.length >= 4);
+
+      const briefRes = await client.callTool({
+        name: "mzm_get_subskill_brief",
+        arguments: { skill_id: "mzm-12-diagnosis-offer-scoring" },
+      });
+      const brief = JSON.parse((briefRes.content as Array<{ text: string }>)[0].text);
+      assert.ok(brief.skill_md.includes("#1 bottleneck"));
+      assert.ok(!brief.subagent_prompts_md.includes("inverting `mzm-10`"));
+
+      await client.callTool({
+        name: "mzm_ingest_raw_places",
+        arguments: {
+          run_dir: runDir,
+          records: [
+            {
+              place_id: "ChIJ_1",
+              name: "Clínica Dental Chamberí | Centro",
+              category: "clínica dental",
+              phone: "910 222 333",
+              website_url: null,
+              rating_raw: 4.3,
+              review_count_raw: 110,
+              lat: 40.432,
+              lng: -3.704,
+              source: "test_seed",
+            },
+            {
+              place_id: "ChIJ_2",
+              name: "Dental Premium Norte",
+              category: "clínica dental",
+              phone: "910 444 555",
+              website_url: "https://example.org",
+              rating_raw: 4.9,
+              review_count_raw: 280,
+              lat: 40.433,
+              lng: -3.705,
+              source: "test_seed",
+            },
+            {
+              place_id: "ChIJ_3",
+              name: "Odontología Plaza",
+              category: "clínica dental",
+              phone: "910 666 777",
+              rating_raw: 3.6,
+              review_count_raw: 12,
+              lat: 40.434,
+              lng: -3.702,
+              source: "test_seed",
+            },
+          ],
+        },
+      });
+
+      await client.callTool({ name: "mzm_dedupe_businesses", arguments: { run_dir: runDir } });
+      await client.callTool({ name: "mzm_audit_gbp", arguments: { run_dir: runDir } });
+      await client.callTool({ name: "mzm_audit_reputation", arguments: { run_dir: runDir } });
+      await client.callTool({
+        name: "mzm_save_module_audit",
+        arguments: {
+          module_id: "mzm-03-web-conversion-audit",
+          run_dir: runDir,
+          records: [
+            {
+              business_id: "bzm_0001",
+              status: "not_found",
+              score: 0,
+              confidence: 0.95,
+              signals: { has_own_domain: false },
+              gaps: [{ gap_id: "no_website", severity: "critical", summary: "No website", evidence_ref: "ev_1" }],
+              evidence: [{ evidence_id: "ev_1", source: "test", observed_at: "2026-12-23T12:00:00Z" }],
+            },
+            {
+              business_id: "bzm_0002",
+              status: "ok",
+              score: 88,
+              confidence: 0.9,
+              signals: { has_own_domain: true, booking_tools_detected: ["Doctoralia"], has_whatsapp: true },
+              gaps: [],
+              evidence: [{ evidence_id: "ev_1", source: "test", observed_at: "2026-12-23T12:00:00Z" }],
+            },
+            {
+              business_id: "bzm_0003",
+              status: "blocked",
+              score: 99,
+              confidence: 0.2,
+              signals: {},
+              gaps: [],
+              evidence: [{ evidence_id: "ev_1", source: "test", observed_at: "2026-12-23T12:00:00Z" }],
+            },
+          ],
+        },
+      });
+
+      await client.callTool({
+        name: "mzm_save_module_audit",
+        arguments: {
+          module_id: "mzm-04-local-seo-audit",
+          run_dir: runDir,
+          records: [
+            {
+              business_id: "bzm_0001",
+              status: "ok",
+              score: 18,
+              confidence: 0.85,
+              signals: { nap_consistency_pct: 40 },
+              gaps: [{ gap_id: "nap_phone_mismatch", severity: "high", summary: "Inconsistent phone across directories", evidence_ref: "ev_1" }],
+              evidence: [{ evidence_id: "ev_1", source: "web_search", observed_at: "2026-12-23T12:00:00Z" }],
+            },
+          ],
+        },
+      });
+      await client.callTool({
+        name: "mzm_save_module_audit",
+        arguments: {
+          module_id: "mzm-06-social-presence",
+          run_dir: runDir,
+          records: [
+            {
+              business_id: "bzm_0001",
+              status: "ok",
+              score: 20,
+              confidence: 0.8,
+              signals: { active_platforms_count: 1 },
+              gaps: [{ gap_id: "dormant_instagram", severity: "medium", summary: "No posts in 6 months", evidence_ref: "ev_1" }],
+              evidence: [{ evidence_id: "ev_1", source: "browser", observed_at: "2026-12-23T12:00:00Z" }],
+            },
+          ],
+        },
+      });
+
+      await client.callTool({ name: "mzm_audit_paid_signals", arguments: { run_dir: runDir } });
+      await client.callTool({ name: "mzm_analyze_funnel_and_automation", arguments: { run_dir: runDir } });
+      await client.callTool({ name: "mzm_benchmark_zone", arguments: { run_dir: runDir } });
+
+      const scoreRes = await client.callTool({ name: "mzm_score_and_export", arguments: { run_dir: runDir } });
+      const scoreData = JSON.parse((scoreRes.content as Array<{ text: string }>)[0].text);
+      assert.equal(scoreData.validation.ok, true, scoreData.validation.detail);
+      assert.equal(scoreData.csv_export.ok, true, scoreData.csv_export.detail);
+
+      const listRes = await client.callTool({ name: "mzm_list_runs", arguments: {} });
+      const listData = JSON.parse((listRes.content as Array<{ text: string }>)[0].text);
+      assert.equal(listData.count, 1);
+
+      const valRes = await client.callTool({ name: "mzm_validate_run", arguments: { run_dir: runDir } });
+      assert.equal(JSON.parse((valRes.content as Array<{ text: string }>)[0].text).ok, true);
+
+      const csvRes = await client.callTool({ name: "mzm_export_csv", arguments: { run_dir: runDir } });
+      assert.ok(JSON.parse((csvRes.content as Array<{ text: string }>)[0].text).detail.includes("Exported 3"));
+
+      // Verify escaped Markdown pipe in report table & dynamic pending modules
+      const reportMd = await fs.readFile(path.join(runDir, "mzm_report_es.md"), "utf-8");
+      assert.ok(reportMd.includes("Clínica Dental Chamberí \\| Centro"));
+      assert.ok(reportMd.includes("Saturación publicitaria detectada:"));
+      assert.ok(reportMd.includes("`mzm-07` (contenido visual)"));
+      assert.ok(!reportMd.includes("`mzm-04` (SEO local/NAP)"));
+
+      const queryRes = await client.callTool({ name: "mzm_query_prospects", arguments: { run_dir: runDir } });
+      const queryData = JSON.parse((queryRes.content as Array<{ text: string }>)[0].text);
+      const clinic = queryData.prospects.find((p: { business_id: string }) => p.business_id === "bzm_0001");
+      assert.ok(clinic);
+      assert.notEqual(clinic.primary_service_id, "paid_ads");
+
+      const webJson = JSON.parse(await fs.readFile(path.join(runDir, "web_audit.json"), "utf-8"));
+      assert.equal(webJson.records.find((r: { business_id: string }) => r.business_id === "bzm_0003").score, null);
+
+      await client.close();
+      await server.close();
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+  });
+});

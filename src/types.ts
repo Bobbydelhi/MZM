@@ -1,0 +1,238 @@
+export type RunMode = "deep" | "quick";
+
+export type AuditStatus =
+  | "ok"
+  | "partial"
+  | "not_found"
+  | "blocked"
+  | "unavailable"
+  | "error";
+
+export type GapSeverity = "critical" | "high" | "medium" | "low";
+
+export type PriorityTier = "A" | "B" | "C" | "unscorable";
+
+export type ServiceId =
+  | "gbp_local_seo"
+  | "lead_web_conversion"
+  | "reputation_reviews"
+  | "paid_ads"
+  | "social_content"
+  | "ai_whatsapp_automation";
+
+export interface GapItem {
+  gap_id: string;
+  severity: GapSeverity;
+  summary: string;
+  evidence_ref?: string;
+}
+
+export interface EvidenceItem {
+  evidence_id: string;
+  source: string;
+  url?: string;
+  observed_at: string;
+  note?: string;
+}
+
+export interface AuditRecord {
+  business_id: string;
+  status: AuditStatus;
+  score: number | null;
+  confidence: number;
+  signals: Record<string, unknown>;
+  gaps: GapItem[];
+  evidence: EvidenceItem[];
+  notes?: string;
+}
+
+export interface AuditSummary {
+  total_businesses: number;
+  ok: number;
+  partial: number;
+  not_found: number;
+  blocked: number;
+  unavailable: number;
+  error: number;
+  warnings: string[];
+  [key: string]: unknown;
+}
+
+export interface AuditEnvelope {
+  module_id: string;
+  schema_version: string;
+  zone_id: string;
+  run_mode: RunMode;
+  captured_at: string;
+  records: AuditRecord[];
+  summary: AuditSummary;
+}
+
+export interface BusinessBase {
+  business_id: string;
+  place_id?: string | null;
+  name: string;
+  primary_category: string;
+  secondary_categories?: string[];
+  address?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  phone_e164?: string | null;
+  public_email?: string | null;
+  website_url?: string | null;
+  maps_url?: string | null;
+  maps_url_is_synthetic?: boolean;
+  whatsapp_url?: string | null;
+  website_has_utm_raw?: boolean | null;
+  social_links_raw?: Record<string, string>;
+  opening_hours?: Record<string, unknown>;
+  price_level?: number | string | null;
+  rating_raw?: number | null;
+  review_count_raw?: number | null;
+  business_status: string;
+  is_chain_suspected?: boolean;
+  sources: string[];
+  data_confidence: number;
+}
+
+export interface BusinessesBaseEnvelope {
+  module_id: "mzm-01-maps-zone-discovery";
+  schema_version: string;
+  zone_id: string;
+  run_mode: RunMode;
+  country_code: string;
+  locale: string;
+  captured_at: string;
+  businesses: BusinessBase[];
+  summary: {
+    raw_count: number;
+    deduped_count: number;
+    discarded_count: number;
+    grid_cells_planned?: number;
+    grid_cells_completed?: number;
+    coverage_pct?: number;
+    warnings?: string[];
+  };
+}
+
+export interface GridQuery {
+  cell_id: string;
+  category: string;
+  query: string;
+  lat: number;
+  lng: number;
+  radius_m: number;
+}
+
+export interface SearchPlan {
+  zone_id: string;
+  zone_query: string;
+  country_code: string;
+  locale: string;
+  run_mode: RunMode;
+  granularity: "neighborhood" | "city" | "region" | "country";
+  bounding_box: {
+    ne: [number, number];
+    sw: [number, number];
+  };
+  center: [number, number];
+  categories: string[];
+  category_synonyms: Record<string, string[]>;
+  grid_queries: GridQuery[];
+  excluded_terms: string[];
+  geocode_source: string;
+  created_at: string;
+}
+
+export interface OpportunityRecord {
+  business_id: string;
+  name: string;
+  primary_category: string;
+  status: AuditStatus;
+  opportunity_score: number | null;
+  priority_tier: PriorityTier;
+  digital_maturity_score: number | null;
+  buying_signal_score: number | null;
+  data_confidence: number;
+  primary_bottleneck: string;
+  primary_service_id: ServiceId | null;
+  primary_service_name: string | null;
+  secondary_service_ids: ServiceId[];
+  quick_win: string;
+  estimated_impact: "high" | "medium" | "low";
+  outreach_angle_es: string;
+  evidence_gaps_summary: string[];
+  limitations: string[];
+}
+
+export interface OpportunitiesEnvelope {
+  module_id: "mzm-12-diagnosis-offer-scoring";
+  schema_version: string;
+  zone_id: string;
+  run_mode: RunMode;
+  report_language: "es";
+  captured_at: string;
+  records: OpportunityRecord[];
+  summary: {
+    total_businesses: number;
+    tier_a: number;
+    tier_b: number;
+    tier_c: number;
+    unscorable: number;
+    top_service_demands: Record<string, number>;
+    warnings: string[];
+  };
+}
+
+export interface RunManifest {
+  zone_id: string;
+  zone_query: string;
+  country_code: string;
+  locale: string;
+  run_mode: RunMode;
+  report_language: "es";
+  categories: string[];
+  date: string;
+  created_at: string;
+  connector_tiers: Record<string, string>;
+}
+
+export const MODULE_FILENAMES = {
+  "mzm-02-gbp-audit": "gbp_audit.json",
+  "mzm-03-web-conversion-audit": "web_audit.json",
+  "mzm-04-local-seo-audit": "seo_local_audit.json",
+  "mzm-05-reputation-reviews": "reputation_audit.json",
+  "mzm-06-social-presence": "social_audit.json",
+  "mzm-07-visual-content-audit": "visual_audit.json",
+  "mzm-08-paid-media-detection": "paid_media_audit.json",
+  "mzm-09-lead-funnel-followup": "funnel_audit.json",
+  "mzm-10-ai-automation-opportunities": "automation_audit.json",
+  "mzm-11-zone-competitive-benchmark": "competitor_benchmark.json",
+} as const;
+
+export type AuditModuleId = keyof typeof MODULE_FILENAMES;
+
+export const EXPECTED_SKILLS = [
+  "mzm-orchestrator",
+  "mzm-01-maps-zone-discovery",
+  "mzm-02-gbp-audit",
+  "mzm-03-web-conversion-audit",
+  "mzm-04-local-seo-audit",
+  "mzm-05-reputation-reviews",
+  "mzm-06-social-presence",
+  "mzm-07-visual-content-audit",
+  "mzm-08-paid-media-detection",
+  "mzm-09-lead-funnel-followup",
+  "mzm-10-ai-automation-opportunities",
+  "mzm-11-zone-competitive-benchmark",
+  "mzm-12-diagnosis-offer-scoring",
+] as const;
+
+export const SERVICE_NAMES_ES: Record<ServiceId, string> = {
+  gbp_local_seo: "Optimización de Google Maps y SEO Local",
+  lead_web_conversion: "Creación o Mejora de Web con Captura de Leads",
+  reputation_reviews: "Gestión de Reseñas y Reputación",
+  paid_ads: "Campañas de Publicidad Digital (Google Ads / Meta Ads)",
+  social_content: "Contenido Visual y Gestión de Redes Sociales",
+  ai_whatsapp_automation: "Automatización, Agentes IA y WhatsApp",
+};

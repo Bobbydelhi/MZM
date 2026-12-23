@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MZM 10 automation_audit.json",
+  "type": "object",
+  "required": [
+    "module_id",
+    "schema_version",
+    "zone_id",
+    "run_mode",
+    "captured_at",
+    "records",
+    "summary"
+  ],
+  "properties": {
+    "module_id": {
+      "const": "mzm-10-ai-automation-opportunities"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "zone_id": {
+      "type": "string",
+      "minLength": 2
+    },
+    "run_mode": {
+      "enum": [
+        "deep",
+        "quick"
+      ]
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "business_id",
+          "status",
+          "score",
+          "confidence",
+          "signals",
+          "gaps",
+          "evidence"
+        ],
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "pattern": "^bzm_[0-9]{4,}$"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "not_found",
+              "blocked",
+              "unavailable",
+              "error"
+            ]
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "signals": {
+            "type": "object"
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "gap_id",
+                "severity",
+                "summary"
+              ],
+              "properties": {
+                "gap_id": {
+                  "type": "string"
+                },
+                "severity": {
+                  "enum": [
+                    "critical",
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "evidence_ref": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "evidence_id",
+                "source",
+                "observed_at"
+              ],
+              "properties": {
+                "evidence_id": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "observed_at": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "if": {
+          "properties": {
+            "status": {
+              "enum": [
+                "blocked",
+                "unavailable",
+                "error"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "score": {
+              "type": "null"
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total_businesses"
+      ],
+      "properties": {
+        "total_businesses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ok": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_found": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-02-gbp-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audita la ficha de Google Business Profile de los negocios en businesses_base.json sin puntuar reseñas ni calidad de fotos.",
+      "expected_output": "Emits gbp_audit.json with categories, hours, services, posts, claim status, and evidence references; leaves review sentiment and photo aesthetics untouched.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Evalúa una empresa local que no tiene ficha de Google Maps creada aún.",
+      "expected_output": "Records status='not_found' with an opportunity gap for GBP creation rather than failing or guessing listing details.",
+      "files": []
+    }
+  ]
+}

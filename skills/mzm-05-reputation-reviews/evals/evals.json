@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-05-reputation-reviews",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Analiza las reseñas de un taller mecánico con 4.0 estrellas, 18 reseñas y cero respuestas del propietario.",
+      "expected_output": "Flags rating_below_4_2, low_review_volume, and unanswered_negative_reviews/low_reply_rate with verifiable evidence.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Evalúa un negocio donde el conector solo devuelve nota media y conteo total sin texto de reseñas.",
+      "expected_output": "Records status='partial', lowers confidence, and avoids inventing complaint themes.",
+      "files": []
+    }
+  ]
+}

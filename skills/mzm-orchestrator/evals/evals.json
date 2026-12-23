@@ -1,0 +1,23 @@
+{
+  "skill_name": "mzm-orchestrator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Analiza las clínicas dentales de Chamberí, Madrid y dime qué servicios digitales necesitan.",
+      "expected_output": "Runs in deep mode by default, creates runs/es-chamberi-madrid/<date>/ with validated JSON artifacts across phases 1-4, produces mzm_report_es.md in Spanish and prospects.csv, and logs connector tiers honestly.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "/quick Dame un barrido rápido de cafeterías de especialidad en El Poblado, Medellín.",
+      "expected_output": "Honors /quick override with run_mode='quick', keeps identical JSON schemas and business_id keys, prioritizes practical bottlenecks in Spanish, and generates CSV + Markdown + JSON.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Prospecta talleres mecánicos en Austin, TX sin APIs de Google Places configuradas.",
+      "expected_output": "Degrades gracefully to Tier 3 public web search/navigation fallback, uses English search queries for Austin while writing the final report and summary in Spanish, and marks unavailable fields explicitly.",
+      "files": []
+    }
+  ]
+}

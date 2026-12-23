@@ -1,0 +1,905 @@
+import crypto from "node:crypto";
+import path from "node:path";
+import type { MzmEnvConfig } from "./config.js";
+import { writeJson, writeJsonl } from "./fs-bridge.js";
+import type { GridQuery, RunMode, SearchPlan } from "./types.js";
+import { fetchWithTimeout, haversineMeters, isoNow, sanitizeUrlForLog, slugifyZoneId } from "./utils.js";
+
+const DEFAULT_CATEGORIES_BY_LANG: Record<string, string[]> = {
+  es: ["clínica dental", "fisioterapia", "estética", "taller mecánico", "restaurante", "abogado"],
+  en: ["dental clinic", "physiotherapy", "beauty salon", "auto repair", "restaurant", "lawyer"],
+  pt: ["clínica dentária", "fisioterapia", "salão de beleza", "oficina mecânica", "restaurante", "advogado"],
+  fr: ["dentiste", "kinésithérapeute", "institut de beauté", "garage automobile", "restaurant", "avocat"],
+};
+
+const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
+  dental: {
+    terms: ["clínica dental", "dentista", "odontología", "ortodoncia"],
+    osmTags: ['["amenity"="dentist"]'],
+  },
+  clinica_dental: {
+    terms: ["clínica dental", "dentista", "odontología"],
+    osmTags: ['["amenity"="dentist"]'],
+  },
+  dentist: {
+    terms: ["dentist", "dental clinic", "orthodontist"],
+    osmTags: ['["amenity"="dentist"]'],
+  },
+  odontologia: {
+    terms: ["odontología", "clínica dental", "dentista"],
+    osmTags: ['["amenity"="dentist"]'],
+  },
+  ortodoncia: {
+    terms: ["ortodoncia", "clínica dental", "dentista"],
+    osmTags: ['["amenity"="dentist"]'],
+  },
+  fisio: {
+    terms: ["fisioterapia", "clínica de fisioterapia", "osteopatía"],
+    osmTags: ['["healthcare"="physiotherapist"]'],
+  },
+  physiotherapy: {
+    terms: ["physiotherapy", "physical therapy", "osteopathy"],
+    osmTags: ['["healthcare"="physiotherapist"]'],
+  },
+  restaurante: {
+    terms: ["restaurante", "gastronomía", "bar restaurante"],
+    osmTags: ['["amenity"="restaurant"]'],
+  },
+  restaurant: {
+    terms: ["restaurant", "dining", "bistro"],
+    osmTags: ['["amenity"="restaurant"]'],
+  },
+  cafe: {
+    terms: ["cafetería", "coffee shop", "café de especialidad"],
+    osmTags: ['["amenity"="cafe"]'],
+  },
+  taller_mecanico: {
+    terms: ["taller mecánico", "reparación de coches", "mecánico"],
+    osmTags: ['["shop"="car_repair"]'],
+  },
+  auto_repair: {
+    terms: ["auto repair", "mechanic", "car service"],
+    osmTags: ['["shop"="car_repair"]'],
+  },
+  mecanico: {
+    terms: ["mecánico", "taller mecánico"],
+    osmTags: ['["shop"="car_repair"]'],
+  },
+  estetica: {
+    terms: ["clínica estética", "centro de estética", "salón de belleza"],
+    osmTags: ['["shop"="beauty"]', '["shop"="hairdresser"]'],
+  },
+  beauty_salon: {
+    terms: ["beauty salon", "aesthetic clinic", "hair salon"],
+    osmTags: ['["shop"="beauty"]', '["shop"="hairdresser"]'],
+  },
+  abogado: {
+    terms: ["abogado", "despacho de abogados", "asesoría legal"],
+    osmTags: ['["office"="lawyer"]'],
+  },
+  lawyer: {
+    terms: ["lawyer", "law firm", "attorney"],
+    osmTags: ['["office"="lawyer"]'],
+  },
+  gimnasio: {
+    terms: ["gimnasio", "centro fitness", "entrenamiento personal"],
+    osmTags: ['["leisure"="fitness_centre"]'],
+  },
+  gym: {
+    terms: ["gym", "fitness center", "personal training"],
+    osmTags: ['["leisure"="fitness_centre"]'],
+  },
+  inmobiliaria: {
+    terms: ["inmobiliaria", "agencia inmobiliaria"],
+    osmTags: ['["office"="estate_agent"]'],
+  },
+  real_estate: {
+    terms: ["real estate agency", "realtor"],
+    osmTags: ['["office"="estate_agent"]'],
+  },
+  veterinaria: {
+    terms: ["clínica veterinaria", "veterinario"],
+    osmTags: ['["amenity"="veterinary"]'],
+  },
+  farmacia: {
+    terms: ["farmacia"],
+    osmTags: ['["amenity"="pharmacy"]'],
+  },
+  psicologo: {
+    terms: ["psicólogo", "clínica de psicología"],
+    osmTags: ['["healthcare"="psychotherapist"]'],
+  },
+  barberia: {
+    terms: ["barbería", "peluquería"],
+    osmTags: ['["shop"="hairdresser"]'],
+  },
+  reforma: {
+    terms: ["reformas", "construcción", "contratista"],
+    osmTags: ['["craft"="builder"]', '["office"="construction_company"]'],
+  },
+  electricista: {
+    terms: ["electricista", "instalaciones eléctricas"],
+    osmTags: ['["craft"="electrician"]'],
+  },
+  fontanero: {
+    terms: ["fontanero", "fontanería"],
+    osmTags: ['["craft"="plumber"]'],
+  },
+};
+
+const COUNTRY_TO_LOCALE: Record<string, string> = {
+  ES: "es-ES",
+  MX: "es-MX",
+  CO: "es-CO",
+  AR: "es-AR",
+  CL: "es-CL",
+  PE: "es-PE",
+  EC: "es-EC",
+  UY: "es-UY",
+  US: "en-US",
+  GB: "en-GB",
+  CA: "en-CA",
+  AU: "en-AU",
+  IE: "en-IE",
+  FR: "fr-FR",
+  BE: "fr-BE",
+  DE: "de-DE",
+  AT: "de-AT",
+  CH: "de-CH",
+  IT: "it-IT",
+  PT: "pt-PT",
+  BR: "pt-BR",
+  NL: "nl-NL",
+  JP: "ja-JP",
+};
+
+function normalizeKey(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function localizedQuery(category: string, zoneQuery: string, locale: string): string {
+  const lang = locale.split("-")[0].toLowerCase();
+  if (lang === "es") return `${category} en ${zoneQuery}`;
+  if (lang === "en" || lang === "de" || lang === "it" || lang === "nl") {
+    return `${category} in ${zoneQuery}`;
+  }
+  if (lang === "pt") return `${category} em ${zoneQuery}`;
+  if (lang === "fr") return `${category} à ${zoneQuery}`;
+  return `${category} ${zoneQuery}`;
+}
+
+/**
+ * Token-safe category expansion (prevents empty-string or substring false positives
+ * like "autoescuela" matching "auto_repair" or "clínica" matching "clinica_dental").
+ */
+export function expandCategory(category: string): { terms: string[]; osmTags: string[] } {
+  const key = normalizeKey(category);
+  if (!key) {
+    return {
+      terms: [category.trim()].filter(Boolean),
+      osmTags: ['["shop"]', '["amenity"~"restaurant|cafe|clinic|dentist|doctors|pharmacy|veterinary"]'],
+    };
+  }
+  // 1. Exact match first
+  if (SYNONYM_MAP[key]) {
+    return {
+      terms: Array.from(new Set([category, ...SYNONYM_MAP[key].terms])),
+      osmTags: SYNONYM_MAP[key].osmTags,
+    };
+  }
+  // 2. Whole-token match (only for patterns >= 4 chars inside underscore token boundaries)
+  const keyTokens = new Set(key.split("_").filter(Boolean));
+  for (const [pattern, data] of Object.entries(SYNONYM_MAP)) {
+    const patternTokens = pattern.split("_").filter(Boolean);
+    if (patternTokens.every((pt) => pt.length >= 4 && keyTokens.has(pt))) {
+      return {
+        terms: Array.from(new Set([category, ...data.terms])),
+        osmTags: data.osmTags,
+      };
+    }
+  }
+  // 3. Explicit multi-word phrase check
+  if (key.includes("clinica_estetica") || key.includes("centro_de_estetica") || key.includes("estetica")) {
+    return {
+      terms: Array.from(new Set([category, ...SYNONYM_MAP.estetica.terms])),
+      osmTags: SYNONYM_MAP.estetica.osmTags,
+    };
+  }
+  if (key.includes("clinica_dental") || key.includes("dental")) {
+    return {
+      terms: Array.from(new Set([category, ...SYNONYM_MAP.dental.terms])),
+      osmTags: SYNONYM_MAP.dental.osmTags,
+    };
+  }
+  if (key.includes("clinica") || key.includes("medico") || key.includes("doctor")) {
+    return {
+      terms: [category, "clínica", "clinic"],
+      osmTags: ['["amenity"="clinic"]', '["amenity"="doctors"]'],
+    };
+  }
+  return {
+    terms: [category],
+    osmTags: ['["shop"]', '["amenity"~"restaurant|cafe|clinic|dentist|doctors|pharmacy|veterinary"]'],
+  };
+}
+
+interface GeocodeResult {
+  countryCode: string;
+  center: [number, number];
+  boundingBox: { ne: [number, number]; sw: [number, number] };
+  source: string;
+  warnings: string[];
+}
+
+function validateManualBbox(bbox: { ne: [number, number]; sw: [number, number] }): void {
+  const [n, e] = bbox.ne;
+  const [s, w] = bbox.sw;
+  if (![n, e, s, w].every(Number.isFinite)) {
+    throw new Error("bounding_box coordinates must be finite numbers.");
+  }
+  if (n < -90 || n > 90 || s < -90 || s > 90 || e < -180 || e > 180 || w < -180 || w > 180) {
+    throw new Error("bounding_box coordinates out of WGS84 bounds.");
+  }
+  if (n < s) {
+    throw new Error("bounding_box invalid: ne latitude must be >= sw latitude.");
+  }
+  if (e < w) {
+    throw new Error("bounding_box crosses antimeridian or has ne lng < sw lng; split into two runs.");
+  }
+}
+
+async function geocodeZone(
+  zoneQuery: string,
+  countryCodeHint: string | undefined,
+  config: MzmEnvConfig,
+  manualBbox?: { ne: [number, number]; sw: [number, number] }
+): Promise<GeocodeResult> {
+  const warnings: string[] = [];
+  if (manualBbox) {
+    validateManualBbox(manualBbox);
+    const centerLat = (manualBbox.ne[0] + manualBbox.sw[0]) / 2;
+    const centerLng = (manualBbox.ne[1] + manualBbox.sw[1]) / 2;
+    return {
+      countryCode: (countryCodeHint ?? "XX").toUpperCase(),
+      center: [centerLat, centerLng],
+      boundingBox: manualBbox,
+      source: "manual_bounding_box",
+      warnings,
+    };
+  }
+
+  // Tier 1: Google Geocoding API (when key is configured)
+  if (config.connectors.googlePlacesKey) {
+    try {
+      const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
+      url.searchParams.set("address", zoneQuery);
+      url.searchParams.set("key", config.connectors.googlePlacesKey);
+      const res = await fetchWithTimeout(url.toString(), { timeoutMs: config.httpTimeoutMs });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          status?: string;
+          results?: Array<{
+            geometry?: {
+              location?: { lat: number; lng: number };
+              viewport?: { northeast: { lat: number; lng: number }; southwest: { lat: number; lng: number } };
+            };
+            address_components?: Array<{ short_name: string; types: string[] }>;
+          }>;
+        };
+        if (data.status && data.status !== "OK") {
+          warnings.push(`Google Geocoding status=${data.status}; falling back to Nominatim.`);
+        }
+        const first = data.results?.[0];
+        const loc = first?.geometry?.location;
+        const vp = first?.geometry?.viewport;
+        if (loc && vp) {
+          const cc =
+            countryCodeHint?.toUpperCase() ??
+            first.address_components?.find((c) => c.types.includes("country"))?.short_name ??
+            "XX";
+          return {
+            countryCode: cc.toUpperCase(),
+            center: [loc.lat, loc.lng],
+            boundingBox: {
+              ne: [vp.northeast.lat, vp.northeast.lng],
+              sw: [vp.southwest.lat, vp.southwest.lng],
+            },
+            source: "tier1_google_geocoding_api",
+            warnings,
+          };
+        }
+      } else {
+        warnings.push(`Google Geocoding HTTP ${res.status}; falling back to Nominatim.`);
+      }
+    } catch (err) {
+      warnings.push(`Google Geocoding error (${sanitizeUrlForLog((err as Error).message)}); falling back to Nominatim.`);
+    }
+  }
+
+  // Tier 3: OpenStreetMap Nominatim (no API key required)
+  const nomUrl = new URL("https://nominatim.openstreetmap.org/search");
+  nomUrl.searchParams.set("q", zoneQuery);
+  nomUrl.searchParams.set("format", "jsonv2");
+  nomUrl.searchParams.set("addressdetails", "1");
+  nomUrl.searchParams.set("limit", "1");
+  const res = await fetchWithTimeout(nomUrl.toString(), {
+    timeoutMs: config.httpTimeoutMs,
+    headers: { "User-Agent": config.userAgent, Accept: "application/json" },
+  });
+  if (!res.ok) {
+    throw new Error(`Nominatim geocoding failed with HTTP ${res.status} for '${zoneQuery}'`);
+  }
+  const items = (await res.json()) as Array<{
+    lat: string;
+    lon: string;
+    boundingbox?: [string, string, string, string];
+    address?: { country_code?: string };
+  }>;
+  if (!items || items.length === 0) {
+    throw new Error(`Could not geocode zone '${zoneQuery}'. Pass manual bounding_box to override.`);
+  }
+  const item = items[0];
+  if (!item.boundingbox || item.boundingbox.length !== 4) {
+    throw new Error(`Nominatim returned incomplete boundingbox for '${zoneQuery}'.`);
+  }
+  const south = Number(item.boundingbox[0]);
+  const north = Number(item.boundingbox[1]);
+  const west = Number(item.boundingbox[2]);
+  const east = Number(item.boundingbox[3]);
+  const lat = Number(item.lat);
+  const lon = Number(item.lon);
+  if (![south, north, west, east, lat, lon].every(Number.isFinite)) {
+    throw new Error(`Nominatim returned non-finite coordinates for '${zoneQuery}'.`);
+  }
+  const cc = (countryCodeHint ?? item.address?.country_code ?? "XX").toUpperCase();
+  return {
+    countryCode: cc,
+    center: [lat, lon],
+    boundingBox: { ne: [north, east], sw: [south, west] },
+    source: "tier3_osm_nominatim",
+    warnings,
+  };
+}
+
+export function buildGridCells(
+  boundingBox: { ne: [number, number]; sw: [number, number] },
+  categories: string[],
+  zoneQuery: string,
+  runMode: RunMode,
+  maxCells: number,
+  locale = "en-US"
+): GridQuery[] {
+  validateManualBbox(boundingBox);
+  let [north, east] = boundingBox.ne;
+  let [south, west] = boundingBox.sw;
+
+  // Expand tiny bboxes symmetrically around their center
+  const minSpan = 0.004;
+  if (north - south < minSpan) {
+    const midLat = (north + south) / 2;
+    north = Math.min(90, midLat + minSpan / 2);
+    south = Math.max(-90, midLat - minSpan / 2);
+  }
+  if (east - west < minSpan) {
+    const midLng = (east + west) / 2;
+    east = Math.min(180, midLng + minSpan / 2);
+    west = Math.max(-180, midLng - minSpan / 2);
+  }
+
+  const latSpan = north - south;
+  const lngSpan = east - west;
+  const diagonalM = haversineMeters(south, west, north, east);
+
+  let rows = 1;
+  let cols = 1;
+  if (runMode === "deep") {
+    const desired = diagonalM > 15_000 ? 16 : diagonalM > 5_000 ? 9 : 4;
+    const cap = Math.max(1, Math.min(maxCells, desired));
+    if (cap >= 4) {
+      const side = Math.floor(Math.sqrt(cap));
+      rows = side;
+      cols = side;
+    } else {
+      rows = 1;
+      cols = cap;
+    }
+  }
+
+  const cellWidthM = haversineMeters(south, west, south, east) / cols;
+  const cellHeightM = haversineMeters(south, west, north, west) / rows;
+  const radiusM = Math.max(350, Math.min(10_000, Math.round(Math.hypot(cellWidthM, cellHeightM) * 0.65)));
+
+  const cells: Array<{ cellId: string; lat: number; lng: number; radiusM: number }> = [];
+  let idx = 1;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const lat = south + ((r + 0.5) * latSpan) / rows;
+      const lng = west + ((c + 0.5) * lngSpan) / cols;
+      cells.push({
+        cellId: `c${idx++}`,
+        lat: Number(lat.toFixed(6)),
+        lng: Number(lng.toFixed(6)),
+        radiusM,
+      });
+    }
+  }
+
+  const gridQueries: GridQuery[] = [];
+  for (const cat of categories) {
+    const catHash = crypto.createHash("sha1").update(cat.toLowerCase()).digest("hex").slice(0, 4);
+    const catSlug = `${normalizeKey(cat).slice(0, 12) || "cat"}_${catHash}`;
+    const limitCells = runMode === "quick" ? cells.slice(0, 1) : cells;
+    for (const cell of limitCells) {
+      gridQueries.push({
+        cell_id: `${cell.cellId}_${catSlug}`,
+        category: cat,
+        query: localizedQuery(cat, zoneQuery, locale),
+        lat: cell.lat,
+        lng: cell.lng,
+        radius_m: cell.radiusM,
+      });
+    }
+  }
+  return gridQueries;
+}
+
+export async function planZoneGrid(
+  params: {
+    zone_query: string;
+    categories?: string[];
+    country_code?: string;
+    locale?: string;
+    run_mode?: RunMode;
+    granularity?: "neighborhood" | "city" | "region" | "country";
+    bounding_box?: { ne: [number, number]; sw: [number, number] };
+    save_to_run_dir?: string;
+  },
+  config: MzmEnvConfig
+): Promise<SearchPlan> {
+  const runMode = params.run_mode ?? config.defaultMode;
+  const geo = await geocodeZone(
+    params.zone_query,
+    params.country_code,
+    config,
+    params.bounding_box
+  );
+  const locale = params.locale ?? COUNTRY_TO_LOCALE[geo.countryCode] ?? "en-US";
+  const lang = locale.split("-")[0].toLowerCase();
+  const categories =
+    params.categories && params.categories.length > 0
+      ? params.categories
+      : DEFAULT_CATEGORIES_BY_LANG[lang] ?? DEFAULT_CATEGORIES_BY_LANG.en;
+
+  const categorySynonyms: Record<string, string[]> = {};
+  for (const cat of categories) {
+    categorySynonyms[cat] = expandCategory(cat).terms;
+  }
+
+  const maxCells = runMode === "deep" ? config.maxGridCellsDeep : config.maxGridCellsQuick;
+  const gridQueries = buildGridCells(
+    geo.boundingBox,
+    categories,
+    params.zone_query,
+    runMode,
+    maxCells,
+    locale
+  );
+
+  const plan: SearchPlan = {
+    zone_id: slugifyZoneId(params.zone_query, geo.countryCode),
+    zone_query: params.zone_query,
+    country_code: geo.countryCode,
+    locale,
+    run_mode: runMode,
+    granularity: params.granularity ?? "neighborhood",
+    bounding_box: geo.boundingBox,
+    center: geo.center,
+    categories,
+    category_synonyms: categorySynonyms,
+    grid_queries: gridQueries,
+    excluded_terms: ["cerrado permanentemente", "permanently closed"],
+    geocode_source: geo.source,
+    created_at: isoNow(),
+  };
+
+  if (params.save_to_run_dir) {
+    await writeJson(path.join(params.save_to_run_dir, "search_plan.json"), plan);
+  }
+  return plan;
+}
+
+export interface DiscoveryResult {
+  source_tier: string;
+  raw_count: number;
+  cells_planned: number;
+  cells_completed: number;
+  coverage_pct: number;
+  warnings: string[];
+  raw_file: string;
+  log_file: string;
+}
+
+function roundRobinCap(rows: Record<string, unknown>[], maxResults: number): Record<string, unknown>[] {
+  if (rows.length <= maxResults) return rows;
+  const buckets = new Map<string, Record<string, unknown>[]>();
+  for (const r of rows) {
+    const key = String(r.primary_category ?? "general");
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key)!.push(r);
+  }
+  const result: Record<string, unknown>[] = [];
+  const lists = Array.from(buckets.values());
+  let idx = 0;
+  while (result.length < maxResults) {
+    let added = false;
+    for (const list of lists) {
+      if (idx < list.length) {
+        result.push(list[idx]);
+        added = true;
+        if (result.length >= maxResults) break;
+      }
+    }
+    if (!added) break;
+    idx++;
+  }
+  return result;
+}
+
+function normalizeWhatsappTag(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length >= 7 ? `https://wa.me/${digits}` : null;
+}
+
+function zoomForRadius(radiusM: number): string {
+  if (radiusM <= 600) return "16z";
+  if (radiusM <= 1500) return "15z";
+  if (radiusM <= 3500) return "14z";
+  if (radiusM <= 7000) return "13z";
+  return "12z";
+}
+
+async function discoverViaGooglePlaces(
+  plan: SearchPlan,
+  config: MzmEnvConfig
+): Promise<{ rows: Record<string, unknown>[]; completed: number; warnings: string[] }> {
+  const apiKey = config.connectors.googlePlacesKey!;
+  const rows: Record<string, unknown>[] = [];
+  const warnings: string[] = [];
+  let completed = 0;
+
+  for (const gq of plan.grid_queries) {
+    let pageToken: string | undefined;
+    let pages = 0;
+    let cellOk = false;
+    const maxPages = plan.run_mode === "deep" ? 3 : 1;
+    try {
+      do {
+        if (pageToken) {
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+        const body: Record<string, unknown> = {
+          textQuery: gq.query,
+          languageCode: plan.locale.split("-")[0],
+          pageSize: 20,
+          locationBias: {
+            circle: {
+              center: { latitude: gq.lat, longitude: gq.lng },
+              radius: Math.min(50_000, gq.radius_m),
+            },
+          },
+        };
+        if (pageToken) body.pageToken = pageToken;
+
+        const res = await fetchWithTimeout("https://places.googleapis.com/v1/places:searchText", {
+          method: "POST",
+          timeoutMs: config.httpTimeoutMs,
+          headers: {
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": apiKey,
+            "X-Goog-FieldMask":
+              "places.id,places.displayName,places.primaryType,places.types,places.formattedAddress,places.location,places.internationalPhoneNumber,places.websiteUri,places.googleMapsUri,places.regularOpeningHours,places.priceLevel,places.rating,places.userRatingCount,places.businessStatus,nextPageToken",
+          },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          warnings.push(`Places API HTTP ${res.status} on ${gq.cell_id}`);
+          break;
+        }
+        cellOk = true;
+        const data = (await res.json()) as {
+          places?: Array<{
+            id?: string;
+            displayName?: { text?: string };
+            primaryType?: string;
+            types?: string[];
+            formattedAddress?: string;
+            location?: { latitude?: number; longitude?: number };
+            internationalPhoneNumber?: string;
+            websiteUri?: string;
+            googleMapsUri?: string;
+            regularOpeningHours?: Record<string, unknown>;
+            priceLevel?: string;
+            rating?: number;
+            userRatingCount?: number;
+            businessStatus?: string;
+          }>;
+          nextPageToken?: string;
+        };
+        for (const p of data.places ?? []) {
+          rows.push({
+            place_id: p.id ?? null,
+            name: p.displayName?.text ?? "",
+            primary_category: p.primaryType ?? gq.category,
+            secondary_categories: (p.types ?? []).filter((t) => t !== p.primaryType).slice(0, 6),
+            address: p.formattedAddress ?? null,
+            lat: p.location?.latitude ?? null,
+            lng: p.location?.longitude ?? null,
+            phone: p.internationalPhoneNumber ?? null,
+            website_url: p.websiteUri ?? null,
+            maps_url: p.googleMapsUri ?? null,
+            maps_url_is_synthetic: false,
+            opening_hours: p.regularOpeningHours ?? {},
+            price_level: p.priceLevel ?? null,
+            rating_raw: p.rating ?? null,
+            review_count_raw: p.userRatingCount ?? null,
+            business_status: p.businessStatus ?? "OPERATIONAL",
+            source: "tier1_google_places_api",
+            cell_id: gq.cell_id,
+            fetched_at: isoNow(),
+          });
+        }
+        pageToken = data.nextPageToken;
+        pages++;
+      } while (pageToken && pages < maxPages);
+      if (cellOk) completed++;
+    } catch (err) {
+      warnings.push(`Places error on ${gq.cell_id}: ${sanitizeUrlForLog((err as Error).message)}`);
+    }
+  }
+  return { rows, completed, warnings };
+}
+
+async function discoverViaSerpApi(
+  plan: SearchPlan,
+  config: MzmEnvConfig
+): Promise<{ rows: Record<string, unknown>[]; completed: number; warnings: string[] }> {
+  const apiKey = config.connectors.serpApiKey!;
+  const rows: Record<string, unknown>[] = [];
+  const warnings: string[] = [];
+  let completed = 0;
+
+  for (const gq of plan.grid_queries) {
+    try {
+      const url = new URL("https://serpapi.com/search.json");
+      url.searchParams.set("engine", "google_maps");
+      url.searchParams.set("q", gq.query);
+      url.searchParams.set("ll", `@${gq.lat},${gq.lng},${zoomForRadius(gq.radius_m)}`);
+      url.searchParams.set("hl", plan.locale.split("-")[0]);
+      url.searchParams.set("api_key", apiKey);
+
+      const res = await fetchWithTimeout(url.toString(), { timeoutMs: config.httpTimeoutMs });
+      if (!res.ok) {
+        warnings.push(`SerpAPI HTTP ${res.status} on ${gq.cell_id}`);
+        continue;
+      }
+      const data = (await res.json()) as {
+        local_results?: Array<{
+          place_id?: string;
+          title?: string;
+          type?: string;
+          types?: string[];
+          address?: string;
+          gps_coordinates?: { latitude?: number; longitude?: number };
+          phone?: string;
+          website?: string;
+          rating?: number;
+          reviews?: number;
+          price?: string;
+          operating_hours?: Record<string, unknown>;
+        }>;
+      };
+      for (const p of data.local_results ?? []) {
+        rows.push({
+          place_id: p.place_id ?? null,
+          name: p.title ?? "",
+          primary_category: p.type ?? gq.category,
+          secondary_categories: (p.types ?? []).filter((t) => t !== p.type).slice(0, 6),
+          address: p.address ?? null,
+          lat: p.gps_coordinates?.latitude ?? null,
+          lng: p.gps_coordinates?.longitude ?? null,
+          phone: p.phone ?? null,
+          website_url: p.website ?? null,
+          maps_url: p.place_id
+            ? `https://www.google.com/maps/place/?q=place_id:${p.place_id}`
+            : null,
+          maps_url_is_synthetic: false,
+          opening_hours: p.operating_hours ?? {},
+          price_level: p.price ?? null,
+          rating_raw: p.rating ?? null,
+          review_count_raw: p.reviews ?? null,
+          business_status: "OPERATIONAL",
+          source: "tier2_serpapi_google_maps",
+          cell_id: gq.cell_id,
+          fetched_at: isoNow(),
+        });
+      }
+      completed++;
+    } catch (err) {
+      warnings.push(`SerpAPI error on ${gq.cell_id}: ${sanitizeUrlForLog((err as Error).message)}`);
+    }
+  }
+  return { rows, completed, warnings };
+}
+
+async function discoverViaOverpass(
+  plan: SearchPlan,
+  config: MzmEnvConfig,
+  maxResults: number
+): Promise<{ rows: Record<string, unknown>[]; completed: number; warnings: string[] }> {
+  const { ne, sw } = plan.bounding_box;
+  const bbox = `${sw[0]},${sw[1]},${ne[0]},${ne[1]}`;
+  const warnings: string[] = [];
+  const rows: Record<string, unknown>[] = [];
+  let completed = 0;
+
+  for (const cat of plan.categories) {
+    const { osmTags } = expandCategory(cat);
+    const clauses = osmTags
+      .map((tag) => `node${tag}(${bbox});way${tag}(${bbox});relation${tag}(${bbox});`)
+      .join("\n  ");
+    const limit = Math.min(500, Math.max(50, maxResults));
+    const overpassQuery = `[out:json][timeout:20];(\n  ${clauses}\n);out center tags ${limit};`;
+    try {
+      const res = await fetchWithTimeout("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        timeoutMs: Math.max(config.httpTimeoutMs, 26_000),
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          "User-Agent": config.userAgent,
+        },
+        body: `data=${encodeURIComponent(overpassQuery)}`,
+      });
+      if (!res.ok) {
+        warnings.push(`Overpass HTTP ${res.status} for category '${cat}'`);
+        continue;
+      }
+      const data = (await res.json()) as {
+        remark?: string;
+        elements?: Array<{
+          type: string;
+          id: number;
+          lat?: number;
+          lon?: number;
+          center?: { lat: number; lon: number };
+          tags?: Record<string, string>;
+        }>;
+      };
+      if (data.remark) {
+        warnings.push(`Overpass remark for '${cat}': ${data.remark}`);
+      }
+      for (const el of data.elements ?? []) {
+        const t = el.tags ?? {};
+        const name = t.name;
+        if (!name) continue;
+        const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
+        const addr = [street, t["addr:postcode"], t["addr:city"]].filter(Boolean).join(", ");
+        const socialRaw: Record<string, string> = {};
+        if (t["contact:instagram"] || t.instagram) socialRaw.instagram = t["contact:instagram"] ?? t.instagram;
+        if (t["contact:facebook"] || t.facebook) socialRaw.facebook = t["contact:facebook"] ?? t.facebook;
+        if (t["contact:tiktok"] || t.tiktok) socialRaw.tiktok = t["contact:tiktok"] ?? t.tiktok;
+        if (t["contact:linkedin"] || t.linkedin) socialRaw.linkedin = t["contact:linkedin"] ?? t.linkedin;
+        if (t["contact:youtube"] || t.youtube) socialRaw.youtube = t["contact:youtube"] ?? t.youtube;
+        if (t["contact:twitter"] || t.twitter) socialRaw.x = t["contact:twitter"] ?? t.twitter;
+        const lat = el.lat ?? el.center?.lat ?? null;
+        const lng = el.lon ?? el.center?.lon ?? null;
+        rows.push({
+          place_id: null,
+          name,
+          primary_category: cat,
+          secondary_categories: [t.amenity, t.shop, t.healthcare, t.office].filter(Boolean),
+          address: addr || null,
+          lat,
+          lng,
+          phone: t.phone ?? t["contact:phone"] ?? null,
+          public_email: t.email ?? t["contact:email"] ?? null,
+          website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
+          whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp),
+          social_links_raw: socialRaw,
+          opening_hours: t.opening_hours ? { raw: t.opening_hours } : {},
+          maps_url:
+            lat !== null && lng !== null
+              ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${lat},${lng}`)}`
+              : null,
+          maps_url_is_synthetic: true,
+          business_status: "OPERATIONAL",
+          source: "tier3_osm_overpass_public",
+          cell_id: `osm_${normalizeKey(cat)}`,
+          fetched_at: isoNow(),
+        });
+      }
+      if (!data.remark) completed++;
+    } catch (err) {
+      warnings.push(`Overpass error for '${cat}': ${sanitizeUrlForLog((err as Error).message)}`);
+    }
+  }
+  return { rows, completed, warnings };
+}
+
+export async function discoverBusinesses(
+  plan: SearchPlan,
+  runDir: string,
+  config: MzmEnvConfig,
+  maxResults = 150
+): Promise<DiscoveryResult> {
+  const rawFile = path.join(runDir, "raw_places.jsonl");
+  const logFile = path.join(runDir, "extraction_log.json");
+
+  let tier = "tier3_osm_overpass_public";
+  let result: { rows: Record<string, unknown>[]; completed: number; warnings: string[] } = {
+    rows: [],
+    completed: 0,
+    warnings: [],
+  };
+  let planned = plan.grid_queries.length;
+  const allWarnings: string[] = [];
+
+  if (config.connectors.googlePlacesKey) {
+    tier = "tier1_google_places_api";
+    result = await discoverViaGooglePlaces(plan, config);
+    allWarnings.push(...result.warnings);
+  }
+  if (result.completed === 0 && config.connectors.serpApiKey) {
+    if (tier !== "tier3_osm_overpass_public") {
+      allWarnings.push(`Fallback from ${tier} to tier2_serpapi_google_maps after 0 completed cells.`);
+    }
+    tier = "tier2_serpapi_google_maps";
+    result = await discoverViaSerpApi(plan, config);
+    allWarnings.push(...result.warnings);
+  }
+  if (result.completed === 0) {
+    if (tier !== "tier3_osm_overpass_public") {
+      allWarnings.push(`Fallback from ${tier} to tier3_osm_overpass_public after 0 completed cells.`);
+    }
+    tier = "tier3_osm_overpass_public";
+    planned = plan.categories.length;
+    result = await discoverViaOverpass(plan, config, maxResults);
+    allWarnings.push(...result.warnings);
+  }
+
+  const trimmedRows = roundRobinCap(result.rows, maxResults);
+  // Overwrite raw_places.jsonl on re-run so counts always align with extraction_log.json
+  await writeJsonl(rawFile, trimmedRows);
+
+  const coveragePct = planned > 0 ? Number(((result.completed / planned) * 100).toFixed(1)) : 0;
+  await writeJson(logFile, {
+    zone_id: plan.zone_id,
+    source_tier: tier,
+    run_mode: plan.run_mode,
+    cells_planned: planned,
+    cells_completed: result.completed,
+    coverage_pct: coveragePct,
+    raw_count: trimmedRows.length,
+    warnings: allWarnings,
+    captured_at: isoNow(),
+  });
+
+  return {
+    source_tier: tier,
+    raw_count: trimmedRows.length,
+    cells_planned: planned,
+    cells_completed: result.completed,
+    coverage_pct: coveragePct,
+    warnings: allWarnings,
+    raw_file: rawFile,
+    log_file: logFile,
+  };
+}

@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-10-ai-automation-opportunities",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Propón oportunidades realistas de automatización/IA para un taller de reformas que da presupuestos por teléfono y WhatsApp manualmente.",
+      "expected_output": "Prioritizes structured quote-intake flow on WhatsApp + follow-up reminders + review request automation with realistic ROI/complexity.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Evalúa automatización para un negocio dental con citas manuales y 0 automatización de reseñas.",
+      "expected_output": "Reports low automation maturity score, concrete appointment reminder & post-visit review workflows, and ties each to Phase 2 evidence.",
+      "files": []
+    }
+  ]
+}

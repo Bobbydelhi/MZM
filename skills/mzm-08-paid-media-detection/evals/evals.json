@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-08-paid-media-detection",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Detecta si una clínica con Meta Pixel instalado en su web tiene anuncios activos en Meta Ad Library o Google Ads.",
+      "expected_output": "Distinguishes pixel presence from verified active ads, flags pixel_installed_but_no_ads if inactive, and logs source evidence.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Evalúa un anunciante activo en Google Ads que dirige todos sus clics a la home genérica.",
+      "expected_output": "Flags ads_to_generic_homepage and records concrete ad/URL alignment evidence.",
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Execution outputs (keep directory via .gitkeep)
+runs/*
+!runs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Node / TypeScript
+node_modules/
+dist/
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+*.swp

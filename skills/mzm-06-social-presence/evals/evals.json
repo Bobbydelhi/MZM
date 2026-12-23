@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-06-social-presence",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audita redes sociales de una cafetería en Madrid con Instagram abandonado hace 8 meses y sin enlace de reserva/menú.",
+      "expected_output": "Flags dormant_instagram and missing_bio_cta with evidence and records accurate last-post timeframe.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Busca canales sociales para una empresa cuyo Instagram exige login y no permite ver posts.",
+      "expected_output": "Verifies account URL when possible, marks access as blocked/partial, and refuses to fabricate follower or engagement numbers.",
+      "files": []
+    }
+  ]
+}

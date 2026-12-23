@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MZM 12 opportunities.json",
+  "type": "object",
+  "required": [
+    "module_id",
+    "schema_version",
+    "zone_id",
+    "run_mode",
+    "report_language",
+    "captured_at",
+    "records",
+    "summary"
+  ],
+  "properties": {
+    "module_id": {
+      "const": "mzm-12-diagnosis-offer-scoring"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "zone_id": {
+      "type": "string"
+    },
+    "run_mode": {
+      "enum": [
+        "deep",
+        "quick"
+      ]
+    },
+    "report_language": {
+      "const": "es"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "business_id",
+          "name",
+          "primary_category",
+          "status",
+          "opportunity_score",
+          "priority_tier",
+          "digital_maturity_score",
+          "buying_signal_score",
+          "data_confidence",
+          "primary_bottleneck",
+          "primary_service_id",
+          "primary_service_name",
+          "secondary_service_ids",
+          "quick_win",
+          "estimated_impact",
+          "outreach_angle_es",
+          "evidence_gaps_summary",
+          "limitations"
+        ],
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "pattern": "^bzm_[0-9]{4,}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "primary_category": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "not_found",
+              "blocked",
+              "unavailable",
+              "error"
+            ]
+          },
+          "opportunity_score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "priority_tier": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "unscorable"
+            ]
+          },
+          "digital_maturity_score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "buying_signal_score": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "data_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "primary_bottleneck": {
+            "type": "string"
+          },
+          "primary_service_id": {
+            "enum": [
+              "gbp_local_seo",
+              "lead_web_conversion",
+              "reputation_reviews",
+              "paid_ads",
+              "social_content",
+              "ai_whatsapp_automation",
+              null
+            ]
+          },
+          "primary_service_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "secondary_service_ids": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "enum": [
+                "gbp_local_seo",
+                "lead_web_conversion",
+                "reputation_reviews",
+                "paid_ads",
+                "social_content",
+                "ai_whatsapp_automation"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "quick_win": {
+            "type": "string"
+          },
+          "estimated_impact": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "outreach_angle_es": {
+            "type": "string"
+          },
+          "evidence_gaps_summary": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object"
+    }
+  }
+}

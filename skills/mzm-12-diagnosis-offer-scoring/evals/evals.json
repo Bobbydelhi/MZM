@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-12-diagnosis-offer-scoring",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Prioriza un negocio con buenas reseñas (4.7, 140 reseñas), sin web propia y sin anuncios activos.",
+      "expected_output": "Assigns Tier A and recommends lead_web_conversion as primary_service_id (never paid_ads before fixing the missing website), with Spanish outreach_angle_es and quick_win.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Evalúa un negocio cuyos módulos 02–08 quedaron bloqueados por fallos externos.",
+      "expected_output": "Assigns priority_tier='unscorable' with explicit limitations instead of penalizing opportunity/maturity scores.",
+      "files": []
+    }
+  ]
+}

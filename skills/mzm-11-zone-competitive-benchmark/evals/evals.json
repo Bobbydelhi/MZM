@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-11-zone-competitive-benchmark",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Compara 10 clínicas dentales de una misma zona y destaca a los líderes locales y brechas relativas de reseñas y web.",
+      "expected_output": "Selects real top leaders, computes deltas_vs_median and deltas_vs_leader accurately, and highlights zone-wide underused levers.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Evalúa un negocio en una categoría con solo 2 locales en la zona.",
+      "expected_output": "Flags small_peer_group honestly instead of inventing fictional competitors.",
+      "files": []
+    }
+  ]
+}

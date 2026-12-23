@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-01-maps-zone-discovery",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Extrae de forma exhaustiva todas las clínicas de fisioterapia en Eixample, Barcelona.",
+      "expected_output": "Creates overlapping grid cells across Eixample using Spanish/Catalan physiotherapy terms, deduplicates via dedupe_businesses.py, excludes permanently closed clinics, logs coverage_pct, and outputs valid businesses_base.json.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "/quick Encuentra los principales salones de belleza en Palermo, Buenos Aires sin API keys.",
+      "expected_output": "Runs in quick mode using Tier 3 public web search fallback, normalizes +54 phone numbers, logs exact sources, and emits valid business_id keys without fabricated fields.",
+      "files": []
+    }
+  ]
+}

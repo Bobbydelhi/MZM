@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-03-web-conversion-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Audita la web y la conversión móvil de una clínica que solo enlaza a un perfil de Instagram.",
+      "expected_output": "Flags has_own_domain=false, marks status='not_found' with critical gap 'no_website', and documents Instagram link as evidence.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Analiza un sitio web protegido por Cloudflare que devuelve 403 al rastreador.",
+      "expected_output": "Marks status='blocked' and score=null rather than labeling the website as broken.",
+      "files": []
+    }
+  ]
+}

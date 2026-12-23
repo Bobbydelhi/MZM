@@ -1,0 +1,79 @@
+{
+  "name": "@bobbydelhi/mzm",
+  "version": "1.0.0",
+  "description": "MZM (Money Zone Maker) — Full-featured MCP server and Agent Skill suite (1 orchestrator + 12 sub-skills, 12 coordinators + 36 sub-subagents = 48 roles) for local business discovery, digital-presence auditing, competitive benchmarking, and Spanish opportunity reporting.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/src/server.js",
+  "types": "./dist/src/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/server.d.ts",
+      "import": "./dist/src/server.js"
+    },
+    "./config": {
+      "types": "./dist/src/config.d.ts",
+      "import": "./dist/src/config.js"
+    }
+  },
+  "bin": {
+    "mzm-mcp": "./dist/src/index.js",
+    "mzm": "./dist/src/index.js"
+  },
+  "files": [
+    "dist/src",
+    "skills",
+    "!skills/**/__pycache__",
+    "!skills/**/__pycache__/**",
+    "!skills/**/*.py[cod]",
+    "README.md",
+    "USAGE.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755)\"",
+    "build:tests": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755)\"",
+    "prepare": "tsc -p tsconfig.build.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755)\"",
+    "prepublishOnly": "npm run test:all",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "start": "node dist/src/index.js",
+    "start:http": "node dist/src/index.js serve --http",
+    "doctor": "node dist/src/index.js doctor",
+    "test": "npm run build:tests && node --test dist/tests/*.test.js",
+    "test:python": "python3 skills/mzm-orchestrator/scripts/validate_skills.py && python3 -m unittest discover -s tests -v",
+    "test:all": "npm run test && npm run test:python"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Bobbydelhi/MZM.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent-skills",
+    "local-seo",
+    "google-maps",
+    "openstreetmap",
+    "overpass",
+    "local-business",
+    "lead-generation",
+    "digital-audit",
+    "mzm"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "cheerio": "^1.1.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

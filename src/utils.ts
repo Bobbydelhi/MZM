@@ -1,0 +1,422 @@
+import dns from "node:dns/promises";
+import fs from "node:fs/promises";
+import net from "node:net";
+import path from "node:path";
+
+/**
+ * Expand an IPv6 address into 8 numeric 16-bit hextets (supports :: and dotted IPv4 tail).
+ */
+function parseIpv6Hextets(raw: string): number[] | null {
+  let addr = raw.split("%")[0].toLowerCase();
+  if (!addr) return null;
+
+  // Handle dotted IPv4 tail (e.g. ::ffff:127.0.0.1)
+  const lastColon = addr.lastIndexOf(":");
+  const tail = lastColon >= 0 ? addr.slice(lastColon + 1) : "";
+  if (tail.includes(".")) {
+    if (!net.isIPv4(tail)) return null;
+    const octets = tail.split(".").map(Number);
+    const hi = ((octets[0] << 8) | octets[1]).toString(16);
+    const lo = ((octets[2] << 8) | octets[3]).toString(16);
+    addr = `${addr.slice(0, lastColon + 1)}${hi}:${lo}`;
+  }
+
+  const parts = addr.split("::");
+  if (parts.length > 2) return null;
+  const left = parts[0] ? parts[0].split(":") : [];
+  const right = parts.length === 2 && parts[1] ? parts[1].split(":") : [];
+  const missing = 8 - (left.length + right.length);
+  if (parts.length === 1 && missing !== 0) return null;
+  if (parts.length === 2 && missing < 1) return null;
+  const full = [...left, ...Array(Math.max(0, missing)).fill("0"), ...right];
+  if (full.length !== 8) return null;
+  const nums: number[] = [];
+  for (const h of full) {
+    if (!/^[0-9a-f]{1,4}$/.test(h)) return null;
+    nums.push(parseInt(h, 16));
+  }
+  return nums;
+}
+
+function isPrivateIpv4Octets(a: number, b: number, c: number, d: number): boolean {
+  if ([a, b, c, d].some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true; // link-local & cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // IETF / TEST-NET-1
+  if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking
+  if (a === 198 && b === 51 && c === 100) return true; // TEST-NET-2
+  if (a === 203 && b === 0 && c === 113) return true; // TEST-NET-3
+  if (a >= 224) return true; // multicast / reserved
+  return false;
+}
+
+/**
+ * Check whether an IPv4 or IPv6 address belongs to a private, loopback,
+ * link-local, documentation, transition, multicast, or cloud metadata range.
+ */
+export function isPrivateIp(ip: string): boolean {
+  const clean = ip.replace(/^\[|\]$/g, "").split("%")[0].toLowerCase();
+  if (net.isIPv4(clean)) {
+    const [a, b, c, d] = clean.split(".").map(Number);
+    return isPrivateIpv4Octets(a, b, c, d);
+  }
+  if (net.isIPv6(clean)) {
+    const h = parseIpv6Hextets(clean);
+    if (!h) return true;
+    const isAllZeroPrefix6 = h[0] === 0 && h[1] === 0 && h[2] === 0 && h[3] === 0 && h[4] === 0;
+    // :: and ::1
+    if (isAllZeroPrefix6 && h[5] === 0 && h[6] === 0 && (h[7] === 0 || h[7] === 1)) return true;
+    // IPv4-compatible ::/96
+    if (isAllZeroPrefix6 && h[5] === 0) return true;
+    // IPv4-mapped ::ffff:0:0/96 (both dotted and hex forms)
+    if (isAllZeroPrefix6 && h[5] === 0xffff) {
+      return isPrivateIpv4Octets(h[6] >> 8, h[6] & 0xff, h[7] >> 8, h[7] & 0xff);
+    }
+    // NAT64 64:ff9b::/96
+    if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0) {
+      return isPrivateIpv4Octets(h[6] >> 8, h[6] & 0xff, h[7] >> 8, h[7] & 0xff);
+    }
+    // 6to4 2002::/16 — block if embedded IPv4 is private
+    if (h[0] === 0x2002) {
+      return isPrivateIpv4Octets(h[1] >> 8, h[1] & 0xff, h[2] >> 8, h[2] & 0xff);
+    }
+    // Documentation 2001:db8::/32
+    if (h[0] === 0x2001 && h[1] === 0x0db8) return true;
+    // ULA fc00::/7
+    if ((h[0] & 0xfe00) === 0xfc00) return true;
+    // Link-local fe80::/10 (fe80..febf)
+    if ((h[0] & 0xffc0) === 0xfe80) return true;
+    // Deprecated site-local fec0::/10
+    if ((h[0] & 0xffc0) === 0xfec0) return true;
+    // Multicast ff00::/8
+    if ((h[0] & 0xff00) === 0xff00) return true;
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Strip URL userinfo credentials before logging or persisting error notes.
+ */
+export function sanitizeUrlForLog(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    parsed.username = "";
+    parsed.password = "";
+    for (const secretParam of ["key", "api_key", "access_token", "token"]) {
+      if (parsed.searchParams.has(secretParam)) {
+        parsed.searchParams.set(secretParam, "REDACTED");
+      }
+    }
+    return parsed.toString();
+  } catch {
+    return rawUrl.replace(/\/\/[^@/]+@/, "//");
+  }
+}
+
+/**
+ * Validate a target URL before fetching it from the website auditor.
+ * Prevents SSRF against loopback, internal networks, IPv6/mapped forms, and non-HTTP schemes.
+ */
+export async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error(`Invalid URL: ${sanitizeUrlForLog(rawUrl)}`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`Blocked URL scheme: ${parsed.protocol}`);
+  }
+  const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (
+    !hostname ||
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname.endsWith(".local") ||
+    hostname.endsWith(".internal")
+  ) {
+    throw new Error(`Blocked internal hostname: ${hostname}`);
+  }
+  if (net.isIP(hostname)) {
+    if (isPrivateIp(hostname)) {
+      throw new Error(`Blocked private IP target: ${hostname}`);
+    }
+    return parsed;
+  }
+  const lookups = await dns.lookup(hostname, { all: true, verbatim: true });
+  if (lookups.length === 0) {
+    throw new Error(`DNS resolution returned no records for ${hostname}`);
+  }
+  for (const entry of lookups) {
+    if (isPrivateIp(entry.address)) {
+      throw new Error(`Blocked hostname resolving to private IP: ${hostname}`);
+    }
+  }
+  return parsed;
+}
+
+/**
+ * Read a Response body up to maxBytes while keeping the caller's AbortController active.
+ */
+export async function readBodyWithLimit(res: Response, maxBytes: number): Promise<string> {
+  if (!res.body) return "";
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel("response_too_large").catch(() => undefined);
+          throw new Error(`Response exceeded max size of ${maxBytes} bytes`);
+        }
+        chunks.push(value);
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  return Buffer.concat(chunks.map((c) => Buffer.from(c))).toString("utf-8");
+}
+
+/**
+ * Fetch a public URL safely: validates every redirect hop against SSRF guards,
+ * keeps timeout active through body streaming, enforces maxBytes, and verifies Content-Type.
+ */
+export async function safePublicFetchText(
+  initialUrl: string,
+  options: {
+    timeoutMs?: number;
+    maxRedirects?: number;
+    maxBytes?: number;
+    headers?: Record<string, string>;
+    allowedContentTypes?: string[];
+  } = {}
+): Promise<{ finalUrl: string; status: number; contentType: string; text: string; ttfbMs: number }> {
+  const timeoutMs = options.timeoutMs ?? 12_000;
+  const maxRedirects = options.maxRedirects ?? 5;
+  const maxBytes = options.maxBytes ?? 2 * 1024 * 1024;
+  const allowedTypes = options.allowedContentTypes ?? ["text/html", "application/xhtml+xml"];
+
+  let currentUrl = (await assertSafePublicUrl(initialUrl)).toString();
+  const startedAt = Date.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    let ttfbMs = 0;
+    for (let hop = 0; hop <= maxRedirects; hop++) {
+      const res = await fetch(currentUrl, {
+        method: "GET",
+        redirect: "manual",
+        signal: controller.signal,
+        headers: options.headers,
+      });
+      if (hop === 0) ttfbMs = Date.now() - startedAt;
+
+      if ([301, 302, 303, 307, 308].includes(res.status)) {
+        const location = res.headers.get("location");
+        await res.body?.cancel().catch(() => undefined);
+        if (!location) {
+          return { finalUrl: currentUrl, status: res.status, contentType: "", text: "", ttfbMs };
+        }
+        if (hop === maxRedirects) {
+          throw new Error(`Exceeded maximum redirects (${maxRedirects})`);
+        }
+        const nextUrl = new URL(location, currentUrl).toString();
+        currentUrl = (await assertSafePublicUrl(nextUrl)).toString();
+        continue;
+      }
+
+      const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+      if (
+        res.status >= 200 &&
+        res.status < 400 &&
+        contentType &&
+        !allowedTypes.some((t) => contentType.includes(t))
+      ) {
+        await res.body?.cancel().catch(() => undefined);
+        throw new Error(`Unsupported content-type: ${contentType.split(";")[0]}`);
+      }
+      const text = await readBodyWithLimit(res, maxBytes);
+      return { finalUrl: currentUrl, status: res.status, contentType, text, ttfbMs };
+    }
+    throw new Error(`Exceeded maximum redirects (${maxRedirects})`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Sanitize a zone slug (lowercase alphanumeric + hyphens).
+ * Uses input order prefixed by country code (e.g. "Chamberí, Madrid", "ES" -> "es-chamberi-madrid").
+ */
+export function slugifyZoneId(input: string, countryCode = ""): string {
+  const normalized = input
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const cc = countryCode
+    .toLowerCase()
+    .replace(/[^a-z]/g, "")
+    .slice(0, 2);
+  const slug = normalized || "zone";
+  if (cc && cc !== "xx" && !slug.startsWith(`${cc}-`)) {
+    return `${cc}-${slug}`.slice(0, 64).replace(/-+$/, "");
+  }
+  return slug.slice(0, 64).replace(/-+$/, "");
+}
+
+export function isValidIsoDate(date: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
+function isRelativeOutside(baseDir: string, targetDir: string, forbidRoot = false): boolean {
+  const rel = path.relative(baseDir, targetDir);
+  if (forbidRoot && rel === "") return true;
+  return rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
+}
+
+/**
+ * Assert that a resolved run directory stays strictly inside baseOutputDir.
+ */
+export function resolveSafeRunDir(
+  baseOutputDir: string,
+  zoneId: string,
+  date: string
+): string {
+  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(zoneId)) {
+    throw new Error(`Invalid zone_id '${zoneId}'. Use lowercase letters, numbers, and hyphens.`);
+  }
+  if (!isValidIsoDate(date)) {
+    throw new Error(`Invalid date '${date}'. Expected valid calendar date YYYY-MM-DD.`);
+  }
+  const baseResolved = path.resolve(baseOutputDir);
+  const target = path.resolve(baseResolved, zoneId, date);
+  if (isRelativeOutside(baseResolved, target, true)) {
+    throw new Error("Run path escapes configured MZM_OUTPUT_DIR.");
+  }
+  return target;
+}
+
+/**
+ * Validate an arbitrary runDir path passed by an MCP caller (synchronous check).
+ */
+export function assertInsideOutputDir(baseOutputDir: string, candidate: string): string {
+  const baseResolved = path.resolve(baseOutputDir);
+  const resolved = path.resolve(candidate);
+  if (isRelativeOutside(baseResolved, resolved, true)) {
+    throw new Error("Access denied: path must point to a run subfolder inside MZM_OUTPUT_DIR.");
+  }
+  return resolved;
+}
+
+async function realpathNearestExisting(targetPath: string): Promise<string> {
+  let cursor = path.resolve(targetPath);
+  const suffix: string[] = [];
+  while (true) {
+    try {
+      const real = await fs.realpath(cursor);
+      return suffix.length > 0 ? path.join(real, ...suffix.reverse()) : real;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT") throw err;
+      const parent = path.dirname(cursor);
+      if (parent === cursor) return path.resolve(targetPath);
+      suffix.push(path.basename(cursor));
+      cursor = parent;
+    }
+  }
+}
+
+/**
+ * Symlink-safe validation ensuring candidate resolves inside realpath(baseOutputDir).
+ */
+export async function assertInsideOutputDirReal(
+  baseOutputDir: string,
+  candidate: string
+): Promise<string> {
+  const lexical = assertInsideOutputDir(baseOutputDir, candidate);
+  const realBase = await realpathNearestExisting(baseOutputDir);
+  const realCandidate = await realpathNearestExisting(lexical);
+  if (isRelativeOutside(realBase, realCandidate, true)) {
+    throw new Error("Access denied: symlink target escapes MZM_OUTPUT_DIR.");
+  }
+  return realCandidate;
+}
+
+/**
+ * Run async tasks with bounded concurrency.
+ */
+export async function mapWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  if (items.length === 0) return [];
+  const results = new Array<R>(items.length);
+  let nextIdx = 0;
+
+  async function worker(): Promise<void> {
+    while (true) {
+      const idx = nextIdx++;
+      if (idx >= items.length) return;
+      results[idx] = await fn(items[idx], idx);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(Math.max(1, concurrency), items.length) }, () =>
+    worker()
+  );
+  await Promise.all(workers);
+  return results;
+}
+
+export async function fetchWithTimeout(
+  url: string,
+  init: RequestInit & { timeoutMs?: number } = {}
+): Promise<Response> {
+  const { timeoutMs = 12000, ...rest } = init;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...rest, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function isoNow(): string {
+  return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
+export function todayDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function haversineMeters(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number
+): number {
+  const R = 6_371_000;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}

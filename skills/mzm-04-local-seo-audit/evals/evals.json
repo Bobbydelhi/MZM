@@ -1,0 +1,17 @@
+{
+  "skill_name": "mzm-04-local-seo-audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Revisa la consistencia NAP y visibilidad SEO local de una clínica en Valencia cuyo teléfono en su web no coincide con Google Maps.",
+      "expected_output": "Flags mismatch_phone with exact conflicting values in evidence and lowers NAP consistency score.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Evalúa citas y directorios locales para un restaurante en Austin, TX.",
+      "expected_output": "Uses US/restaurant-appropriate directories (e.g., Yelp, TripAdvisor, Apple/Bing Places) instead of Spanish directories.",
+      "files": []
+    }
+  ]
+}
