@@ -635,7 +635,7 @@ export async function auditPaidMediaBatch(
       score: Math.min(100, score),
       confidence: verifiedMeta && verifiedGoogle ? 0.88 : verifiedLibrary ? 0.72 : 0.55,
       signals: {
-        has_active_ads: hasActiveAds,
+        has_active_ads: verifiedLibrary ? hasActiveAds : null,
         meta_active_ads_count: metaActiveCount,
         google_active_ads_observed: googleActiveHint,
         ad_tags_detected: adTags,
