@@ -75,10 +75,16 @@ export function isPrivateIp(ip: string): boolean {
     if (isAllZeroPrefix6 && h[5] === 0xffff) {
       return isPrivateIpv4Octets(h[6] >> 8, h[6] & 0xff, h[7] >> 8, h[7] & 0xff);
     }
-    // NAT64 64:ff9b::/96
+    // NAT64 64:ff9b::/96 (well-known) & 64:ff9b:1::/48 (local-use)
     if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0) {
       return isPrivateIpv4Octets(h[6] >> 8, h[6] & 0xff, h[7] >> 8, h[7] & 0xff);
     }
+    if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0x0001) return true;
+    // Discard-only 100::/64
+    if (h[0] === 0x0100 && h[1] === 0 && h[2] === 0 && h[3] === 0) return true;
+    // Teredo 2001:0000::/32 & Benchmarking 2001:0002::/48
+    if (h[0] === 0x2001 && h[1] === 0x0000) return true;
+    if (h[0] === 0x2001 && h[1] === 0x0002 && h[2] === 0x0000) return true;
     // 6to4 2002::/16 — block if embedded IPv4 is private
     if (h[0] === 0x2002) {
       return isPrivateIpv4Octets(h[1] >> 8, h[1] & 0xff, h[2] >> 8, h[2] & 0xff);
@@ -106,7 +112,18 @@ export function sanitizeUrlForLog(rawUrl: string): string {
     const parsed = new URL(rawUrl);
     parsed.username = "";
     parsed.password = "";
-    const secretNames = new Set(["key", "api_key", "access_token", "token"]);
+    const secretNames = new Set([
+      "key",
+      "apikey",
+      "api_key",
+      "x-api-key",
+      "access_token",
+      "token",
+      "secret",
+      "password",
+      "auth",
+      "authorization",
+    ]);
     for (const k of Array.from(parsed.searchParams.keys())) {
       if (secretNames.has(k.toLowerCase())) {
         parsed.searchParams.set(k, "REDACTED");
@@ -116,7 +133,7 @@ export function sanitizeUrlForLog(rawUrl: string): string {
   } catch {
     return rawUrl
       .replace(/\/\/[^@/]+@/, "//")
-      .replace(/([?&](?:key|api_key|access_token|token)=)[^&#\s]+/gi, "$1REDACTED");
+      .replace(/([?&](?:key|apikey|api_key|x-api-key|access_token|token|secret|password|auth|authorization)=)[^&#\s]+/gi, "$1REDACTED");
   }
 }
 
@@ -138,9 +155,12 @@ export async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
   if (
     !hostname ||
     hostname === "localhost" ||
+    hostname === "metadata" ||
+    hostname === "metadata.goog" ||
     hostname.endsWith(".localhost") ||
     hostname.endsWith(".local") ||
-    hostname.endsWith(".internal")
+    hostname.endsWith(".internal") ||
+    hostname.endsWith(".home.arpa")
   ) {
     throw new Error(`Blocked internal hostname: ${hostname}`);
   }

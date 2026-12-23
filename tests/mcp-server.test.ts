@@ -42,13 +42,23 @@ describe("MZM MCP Server (full integration & security)", () => {
     assert.equal(isPrivateIp("::ffff:7f00:1"), true);
     assert.equal(isPrivateIp("::ffff:a9fe:a9fe"), true);
     assert.equal(isPrivateIp("64:ff9b::7f00:1"), true);
+    assert.equal(isPrivateIp("64:ff9b:1::1"), true);
+    assert.equal(isPrivateIp("100::1"), true);
+    assert.equal(isPrivateIp("2001:0::1"), true);
+    assert.equal(isPrivateIp("2001:2::1"), true);
+    assert.equal(isPrivateIp("fc00::1"), true);
+    assert.equal(isPrivateIp("fe80::1"), true);
     assert.equal(isPrivateIp("198.51.100.1"), true);
+    assert.equal(isPrivateIp("0.0.0.0"), true);
     assert.equal(isPrivateIp("8.8.8.8"), false);
 
     await assert.rejects(() => assertSafePublicUrl("http://127.0.0.1:8080/admin"));
     await assert.rejects(() => assertSafePublicUrl("http://[::1]/"));
     await assert.rejects(() => assertSafePublicUrl("http://[::ffff:127.0.0.1]/"));
     await assert.rejects(() => assertSafePublicUrl("http://localhost./"));
+    await assert.rejects(() => assertSafePublicUrl("http://metadata.google.internal/computeMetadata/v1/"));
+    await assert.rejects(() => assertSafePublicUrl("http://metadata.goog/"));
+    await assert.rejects(() => assertSafePublicUrl("http://router.home.arpa/"));
     await assert.rejects(() => assertSafePublicUrl("file:///etc/passwd"));
     assert.throws(() => resolveSafeRunDir("/tmp/mzm-runs", "../evil", "2026-12-23"));
     assert.throws(() => resolveSafeRunDir("/tmp/mzm-runs", "es-chamberi", "2026-02-31"));
