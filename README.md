@@ -52,7 +52,12 @@ npm install
 npm run build
 npm run doctor
 npm run test:all
+npx mzm runs   # list saved runs in MZM_OUTPUT_DIR
 ```
+
+## Security & Contributing
+- Threat model, SSRF/path-traversal/XSS/CWE-1236 guards: [SECURITY.md](SECURITY.md)
+- Architecture, invariants, and PR checks: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Keywords / GitHub Topics
 `mcp`, `mcp-server`, `model-context-protocol`, `agent-skills`, `claude-code`, `claude-plugin`, `cursor`, `ai-agents`, `multi-agent`, `local-seo`, `google-maps`, `google-business-profile`, `openstreetmap`, `overpass-api`, `lead-generation`, `digital-audit`, `business-intelligence`, `typescript`, `python`, `mzm`
