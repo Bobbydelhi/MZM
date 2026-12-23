@@ -53,6 +53,7 @@ Slash commands:
 npx -y @bobbydelhi/mzm
 npx -y @bobbydelhi/mzm "NFC review cards" Pamplona
 npx -y @bobbydelhi/mzm "web development" Madrid --quick
+npx -y @bobbydelhi/mzm runs   # list saved runs in MZM_OUTPUT_DIR (JSON)
 
 # Directly from GitHub (devDependencies needed for TypeScript prepare build):
 NODE_ENV=development npx -y github:Bobbydelhi/MZM
@@ -63,6 +64,7 @@ npm --prefix MZM install && npm --prefix MZM run build
 node MZM/dist/src/index.js                                   # stdio MCP (default)
 node MZM/dist/src/index.js serve --http --port 3141          # Streamable HTTP (/mcp, /health)
 node MZM/dist/src/index.js "NFC review cards" "Soho, Málaga" --quick
+node MZM/dist/src/index.js runs                              # list saved runs (JSON)
 ```
 
 ### C. Install Agent Skills
@@ -119,7 +121,7 @@ No API keys are required. Tier 3 public fallbacks run automatically.
 ## 4. Deliverables & Mermaid Attack Diagrams
 
 Every completed run writes inside `MZM_OUTPUT_DIR/<zone_id>/<YYYY-MM-DD>/`:
-- **`report.html`**: self-contained HTML5 report (embedded CSS, light/dark, zero CDN, filterable table, inline visual attack cards, copyable Mermaid blocks). **In Claude (Desktop/Code/Web), emit immediately as an interactive Artifact; in Antigravity/other hosts, open from the returned path.**
+- **`report.html`**: self-contained spreadsheet-grade **Client / Task Tracker** (zero CDN, sortable columns with `aria-sort`, interactive Priority/Status pill dropdowns + inline Notes persisted in `localStorage`, live search/filter + `/` & `Escape` shortcuts, `@media print` stylesheet, copyable Mermaid outreach diagrams, and CWE-1236-safe Export CSV). **In Claude (Desktop/Code/Web), emit immediately as an interactive Artifact; in Antigravity/other hosts, open from the returned path.**
 - **`mzm_report.md`**: executive report (English by default; Spanish only on explicit Spanish user prompt) containing valid Mermaid `flowchart LR` attack diagrams per Tier A prospect (Tier B fallback when Tier A = 0): Diagnosis → Attack Sequence → Contact Window.
 - **`opportunities.json`**, **`prospects.csv`** (`utf-8-sig`, CWE-1236 formula-safe, includes `niche`, `niche_type`, `outreach_angle`, `contact_window`, `contact_window_verified`), plus module JSONs (`businesses_base.json`, `gbp_audit.json`, `web_audit.json`, etc.).
 - **Contact-window honesty:** `verified: true` ONLY when `mzm-02` status is `ok` with parsed GBP `opening_hours`. Any `partial`/`unavailable`/`error` status labels the window explicitly as **Heuristic (unverified)**.
