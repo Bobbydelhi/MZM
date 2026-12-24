@@ -691,12 +691,13 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   var countEl=document.getElementById('row-count');
   var kpiBtns=Array.from(document.querySelectorAll('.kpi-btn'));
   var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
+  function norm(v){return String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();}
   function applyFilters(){
-    var s=(q.value||'').toLowerCase().trim(),tr=ft.value,pr=fp.value,st=fs.value,vis=0;
+    var s=norm(q.value).trim(),tr=ft.value,pr=fp.value,st=fs.value,vis=0;
     kpiBtns.forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.kpiTier||'')===tr));});
     rows.forEach(function(r){
-      var noteVal=((r.querySelector('[data-field="notes"]')||{}).value||'').toLowerCase();
-      var hay=(r.dataset.search||'')+' '+noteVal;
+      var noteVal=norm((r.querySelector('[data-field="notes"]')||{}).value);
+      var hay=norm(r.dataset.search)+' '+noteVal;
       var ok=(!tr||r.dataset.tier===tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||hay.indexOf(s)!==-1);
       r.style.display=ok?'':'none';
       if(ok)vis++;

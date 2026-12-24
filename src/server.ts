@@ -1220,24 +1220,25 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
         const bizById = new Map((base?.businesses ?? []).map((b) => [b.business_id, b]));
         const webById = new Map((webEnv?.records ?? []).map((r) => [r.business_id, r]));
 
+        const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
         let rows = opp.records;
         if (args.tier) rows = rows.filter((r) => r.priority_tier === args.tier);
         if (args.primary_service_id)
           rows = rows.filter((r) => r.primary_service_id === args.primary_service_id);
         if (args.category) {
-          const catNeedle = args.category.toLowerCase();
-          rows = rows.filter((r) => r.primary_category.toLowerCase().includes(catNeedle));
+          const catNeedle = norm(args.category);
+          rows = rows.filter((r) => norm(r.primary_category).includes(catNeedle));
         }
         if (args.min_score !== undefined) {
           rows = rows.filter((r) => (r.opportunity_score ?? -1) >= args.min_score!);
         }
         if (args.search) {
-          const q = args.search.toLowerCase();
+          const q = norm(args.search);
           rows = rows.filter(
             (r) =>
-              r.name.toLowerCase().includes(q) ||
-              r.primary_bottleneck.toLowerCase().includes(q) ||
-              (r.outreach_angle ?? "").toLowerCase().includes(q)
+              norm(r.name).includes(q) ||
+              norm(r.primary_bottleneck).includes(q) ||
+              norm(r.outreach_angle ?? "").includes(q)
           );
         }
         const totalMatched = rows.length;
