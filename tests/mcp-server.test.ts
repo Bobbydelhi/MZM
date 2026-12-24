@@ -32,6 +32,7 @@ import {
   isPrivateIp,
   resolveSafeRunDir,
   sanitizeUrlForLog,
+  slugifyZoneId,
 } from "../src/utils.js";
 
 describe("MZM MCP Server (full integration & security)", () => {
@@ -65,6 +66,11 @@ describe("MZM MCP Server (full integration & security)", () => {
     await assert.rejects(() => assertSafePublicUrl("file:///etc/passwd"));
     assert.throws(() => resolveSafeRunDir("/tmp/mzm-runs", "../evil", "2026-12-23"));
     assert.throws(() => resolveSafeRunDir("/tmp/mzm-runs", "es-chamberi", "2026-02-31"));
+    const shibuya = slugifyZoneId("渋谷, 東京", "JP");
+    const shinjuku = slugifyZoneId("新宿, 東京", "JP");
+    assert.notEqual(shibuya, shinjuku);
+    assert.match(shibuya, /^jp-zone-[0-9a-f]{8}$/);
+    assert.doesNotThrow(() => resolveSafeRunDir("/tmp/mzm-runs", shibuya, "2026-12-24"));
 
     // Symlink escape guard
     const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-sym-base-"));

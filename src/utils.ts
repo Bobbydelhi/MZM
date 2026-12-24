@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import dns from "node:dns/promises";
 import fs from "node:fs/promises";
 import net from "node:net";
@@ -292,7 +293,11 @@ export function slugifyZoneId(input: string, countryCode = ""): string {
     .toLowerCase()
     .replace(/[^a-z]/g, "")
     .slice(0, 2);
-  const slug = normalized || "zone";
+  const slug =
+    normalized ||
+    (input.trim()
+      ? `zone-${createHash("sha256").update(input.trim()).digest("hex").slice(0, 8)}`
+      : "zone");
   if (cc && cc !== "xx" && !slug.startsWith(`${cc}-`)) {
     return `${cc}-${slug}`.slice(0, 64).replace(/-+$/, "");
   }
