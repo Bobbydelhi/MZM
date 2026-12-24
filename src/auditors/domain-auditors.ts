@@ -223,6 +223,7 @@ export async function auditGbpBatch(
         maps_url_is_synthetic: Boolean(biz.maps_url_is_synthetic),
         secondary_category_count: secondaryCats.length,
         hours_complete: hasHours,
+        opening_hours: details?.regularOpeningHours ?? (hasHours ? biz.opening_hours : null),
         has_phone: hasPhone,
         has_website: hasWebsite,
         has_description: details ? hasDescription : null,
