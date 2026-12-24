@@ -1202,7 +1202,7 @@ async function discoverViaNominatimPoi(
               ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${lat},${lng}`)}`
               : null,
           maps_url_is_synthetic: true,
-          business_status: "OPERATIONAL",
+          business_status: inferOsmBusinessStatus(t),
           source: "tier3_osm_nominatim_poi",
           cell_id: `nom_${normalizeKey(cat)}`,
           fetched_at: isoNow(),
