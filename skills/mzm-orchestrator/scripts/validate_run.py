@@ -331,6 +331,52 @@ def validate_html_report(html_path: Path) -> list[str]:
     return errors
 
 
+def validate_paid_ads_guard(
+    opp_data: Any,
+    web_data: Any | None,
+    rep_data: Any | None,
+) -> list[str]:
+    """Enforce hard rule: paid_ads must never rank #1 without a verified healthy website and healthy reputation."""
+    if not isinstance(opp_data, dict):
+        return []
+    web_by_id = {
+        str(r.get("business_id")): r
+        for r in (web_data.get("records") or [] if isinstance(web_data, dict) else [])
+        if isinstance(r, dict) and r.get("business_id")
+    }
+    rep_by_id = {
+        str(r.get("business_id")): r
+        for r in (rep_data.get("records") or [] if isinstance(rep_data, dict) else [])
+        if isinstance(r, dict) and r.get("business_id")
+    }
+    errors: list[str] = []
+    for rec in opp_data.get("records") or []:
+        if not isinstance(rec, dict) or rec.get("primary_service_id") != "paid_ads":
+            continue
+        bid = str(rec.get("business_id") or "")
+        w = web_by_id.get(bid)
+        if w is not None:
+            w_status = w.get("status")
+            w_score = w.get("score")
+            if w_status in ("not_found", "blocked", "unavailable", "error") or not is_real_int(w_score) or w_score < 55:
+                errors.append(
+                    f"opportunities.json {bid} violates anti-paid_ads #1 rule (web status={w_status!r}, score={w_score!r})"
+                )
+        r = rep_by_id.get(bid)
+        if r is not None:
+            r_status = r.get("status")
+            r_score = r.get("score")
+            has_crit = any(
+                isinstance(g, dict) and g.get("severity") == "critical"
+                for g in (r.get("gaps") or [])
+            )
+            if r_status in ("blocked", "unavailable", "error") or has_crit or not is_real_int(r_score) or r_score < 45:
+                errors.append(
+                    f"opportunities.json {bid} violates anti-paid_ads #1 rule (reputation status={r_status!r}, score={r_score!r})"
+                )
+    return errors
+
+
 def validate_run_dir(run_dir: Path) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -345,6 +391,7 @@ def validate_run_dir(run_dir: Path) -> tuple[list[str], list[str]]:
     errors.extend(base_errors)
 
     present_audits = 0
+    loaded_audits: dict[str, Any] = {}
     for filename, module_id in AUDIT_FILENAMES.items():
         fpath = run_dir / filename
         if not fpath.exists():
@@ -355,6 +402,7 @@ def validate_run_dir(run_dir: Path) -> tuple[list[str], list[str]]:
         if load_err:
             errors.append(load_err)
             continue
+        loaded_audits[filename] = data
         errors.extend(validate_audit_module(filename, module_id, data, zone_id, known_ids, run_mode))
 
     opp_path = run_dir / "opportunities.json"
@@ -364,6 +412,13 @@ def validate_run_dir(run_dir: Path) -> tuple[list[str], list[str]]:
             errors.append(opp_err)
         else:
             errors.extend(validate_opportunities(opp_data, zone_id, known_ids, run_mode))
+            errors.extend(
+                validate_paid_ads_guard(
+                    opp_data,
+                    loaded_audits.get("web_audit.json"),
+                    loaded_audits.get("reputation_audit.json"),
+                )
+            )
     elif present_audits == len(AUDIT_FILENAMES):
         warnings.append("All audit artifacts present, but opportunities.json is missing.")
 

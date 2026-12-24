@@ -138,6 +138,19 @@ class TestMzmScripts(unittest.TestCase):
             good_html = Path(tmp) / "good.html"
             good_html.write_text('<!DOCTYPE html><table id="tracker"></table><script>/* ok */</script>', encoding="utf-8")
             self.assertEqual(validate_run.validate_html_report(good_html), [])
+            # Cross-artifact anti-paid_ads #1 guard
+            bad_paid_errs = validate_run.validate_paid_ads_guard(
+                {"records": [{"business_id": "bzm_1", "primary_service_id": "paid_ads"}]},
+                {"records": [{"business_id": "bzm_1", "status": "not_found", "score": 0}]},
+                {"records": [{"business_id": "bzm_1", "status": "unavailable", "score": None, "gaps": []}]},
+            )
+            self.assertEqual(len(bad_paid_errs), 2)
+            ok_paid_errs = validate_run.validate_paid_ads_guard(
+                {"records": [{"business_id": "bzm_1", "primary_service_id": "paid_ads"}]},
+                {"records": [{"business_id": "bzm_1", "status": "ok", "score": 78}]},
+                {"records": [{"business_id": "bzm_1", "status": "ok", "score": 82, "gaps": []}]},
+            )
+            self.assertEqual(ok_paid_errs, [])
         with tempfile.TemporaryDirectory() as tmp:
             run_dir = Path(tmp)
             base = {
