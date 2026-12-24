@@ -25,6 +25,7 @@ import {
   sanitizeHref,
   sanitizeMermaidLabel,
 } from "../src/reporting/attack-and-html.js";
+import { listRuns } from "../src/run-store.js";
 import { createMzmServer } from "../src/server.js";
 import {
   assertInsideOutputDirReal,
@@ -827,6 +828,60 @@ describe("MZM MCP Server (full integration & security)", () => {
           resolve();
         });
       });
+    }
+  });
+
+  it("preserves MZM-10 webUsable honesty, MZM-11 single-scored-peer honesty, and listRuns symlink isolation", async () => {
+    const bizA = {
+      business_id: "bzm_h1",
+      name: "Clinica Norte",
+      primary_category: "dental_clinic",
+      whatsapp_url: "https://wa.me/34600000001",
+      business_status: "OPERATIONAL",
+      sources: ["test"],
+      data_confidence: 0.9,
+    };
+    const bizB = {
+      business_id: "bzm_h2",
+      name: "Clinica Sur",
+      primary_category: "dental_clinic",
+      business_status: "OPERATIONAL",
+      sources: ["test"],
+      data_confidence: 0.5,
+    };
+
+    // MZM-10: blocked website must NOT emit manual_booking_only / no_whatsapp_faq_bot or claim false
+    const autoRecs = analyzeAutomationBatch([bizA], {
+      gbp: [{ business_id: bizA.business_id, status: "partial", score: 70, confidence: 0.6, signals: {}, gaps: [], evidence: [] }],
+      web: [{ business_id: bizA.business_id, status: "blocked", score: null, confidence: 0.3, signals: {}, gaps: [], evidence: [] }],
+    });
+    assert.equal(autoRecs[0].status, "partial");
+    assert.equal(autoRecs[0].signals.has_booking_automation, null);
+    assert.equal(autoRecs[0].signals.has_chat_or_crm, null);
+    assert.ok(!autoRecs[0].gaps.some((g) => g.gap_id === "manual_booking_only" || g.gap_id === "no_whatsapp_faq_bot"));
+
+    // MZM-11: 2 peers in category, only 1 scored -> standingScore must be null (unavailable, confidence 0.25)
+    const bench = benchmarkZone([bizA, bizB], {
+      gbp: [
+        { business_id: bizA.business_id, status: "ok", score: 80, confidence: 0.9, signals: {}, gaps: [], evidence: [] },
+        { business_id: bizB.business_id, status: "unavailable", score: null, confidence: 0.2, signals: {}, gaps: [], evidence: [] },
+      ],
+    });
+    assert.equal(bench.records[0].status, "unavailable");
+    assert.equal(bench.records[0].score, null);
+    assert.equal(bench.records[0].confidence, 0.25);
+
+    // listRuns: symlinked zone directory pointing outside outputDir must be skipped
+    const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-listruns-out-"));
+    const tmpExt = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-listruns-ext-"));
+    try {
+      await fs.mkdir(path.join(tmpExt, "2026-12-24"), { recursive: true });
+      await fs.symlink(tmpExt, path.join(tmpOut, "es-symlinked-zone"));
+      const runs = await listRuns(tmpOut);
+      assert.equal(runs.length, 0);
+    } finally {
+      await fs.rm(tmpOut, { recursive: true, force: true });
+      await fs.rm(tmpExt, { recursive: true, force: true });
     }
   });
 });
