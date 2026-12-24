@@ -744,6 +744,25 @@ describe("MZM MCP Server (full integration & security)", () => {
       () => execFileAsync(process.execPath, [cliEntry, "--bogus-flag"]),
       (err: unknown) => (err as { code?: number }).code === 1
     );
+
+    const tmpSkills = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-install-skills-"));
+    try {
+      await execFileAsync(process.execPath, [
+        cliEntry,
+        "install-skills",
+        "--skill=mzm-orchestrator",
+        `--target=${tmpSkills}`,
+      ]);
+      const installedMd = await fs.readFile(path.join(tmpSkills, "mzm-orchestrator", "SKILL.md"), "utf-8");
+      assert.ok(installedMd.includes("mzm-orchestrator"));
+    } finally {
+      await fs.rm(tmpSkills, { recursive: true, force: true });
+    }
+
+    await assert.rejects(
+      () => execFileAsync(process.execPath, [cliEntry, "install-skills", "--claude", "--cursor"]),
+      (err: unknown) => (err as { code?: number }).code === 1
+    );
   });
 
   it("Streamable HTTP MCP server serves /health, rejects unknown routes and invalid sessions, and shuts down cleanly", async () => {

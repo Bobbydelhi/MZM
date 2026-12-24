@@ -42,6 +42,19 @@ Aliases:
 `);
 }
 
+function expandEqFlags(rawArgs: string[]): string[] {
+  const out: string[] = [];
+  for (const tok of rawArgs) {
+    if (tok.startsWith("--") && tok.includes("=")) {
+      const idx = tok.indexOf("=");
+      out.push(tok.slice(0, idx), tok.slice(idx + 1));
+    } else {
+      out.push(tok);
+    }
+  }
+  return out;
+}
+
 function getFlagValue(args: string[], flag: string): string | undefined {
   let found: string | undefined;
   for (let i = 0; i < args.length; i++) {
@@ -322,7 +335,7 @@ async function main(): Promise<void> {
 
   const cmd = args[0];
   if (cmd === "install-skills") {
-    await runInstallSkills(args.slice(1));
+    await runInstallSkills(expandEqFlags(args.slice(1)));
     return;
   }
   if (cmd === "doctor") {
@@ -342,7 +355,7 @@ async function main(): Promise<void> {
     return;
   }
   if (cmd === undefined || cmd === "serve") {
-    const serveArgs = cmd === "serve" ? args.slice(1) : args;
+    const serveArgs = expandEqFlags(cmd === "serve" ? args.slice(1) : args);
     const isHttp = serveArgs.includes("--http");
     const allowedServeFlags = new Set(["--http", "--port", "--host"]);
     const seenFlags = new Set<string>();
