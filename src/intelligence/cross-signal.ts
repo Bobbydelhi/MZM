@@ -693,9 +693,9 @@ export function benchmarkZone(
         });
       }
 
-      // If peer group has only 1 scored business, benchmark standing isn't meaningful
+      // If peer group has fewer than 2 scored businesses, benchmark standing isn't meaningful
       const standingScore =
-        peers.length >= 2 && myComposite !== null && leaderComposite !== null && leaderComposite > 0
+        scoredPeers.length >= 2 && myComposite !== null && leaderComposite !== null && leaderComposite > 0
           ? Math.max(0, Math.min(100, Math.round((myComposite / leaderComposite) * 100)))
           : null;
 
@@ -703,7 +703,7 @@ export function benchmarkZone(
         business_id: biz.business_id,
         status: standingScore !== null ? "ok" : "unavailable",
         score: standingScore,
-        confidence: smallPeerGroup ? 0.55 : 0.82,
+        confidence: standingScore === null ? 0.25 : smallPeerGroup ? 0.55 : 0.82,
         signals: {
           category,
           peer_rank: rank > 0 ? rank : null,
