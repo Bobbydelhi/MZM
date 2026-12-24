@@ -281,5 +281,10 @@ export async function executeMzmPipeline(
     validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
     validation_ok: valRes.ok,
     top_tier_a: opportunities.records.filter((r) => r.priority_tier === "A").slice(0, 5),
+    top_prospects: (
+      opportunities.records.filter((r) => r.priority_tier === "A").length > 0
+        ? opportunities.records.filter((r) => r.priority_tier === "A")
+        : opportunities.records.filter((r) => r.priority_tier === "B")
+    ).slice(0, 5),
   };
 }
