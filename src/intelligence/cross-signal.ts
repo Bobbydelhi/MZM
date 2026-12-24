@@ -329,68 +329,73 @@ export function analyzeAutomationBatch(
     }> = [];
     const gaps: GapItem[] = [];
 
-    // 100-pt maturity rubric: Booking/Quote (30) + FAQ/Chat (25) + Reminders/WhatsApp (20) + Review loop (25)
+    // 100-pt maturity rubric: Booking/Quote (30, web) + FAQ/Chat (25, web) + WhatsApp (20) + Review loop (25, rep)
+    const webUsable = web?.status === "ok" || web?.status === "not_found";
     let maturity = 0;
+    let observableMax = 20; // WhatsApp channel is always observable via GBP/base/web
 
-    if (bookingTools.length > 0) {
-      maturity += 30;
-    } else if (isAppointmentVertical || isHospitality) {
-      candidates.push({
-        workflow_id: "auto_booking_reminders",
-        title:
-          outLang === "es"
-            ? "Reserva automática y recordatorios por WhatsApp (anti no-show)"
-            : "Automated online booking and WhatsApp reminders (anti no-show)",
-        impact: "high",
-        complexity: "low",
-        reason: "Appointment/hospitality vertical with no online booking tool detected.",
-      });
-      gaps.push({
-        gap_id: "manual_booking_only",
-        severity: "high",
-        summary: "Appointments appear to rely on manual phone/DM coordination.",
-        evidence_ref: "ev_1",
-      });
-    } else if (isQuoteVertical) {
-      candidates.push({
-        workflow_id: "quote_intake_flow",
-        title:
-          outLang === "es"
-            ? "Cualificación automática de presupuestos por WhatsApp/formulario"
-            : "Automated quote qualification via WhatsApp/form",
-        impact: "high",
-        complexity: "low",
-        reason: "Quote-driven vertical benefits from pre-collecting specs/photos before quoting.",
-      });
-      gaps.push({
-        gap_id: "manual_quote_triage",
-        severity: "high",
-        summary: "No structured quote-intake flow detected.",
-        evidence_ref: "ev_1",
-      });
-    }
+    if (webUsable) {
+      observableMax += 55; // Booking/Quote (30) + FAQ/Chat (25)
+      if (bookingTools.length > 0) {
+        maturity += 30;
+      } else if (isAppointmentVertical || isHospitality) {
+        candidates.push({
+          workflow_id: "auto_booking_reminders",
+          title:
+            outLang === "es"
+              ? "Reserva automática y recordatorios por WhatsApp (anti no-show)"
+              : "Automated online booking and WhatsApp reminders (anti no-show)",
+          impact: "high",
+          complexity: "low",
+          reason: "Appointment/hospitality vertical with no online booking tool detected.",
+        });
+        gaps.push({
+          gap_id: "manual_booking_only",
+          severity: "high",
+          summary: "Appointments appear to rely on manual phone/DM coordination.",
+          evidence_ref: "ev_1",
+        });
+      } else if (isQuoteVertical) {
+        candidates.push({
+          workflow_id: "quote_intake_flow",
+          title:
+            outLang === "es"
+              ? "Cualificación automática de presupuestos por WhatsApp/formulario"
+              : "Automated quote qualification via WhatsApp/form",
+          impact: "high",
+          complexity: "low",
+          reason: "Quote-driven vertical benefits from pre-collecting specs/photos before quoting.",
+        });
+        gaps.push({
+          gap_id: "manual_quote_triage",
+          severity: "high",
+          summary: "No structured quote-intake flow detected.",
+          evidence_ref: "ev_1",
+        });
+      }
 
-    if (crmTools.length > 0) {
-      maturity += 25;
-    } else {
-      candidates.push({
-        workflow_id: "whatsapp_faq_ai",
-        title:
-          outLang === "es"
-            ? "Asistente IA en WhatsApp/web para FAQs, horarios y captación 24/7"
-            : "24/7 WhatsApp/web FAQ and lead-capture assistant",
-        impact: hasUnansweredPain ? "high" : "medium",
-        complexity: "low",
-        reason: hasUnansweredPain
-          ? "Reviews mention slow/unanswered phone inquiries."
-          : "No chat or automated FAQ assistant detected.",
-      });
-      gaps.push({
-        gap_id: "no_whatsapp_faq_bot",
-        severity: hasUnansweredPain ? "high" : "medium",
-        summary: "No automated FAQ/WhatsApp triage assistant detected.",
-        evidence_ref: "ev_1",
-      });
+      if (crmTools.length > 0) {
+        maturity += 25;
+      } else {
+        candidates.push({
+          workflow_id: "whatsapp_faq_ai",
+          title:
+            outLang === "es"
+              ? "Asistente IA en WhatsApp/web para FAQs, horarios y captación 24/7"
+              : "24/7 WhatsApp/web FAQ and lead-capture assistant",
+          impact: hasUnansweredPain ? "high" : "medium",
+          complexity: "low",
+          reason: hasUnansweredPain
+            ? "Reviews mention slow/unanswered phone inquiries."
+            : "No chat or automated FAQ assistant detected.",
+        });
+        gaps.push({
+          gap_id: "no_whatsapp_faq_bot",
+          severity: hasUnansweredPain ? "high" : "medium",
+          summary: "No automated FAQ/WhatsApp triage assistant detected.",
+          evidence_ref: "ev_1",
+        });
+      }
     }
 
     if (hasWhatsapp) {
@@ -414,6 +419,9 @@ export function analyzeAutomationBatch(
       });
     }
 
+    if (reviewCount !== null) {
+      observableMax += 25;
+    }
     if (lowReviews) {
       candidates.push({
         workflow_id: nicheProfile.is_nfc_or_reviews ? "nfc_review_capture" : "auto_review_loop",
@@ -473,16 +481,20 @@ export function analyzeAutomationBatch(
         impactRank[a.impact] - impactRank[b.impact] || compRank[a.complexity] - compRank[b.complexity]
     );
 
-    const status = web?.status === "ok" || web?.status === "not_found" ? "ok" : "partial";
+    const scaledMaturity = Math.max(
+      0,
+      Math.min(100, Math.round((maturity / observableMax) * 100))
+    );
+    const status = webUsable ? "ok" : "partial";
     return {
       business_id: biz.business_id,
       status,
-      score: Math.max(0, Math.min(100, maturity)),
-      confidence: funnel?.status === "ok" ? 0.78 : 0.58,
+      score: scaledMaturity,
+      confidence: webUsable && funnel?.status === "ok" ? 0.78 : webUsable ? 0.65 : 0.45,
       signals: {
-        automation_maturity: maturity,
-        has_booking_automation: bookingTools.length > 0,
-        has_chat_or_crm: crmTools.length > 0,
+        automation_maturity: scaledMaturity,
+        has_booking_automation: webUsable ? bookingTools.length > 0 : null,
+        has_chat_or_crm: webUsable ? crmTools.length > 0 : null,
         has_whatsapp_channel: hasWhatsapp,
         niche: nicheProfile.niche,
         niche_type: nicheProfile.niche_type,
