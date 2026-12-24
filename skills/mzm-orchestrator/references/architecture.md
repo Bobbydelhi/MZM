@@ -16,8 +16,8 @@
 |---|---|---|---|
 | Discovery (`01`) | `GOOGLE_PLACES_API_KEY` | `SERPAPI_API_KEY` | OSM Nominatim + 4-mirror Overpass (`MZM_OVERPASS_URL` optional) + Nominatim POI fallback |
 | GBP / Reviews (`02`, `05`) | `GOOGLE_PLACES_API_KEY` | — | Honest `partial` / `unavailable` (`score: null` when sparse) |
-| Web / Speed (`03`) | `GOOGLE_PAGESPEED_API_KEY` (or Places key) | — | SSRF-safe Cheerio HTML crawler + TTFB heuristic + parked-domain detector |
-| Paid Signals (`08`) | `META_AD_LIBRARY_TOKEN` | `SERPAPI_API_KEY` | Ad pixel detector from `web_audit.json` |
+| Web / Speed (`03`) | `GOOGLE_PAGESPEED_API_KEY` (or Places key) | — | SSRF-safe Cheerio HTML crawler + TTFB heuristic + parked-domain & WAF/bot-check (`blocked`, `score: null`) detectors |
+| Paid Signals (`08`) | `META_AD_LIBRARY_TOKEN` | `SERPAPI_API_KEY` | Ad pixel detector from `web_audit.json` (`has_active_ads: null` when libraries unchecked) |
 
 *Reserved env vars (detected by `doctor`, not wired at runtime):* `APIFY_TOKEN`, `DATAFORSEO_AUTH`.
 
@@ -26,6 +26,6 @@
 - `quick` (`/quick`): 1-cell sample, `max_results=25`, fast triage.
 
 ## Security Boundaries
-- Network: `assertSafePublicUrl()` rejects private/loopback/link-local/NAT64/mapped IPv6/metadata IPs on every redirect hop; 2 MB streaming cap; HTML timeout `<= 7s`.
-- Filesystem: `resolveSafeRunDir()` + `assertInsideOutputDirReal()` prevent path traversal and symlink escapes out of `MZM_OUTPUT_DIR`.
-- Exports: `escapeHtml()` + `sanitizeHref()` (`http:`, `https:`, `tel:`, `mailto:` only) + `sanitizeMermaidLabel()` in `report.html`; CWE-1236 formula prefix quoting in `export_csv.py`.
+- Network: `assertSafePublicUrl()` rejects private/loopback/link-local/NAT64/Teredo/discard/mapped IPv6/metadata/`.home.arpa` targets on every redirect hop; 2 MB streaming cap; HTML timeout `<= 7s`.
+- Filesystem: `resolveSafeRunDir()`, `assertInsideOutputDirReal()`, `lstat` in `listRuns()`, and crash-safe atomic writes (`writeTextAtomic`) prevent path traversal, symlink escapes, and partial artifacts inside `MZM_OUTPUT_DIR`.
+- Exports & validation: `escapeHtml()`, strict `sanitizeHref()` (`http:`, `https:`, `tel:`, `mailto:`), and `sanitizeMermaidLabel()` in `report.html`; CWE-1236 formula & control-char quoting in `export_csv.py` + `report.html`; `validate_run.py` enforces self-contained HTML XSS checks and cross-artifact anti-`paid_ads` #1 rules.
