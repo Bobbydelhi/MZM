@@ -41,6 +41,8 @@
     "examples",
     "README.md",
     "USAGE.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
     "LICENSE"
   ],
   "publishConfig": {
