@@ -20,6 +20,7 @@ import {
   readJsonIfExists,
   runPythonScript,
   writeJson,
+  writeTextAtomic,
 } from "./fs-bridge.js";
 import {
   analyzeAutomationBatch,
@@ -1005,8 +1006,8 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
 
         const reportMdPath = await assertInsideOutputDirReal(config.outputDir, path.join(runDir, "mzm_report.md"));
         const reportHtmlPath = await assertInsideOutputDirReal(config.outputDir, path.join(runDir, "report.html"));
-        await fs.writeFile(reportMdPath, rendered.markdown, "utf-8");
-        await fs.writeFile(reportHtmlPath, rendered.html, "utf-8");
+        await writeTextAtomic(reportMdPath, rendered.markdown);
+        await writeTextAtomic(reportHtmlPath, rendered.html);
 
         const csvPath = path.join(runDir, "prospects.csv");
         const webAuditPath = path.join(runDir, MODULE_FILENAMES["mzm-03-web-conversion-audit"]);

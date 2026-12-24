@@ -108,10 +108,17 @@ export async function checkPythonAvailable(): Promise<{ ok: boolean; version: st
  * Atomic JSON write (temp file + rename) to prevent truncated run files on crash.
  */
 export async function writeJson(filePath: string, data: unknown): Promise<void> {
+  await writeTextAtomic(filePath, JSON.stringify(data, null, 2) + "\n");
+}
+
+/**
+ * Atomic UTF-8 text write (temp file + rename) to prevent truncated artifacts on crash.
+ */
+export async function writeTextAtomic(filePath: string, content: string): Promise<void> {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   const tmpPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
   try {
-    await fs.writeFile(tmpPath, JSON.stringify(data, null, 2) + "\n", "utf-8");
+    await fs.writeFile(tmpPath, content, "utf-8");
     await fs.rename(tmpPath, filePath);
   } catch (err) {
     await fs.unlink(tmpPath).catch(() => undefined);

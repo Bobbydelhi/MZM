@@ -4,7 +4,7 @@ import { auditGbpBatch, auditPaidMediaBatch, auditReputationBatch } from "./audi
 import { auditWebsitesBatch } from "./auditors/website-auditor.js";
 import { describeConnectors, type MzmEnvConfig } from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
-import { readJsonIfExists, runPythonScript, writeJson } from "./fs-bridge.js";
+import { readJsonIfExists, runPythonScript, writeJson, writeTextAtomic } from "./fs-bridge.js";
 import {
   analyzeAutomationBatch,
   analyzeFunnelBatch,
@@ -234,8 +234,8 @@ export async function executeMzmPipeline(
 
   const reportMdPath = await assertInsideOutputDirReal(config.outputDir, path.join(runDir, "mzm_report.md"));
   const reportHtmlPath = await assertInsideOutputDirReal(config.outputDir, path.join(runDir, "report.html"));
-  await fs.writeFile(reportMdPath, rendered.markdown, "utf-8");
-  await fs.writeFile(reportHtmlPath, rendered.html, "utf-8");
+  await writeTextAtomic(reportMdPath, rendered.markdown);
+  await writeTextAtomic(reportHtmlPath, rendered.html);
 
   const csvPath = path.join(runDir, "prospects.csv");
   const csvRes = await runPythonScript("export_csv.py", [
