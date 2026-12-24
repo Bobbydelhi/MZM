@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { auditGbpBatch, auditPaidMediaBatch } from "../src/auditors/domain-auditors.js";
-import { auditSingleWebsite, detectBotChallenge } from "../src/auditors/website-auditor.js";
+import { auditSingleWebsite, detectBotChallenge, extractPublicEmail } from "../src/auditors/website-auditor.js";
 import { describeConnectors, loadConfig } from "../src/config.js";
 import { expandCategory, inferOsmBusinessStatus } from "../src/discovery.js";
 import { analyzeAutomationBatch, benchmarkZone } from "../src/intelligence/cross-signal.js";
@@ -126,6 +126,11 @@ describe("MZM MCP Server (full integration & security)", () => {
       detectBotChallenge("<html><title>Dental Clinic Sol</title><body>Book an appointment today</body></html>", "Dental Clinic Sol", "Book an appointment today"),
       false
     );
+    assert.equal(
+      extractPublicEmail('<img src="logo@2x.png"> donotreply@wix.com <a href="mailto:hola@clinicadental.es">Mail</a>'),
+      "hola@clinicadental.es"
+    );
+    assert.equal(extractPublicEmail("icon@2x.webp noreply@example.com postmaster@shop.es"), null);
 
     // No false substring matches in expandCategory, plus Spanish synonyms & 3-char whitelist
     assert.ok(!expandCategory("autoescuela").osmTags.some((t) => t.includes("car_repair")));

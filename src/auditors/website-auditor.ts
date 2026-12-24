@@ -186,8 +186,20 @@ function extractSocialLinks($: cheerio.CheerioAPI): Record<string, string> {
     }
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return;
     const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
-    const p = parsed.pathname.toLowerCase();
-    if (p.includes("sharer") || p.includes("/share") || p.includes("/intent/")) return;
+    const p = parsed.pathname.toLowerCase().replace(/\/+$/, "");
+    if (
+      !p ||
+      p === "/tr" ||
+      p.includes("sharer") ||
+      p.includes("/share") ||
+      p.includes("/sharing") ||
+      p.includes("/intent/") ||
+      p.includes("/plugins/") ||
+      p.includes("/embed/") ||
+      p.includes("/dialog/")
+    ) {
+      return;
+    }
 
     if (!socials.instagram && (host === "instagram.com" || host === "m.instagram.com")) {
       socials.instagram = parsed.toString();
@@ -209,13 +221,13 @@ function extractSocialLinks($: cheerio.CheerioAPI): Record<string, string> {
 function isExcludedEmail(email: string): boolean {
   return (
     /\.(png|jpg|jpeg|svg|webp|gif|css|js|avif|ico|woff2?|pdf)$/i.test(email) ||
-    /(example\.|sentry\.|wixpress|cloudflare|wordpress|noreply@|no-reply@|godaddy|shopify|tudominio|yourdomain)/i.test(
+    /(example\.|sentry\.|wixpress|cloudflare|wordpress|noreply@|no-reply@|donotreply@|mailer-daemon@|postmaster@|godaddy|shopify|@wix\.com|@squarespace\.com|@webflow\.com|tudominio|yourdomain)/i.test(
       email
     )
   );
 }
 
-function extractPublicEmail(html: string): string | null {
+export function extractPublicEmail(html: string): string | null {
   const mailtoMatches = html.matchAll(/mailto:([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi);
   for (const m of mailtoMatches) {
     const email = m[1].toLowerCase();
