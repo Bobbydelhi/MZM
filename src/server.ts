@@ -342,7 +342,7 @@ Emit report.html as an interactive Artifact in Claude (or return its file path e
           role: "user",
           content: {
             type: "text",
-            text: `Call mzm_query_prospects for zone_id="${zone_id}", date="${date}", tier="${tier ?? "A"}", limit=10.
+            text: `Call mzm_query_prospects for zone_id="${zone_id}", date="${date}", tier="${tier ?? "A"}", limit=10 (if returned === 0 and tier was omitted, retry with tier="B").
 Language rule: Default drafts to English; override to Spanish ONLY if the user wrote in Spanish (or report_language="es").${report_language ? ` Requested report_language="${report_language}".` : ""}
 For each prospect, write a respectful, non-spammy outreach message (short call opener + WhatsApp + email subject/body) grounded strictly in its verified strength, primary_bottleneck, evidence_gaps_summary, quick_win, and contact_window (mark heuristic windows explicitly as unverified). Never invent facts absent from tool output.`,
           },
