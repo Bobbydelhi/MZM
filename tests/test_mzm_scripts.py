@@ -112,6 +112,9 @@ class TestMzmScripts(unittest.TestCase):
         self.assertIsNone(clean_bad)
         self.assertEqual(dedupe_businesses.normalize_url("https://example.com:abc"), (None, "", False))
         self.assertEqual(dedupe_businesses.normalize_url("https://[bad-ipv6"), (None, "", False))
+        # Non-Latin name similarity & antipodal haversine safety
+        self.assertEqual(dedupe_businesses.name_similarity("渋谷カフェ", "渋谷カフェ"), 1.0)
+        self.assertIsNotNone(dedupe_businesses.haversine_m(0.0, 0.0, 0.0, 180.0))
 
         errors, ids, zone_id, _ = validate_run.validate_businesses_base(base)
         self.assertEqual(errors, [])

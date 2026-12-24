@@ -92,7 +92,7 @@ def normalize_text(value: str | None) -> str:
         return ""
     decomposed = unicodedata.normalize("NFD", value.lower())
     stripped = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
-    cleaned = re.sub(r"[^a-z0-9\s]", " ", stripped)
+    cleaned = re.sub(r"[^\w\s]|_", " ", stripped)
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
@@ -179,9 +179,13 @@ def haversine_m(
     p2 = math.radians(float(lat2))
     dp = math.radians(float(lat2) - float(lat1))
     dl = math.radians(float(lng2) - float(lng1))
-    a = (
-        math.sin(dp / 2) ** 2
-        + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    a = min(
+        1.0,
+        max(
+            0.0,
+            math.sin(dp / 2) ** 2
+            + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2,
+        ),
     )
     return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
