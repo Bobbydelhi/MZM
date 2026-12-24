@@ -149,13 +149,13 @@ export async function listRuns(outputDir: string): Promise<RunOverview[]> {
 
   for (const zoneId of zoneEntries) {
     const zonePath = path.join(outputDir, zoneId);
-    const stat = await fs.stat(zonePath).catch(() => null);
-    if (!stat?.isDirectory()) continue;
+    const stat = await fs.lstat(zonePath).catch(() => null);
+    if (!stat?.isDirectory() || stat.isSymbolicLink()) continue;
     const dates = await fs.readdir(zonePath).catch(() => []);
     for (const date of dates) {
       const runDir = path.join(zonePath, date);
-      const dStat = await fs.stat(runDir).catch(() => null);
-      if (!dStat?.isDirectory()) continue;
+      const dStat = await fs.lstat(runDir).catch(() => null);
+      if (!dStat?.isDirectory() || dStat.isSymbolicLink()) continue;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
 
       const warnings: string[] = [];
