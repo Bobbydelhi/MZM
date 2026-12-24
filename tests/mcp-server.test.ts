@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import fs from "node:fs/promises";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -731,5 +732,64 @@ describe("MZM MCP Server (full integration & security)", () => {
       () => execFileAsync(process.execPath, [cliEntry, "--bogus-flag"]),
       (err: unknown) => (err as { code?: number }).code === 1
     );
+  });
+
+  it("Streamable HTTP MCP server serves /health, rejects unknown routes and invalid sessions, and shuts down cleanly", async () => {
+    const cliEntry = path.resolve("dist/src/index.js");
+    // Reserve an ephemeral free TCP port on 127.0.0.1
+    const port = await new Promise<number>((resolve, reject) => {
+      const srv = net.createServer();
+      srv.once("error", reject);
+      srv.listen(0, "127.0.0.1", () => {
+        const addr = srv.address();
+        const p = typeof addr === "object" && addr ? addr.port : 0;
+        srv.close(() => resolve(p));
+      });
+    });
+
+    const child = spawn(process.execPath, [cliEntry, "serve", "--http", "--host", "127.0.0.1", "--port", String(port)], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error("HTTP MCP server did not start in time")), 8000);
+        child.stderr.on("data", (chunk: Buffer) => {
+          if (chunk.toString("utf-8").includes("listening at")) {
+            clearTimeout(timeout);
+            resolve();
+          }
+        });
+        child.once("exit", (code) => {
+          clearTimeout(timeout);
+          reject(new Error(`HTTP MCP server exited prematurely with code ${code}`));
+        });
+      });
+
+      const healthRes = await fetch(`http://127.0.0.1:${port}/health`);
+      assert.equal(healthRes.status, 200);
+      const healthBody = (await healthRes.json()) as { status: string; server: string; sessions: number };
+      assert.equal(healthBody.status, "ok");
+      assert.equal(healthBody.server, "mzm-mcp");
+      assert.equal(healthBody.sessions, 0);
+
+      const notFoundRes = await fetch(`http://127.0.0.1:${port}/unknown`);
+      assert.equal(notFoundRes.status, 404);
+
+      const badSessionRes = await fetch(`http://127.0.0.1:${port}/mcp`, { method: "GET" });
+      assert.equal(badSessionRes.status, 400);
+    } finally {
+      child.kill("SIGTERM");
+      await new Promise<void>((resolve) => {
+        const t = setTimeout(() => {
+          child.kill("SIGKILL");
+          resolve();
+        }, 4000);
+        child.once("exit", () => {
+          clearTimeout(t);
+          resolve();
+        });
+      });
+    }
   });
 });
