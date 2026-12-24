@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "mzm",
-      "description": "Discover local businesses in any city/neighborhood worldwide, audit GBP/web/SEO/reviews/social/visual/paid/funnel/AI automation/benchmark, and export prioritized Spanish reports (Markdown + JSON + CSV).",
+      "description": "Multi-niche local business discovery in any city/neighborhood worldwide, 12-module digital audit, competitive benchmarking, and self-contained HTML client tracker + Mermaid playbooks (Markdown + HTML + JSON + CSV).",
       "version": "1.0.0",
       "author": {
         "name": "Bobbydelhi",
