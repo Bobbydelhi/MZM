@@ -243,6 +243,14 @@ class TestMzmScripts(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertTrue(len(warnings) > 0)
 
+            bad_opp = json.loads(json.dumps(opp))
+            bad_opp["records"][0]["contact_window"] = {"label": " ", "verified": "yes"}
+            bad_opp["records"][0]["buying_signal_score"] = 101
+            bad_cw = validate_run.validate_opportunities(bad_opp, "es-chamberi-madrid", {"bzm_0001"}, "deep")
+            self.assertTrue(any("contact_window.label" in e for e in bad_cw))
+            self.assertTrue(any("contact_window.verified" in e for e in bad_cw))
+            self.assertTrue(any("buying_signal_score" in e for e in bad_cw))
+
             # Negative checks: blocked with score, bool score, broken evidence_ref
             bad_audit = json.loads(json.dumps(audit_02))
             bad_audit["records"][0]["status"] = "blocked"

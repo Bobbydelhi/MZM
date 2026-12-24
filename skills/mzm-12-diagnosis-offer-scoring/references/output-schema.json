@@ -141,8 +141,9 @@
           "outreach_angle": { "type": "string" },
           "contact_window": {
             "type": "object",
+            "required": ["label", "verified"],
             "properties": {
-              "label": { "type": "string" },
+              "label": { "type": "string", "minLength": 1 },
               "verified": { "type": "boolean" },
               "source_note": { "type": "string" },
               "hours_raw": { "type": ["string", "null"] }

@@ -221,6 +221,8 @@ def validate_opportunities(
         errors.append(f"opportunities.json schema_version must be '1.0', got {data.get('schema_version')!r}")
     if data.get("report_language") not in ("en", "es"):
         errors.append("opportunities.json report_language must be 'en' or 'es'")
+    if "niche_type" in data and data.get("niche_type") not in ("tech", "non_tech", "general"):
+        errors.append(f"opportunities.json invalid niche_type: {data.get('niche_type')!r}")
     if expected_zone_id and data.get("zone_id") != expected_zone_id:
         errors.append(f"opportunities.json zone_id mismatch: '{data.get('zone_id')}' != '{expected_zone_id}'")
     if expected_run_mode and data.get("run_mode") != expected_run_mode:
@@ -270,9 +272,28 @@ def validate_opportunities(
         elif not is_real_int(opp) or not (0 <= opp <= 100):
             errors.append(f"opportunities.json {bid} opportunity_score must be an integer in [0, 100], got {opp!r}")
 
+        for score_field in ("digital_maturity_score", "buying_signal_score"):
+            sval = rec.get(score_field)
+            if sval is not None and (not is_real_int(sval) or not (0 <= sval <= 100)):
+                errors.append(f"opportunities.json {bid} {score_field} must be null or integer in [0, 100], got {sval!r}")
+
         conf = rec.get("data_confidence")
         if not is_real_number(conf) or not (0.0 <= conf <= 1.0):
             errors.append(f"opportunities.json {bid} data_confidence must be in [0, 1], got {conf!r}")
+
+        cw = rec.get("contact_window")
+        if cw is not None:
+            if not isinstance(cw, dict):
+                errors.append(f"opportunities.json {bid} contact_window must be an object")
+            else:
+                if not isinstance(cw.get("label"), str) or not cw.get("label", "").strip():
+                    errors.append(f"opportunities.json {bid} contact_window.label must be a non-empty string")
+                if not isinstance(cw.get("verified"), bool):
+                    errors.append(f"opportunities.json {bid} contact_window.verified must be a boolean")
+                if "source_note" in cw and not isinstance(cw.get("source_note"), str):
+                    errors.append(f"opportunities.json {bid} contact_window.source_note must be a string")
+                if "hours_raw" in cw and cw.get("hours_raw") is not None and not isinstance(cw.get("hours_raw"), str):
+                    errors.append(f"opportunities.json {bid} contact_window.hours_raw must be a string or null")
 
         psid = rec.get("primary_service_id")
         if psid is not None and psid not in ALLOWED_SERVICES:
