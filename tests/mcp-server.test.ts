@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
+import { promisify } from "node:util";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { auditGbpBatch, auditPaidMediaBatch } from "../src/auditors/domain-auditors.js";
@@ -695,5 +697,34 @@ describe("MZM MCP Server (full integration & security)", () => {
       { niche: "Google Ads" }
     );
     assert.equal(env3.records[0].primary_service_id, "paid_ads");
+  });
+
+  it("CLI binary handles --help on stdout, version, runs JSON listing, and rejects unknown flags", async () => {
+    const execFileAsync = promisify(execFile);
+    const cliEntry = path.resolve("dist/src/index.js");
+
+    const helpRes = await execFileAsync(process.execPath, [cliEntry, "--help"]);
+    assert.ok(helpRes.stdout.includes("MZM (Money Zone Maker)"));
+    assert.ok(helpRes.stdout.includes("mzm runs"));
+
+    const verRes = await execFileAsync(process.execPath, [cliEntry, "version"]);
+    assert.match(verRes.stdout.trim(), /^\d+\.\d+\.\d+$/);
+
+    const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-cli-runs-"));
+    try {
+      const runsRes = await execFileAsync(process.execPath, [cliEntry, "runs"], {
+        env: { ...process.env, MZM_OUTPUT_DIR: tmpOut },
+      });
+      const parsed = JSON.parse(runsRes.stdout) as { count: number; runs: unknown[] };
+      assert.equal(parsed.count, 0);
+      assert.deepEqual(parsed.runs, []);
+    } finally {
+      await fs.rm(tmpOut, { recursive: true, force: true });
+    }
+
+    await assert.rejects(
+      () => execFileAsync(process.execPath, [cliEntry, "--bogus-flag"]),
+      (err: unknown) => (err as { code?: number }).code === 1
+    );
   });
 });
