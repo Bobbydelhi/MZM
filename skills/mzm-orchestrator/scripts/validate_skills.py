@@ -309,8 +309,17 @@ def validate_plugin_manifests(repo_root: Path) -> list[str]:
     examples_dir = repo_root / "examples"
     if examples_dir.exists():
         for ef in examples_dir.rglob("*"):
-            if ef.is_file() and ef.suffix.lower() in (".md", ".json", ".csv", ".txt"):
+            if ef.is_file() and ef.suffix.lower() in (".md", ".json", ".csv", ".txt", ".html"):
                 errors.extend(_scan_text_safety(ef, ef.read_text(encoding="utf-8")))
+
+    readme_path = repo_root / "README.md"
+    if readme_path.exists():
+        rtext = readme_path.read_text(encoding="utf-8")
+        for img_ref in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", rtext):
+            if not re.match(r"^https?://", img_ref, flags=re.IGNORECASE):
+                clean_ref = img_ref.split("#", 1)[0].split("?", 1)[0].strip()
+                if clean_ref and not (repo_root / clean_ref).exists():
+                    errors.append(f"README.md references missing local image: {clean_ref}")
 
     return errors
 
