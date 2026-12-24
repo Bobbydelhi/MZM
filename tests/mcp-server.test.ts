@@ -642,6 +642,18 @@ describe("MZM MCP Server (full integration & security)", () => {
     assert.equal(sanitizeHref("data:text/html,<script>"), null);
     assert.equal(sanitizeHref("https://example.org/"), "https://example.org/");
     assert.equal(sanitizeHref("tel:+34900000000"), "tel:+34900000000");
+    assert.equal(sanitizeHref("tel:+34900\nfoo"), null);
+    assert.equal(sanitizeHref("mailto:info@clinic.es"), "mailto:info@clinic.es");
+    assert.equal(sanitizeHref('mailto:bad"onclick=1'), null);
+
+    // 12-hour AM/PM with en-dash (Google Places weekdayDescriptions) parses as verified
+    const ampmWin = deriveContactWindow(
+      { ...biz, primary_category: "dental_clinic", opening_hours: { weekdayDescriptions: ["Monday: 9:00 AM – 6:00 PM"] } },
+      { business_id: "bzm_0004", status: "ok", score: 85, confidence: 0.9, signals: {}, gaps: [], evidence: [] },
+      "en"
+    );
+    assert.equal(ampmWin.verified, true);
+    assert.ok(ampmWin.label.includes("10:00-11:30"));
     assert.ok(!sanitizeMermaidLabel('Bad "node" [x]\n<script>;|').includes('"'));
     assert.ok(!sanitizeMermaidLabel('Bad "node" [x]\n<script>;|').includes("\n"));
     assert.ok(!sanitizeMermaidLabel('Bad "node" [x]\n<script>;|').includes("["));

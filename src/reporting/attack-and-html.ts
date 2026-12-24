@@ -39,8 +39,13 @@ export function escapeHtml(value: unknown): string {
 export function sanitizeHref(raw: string | null | undefined): string | null {
   if (!raw || typeof raw !== "string") return null;
   const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (/^(tel|mailto):/i.test(trimmed)) return trimmed;
+  if (!trimmed || /[\r\n\t\0]/.test(trimmed)) return null;
+  if (/^tel:/i.test(trimmed)) {
+    return /^tel:[+0-9().\-\s]{5,25}$/i.test(trimmed) ? trimmed : null;
+  }
+  if (/^mailto:/i.test(trimmed)) {
+    return /^mailto:[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]{2,}$/i.test(trimmed) ? trimmed : null;
+  }
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === "http:" || parsed.protocol === "https:") {
@@ -104,11 +109,22 @@ export function deriveContactWindow(
   const gbpOk = gbp?.status === "ok";
   const gbpPartial = gbp?.status === "partial";
 
+  const to24h = (hourStr: string, mer?: string): number => {
+    let h = Number(hourStr);
+    if (!mer) return h;
+    const m = mer.toUpperCase();
+    if (m === "AM") return h === 12 ? 0 : h;
+    if (m === "PM") return h === 12 ? 12 : h + 12;
+    return h;
+  };
+
   const parseSnippet = (hoursRaw: string): string | null => {
-    const firstRange = hoursRaw.match(/([01]?\d|2[0-3]):([0-5]\d)\s*-\s*([01]?\d|2[0-4]):([0-5]\d)/);
+    const firstRange = hoursRaw.match(
+      /([01]?\d|2[0-3]):([0-5]\d)\s*(AM|PM)?\s*[-–—]\s*([01]?\d|2[0-4]):([0-5]\d)\s*(AM|PM)?/i
+    );
     if (!firstRange) return null;
-    const startH = Number(firstRange[1]);
-    const endH = Number(firstRange[3]);
+    const startH = to24h(firstRange[1], firstRange[3]);
+    const endH = to24h(firstRange[4], firstRange[6]);
     if (hosp) {
       if (startH >= 18) {
         return lang === "es" ? "Mié-Vie 16:30-18:15 (pre-apertura)" : "Wed-Fri 16:30-18:15 (pre-opening)";
