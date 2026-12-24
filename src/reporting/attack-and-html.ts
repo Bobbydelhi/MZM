@@ -477,6 +477,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-
 .wrap{max-width:1440px;margin:0 auto;padding:12px 14px;display:grid;gap:12px}
 .kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1px;background:var(--grid);border:1px solid var(--grid)}
 .kpi{padding:8px 10px;background:var(--surface)}
+.kpi-btn{border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;display:block;width:100%}
+.kpi-btn:hover,.kpi-btn:focus-visible{background:#eff6ff;outline:2px solid var(--accent);outline-offset:-2px}
+.kpi-btn[aria-pressed="true"]{background:#eff6ff;box-shadow:inset 0 -3px 0 var(--accent)}
 .kpi .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
 .panel{background:var(--surface);border:1px solid var(--grid);min-width:0}
 .panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--grid);background:#f8fafc}
@@ -563,11 +566,11 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
 
 <main class="wrap">
   <section class="kpi-strip">
-    <div class="kpi"><div class="v">${params.dedupedCount}</div><div class="k">${escapeHtml(t("Unique Leads", "Negocios"))} (${params.rawCount}→${params.dedupedCount}→${params.discardedCount})</div></div>
-    <div class="kpi"><div class="v">${params.opportunities.summary.tier_a}</div><div class="k">Tier A</div></div>
-    <div class="kpi"><div class="v">${params.opportunities.summary.tier_b}</div><div class="k">Tier B</div></div>
-    <div class="kpi"><div class="v">${params.opportunities.summary.tier_c}</div><div class="k">Tier C</div></div>
-    <div class="kpi"><div class="v">${params.opportunities.summary.unscorable}</div><div class="k">${escapeHtml(t("Unscorable", "Sin score"))}</div></div>
+    <button type="button" class="kpi kpi-btn" data-kpi-tier="" aria-pressed="true"><div class="v">${params.dedupedCount}</div><div class="k">${escapeHtml(t("Unique Leads", "Negocios"))} (${params.rawCount}→${params.dedupedCount}→${params.discardedCount})</div></button>
+    <button type="button" class="kpi kpi-btn" data-kpi-tier="A" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_a}</div><div class="k">Tier A</div></button>
+    <button type="button" class="kpi kpi-btn" data-kpi-tier="B" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_b}</div><div class="k">Tier B</div></button>
+    <button type="button" class="kpi kpi-btn" data-kpi-tier="C" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_c}</div><div class="k">Tier C</div></button>
+    <button type="button" class="kpi kpi-btn" data-kpi-tier="unscorable" aria-pressed="false"><div class="v">${params.opportunities.summary.unscorable}</div><div class="k">${escapeHtml(t("Unscorable", "Sin score"))}</div></button>
     <div class="kpi"><div class="v">${params.coveragePct !== undefined ? `${params.coveragePct}%` : "N/A"}</div><div class="k">${escapeHtml(t("Coverage", "Cobertura"))}</div></div>
   </section>
 
@@ -670,9 +673,11 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   var rows=Array.from(document.querySelectorAll('#tracker tbody tr[data-id]'));
   var emptyRow=document.getElementById('empty-row');
   var countEl=document.getElementById('row-count');
+  var kpiBtns=Array.from(document.querySelectorAll('.kpi-btn'));
   var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
   function applyFilters(){
     var s=(q.value||'').toLowerCase().trim(),tr=ft.value,pr=fp.value,st=fs.value,vis=0;
+    kpiBtns.forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.kpiTier||'')===tr));});
     rows.forEach(function(r){
       var noteVal=((r.querySelector('[data-field="notes"]')||{}).value||'').toLowerCase();
       var hay=(r.dataset.search||'')+' '+noteVal;
@@ -683,6 +688,13 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     if(countEl)countEl.textContent=vis+' / '+rows.length;
     if(emptyRow)emptyRow.style.display=vis===0?'':'none';
   }
+  kpiBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      var next=b.dataset.kpiTier||'';
+      ft.value=(ft.value===next&&next!=='')?'':next;
+      applyFilters();
+    });
+  });
   rows.forEach(function(r){
     var id=r.dataset.id||'';
     var st=saved[id]||{};
