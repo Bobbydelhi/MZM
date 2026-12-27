@@ -40,6 +40,13 @@ describe("SSRF guard", () => {
     "http://[64:ff9b::a9fe:a9fe]/",
     "http://[2002:7f00:1::]/",
     "http://[fd00:ec2::254]/",
+    "http://[::ffff:0:127.0.0.1]/",
+    "http://[::ffff:0:a9fe:a9fe]/",
+    "http://[64:ff9b:1::7f00:1]/",
+    "http://[2001:4860::5efe:10.0.0.5]/",
+    "http://[2001:4860::200:5efe:192.168.1.1]/",
+    "http://[::1:127.0.0.1]/",
+    "http://[4000::1]/",
     "http://LOCALHOST/",
     "http://app.localhost/",
     "http://printer.local/",
@@ -64,6 +71,12 @@ describe("SSRF guard", () => {
     mock.restoreAll();
     stubDns(["93.184.215.14"]);
     await assertSafePublicUrl("https://ok.example/");
+  });
+
+  it("allows public IPv6, including forms that embed a public IPv4", () => {
+    for (const ip of ["2606:4700:4700::1111", "2a00:1450:4003:80f::2004", "::ffff:93.184.215.14", "64:ff9b::5db8:d70e", "2002:5db8:d70e::1"]) {
+      assert.equal(isPrivateIp(ip), false, ip);
+    }
   });
 
   it("treats malformed addresses as private", () => {

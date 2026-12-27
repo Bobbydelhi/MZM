@@ -67,39 +67,25 @@ export function isPrivateIp(ip: string): boolean {
   if (net.isIPv6(clean)) {
     const h = parseIpv6Hextets(clean);
     if (!h) return true;
-    const isAllZeroPrefix6 = h[0] === 0 && h[1] === 0 && h[2] === 0 && h[3] === 0 && h[4] === 0;
-    // :: and ::1
-    if (isAllZeroPrefix6 && h[5] === 0 && h[6] === 0 && (h[7] === 0 || h[7] === 1)) return true;
-    // IPv4-compatible ::/96
-    if (isAllZeroPrefix6 && h[5] === 0) return true;
+    const isPrivateEmbedded = (hi: number, lo: number) =>
+      isPrivateIpv4Octets(hi >> 8, hi & 0xff, lo >> 8, lo & 0xff);
+    const startsWith = (...prefix: number[]) => prefix.every((v, i) => h[i] === v);
     // IPv4-mapped ::ffff:0:0/96 (both dotted and hex forms)
-    if (isAllZeroPrefix6 && h[5] === 0xffff) {
-      return isPrivateIpv4Octets(h[6] >> 8, h[6] & 0xff, h[7] >> 8, h[7] & 0xff);
-    }
-    // NAT64 64:ff9b::/96 (well-known) & 64:ff9b:1::/48 (local-use)
-    if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0) {
-      return isPrivateIpv4Octets(h[6] >> 8, h[6] & 0xff, h[7] >> 8, h[7] & 0xff);
-    }
-    if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0x0001) return true;
-    // Discard-only 100::/64
-    if (h[0] === 0x0100 && h[1] === 0 && h[2] === 0 && h[3] === 0) return true;
+    if (startsWith(0, 0, 0, 0, 0, 0xffff)) return isPrivateEmbedded(h[6], h[7]);
+    // NAT64 64:ff9b::/96 (well-known)
+    if (startsWith(0x0064, 0xff9b, 0, 0, 0, 0)) return isPrivateEmbedded(h[6], h[7]);
+    // Everything else outside 2000::/3 is not global unicast: ::, ::1, IPv4-compatible ::/96,
+    // IPv4-translated ::ffff:0:0:0/96, local NAT64 64:ff9b:1::/48, discard-only, ULA, link-local,
+    // site-local, multicast and unallocated space
+    if ((h[0] & 0xe000) !== 0x2000) return true;
     // Teredo 2001:0000::/32 & Benchmarking 2001:0002::/48
-    if (h[0] === 0x2001 && h[1] === 0x0000) return true;
-    if (h[0] === 0x2001 && h[1] === 0x0002 && h[2] === 0x0000) return true;
-    // 6to4 2002::/16 — block if embedded IPv4 is private
-    if (h[0] === 0x2002) {
-      return isPrivateIpv4Octets(h[1] >> 8, h[1] & 0xff, h[2] >> 8, h[2] & 0xff);
-    }
-    // Documentation 2001:db8::/32
-    if (h[0] === 0x2001 && h[1] === 0x0db8) return true;
-    // ULA fc00::/7
-    if ((h[0] & 0xfe00) === 0xfc00) return true;
-    // Link-local fe80::/10 (fe80..febf)
-    if ((h[0] & 0xffc0) === 0xfe80) return true;
-    // Deprecated site-local fec0::/10
-    if ((h[0] & 0xffc0) === 0xfec0) return true;
-    // Multicast ff00::/8
-    if ((h[0] & 0xff00) === 0xff00) return true;
+    if (startsWith(0x2001, 0x0000) || startsWith(0x2001, 0x0002, 0x0000)) return true;
+    // Documentation 2001:db8::/32 & 3fff::/20
+    if (startsWith(0x2001, 0x0db8) || (h[0] === 0x3fff && h[1] < 0x1000)) return true;
+    // 6to4 2002::/16: block if the embedded IPv4 is private
+    if (h[0] === 0x2002 && isPrivateEmbedded(h[1], h[2])) return true;
+    // ISATAP interface identifier [0|200]:5efe:a.b.c.d under any prefix
+    if ((h[4] === 0 || h[4] === 0x0200) && h[5] === 0x5efe) return isPrivateEmbedded(h[6], h[7]);
     return false;
   }
   return true;
