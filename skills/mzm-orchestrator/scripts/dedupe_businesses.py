@@ -82,9 +82,36 @@ SHARED_SOCIAL_HOSTS = (
 )
 
 
+# Booking/directory platforms host many unrelated businesses under one domain, so the
+# domain never identifies a business (their website URL is still audited normally)
+MULTI_TENANT_HOSTS = (
+    "booking.com",
+    "booksy.com",
+    "calendly.com",
+    "doctoralia.es",
+    "eltenedor.es",
+    "fresha.com",
+    "glovoapp.com",
+    "just-eat.es",
+    "opentable.com",
+    "opentable.es",
+    "paginasamarillas.es",
+    "thefork.com",
+    "thefork.es",
+    "topdoctors.es",
+    "treatwell.co.uk",
+    "treatwell.es",
+    "tripadvisor.com",
+    "tripadvisor.es",
+    "ubereats.com",
+    "yelp.com",
+    "yelp.es",
+)
+
+
 def is_shared_host(host: str) -> bool:
     clean = host.lower().removeprefix("www.")
-    return any(clean == s or clean.endswith(f".{s}") for s in SHARED_SOCIAL_HOSTS)
+    return any(clean == s or clean.endswith(f".{s}") for s in SHARED_SOCIAL_HOSTS + MULTI_TENANT_HOSTS)
 
 
 def normalize_text(value: str | None) -> str:
@@ -99,8 +126,15 @@ def normalize_text(value: str | None) -> str:
 def normalize_phone(raw_phone: Any, country_code: str = "") -> str | None:
     if raw_phone is None or not isinstance(raw_phone, str):
         return None
+    # OSM separates multiple values with ";"; directories also use "," or " / " (only split on
+    # those when the field is too long for one number: "01 / 1234567" is a single phone)
+    separators = r"[;,|\n]|\s/\s" if len(re.sub(r"\D", "", raw_phone)) > 15 else r";"
+    first = next((p for p in re.split(separators, raw_phone) if len(re.sub(r"\D", "", p)) >= 7), raw_phone)
     # Strip trailing extensions (e.g. "ext. 123", "x45")
-    stripped = re.split(r"(?:\bext\.?|\bextension|\bx)\s*\d+$", raw_phone.strip(), flags=re.IGNORECASE)[0].strip()
+    stripped = re.split(r"(?:\bext\.?|\bextension|(?<![a-z])x)\s*\d+$", first.strip(), flags=re.IGNORECASE)[0].strip()
+    # "+44 (0)20 ...": the bracketed trunk zero is never dialled after the country code
+    if stripped.startswith(("+", "00")):
+        stripped = stripped.replace("(0)", "")
     digits = re.sub(r"\D", "", stripped)
     if not digits or len(digits) < 7 or len(digits) > 15:
         return None
@@ -125,7 +159,8 @@ def normalize_url(raw_url: Any) -> tuple[str | None, str, bool]:
     """Return (clean_url, identity_domain_key, had_utm_params)."""
     if raw_url is None or not isinstance(raw_url, str):
         return None, "", False
-    url = raw_url.strip()
+    # OSM separates multiple values with ";": keep the first URL
+    url = re.split(r"\s*;\s*(?=https?://|www\.)", raw_url.strip(), maxsplit=1, flags=re.IGNORECASE)[0].strip()
     if not url:
         return None, "", False
     scheme_match = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*):", url)
@@ -213,7 +248,7 @@ def safe_int(val: Any) -> int | None:
         return None
     try:
         return int(val)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -266,6 +301,8 @@ def merge_records(base: dict[str, Any], incoming: dict[str, Any]) -> dict[str, A
             continue
         if merged.get(key) in (None, "", [], {}) and val not in (None, "", [], {}):
             merged[key] = val
+    if merged.get("primary_category") == "unknown" and other.get("primary_category"):
+        merged["primary_category"] = other["primary_category"]
 
     merged["secondary_categories"] = sorted(
         set(base.get("secondary_categories") or [])
