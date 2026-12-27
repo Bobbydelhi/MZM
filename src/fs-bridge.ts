@@ -86,7 +86,7 @@ export async function runPythonScript(
       stdout: (e.stdout ?? "").toString().trim(),
       stderr: timedOut
         ? `Script ${scriptName} timed out after 60s`
-        : (e.stderr ?? e.message ?? "Python execution failed").toString().trim(),
+        : (e.stderr || e.message || "Python execution failed").toString().trim(),
       exitCode: typeof e.code === "number" ? e.code : 1,
       timedOut,
     };
