@@ -3,7 +3,8 @@ import { adapter as htmlTreeAdapter } from "parse5-htmlparser2-tree-adapter";
 import type { MzmEnvConfig } from "../config.js";
 import { WEBSITE_ABSENCE_LABELS, websiteListingSource } from "../intelligence/website-absence.js";
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
-import { isoNow, mapWithConcurrency, safePublicFetchText, sanitizeUrlForLog } from "../utils.js";
+import { isoNow, isWhatsappContactUrl, mapWithConcurrency, safePublicFetchText, sanitizeUrlForLog } from "../utils.js";
+import { hasLocalBusinessSchema } from "./local-schema.js";
 
 export const SHARED_SOCIAL_HOSTS = [
   "instagram.com",
@@ -578,19 +579,14 @@ export async function auditSingleWebsite(
   const lang = ($("html").attr("lang") ?? "").trim();
   const viewport = ($('meta[name="viewport"]').attr("content") ?? "").trim();
   const mobileViewportOk = /width\s*=\s*device-width/i.test(viewport);
-  const hasLocalSchema = $('script[type="application/ld+json"]')
-    .toArray()
-    .some((el) =>
-      /localbusiness|dentist|restaurant|medicalclinic|store|autorepair|attorney|legalservice|beautysalon|physiotherapy|veterinarycare|pharmacy|realestateagent|exercisegym|cafeorcoffeeshop|bakery|hotel/i.test(
-        $(el).text()
-      )
-    );
+  const hasLocalSchema = hasLocalBusinessSchema($);
 
   const hasTelLink = $('a[href^="tel:"]').length > 0;
-  const whatsappLink =
-    $('a[href*="wa.me"], a[href*="api.whatsapp.com"], a[href*="whatsapp://"], a[href*="chat.whatsapp.com"]')
-      .first()
-      .attr("href") ?? null;
+  const whatsappHref = $("a[href]")
+    .toArray()
+    .map((el) => $(el).attr("href"))
+    .find((href) => isWhatsappContactUrl(href, fetched.finalUrl));
+  const whatsappLink = whatsappHref ? new URL(whatsappHref.trim(), fetched.finalUrl).toString() : null;
   const hasWhatsappWidget = /joinchat|qlwapp|ht-ctc-chat|whatsapp-widget/i.test(html);
   const hasWhatsapp = Boolean(whatsappLink) || hasWhatsappWidget;
 

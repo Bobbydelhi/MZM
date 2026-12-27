@@ -124,6 +124,35 @@ export function sanitizeUrlForLog(rawUrl: string): string {
   }
 }
 
+/**
+ * True when a link opens a WhatsApp chat with somebody. Share buttons
+ * (`api.whatsapp.com/send?text=...`) and channels carry no recipient.
+ */
+export function isWhatsappContactUrl(rawUrl: string | undefined, baseUrl?: string): boolean {
+  let url: URL;
+  try {
+    url = new URL((rawUrl ?? "").trim(), baseUrl);
+  } catch {
+    return false;
+  }
+  const isPhone = (value: string | null) => /^\d{7,15}$/.test((value ?? "").replace(/[\s+().-]/g, ""));
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (url.protocol === "whatsapp:") return host === "send" && isPhone(url.searchParams.get("phone"));
+  if (url.protocol !== "http:" && url.protocol !== "https:") return false;
+  let path: string;
+  try {
+    path = decodeURIComponent(url.pathname).replace(/^\/+|\/+$/g, "");
+  } catch {
+    return false;
+  }
+  if (host === "wa.me") return isPhone(path) || /^(?:message|qr)\/\w+$/.test(path) || isPhone(path.replace(/^c\//, ""));
+  if (host === "chat.whatsapp.com") return path !== "";
+  if (host === "whatsapp.com" || host === "api.whatsapp.com" || host === "web.whatsapp.com") {
+    return isPhone(url.searchParams.get("phone")) || /^message\/\w+$/.test(path);
+  }
+  return false;
+}
+
 const NETWORK_CODE_LABELS: Record<string, string> = {
   ENOTFOUND: "DNS lookup failed",
   EAI_AGAIN: "DNS lookup failed",

@@ -55,6 +55,34 @@ describe("contact detection", () => {
     assert.equal(widget.signals.whatsapp_url_detected, null);
   });
 
+  for (const href of [
+    "https://api.whatsapp.com/send?phone=34600111222&text=Hola",
+    "whatsapp://send?phone=+34600111222",
+    "https://web.whatsapp.com/send?phone=34600111222",
+    "https://wa.me/message/ABCDEF1234",
+    "//wa.me/34600111222",
+  ]) {
+    it(`counts ${href} as a WhatsApp contact`, async () => {
+      const rec = await audit(page(`<a href="https://wa.me/?text=share">Share</a><a href="${href}">WhatsApp</a>`));
+      assert.equal(rec.signals.has_whatsapp, true);
+      assert.ok(String(rec.signals.whatsapp_url_detected).endsWith(href));
+    });
+  }
+
+  it("does not count share buttons, channels or lookalikes as a WhatsApp contact", async () => {
+    const rec = await audit(
+      page(`
+        <a href="https://api.whatsapp.com/send?text=https://elpuerto.es">Share</a>
+        <a href="whatsapp://send?text=hi">Share</a>
+        <a href="https://wa.me/?text=hi">Share</a>
+        <a href="https://whatsapp.com/channel/0029Va">News</a>
+        <a href="https://agua.me/34600111222">Water</a>`)
+    );
+    assert.equal(rec.signals.has_whatsapp, false);
+    assert.equal(rec.signals.whatsapp_url_detected, null);
+    assert.ok(gapIds(rec).includes("missing_whatsapp_cta"));
+  });
+
   it("reports missing WhatsApp when the page only talks about it", async () => {
     const rec = await audit(page("<p>Follow our WhatsApp news soon</p>"));
     assert.equal(rec.signals.has_whatsapp, false);
@@ -93,6 +121,37 @@ describe("contact detection", () => {
     );
     assert.equal(rec.signals.public_email_detected, "reservas@elpuerto.es");
   });
+});
+
+describe("local business schema", () => {
+  const schema = async (json: string) =>
+    (await audit(page("", `<title>El Puerto</title><script type="application/ld+json">${json}</script>`))).signals
+      .has_local_schema;
+
+  const local: Array<[string, string]> = [
+    ["a plain type", '{"@type":"Restaurant"}'],
+    ["a type array", '{"@type":["Organization","LocalBusiness"]}'],
+    ["a graph", '{"@context":"https://schema.org","@graph":[{"@type":"WebSite"},{"@type":"Dentist"}]}'],
+    ["a top-level array", '[{"@type":"WebPage"},{"@type":"HairSalon"}]'],
+    ["a full type URL", '{"@type":"https://schema.org/AutoRepair"}'],
+    ["the page's main entity", '{"@type":"WebPage","mainEntity":{"@type":"Hotel"}}'],
+    ["invalid JSON with a clear type", '{"@type":"Restaurant","name":"El Puerto",}'],
+  ];
+  for (const [name, json] of local) {
+    it(`accepts ${name}`, async () => assert.equal(await schema(json), true));
+  }
+
+  const other: Array<[string, string]> = [
+    ["App Store text", '{"@type":"Organization","sameAs":["https://apps.apple.com"],"description":"Get it on the App Store"}'],
+    ["a hotel mentioned in a description", '{"@type":"WebSite","description":"The best hotel and restaurant guide"}'],
+    ["an online shop", '{"@type":"OnlineStore"}'],
+    ["another business being reviewed", '{"@type":"Review","itemReviewed":{"@type":"Restaurant"}}'],
+    ["invalid JSON without a type", '{"name":"store",}'],
+    ["null", "null"],
+  ];
+  for (const [name, json] of other) {
+    it(`rejects ${name}`, async () => assert.equal(await schema(json), false));
+  }
 });
 
 describe("sites that must not be scored as normal websites", () => {
