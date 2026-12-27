@@ -1,175 +1,265 @@
-# MZM Usage & Installation Guide
+# MZM Usage Guide
 
-**MZM (Money Zone Maker)** (`@bobbydelhi/mzm`) bundles:
-1. **Claude Code Plugin** (`.claude-plugin/plugin.json`, `marketplace.json`, 4 slash commands, `scripts/start-mcp.mjs` auto-build launcher)
-2. **TypeScript MCP Server & Niche CLI** (**20 tools**, **8 resources** [5 static + 3 templates / 18 listable / 42 resolvable URIs], **3 prompts**, `stdio` + `Streamable HTTP`)
-3. **13 Agent Skills** (`mzm-orchestrator` + `mzm-01`..`mzm-12`: 12 coordinators + 36 sub-subagents = 48 roles) + stdlib **Python 3** scripts
+New here? Start with the [README](README.md). This guide covers every way to install and run MZM, its settings, its files and common problems.
+
+1. [Ways to use MZM](#1-ways-to-use-mzm)
+2. [Installation](#2-installation)
+3. [Settings](#3-settings)
+4. [Output files](#4-output-files)
+5. [MCP reference](#5-mcp-reference)
+6. [Troubleshooting](#6-troubleshooting)
 
 ---
 
-## 1. Modes & Invocation
+## 1. Ways to use MZM
 
-| Mode | Provides | Best For |
+| Way | What you get | Best for |
 |---|---|---|
-| **Claude Code Plugin** | MCP + 13 Skills + `/mzm`, `/mzm-quick`, `/mzm-doctor`, `/mzm-outreach` | Claude Code (2-command setup) |
-| **MCP Server (`mzm-mcp` / `mzm`)** | 20 executable tools + 8 `mzm://` resources + 3 prompts | Cursor, Claude Desktop, HTTP clients |
-| **Direct Niche CLI (`mzm "<niche>" <zone>`)** | End-to-end run emitting `report.html`, `mzm_report.md`, `opportunities.json`, `prospects.csv` | Fast terminal runs without an MCP host |
-| **Agent Skills (`skills/`)** | 13 `SKILL.md` specs + 48-role prompt hierarchy | Agents without MCP process support |
+| **Claude Code plugin** | MCP server, 13 skills and 4 slash commands | Claude Code |
+| **Command line** | A complete run from the terminal | Quick runs without an AI assistant |
+| **MCP server** | 20 tools, 8 resources and 3 prompts | Cursor, Claude Desktop and other MCP clients |
+| **Agent Skills** | 13 `SKILL.md` files with instructions | Agents that cannot start an MCP server |
 
-### Quoted Niche Selector & Language Rule
-- Syntax: `mzm "<niche>" <zone> [--quick] [--country CC] [--lang en|es] [--categories a,b] [--no-pagespeed]` or `/mzm "<niche>" <zone>`.
-- `<niche>` is classified automatically:
-  - **`tech`:** web, landing pages, apps, SaaS, AI/agents, automation, chatbots, WhatsApp bots, CRM, ecommerce.
-  - **`non_tech`:** NFC review cards, QR stands, local marketing, ads, photo/video, branding, print/signage, consulting, in-person services.
-- **Language rule:** All docs, code, schemas, file names, JSON keys, and internal prompts are **English**. Runtime reports, summaries, outreach drafts, and Mermaid diagrams default to **English** and switch to **Spanish** only when the user explicitly writes in Spanish (or sets `--lang es` / `report_language: "es"` / `MZM_REPORT_LANGUAGE=es`). City names alone (e.g., `Madrid`, `Pamplona`) keep English default.
+In this guide, `mzm` stands for the command line. The npm package is not published yet, so from a clone type `node dist/src/index.js` instead of `mzm`.
+
+### Command line
+
+```text
+mzm "<service>" <place> [options]
+```
+
+| Option | Effect |
+|---|---|
+| `--quick` | Fast sample: up to 25 businesses. The default (`deep`) returns up to 150 |
+| `--max-results <N>` | Change that limit (1 to 300) |
+| `--country <CC>` | Two-letter country code, such as `ES` or `US` |
+| `--locale <loc>` | Search language, such as `en-US` or `es-ES` |
+| `--lang en\|es` | Report language |
+| `--categories a,b` | Choose the types of business yourself |
+| `--no-pagespeed` | Skip Google PageSpeed |
+
+Examples:
+
+```bash
+mzm "web development" "Pamplona, Spain" --quick
+mzm "NFC review cards" "Soho, Málaga" --country ES
+mzm "local SEO" "Austin, Texas" --categories "dental clinic,lawyer"
+```
+
+MZM picks suitable types of business for your service, for example restaurants, salons and clinics for review cards.
+
+Reports are in English unless you pass `--lang es` or describe the service in Spanish. A Spanish city name alone does not change the language.
+
+Other commands: `mzm runs` lists saved runs, `mzm doctor` checks your setup, `mzm --help` shows everything.
 
 ---
 
 ## 2. Installation
 
-### Prerequisites
-- **Node.js >= 20.18.1**
-- **Python 3.10+** (stdlib only; override binary with `MZM_PYTHON`)
+You need:
 
-### A. Claude Code Plugin
-```bash
+- **Node.js 20.18.1 or later**
+- **Python 3.10 or later**, with no extra packages. Set `MZM_PYTHON` if MZM does not find it
+
+### A. Claude Code plugin
+
+Type these in Claude Code, one at a time:
+
+```text
 /plugin marketplace add Bobbydelhi/MZM
 /plugin install mzm@bobbydelhi-mzm
+```
 
-# Or local clone:
+The first start installs dependencies and builds the server, which can take a minute. If the commands do not appear, run `/reload-plugins` or restart Claude Code.
+
+| Command | What it does |
+|---|---|
+| `/mzm:mzm "<service>" <place>` | Full run |
+| `/mzm:mzm-quick "<service>" <place>` | Fast sample of up to 25 businesses |
+| `/mzm:mzm-outreach <zone_id> <YYYY-MM-DD> [A\|B\|C]` | Drafts messages for the best leads of a saved run |
+| `/mzm:mzm-doctor` | Checks your setup |
+
+You can also ask in your own words, for example "find businesses in Pamplona that need a website".
+
+### B. From a clone
+
+`npm install` also builds the project:
+
+```bash
+git clone https://github.com/Bobbydelhi/MZM.git
+cd MZM
+npm install
+node dist/src/index.js doctor
+node dist/src/index.js "web development" "Pamplona, Spain" --quick
+```
+
+After `git pull`, run `npm install` again.
+
+**Opening the clone in Claude Code.** Open the repository root, not a subfolder, and approve the `mzm` server when Claude Code asks. This adds the MCP tools. For the slash commands and skills too, load the clone as a plugin from its parent folder:
+
+```bash
 claude --plugin-dir ./MZM
 ```
-Slash commands:
-- `/mzm "<niche>" <zone>` (exhaustive `deep` mode; `<niche>` optional)
-- `/mzm-quick "<niche>" <zone>` (`quick` sampling, ~25 businesses)
-- `/mzm-doctor` (runtime, Python 3, 13 skills, plugin manifests, active connectors)
-- `/mzm-outreach <zone_id> <YYYY-MM-DD> [A|B|C]` (evidence-grounded outreach drafts)
 
-### B. `npx` / Local MCP Server & Niche CLI
-> `@bobbydelhi/mzm` is ready for publishing (`bin`, `exports`, `prepare`, `prepublishOnly`, `publishConfig.access: "public"`, `LICENSE` MIT). If not yet published on npm, run via GitHub or local clone.
+### C. Other MCP clients
 
-```bash
-# Once published on npm:
-npx -y @bobbydelhi/mzm
-npx -y @bobbydelhi/mzm "NFC review cards" Pamplona
-npx -y @bobbydelhi/mzm "web development" Madrid --quick
-npx -y @bobbydelhi/mzm runs   # list saved runs in MZM_OUTPUT_DIR (JSON)
+After installing from a clone, point your client (Cursor, Claude Desktop and others) at the built server, with full paths:
 
-# Directly from GitHub (devDependencies needed for TypeScript prepare build):
-NODE_ENV=development npx -y github:Bobbydelhi/MZM
-
-# From local clone:
-git clone https://github.com/Bobbydelhi/MZM.git
-npm --prefix MZM install && npm --prefix MZM run build
-node MZM/dist/src/index.js                                   # stdio MCP (default)
-node MZM/dist/src/index.js serve --http --port 3141          # Streamable HTTP (/mcp, /health)
-node MZM/dist/src/index.js "NFC review cards" "Soho, Málaga" --quick
-node MZM/dist/src/index.js runs                              # list saved runs (JSON)
-```
-
-### C. Install Agent Skills
-```bash
-npx -y @bobbydelhi/mzm install-skills --claude   # -> .claude/skills
-npx -y @bobbydelhi/mzm install-skills --cursor   # -> .cursor/skills
-npx -y @bobbydelhi/mzm install-skills --target ./custom-skills
-npx -y @bobbydelhi/mzm install-skills --skill mzm-orchestrator
-```
-
-### Client Snippets
 ```json
 {
   "mcpServers": {
     "mzm": {
-      "command": "npx",
-      "args": ["-y", "@bobbydelhi/mzm"],
+      "command": "node",
+      "args": ["/full/path/to/MZM/dist/src/index.js"],
       "env": {
-        "MZM_OUTPUT_DIR": "./runs",
-        "MZM_DEFAULT_MODE": "deep"
+        "MZM_OUTPUT_DIR": "/full/path/to/mzm-runs"
       }
     }
   }
 }
 ```
-*(Omit unused API keys rather than inserting placeholder strings.)*
+
+Leave out API keys you do not have. Do not add placeholder values.
+
+For clients that use HTTP:
+
+```bash
+node dist/src/index.js serve --http --port 3141   # endpoint: /mcp, status: /health
+```
+
+It listens only on your computer. Do not expose it to the internet without authentication.
+
+### D. Agent Skills only
+
+Run this in the project that should get the skills:
+
+```bash
+node /full/path/to/MZM/dist/src/index.js install-skills --claude    # .claude/skills
+node /full/path/to/MZM/dist/src/index.js install-skills --cursor    # .cursor/skills
+node /full/path/to/MZM/dist/src/index.js install-skills --target ./custom-skills
+```
+
+Add `--skill mzm-orchestrator` to install a single skill.
+
+### E. npx
+
+Coming soon: `@bobbydelhi/mzm` is not published on npm yet. Until then, npx can build it from GitHub. On macOS or Linux:
+
+```bash
+NODE_ENV=development npx -y github:Bobbydelhi/MZM "web development" "Pamplona, Spain" --quick
+```
 
 ---
 
-## 3. Environment Variables
+## 3. Settings
 
-No API keys are required. Tier 3 public fallbacks run automatically.
+All settings are environment variables, and all are optional.
 
 | Variable | Default | Description |
 |---|---|---|
-| `MZM_OUTPUT_DIR` | `./runs` | Safe root for run artifacts (symlink/path-traversal guarded) |
-| `MZM_DEFAULT_MODE` | `deep` | `deep` \| `quick` |
-| `MZM_REPORT_LANGUAGE` | `en` | Default report language (`en` \| `es`) |
-| `MZM_INCLUDE_CLOSED` | `false` | Retain permanently closed venues if `true` |
-| `MZM_HTTP_TIMEOUT_MS` | `12000` | Request timeout (`2000..120000`; HTML crawler capped at `7000`) |
-| `MZM_CONCURRENCY` | `8` | Website crawler concurrency (`1..16`) |
-| `MZM_OVERPASS_URL` | 4 public mirrors | Optional HTTPS Overpass mirror (`assertSafePublicUrl` checked) |
-| `MZM_MAX_CELLS_DEEP` / `MZM_MAX_CELLS_QUICK` | `16` / `3` | Grid cell caps |
-| `MZM_PYTHON` | auto | Override Python 3 binary |
-| `MZM_PORT` / `MZM_HOST` | `3141` / `127.0.0.1` | Streamable HTTP bind address |
-| `GOOGLE_PLACES_API_KEY` | unset | Tier 1 Geocoding, Places Search, GBP details, reviews |
-| `GOOGLE_PAGESPEED_API_KEY` | falls back to Places key | Tier 1 mobile Core Web Vitals |
-| `META_AD_LIBRARY_TOKEN` | unset | Tier 1 Meta Ad Library active-ad checks |
-| `SERPAPI_API_KEY` | unset | Tier 2 Google Maps & SERP ads |
-| `APIFY_TOKEN`, `DATAFORSEO_AUTH` | unset | Reserved (reported in `doctor`, not wired at runtime) |
+| `MZM_OUTPUT_DIR` | `./runs` | Where runs are saved |
+| `MZM_DEFAULT_MODE` | `deep` | `deep` or `quick` |
+| `MZM_REPORT_LANGUAGE` | `en` | `en` or `es` |
+| `MZM_INCLUDE_CLOSED` | `false` | `true` keeps permanently closed businesses |
+| `MZM_HTTP_TIMEOUT_MS` | `12000` | Request timeout, from 2000 to 120000. Websites get at most 7000 |
+| `MZM_CONCURRENCY` | `8` | Websites checked at once, from 1 to 16 |
+| `MZM_OVERPASS_URL` | 4 public servers | Overpass server to try first (business search only) |
+| `MZM_USER_AGENT` | MZM name and link | How MZM identifies itself in web requests |
+| `MZM_MAX_CELLS_DEEP`, `MZM_MAX_CELLS_QUICK` | `16`, `3` | Limits for the search grid used with API keys |
+| `MZM_PYTHON` | automatic | Path to Python 3 |
+| `MZM_PORT`, `MZM_HOST` | `3141`, `127.0.0.1` | HTTP server address |
+
+### API keys
+
+| Variable | Adds |
+|---|---|
+| `GOOGLE_PLACES_API_KEY` | Google Maps search, business details, hours, ratings and recent reviews |
+| `GOOGLE_PAGESPEED_API_KEY` | Measured mobile speed. Uses the Places key if not set |
+| `SERPAPI_API_KEY` | Google Maps results and search ads |
+| `META_AD_LIBRARY_TOKEN` | Active Meta ads |
+| `APIFY_TOKEN`, `DATAFORSEO_AUTH` | Nothing yet: reserved for later |
+
+If a paid source fails, MZM falls back to public data and records it in `extraction_log.json`.
+
+### Proxy
+
+Node ignores `HTTPS_PROXY` by default. Behind a proxy, set `NODE_USE_ENV_PROXY=1` too. This needs Node.js 22.21 or later, or 24.5 or later:
+
+```bash
+export HTTPS_PROXY=http://proxy.example:8080
+export NODE_USE_ENV_PROXY=1
+```
 
 ---
 
-## 4. Deliverables & Mermaid Attack Diagrams
+## 4. Output files
 
-Every completed run writes inside `MZM_OUTPUT_DIR/<zone_id>/<YYYY-MM-DD>/`:
-- **`report.html`**: self-contained spreadsheet-grade **Client / Task Tracker** (zero CDN, sortable columns with `aria-sort`, interactive Priority/Status pill dropdowns + inline Notes persisted in `localStorage`, live search/filter + `/` & `Escape` shortcuts, `@media print` stylesheet, copyable Mermaid outreach diagrams, and CWE-1236-safe Export CSV). **In Claude (Desktop/Code/Web), emit immediately as an interactive Artifact; in Antigravity/other hosts, open from the returned path.**
-- **`mzm_report.md`**: executive report (English by default; Spanish only on explicit Spanish user prompt) containing valid Mermaid `flowchart LR` attack diagrams per Tier A prospect (Tier B fallback when Tier A = 0): Diagnosis → Attack Sequence → Contact Window.
-- **`opportunities.json`**, **`prospects.csv`** (`utf-8-sig`, CWE-1236 formula-safe, includes `niche`, `niche_type`, `outreach_angle`, `contact_window`, `contact_window_verified`), plus module JSONs (`businesses_base.json`, `gbp_audit.json`, `web_audit.json`, etc.).
-- **Contact-window honesty:** `verified: true` ONLY when `mzm-02` status is `ok` with parsed GBP `opening_hours`. Any `partial`/`unavailable`/`error` status labels the window explicitly as **Heuristic (unverified)**.
+Runs are saved in `MZM_OUTPUT_DIR/<zone_id>/<YYYY-MM-DD>/`. Running the same place again on the same day replaces the earlier files. For examples, see the [sample run](examples/fictional-town-sample/).
+
+- **`report.html`**: interactive tracker in one file, with no external requests. Priority, status and notes are saved in your browser, not in the file. Use **Export CSV** to keep a copy.
+- **`mzm_report.md`**: written report with outreach diagrams for the best leads.
+- **`prospects.csv`**: one row per business. It opens in Excel with accents intact, and risky cells are neutralized.
+- **`opportunities.json`**: scores, reasons and suggested offers.
+- **Other JSON files**: businesses found (`businesses_base.json`), the result of each check (`web_audit.json`, `gbp_audit.json` and others), what was removed (`discarded.json`) and the search log (`extraction_log.json`).
+
+### Verify first
+
+A business with no website listed often has too little data for a score. If it looks open and is not part of a chain, MZM marks it "Verify first" and adds a `verify_first` object to its record in `opportunities.json`:
+
+| Field | Meaning |
+|---|---|
+| `reason` | Always `no_website_listed` for now |
+| `source` | Where no website was listed: `openstreetmap`, `google_profile` or `source_listing` |
+| `next_step` | What to check, adapted to your service |
+| `check_url` | Google link for the check |
+
+`prospects.csv` has the same data in its last three columns: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`. Older runs without this field still work.
+
+### Contact times
+
+A contact time is verified only when it is based on opening hours from Google. Otherwise it is general advice, marked "Heuristic (unverified)".
 
 ---
 
-## 5. MCP Surface (20 Tools, 8 Resources, 3 Prompts)
+## 5. MCP reference
 
 - **Tools (20):** `mzm_doctor`, `mzm_init_run`, `mzm_list_runs`, `mzm_plan_zone_grid`, `mzm_discover_businesses`, `mzm_ingest_raw_places`, `mzm_dedupe_businesses`, `mzm_audit_website`, `mzm_audit_gbp`, `mzm_audit_reputation`, `mzm_audit_paid_signals`, `mzm_save_module_audit`, `mzm_analyze_funnel_and_automation`, `mzm_benchmark_zone`, `mzm_score_and_export`, `mzm_run_pipeline`, `mzm_validate_run`, `mzm_export_csv`, `mzm_get_subskill_brief`, `mzm_query_prospects`.
-- **Resources (8 definitions: 5 static + 3 templates / 18 listable / 42 URIs):** `mzm://architecture`, `mzm://data-contracts`, `mzm://service-catalog`, `mzm://subagents-index`, `mzm://report-template`, `mzm://skills/{skillId}`, `mzm://skills/{skillId}/prompts`, `mzm://skills/{skillId}/schema`.
-- **Prompts (3):** `mzm_full_audit`, `mzm_quick_scan`, `mzm_outreach_batch` (all accept optional `niche` and `report_language`, defaulting to English with Spanish override).
+- **Resources (8: 5 fixed and 3 templates):** `mzm://architecture`, `mzm://data-contracts`, `mzm://service-catalog`, `mzm://subagents-index`, `mzm://report-template`, `mzm://skills/{skillId}`, `mzm://skills/{skillId}/prompts`, `mzm://skills/{skillId}/schema`.
+- **Prompts (3):** `mzm_full_audit`, `mzm_quick_scan`, `mzm_outreach_batch`.
 
-### Example MCP Call (`non_tech` vs `tech`)
+Most clients only need `mzm_run_pipeline`:
+
 ```json
 {
   "tool": "mzm_run_pipeline",
   "arguments": {
     "zone_query": "Pamplona, Spain",
-    "niche": "NFC review cards",
+    "niche": "web development",
     "run_mode": "quick"
   }
 }
 ```
-```json
-{
-  "tool": "mzm_run_pipeline",
-  "arguments": {
-    "zone_query": "Madrid, Spain",
-    "niche": "web development",
-    "run_mode": "deep"
-  }
-}
-```
+
+An assistant with web access can go further than the automatic run: it can check local SEO, social profiles and photos, save the results with `mzm_save_module_audit`, and score again with `mzm_score_and_export`.
 
 ---
 
 ## 6. Troubleshooting
 
-```bash
-npm run doctor
-npm run test:all
-```
+Start with `mzm doctor` (or `/mzm:mzm-doctor`). It checks Node, Python, the skills and the output folder. Error messages name the service that failed and suggest a next step.
 
-| Issue | Fix |
+| Message or problem | What to do |
 |---|---|
-| `npm ERR! 404` on `npx @bobbydelhi/mzm` | Package not yet published on npm; use Claude Plugin, `NODE_ENV=development npx -y github:Bobbydelhi/MZM`, or local build |
-| Overpass `ECONNREFUSED` / `504` | Automatic 4-mirror rotation + Nominatim POI fallback runs; optionally set `MZM_OVERPASS_URL` |
-| `Blocked private IP target` | Expected SSRF protection (`status: "error"`, `score: null`) |
-| `score: null` / `unscorable` | Expected integrity rule for `blocked`/`unavailable`/`error` or `<3` usable primary modules |
-| `Access denied: path must point to a run subfolder...` | Pass `zone_id` + `date` or a real subfolder inside `MZM_OUTPUT_DIR` |
-| Contact window labeled `Heuristic (unverified)` | Expected when `mzm-02` is `partial` (OSM) or `unavailable`; enable `GOOGLE_PLACES_API_KEY` for verified GBP hours |
+| `npm error 404` with `npx @bobbydelhi/mzm` | The package is not on npm yet. Use another [installation](#2-installation) |
+| `Could not look up '...' in OpenStreetMap Nominatim` | MZM could not find the place on the map because the service did not answer. Check your connection and [proxy](#proxy), then retry. `MZM_OVERPASS_URL` does not help here: it only affects the later business search. MCP clients can pass `bounding_box` to skip this step |
+| `No place found for '...'` | Check the spelling, or add the city and country |
+| `HTTP 429` or `HTTP 5xx` | The public service is busy. Wait a minute and retry |
+| `No discovery source answered for '...'` | The place was found, but every business source failed, so MZM stops instead of saving an empty report. Check your connection and retry. If only Overpass is blocked, set `MZM_OVERPASS_URL` to another public HTTPS server |
+| `HTTPS_PROXY is set, but...` | Follow [Proxy](#proxy) |
+| `Python 3 was not found` | Install Python 3 or set `MZM_PYTHON` to its path |
+| The command does not start on an old Node.js | Update to 20.18.1 or later |
+| The MCP server does not start from a clone | Open the repository root, approve the server, and run `npm install` there. Then reconnect from `/mcp` |
+| Many businesses have no score | Normal without API keys: they need data in at least three areas. Look at "Verify first", or add a key |
+| A website shows `blocked` or `error` | The site refused or failed the check. It does not count against the business |
+| `Blocked private IP target` | Protection against websites that point to private networks. No action needed |
+| `Access denied: path must point to a run subfolder...` | Pass `zone_id` and `date`, or a folder inside `MZM_OUTPUT_DIR` |

@@ -11,7 +11,7 @@ Concise description of the bug.
 ## Reproduction
 Command, MCP tool call, or skill prompt that triggered the issue:
 ```bash
-# e.g. mzm "NFC review cards" Pamplona --quick
+# e.g. node dist/src/index.js "web development" "Pamplona, Spain" --quick
 ```
 
 ## Expected vs. Actual
@@ -22,4 +22,6 @@ Command, MCP tool call, or skill prompt that triggered the issue:
 - Node.js version:
 - Python 3 version:
 - Client (Claude Code / Cursor / CLI / HTTP MCP):
-- Output of `mzm doctor` (redact any local paths if needed):
+- Output of `node dist/src/index.js doctor` or `/mzm:mzm-doctor` (remove local paths):
+
+Please do not paste real contact details of businesses or people. Replace them first.

@@ -2,6 +2,38 @@
 
 All notable changes to `@bobbydelhi/mzm` are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- **A run now fails when no discovery source answers.** Before, it ended normally with an empty report, as if the area had no businesses. The command exits with code 1 and says what failed and what to do next.
+- Node.js 20.18.1 or later is required. The HTML parser already needed it, and the command did not start on Node 18.
+- The sample run is now a fictional town. It replaces a sample with data from real businesses.
+
+### Added
+- **"Verify first" leads.** Businesses with no website listed in the source used to be a dead end. They now come with a reason, a next step and a link to check them. They still have no score. See `verify_first` in `opportunities.json`, the filter in `report.html`, the section in `mzm_report.md`, and three new columns at the end of `prospects.csv`: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`.
+- Tests on Linux, macOS and Windows, and a check of the npm package contents.
+- A script that rebuilds the sample run offline (`tests/demo/generate.mjs`).
+
+### Fixed
+- **Reports**
+  - Reports no longer state that a business has no website when the source just does not list one.
+  - Missing ad pixels are no longer reported when a pixel was found.
+  - Meta ads count only when the advertiser page matches the business, and Google ads are no longer matched against shared social domains.
+- **Errors**
+  - Network errors name the service and the cause instead of "fetch failed", and suggest a next step. They mention `NODE_USE_ENV_PROXY=1` when a proxy is set but Node ignores it.
+  - A missing Python 3 is reported before any network request.
+  - One web page with thousands of nested tags could freeze or end the whole run. It is now reported as an error for that business only.
+- **Setup**
+  - The MCP server starts when you open a clone in Claude Code, not only as a plugin.
+  - The launcher builds once instead of twice, finds dependencies in an npm install, and leaves `package-lock.json` unchanged.
+  - `mzm doctor` no longer reports "degraded" in a clean npm install.
+  - Run folders work when `MZM_OUTPUT_DIR` is under a symlink, as with `/var` on macOS.
+- **Data**
+  - Phone numbers and URLs with several values, "(0)" prefixes and extensions are read correctly.
+  - Businesses that only share a booking or directory site are no longer merged.
+  - Parallel audits of the same module no longer overwrite each other.
+  - Web design, consulting and plural services ("websites", "chatbots") get matching suggestions, and common services written in Spanish produce Spanish reports.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added
@@ -12,4 +44,4 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - **Self-Contained Spreadsheet Client Tracker (`report.html`):** Zero-CDN interactive tracker with sortable columns (`aria-sort`), interactive KPI tier quick-filters, Priority/Status pill dropdowns + Notes persisted in `localStorage`, `/` and `Escape` keyboard shortcuts, `@media print` styling, copyable Mermaid `flowchart LR` outreach playbooks, and CWE-1236-safe CSV export.
 - **Tool-Agnostic Connectors:** Tier 1 (Google Places, PageSpeed, Meta Ad Library) → Tier 2 (SerpAPI) → Tier 3 zero-key OpenStreetMap (Nominatim + 4-mirror Overpass + Nominatim POI fallback) + SSRF-safe public HTML/UX/pixel crawler.
 - **Honest Degradation & Security:** `score: null` on `blocked`/`unavailable`/`error` (including HTTP 200 WAF/bot-check interstitials), `<3` primary modules → `unscorable`, airtight anti-`paid_ads` #1 guard without verified website and reputation, SSRF IPv4/IPv6/metadata blocking, symlink-safe `MZM_OUTPUT_DIR` containment, atomic file writes, XSS/Mermaid sanitization, and CWE-1236 CSV neutralization.
-- **Real Sample & CI:** Anonymized real Tier 3 Málaga sample (`examples/malaga-soho-sample/`), verified tracker screenshot (`docs/tracker-preview.png`), GitHub Actions CI (`.github/workflows/ci.yml`), `SECURITY.md`, and `CONTRIBUTING.md`.
+- **Sample & CI:** Sample run, verified tracker screenshot (`docs/tracker-preview.png`), GitHub Actions CI (`.github/workflows/ci.yml`), `SECURITY.md`, and `CONTRIBUTING.md`.

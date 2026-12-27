@@ -1,65 +1,101 @@
-# MZM — Money Zone Maker
+# MZM: find local businesses that need what you sell
 
 [![CI](https://github.com/Bobbydelhi/MZM/actions/workflows/ci.yml/badge.svg)](https://github.com/Bobbydelhi/MZM/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@bobbydelhi/mzm?label=%40bobbydelhi%2Fmzm)](https://www.npmjs.com/package/@bobbydelhi/mzm)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f172a.svg)](LICENSE)
-[![MCP Server](https://img.shields.io/badge/MCP-20%20Tools%20%7C%208%20Resources%20%7C%203%20Prompts-1d4ed8.svg)](USAGE.md)
 
-![MZM Client Tracker Preview](docs/tracker-preview.png)
+Name a service and a place. MZM finds local businesses there on OpenStreetMap, checks their websites, and gives you a ranked list of who to contact first and why.
 
-Multi-niche local-business prospecting and digital-audit suite shipping in one repository:
-- **Claude Code Plugin** (`.claude-plugin/plugin.json`, `marketplace.json`, 4 slash commands, auto-building `scripts/start-mcp.mjs`)
-- **MCP Server (`@bobbydelhi/mzm`)**: **20 tools**, **8 resources** (`mzm://...`, 5 static + 3 templates / 18 listable / 42 resolvable URIs), **3 prompts** (`stdio` + `Streamable HTTP`)
-- **13 Agent Skills** (`mzm-orchestrator` + `mzm-01`..`mzm-12`: **12 coordinators + 36 sub-subagents = 48 roles**) + stdlib **Python 3** utilities
+It is for freelancers and small agencies that sell websites, automation, marketing or in-person services to local businesses. It is free, runs on your computer and needs no API keys.
 
-See [USAGE.md](USAGE.md) for installation (Plugin, `npx` MCP, `npx` Skill), env vars, troubleshooting, and MCP reference.
+![MZM report: local businesses with a score, the main problem found, contact times, status and notes](docs/tracker-preview.png)
 
-## Quick Start
+*Real output from [a sample run](examples/fictional-town-sample/) over a fictional town. None of these businesses exist.*
 
-### Claude Code Plugin
-```bash
+## Try it
+
+You need [Node.js](https://nodejs.org) 20.18.1 or later and [Python](https://www.python.org/downloads/) 3.10 or later.
+
+**In Claude Code**, type these one at a time:
+
+```text
 /plugin marketplace add Bobbydelhi/MZM
 /plugin install mzm@bobbydelhi-mzm
-```
-*(Local clone: `claude --plugin-dir ./MZM`.)*
-
-### Quoted Niche Invocation (CLI / Slash Command)
-```bash
-# Non-tech commercial niche (default English output)
-mzm "NFC review cards" Pamplona
-/mzm "NFC review cards" Pamplona
-
-# Tech niche (English default; pass --lang es or write the prompt in Spanish for Spanish output)
-mzm "web development" Madrid
-mzm "WhatsApp booking bot" "Soho, Málaga" --quick
+/mzm:mzm-quick "web development" "Pamplona, Spain"
 ```
 
-## Key Design Decisions
+**In a terminal**, without Claude:
 
-| Setting | Behavior |
-|---|---|
-| Niche routing | Auto-classifies quoted `<niche>` as `tech` (web, apps, SaaS, AI/automation, CRM) or `non_tech` (NFC review cards, local marketing, photo/video, consulting, in-person services); injects synonyms/categories into `mzm-01` and aligns offers/playbooks in `mzm-09`..`mzm-12` |
-| Language rule | The entire repository (code, comments, `SKILL.md`, docs, schemas, file names, JSON keys, tests, samples) is **English**. Final runtime output defaults to **English** and switches to **Spanish** only when the user explicitly writes in Spanish (or passes `--lang es` / `report_language: "es"`) |
-| Connectors | Tier 1 (`GOOGLE_PLACES_API_KEY`, `GOOGLE_PAGESPEED_API_KEY`, `META_AD_LIBRARY_TOKEN`) → Tier 2 (`SERPAPI_API_KEY`) → Tier 3 zero-key public stack (OSM Nominatim + 4-mirror Overpass + Nominatim POI fallback + SSRF-safe HTML/pixel crawler) |
-| Default mode | Exhaustive `deep` (full grid coverage). Use `--quick` / `/quick` / `run_mode: "quick"` for sampling |
-| Outputs | `runs/<zone_id>/<YYYY-MM-DD>/`: `mzm_report.md`, self-contained XSS-safe `report.html` (emitted as an interactive **Artifact** in Claude; file path elsewhere), Mermaid `flowchart LR` attack diagrams (contact window marked `Heuristic (unverified)` when `mzm-02` is `partial`/`unavailable`), `opportunities.json`, `prospects.csv` (`utf-8-sig`, CWE-1236 safe) |
-| Integrity & security | `score: null` on `blocked`/`unavailable`/`error`; `<3` usable primary modules → `unscorable`; anti-`paid_ads` #1 rule without healthy website & reputation; SSRF & symlink path-traversal guards |
-
-## Real Sample (Málaga)
-See [`examples/malaga-soho-sample/`](examples/malaga-soho-sample/) for an anonymized real Tier 3 execution on Soho, Málaga.
-
-## Validation
 ```bash
+git clone https://github.com/Bobbydelhi/MZM.git
+cd MZM
 npm install
-npm run build
-npm run doctor
-npm run test:all
-npx mzm runs   # list saved runs in MZM_OUTPUT_DIR
+node dist/src/index.js "web development" "Pamplona, Spain" --quick
 ```
 
-## Security & Contributing
-- Threat model, SSRF/path-traversal/XSS/CWE-1236 guards: [SECURITY.md](SECURITY.md)
-- Architecture, invariants, and PR checks: [CONTRIBUTING.md](CONTRIBUTING.md)
+The plugin builds itself the first time it starts, which can take a minute. Use your own service and place. Without `--quick`, MZM returns up to 150 businesses instead of 25.
 
-## Keywords / GitHub Topics
-`mcp`, `mcp-server`, `model-context-protocol`, `agent-skills`, `claude-code`, `claude-plugin`, `cursor`, `ai-agents`, `multi-agent`, `local-seo`, `google-maps`, `google-business-profile`, `openstreetmap`, `overpass-api`, `lead-generation`, `digital-audit`, `business-intelligence`, `typescript`, `python`, `mzm`
+Installing with `npx` is coming soon: the npm package is not published yet. For Cursor, Claude Desktop and other MCP clients, see [USAGE.md](USAGE.md#2-installation).
+
+## What you get
+
+Each run saves a folder, `runs/<zone>/<date>/`, with:
+
+- **`report.html`**: the tracker above, in one file that works offline. Filter it, set a status, write notes and export a CSV. Notes stay in your browser.
+- **`prospects.csv`**: one row per business, for a spreadsheet or CRM.
+- **`mzm_report.md`**: a written report, with a suggested opener for the best leads.
+- **`opportunities.json`**: every score and its reasons.
+
+![Filtering the best leads, adding a note, and opening the leads to verify first](docs/tracker-demo.gif)
+
+## What to expect without API keys
+
+MZM works with public data only, so it cannot see everything:
+
+- **Most businesses will not get a score.** OpenStreetMap often lists only a name and an address. In the sample, 11 of 36 were scored. Your area may be better or worse.
+- **No Google ratings, reviews or verified opening hours.** Contact times are general advice, marked "Heuristic".
+- **No business reaches tier A.** That needs more evidence than a run without keys can collect, so start with tier B.
+- **Only the home page is checked**, and its speed is estimated.
+
+Optional keys fill some of these gaps. The provider may charge you.
+
+| Key | Adds |
+|---|---|
+| `GOOGLE_PLACES_API_KEY` | Google Maps businesses, hours, ratings and recent reviews |
+| `GOOGLE_PAGESPEED_API_KEY` | Measured mobile speed |
+| `SERPAPI_API_KEY` | Google Maps results and search ads |
+| `META_AD_LIBRARY_TOKEN` | Active Facebook and Instagram ads |
+
+## How scoring works
+
+MZM looks at several areas, such as the website, the map listing, reviews and ads. The score, from 0 to 100, goes up when a business has more to improve, shows signs of being active, and fits what you sell.
+
+| Tier | Meaning |
+|---|---|
+| **A** | Score of 70 or more, with enough evidence |
+| **B** | Score of 50 or more: worth a look |
+| **C** | Less to improve, or a weaker fit |
+| **Unscorable** | Fewer than three of those areas had data, so there is no score |
+
+A blocked or broken check counts as "unknown", never as a fault of the business.
+
+### "Verify first"
+
+These businesses have no website listed in the source. That does not prove they have none. MZM gives you a link to check each one on Google. If you sell websites, the ones you confirm can be good leads.
+
+## Use it responsibly
+
+- MZM never sends messages. It writes drafts, and you decide what to send.
+- Check a finding before you mention it to a business.
+- Do not send bulk messages. Many countries restrict cold calls and emails, even to businesses.
+- Contact details can be personal data, for example those of a sole trader. Follow the privacy law that applies to you, such as GDPR, and delete what you do not need.
+- Map data is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Credit them if you publish it, and go easy on their free servers.
+
+## More
+
+- [USAGE.md](USAGE.md): all options, other MCP clients, settings and troubleshooting
+- [Sample run](examples/fictional-town-sample/): every output file
+- [CHANGELOG.md](CHANGELOG.md): what changed
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to help. [Bug reports and ideas](https://github.com/Bobbydelhi/MZM/issues) are welcome
+- [SECURITY.md](SECURITY.md): protections, and how to report a vulnerability
+
+Under the hood, MZM (Money Zone Maker) is an MCP server with 20 tools, 8 resources and 3 prompts, plus 13 Agent Skills and a command line. Reports come in English or Spanish. [MIT license](LICENSE).
