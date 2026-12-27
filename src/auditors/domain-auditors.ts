@@ -1,6 +1,7 @@
 import type { MzmEnvConfig } from "../config.js";
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
 import { fetchWithTimeout, isoNow, mapWithConcurrency, sanitizeUrlForLog } from "../utils.js";
+import { SHARED_SOCIAL_HOSTS } from "./website-auditor.js";
 
 /**
  * MZM-02: Google Business Profile completeness auditor.
@@ -476,6 +477,35 @@ function extractDomain(rawUrl: string | null | undefined): string {
   }
 }
 
+/** Domain the business owns, or "" when the listing only links to a shared social/link-tree host. */
+function extractOwnDomain(rawUrl: string | null | undefined): string {
+  const host = extractDomain(rawUrl);
+  return SHARED_SOCIAL_HOSTS.some((s) => host === s || host.endsWith(`.${s}`)) ? "" : host;
+}
+
+function nameWords(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/**
+ * Meta Ad Library matches search_terms anywhere in the ad text, so an ad only counts
+ * for this business when the advertiser page name matches the business name.
+ */
+function isAdvertiserPage(pageName: string | undefined, businessName: string): boolean {
+  const page = nameWords(pageName ?? "");
+  const biz = nameWords(businessName);
+  if (!page || !biz) return false;
+  if (` ${page} `.includes(` ${biz} `)) return true;
+  return page.includes(" ") && ` ${biz} `.includes(` ${page} `);
+}
+
+const META_ADS_LIMIT = 50;
+
 /**
  * MZM-08: Paid media detection auditor.
  * Combines website ad-pixel/tag evidence from mzm-03 with Meta Ad Library API
@@ -502,7 +532,7 @@ export async function auditPaidMediaBatch(
     const hasMetaPixel = adTags.includes("Meta Pixel");
     const hasGoogleAdsTag = adTags.includes("Google Ads Tag");
     const hasAnyPixel = adTags.length > 0;
-    const bizDomain = extractDomain(biz.website_url);
+    const bizDomain = extractOwnDomain(biz.website_url);
 
     let metaActiveCount: number | null = null;
     let googleActiveHint: boolean | null = null;
@@ -517,22 +547,28 @@ export async function auditPaidMediaBatch(
         url.searchParams.set("ad_reached_countries", JSON.stringify([validCc]));
         url.searchParams.set("search_terms", `"${biz.name}"`);
         url.searchParams.set("fields", "id,page_name,ad_delivery_start_time");
-        url.searchParams.set("limit", "10");
+        url.searchParams.set("limit", String(META_ADS_LIMIT));
         const res = await fetchWithTimeout(url.toString(), {
           timeoutMs: config.httpTimeoutMs,
           headers: { Authorization: `Bearer ${config.connectors.metaAdLibraryToken}` },
         });
         if (res.ok) {
-          const data = (await res.json()) as { data?: Array<{ id: string }> };
-          metaActiveCount = data.data?.length ?? 0;
-          sources.push("tier1_meta_ad_library_api");
+          const data = (await res.json()) as { data?: Array<{ id: string; page_name?: string }> };
+          const ads = data.data ?? [];
+          const ownAds = ads.filter((ad) => isAdvertiserPage(ad.page_name, biz.name)).length;
+          // A full page of other advertisers is inconclusive, not proof of zero ads
+          if (ownAds > 0 || ads.length < META_ADS_LIMIT) {
+            metaActiveCount = ownAds;
+            sources.push("tier1_meta_ad_library_api");
+          }
         }
       } catch {
         // leave null
       }
     }
 
-    if (config.connectors.serpApiKey && validCc) {
+    // Without an owned domain there is nothing to match ad destinations against
+    if (config.connectors.serpApiKey && validCc && bizDomain) {
       try {
         const url = new URL("https://serpapi.com/search.json");
         url.searchParams.set("engine", "google");
@@ -543,13 +579,10 @@ export async function auditPaidMediaBatch(
         if (res.ok) {
           const data = (await res.json()) as { ads?: Array<{ link?: string; displayed_link?: string }> };
           // Only count ads whose destination matches the business domain (ignore competitors bidding on brand)
-          googleActiveHint = Boolean(
-            bizDomain &&
-              (data.ads ?? []).some((ad) => {
-                const target = extractDomain(ad.link ?? ad.displayed_link);
-                return target && (target === bizDomain || target.endsWith(`.${bizDomain}`));
-              })
-          );
+          googleActiveHint = (data.ads ?? []).some((ad) => {
+            const target = extractDomain(ad.link ?? ad.displayed_link);
+            return target === bizDomain || target.endsWith(`.${bizDomain}`);
+          });
           sources.push("tier2_serpapi_ads");
         }
       } catch {
@@ -610,7 +643,7 @@ export async function auditPaidMediaBatch(
         summary: `Ad pixel(s) (${adTags.join(", ")}) present on site, but no active ads detected.`,
         evidence_ref: "ev_1",
       });
-    } else if (!hasActiveAds) {
+    } else if (!hasActiveAds && (verifiedLibrary || !hasAnyPixel)) {
       gaps.push({
         gap_id: "no_active_paid_ads",
         severity: "low",
