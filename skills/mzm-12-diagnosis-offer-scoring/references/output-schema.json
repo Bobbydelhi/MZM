@@ -157,10 +157,26 @@
           "limitations": {
             "type": "array",
             "items": { "type": "string" }
+          },
+          "verify_first": {
+            "description": "Only on unscorable, operational records whose source lists no website. Absence is unverified.",
+            "type": "object",
+            "required": ["reason", "source", "next_step", "check_url"],
+            "properties": {
+              "reason": { "enum": ["no_website_listed"] },
+              "source": { "enum": ["openstreetmap", "google_profile", "source_listing"] },
+              "next_step": { "type": "string", "minLength": 1 },
+              "check_url": { "type": "string", "pattern": "^https?://" }
+            }
           }
         }
       }
     },
-    "summary": { "type": "object" }
+    "summary": {
+      "type": "object",
+      "properties": {
+        "verify_first": { "type": "integer", "minimum": 0 }
+      }
+    }
   }
 }

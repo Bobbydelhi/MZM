@@ -1,0 +1,65 @@
+import type {
+  AuditRecord,
+  BusinessBase,
+  ReportLanguage,
+  WebsiteListingSource,
+} from "../types.js";
+
+/**
+ * Why a business is treated as having no own website. A source that lists none only proves
+ * "not listed there", so user-visible text names the source instead of asserting absence.
+ */
+export type WebsiteAbsence = WebsiteListingSource | "social_page" | "not_found_in_audit";
+
+export function websiteListingSource(sources: string[] | undefined): WebsiteListingSource {
+  const list = sources ?? [];
+  if (list.length > 0 && list.every((s) => s.includes("osm_"))) return "openstreetmap";
+  if (list.some((s) => /google_(places|maps)|serpapi/i.test(s))) return "google_profile";
+  return "source_listing";
+}
+
+export function websiteAbsence(
+  biz: BusinessBase | undefined,
+  web: AuditRecord | undefined
+): WebsiteAbsence | null {
+  if (web?.status !== "not_found" && web?.signals?.has_own_domain !== false) return null;
+  if (web.signals?.website_points_to_social === true) return "social_page";
+  if (biz?.website_url?.trim()) return "not_found_in_audit";
+  if (web.signals?.missing_from_osm_only === true) return "openstreetmap";
+  return websiteListingSource(biz?.sources);
+}
+
+export const WEBSITE_ABSENCE_LABELS: Record<ReportLanguage, Record<WebsiteAbsence, string>> = {
+  en: {
+    openstreetmap: "No website listed in OpenStreetMap (unverified)",
+    google_profile: "No website listed on the Google profile",
+    source_listing: "No website listed in the source data (unverified)",
+    social_page: "Listed website is a social or link page, not an own site",
+    not_found_in_audit: "No own website found in the audit",
+  },
+  es: {
+    openstreetmap: "Sin web indicada en OpenStreetMap (sin verificar)",
+    google_profile: "Sin web indicada en el perfil de Google",
+    source_listing: "Sin web indicada en la fuente de datos (sin verificar)",
+    social_page: "La web indicada es una red social o página de enlaces, no un sitio propio",
+    not_found_in_audit: "No se encontró web propia en la auditoría",
+  },
+};
+
+/** Outreach hooks. Kept under ~125 characters so Mermaid label truncation never drops the caveat. */
+export const WEBSITE_ABSENCE_HOOKS: Record<ReportLanguage, Record<WebsiteAbsence, string>> = {
+  en: {
+    openstreetmap: "OpenStreetMap lists no website (unverified): check first, then ask how customers find them.",
+    google_profile: "Their Google profile lists no website: check first, then ask how customers find them.",
+    source_listing: "The source data lists no website (unverified): check first, then ask how customers find them.",
+    social_page: "The website they list is a social or link page, not a site of their own.",
+    not_found_in_audit: "The audit found no website of their own: check first, then ask how customers find them.",
+  },
+  es: {
+    openstreetmap: "OpenStreetMap no indica web (sin verificar): compruébalo y pregunta cómo les encuentran.",
+    google_profile: "Su perfil de Google no indica web: compruébalo y pregunta cómo les encuentran.",
+    source_listing: "La fuente no indica web (sin verificar): compruébalo y pregunta cómo les encuentran.",
+    social_page: "La web que indican es una red social o página de enlaces, no un sitio propio.",
+    not_found_in_audit: "La auditoría no encontró web propia: compruébalo y pregunta cómo les encuentran.",
+  },
+};

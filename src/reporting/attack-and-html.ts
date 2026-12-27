@@ -1,3 +1,4 @@
+import { WEBSITE_ABSENCE_HOOKS, websiteAbsence } from "../intelligence/website-absence.js";
 import type { NicheProfile } from "../niche.js";
 import type {
   AuditRecord,
@@ -197,14 +198,14 @@ function buildAuditedHook(
   lang: ReportLanguage
 ): string {
   const isParked = web?.signals?.is_parked_or_placeholder === true;
-  const noWeb = web?.status === "not_found" || web?.signals?.has_own_domain === false;
+  const absence = websiteAbsence(biz, web);
   const hasWhatsapp = Boolean(biz?.whatsapp_url || web?.signals?.has_whatsapp);
   const rating = typeof rep?.signals?.google_rating === "number" ? rep.signals.google_rating : biz?.rating_raw ?? null;
   const reviews = typeof rep?.signals?.google_review_count === "number" ? rep.signals.google_review_count : biz?.review_count_raw ?? null;
 
   if (lang === "es") {
     if (isParked) return `Su dominio (${biz?.website_url ?? "web"}) carga una página aparcada o en construcción.`;
-    if (noWeb) return `No consta web propia activa en la ficha pública auditada (${rec.primary_category}).`;
+    if (absence) return WEBSITE_ABSENCE_HOOKS.es[absence];
     if (rating !== null && reviews !== null && reviews < 30) {
       return `Tiene ${rating.toFixed(1)}★ pero solo ${reviews} reseñas registradas.`;
     }
@@ -216,7 +217,7 @@ function buildAuditedHook(
   }
 
   if (isParked) return `Domain (${biz?.website_url ?? "website"}) resolves to a parked or placeholder page.`;
-  if (noWeb) return `No active own website found on the audited public listing (${rec.primary_category}).`;
+  if (absence) return WEBSITE_ABSENCE_HOOKS.en[absence];
   if (rating !== null && reviews !== null && reviews < 30) {
     return `Holds ${rating.toFixed(1)}★ rating with only ${reviews} recorded reviews.`;
   }
@@ -358,6 +359,9 @@ export function generateHtmlReport(params: {
     ? `${escapeHtml(params.nicheProfile.niche)} (${escapeHtml(params.nicheProfile.niche_type)})`
     : escapeHtml(t("general", "general"));
 
+  const verifyFirst = params.opportunities.records.filter((r) => r.verify_first);
+  const verifyFirstLabel = escapeHtml(t("Verify first", "Verificar primero"));
+
   const defaultPriority = (tier: string): "High" | "Medium" | "Low" => {
     if (tier === "A") return "High";
     if (tier === "B") return "Medium";
@@ -413,15 +417,20 @@ export function generateHtmlReport(params: {
         ? `<div>${escapeHtml(cw.label)}</div><div class="${cw.verified ? "cw-ok" : "cw-heur"}">${escapeHtml(cwStatus)}</div>`
         : `<span class="muted">—</span>`;
 
+      const vfHref = sanitizeHref(r.verify_first?.check_url);
+      const vfHtml = r.verify_first
+        ? `<div class="vf"><span class="pill pill-v">${verifyFirstLabel}</span>${vfHref ? ` <a class="vf-link" href="${escapeHtml(vfHref)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(`${t("Check on Google", "Comprobar en Google")}: ${r.name}`)}">${escapeHtml(t("Check on Google", "Comprobar en Google"))}</a>` : ""}</div>`
+        : "";
+
       const bid = escapeHtml(r.business_id);
       const searchText = escapeHtml(
         `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}`.toLowerCase()
       );
 
-      return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started" data-search="${searchText}">
+      return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started"${r.verify_first ? ' data-verify="1"' : ""} data-search="${searchText}">
         <td class="col-biz">
           <div class="biz-name">${escapeHtml(r.name)}</div>
-          <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>
+          <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>${vfHtml}
         </td>
         <td class="col-tier"><span class="pill ${tierClass}">${escapeHtml(r.priority_tier === "unscorable" ? "—" : r.priority_tier)}</span></td>
         <td class="col-niche">${escapeHtml(r.primary_service_name ?? "—")}</td>
@@ -535,6 +544,9 @@ table.grid tbody tr:hover{background:#eff6ff}
 .pill-b{background:#fef3c7;color:#78350f;border-color:#fcd34d}
 .pill-c{background:#e2e8f0;color:#334155;border-color:#cbd5e1}
 .pill-u{background:#f1f5f9;color:#64748b;border-color:#cbd5e1}
+.pill-v{background:#e0e7ff;color:#312e81;border-color:#a5b4fc}
+.vf{margin-top:4px;white-space:nowrap}.vf-link{color:var(--accent);font-size:11.5px;font-weight:600}
+.vf-note{padding:8px 10px;border-bottom:1px solid var(--grid);background:#eef2ff;color:#312e81}
 .pill-sel{width:100%;padding:3px 6px;border-radius:3px;font:inherit;font-size:11.5px;font-weight:700;border:1px solid;cursor:pointer}
 .sel-high{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
 .sel-med{background:#fef3c7;color:#92400e;border-color:#fcd34d}
@@ -586,7 +598,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     <button type="button" class="kpi kpi-btn" data-kpi-tier="A" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_a}</div><div class="k">Tier A</div></button>
     <button type="button" class="kpi kpi-btn" data-kpi-tier="B" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_b}</div><div class="k">Tier B</div></button>
     <button type="button" class="kpi kpi-btn" data-kpi-tier="C" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_c}</div><div class="k">Tier C</div></button>
-    <button type="button" class="kpi kpi-btn" data-kpi-tier="unscorable" aria-pressed="false"><div class="v">${params.opportunities.summary.unscorable}</div><div class="k">${escapeHtml(t("Unscorable", "Sin score"))}</div></button>
+    <button type="button" class="kpi kpi-btn" data-kpi-tier="unscorable" aria-pressed="false"><div class="v">${params.opportunities.summary.unscorable}</div><div class="k">${escapeHtml(t("Unscorable", "Sin score"))}</div></button>${verifyFirst.length > 0 ? `
+    <button type="button" class="kpi kpi-btn" data-kpi-tier="verify_first" aria-pressed="false"><div class="v">${verifyFirst.length}</div><div class="k">${verifyFirstLabel}</div></button>` : ""}
     <div class="kpi"><div class="v">${params.coveragePct !== undefined ? `${params.coveragePct}%` : "N/A"}</div><div class="k">${escapeHtml(t("Coverage", "Cobertura"))}</div></div>
   </section>
 
@@ -603,7 +616,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           <option value="A">Tier A</option>
           <option value="B">Tier B</option>
           <option value="C">Tier C</option>
-          <option value="unscorable">${escapeHtml(t("Unscorable", "Sin score"))}</option>
+          <option value="unscorable">${escapeHtml(t("Unscorable", "Sin score"))}</option>${verifyFirst.length > 0 ? `
+          <option value="verify_first">${verifyFirstLabel}</option>` : ""}
         </select>
         <select id="f-prio" aria-label="${escapeHtml(t("Filter by priority", "Filtrar por prioridad"))}">
           <option value="">${escapeHtml(t("All Priorities", "Todas las Prioridades"))}</option>
@@ -622,6 +636,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
         <button type="button" class="btn" id="btn-export">${escapeHtml(t("Export CSV", "Exportar CSV"))}</button>
       </div>
     </div>
+    ${verifyFirst.length > 0 ? `<div class="vf-note" id="vf-note" style="display:none"><strong>${verifyFirstLabel}:</strong> ${escapeHtml(verifyFirst[0].verify_first?.next_step)}</div>` : ""}
     <div class="tbl-scroll">
       <table class="grid" id="tracker">
         <thead>
@@ -692,16 +707,19 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   var kpiBtns=Array.from(document.querySelectorAll('.kpi-btn'));
   var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
   function norm(v){return String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();}
+  var vfNote=document.getElementById('vf-note');
+  function tierMatch(r,tr){return !tr||(tr==='verify_first'?r.dataset.verify==='1':r.dataset.tier===tr);}
   function applyFilters(){
     var s=norm(q.value).trim(),tr=ft.value,pr=fp.value,st=fs.value,vis=0;
     kpiBtns.forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.kpiTier||'')===tr));});
     rows.forEach(function(r){
       var noteVal=norm((r.querySelector('[data-field="notes"]')||{}).value);
       var hay=norm(r.dataset.search)+' '+noteVal;
-      var ok=(!tr||r.dataset.tier===tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||hay.indexOf(s)!==-1);
+      var ok=tierMatch(r,tr)&&(!pr||r.dataset.priority===pr)&&(!st||r.dataset.status===st)&&(!s||hay.indexOf(s)!==-1);
       r.style.display=ok?'':'none';
       if(ok)vis++;
     });
+    if(vfNote)vfNote.style.display=tr==='verify_first'?'':'none';
     if(countEl)countEl.textContent=vis+' / '+rows.length;
     if(emptyRow)emptyRow.style.display=vis===0?'':'none';
   }
@@ -725,7 +743,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=saved[id]||{};saved[id].status=sEl.value;persist();applyFilters();});}
     if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();if((q.value||'').trim())applyFilters();});}
   });
-  var rankTier={A:1,B:2,C:3,unscorable:4};
+  var rankTier={A:1,B:2,C:3,unscorable:5};
+  function tierRank(r){return r.dataset.verify==='1'?4:(rankTier[r.dataset.tier]||9);}
   var rankPrio={High:1,Medium:2,Low:3};
   var rankStatus={'Not Started':1,Ongoing:2,Completed:3,Closed:4};
   var sortHeaders=Array.from(document.querySelectorAll('#tracker thead th.sortable'));
@@ -739,7 +758,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
         var bn=((b.querySelector('.biz-name')||{}).textContent||'').toLowerCase();
         return an.localeCompare(bn)*mult;
       }
-      if(key==='tier')return ((rankTier[a.dataset.tier]||9)-(rankTier[b.dataset.tier]||9))*mult;
+      if(key==='tier')return (tierRank(a)-tierRank(b))*mult;
       if(key==='priority')return ((rankPrio[a.dataset.priority]||9)-(rankPrio[b.dataset.priority]||9))*mult;
       if(key==='status')return ((rankStatus[a.dataset.status]||9)-(rankStatus[b.dataset.status]||9))*mult;
       return 0;
@@ -768,7 +787,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     });
   });
   document.getElementById('btn-export').addEventListener('click',function(){
-    var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes'].map(csvCell).join(',')];
+    var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes','Verify First','Check URL'].map(csvCell).join(',')];
     rows.forEach(function(r){
       if(r.style.display==='none')return;
       var biz=(r.querySelector('.biz-name')||{}).textContent||'';
@@ -780,7 +799,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       var win=(winCell&&winCell.dataset.csvWin)||((winCell||{}).textContent||'').replace(/\\s+/g,' ').trim();
       var status=(r.querySelector('[data-field="status"]')||{}).value||'';
       var notes=(r.querySelector('[data-field="notes"]')||{}).value||'';
-      lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes].map(csvCell).join(','));
+      var vfLink=r.querySelector('.vf-link');
+      lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes,r.dataset.verify==='1'?'yes':'',vfLink?vfLink.href:''].map(csvCell).join(','));
     });
     var blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=KEY+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);

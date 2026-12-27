@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
 import type { MzmEnvConfig } from "../config.js";
+import { WEBSITE_ABSENCE_LABELS, websiteListingSource } from "../intelligence/website-absence.js";
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
 import { isoNow, mapWithConcurrency, safePublicFetchText, sanitizeUrlForLog } from "../utils.js";
 
@@ -297,8 +298,8 @@ export async function auditSingleWebsite(
 ): Promise<AuditRecord> {
   const now = isoNow();
   const urlRaw = biz.website_url?.trim() ?? "";
-  const isOsmOnlySource =
-    biz.sources.length > 0 && biz.sources.every((s) => s.includes("osm_"));
+  const listingSource = websiteListingSource(biz.sources);
+  const isOsmOnlySource = listingSource === "openstreetmap";
 
   if (!urlRaw) {
     return {
@@ -311,9 +312,7 @@ export async function auditSingleWebsite(
         {
           gap_id: "no_website",
           severity: isOsmOnlySource ? "high" : "critical",
-          summary: isOsmOnlySource
-            ? "No website tag listed in OpenStreetMap; verify via Google/web search before pitching."
-            : "No website URL found on listing; business relies exclusively on Maps/phone/word-of-mouth.",
+          summary: `${WEBSITE_ABSENCE_LABELS.en[listingSource]}; check with a web search before pitching.`,
           evidence_ref: "ev_1",
         },
       ],
@@ -322,7 +321,7 @@ export async function auditSingleWebsite(
           evidence_id: "ev_1",
           source: "mzm_01_baseline",
           observed_at: now,
-          note: "website_url empty in businesses_base.json",
+          note: "website_url empty in businesses_base.json; not listed there, which does not prove absence.",
         },
       ],
     };

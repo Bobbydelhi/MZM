@@ -24,6 +24,7 @@ ALLOWED_SERVICES = {
     "social_content",
     "ai_whatsapp_automation",
 }
+ALLOWED_VERIFY_REASONS = {"no_website_listed"}
 
 AUDIT_FILENAMES = {
     "gbp_audit.json": "mzm-02-gbp-audit",
@@ -194,6 +195,28 @@ def validate_audit_module(
     return errors
 
 
+def validate_verify_first(bid: str, rec: dict[str, Any]) -> list[str]:
+    """Check the optional verify_first object; older runs simply do not carry it."""
+    vf = rec.get("verify_first")
+    if vf is None:
+        return []
+    prefix = f"opportunities.json {bid} verify_first"
+    if not isinstance(vf, dict):
+        return [f"{prefix} must be an object"]
+    errors: list[str] = []
+    if rec.get("priority_tier") != "unscorable":
+        errors.append(f"{prefix} is only valid when priority_tier='unscorable'")
+    if vf.get("reason") not in ALLOWED_VERIFY_REASONS:
+        errors.append(f"{prefix}.reason is invalid: {vf.get('reason')!r}")
+    for key in ("source", "next_step"):
+        if not isinstance(vf.get(key), str) or not vf[key].strip():
+            errors.append(f"{prefix}.{key} must be a non-empty string")
+    url = vf.get("check_url")
+    if not isinstance(url, str) or not re.match(r"^https?://[^\s/]+", url, flags=re.IGNORECASE):
+        errors.append(f"{prefix}.check_url must be an http(s) URL, got {url!r}")
+    return errors
+
+
 def validate_opportunities(
     data: Any,
     expected_zone_id: str,
@@ -295,6 +318,8 @@ def validate_opportunities(
                 if "hours_raw" in cw and cw.get("hours_raw") is not None and not isinstance(cw.get("hours_raw"), str):
                     errors.append(f"opportunities.json {bid} contact_window.hours_raw must be a string or null")
 
+        errors.extend(validate_verify_first(bid, rec))
+
         psid = rec.get("primary_service_id")
         if psid is not None and psid not in ALLOWED_SERVICES:
             errors.append(f"opportunities.json {bid} unknown primary_service_id: {psid}")
@@ -319,6 +344,9 @@ def validate_opportunities(
         for key, tier_key in (("tier_a", "A"), ("tier_b", "B"), ("tier_c", "C"), ("unscorable", "unscorable")):
             if key in summary and summary[key] != tier_counts[tier_key]:
                 errors.append(f"opportunities.json summary.{key} ({summary[key]}) != counted ({tier_counts[tier_key]})")
+        vf_count = sum(1 for r in records if isinstance(r, dict) and r.get("verify_first") is not None)
+        if summary.get("verify_first") is not None and summary["verify_first"] != vf_count:
+            errors.append(f"opportunities.json summary.verify_first ({summary['verify_first']}) != counted ({vf_count})")
     return errors
 
 

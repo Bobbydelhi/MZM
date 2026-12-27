@@ -43,6 +43,9 @@ CSV_COLUMNS = [
     "address",
     "status",
     "limitations",
+    "verify_first_reason",
+    "verify_first_source",
+    "verify_first_check_url",
 ]
 
 TIER_ORDER = {"A": 0, "B": 1, "C": 2, "unscorable": 3}
@@ -122,6 +125,10 @@ def build_rows(
         cw = rec.get("contact_window") if isinstance(rec.get("contact_window"), dict) else {}
         cw_label = cw.get("label") or ""
         cw_verified = "true" if cw.get("verified") is True else ("false" if cw else "")
+        vf = rec.get("verify_first") if isinstance(rec.get("verify_first"), dict) else {}
+        check_url = str(vf.get("check_url") or "")
+        if not check_url.lower().startswith(("https://", "http://")):
+            check_url = ""
         raw_row = {
             "priority_tier": rec.get("priority_tier", ""),
             "opportunity_score": "" if rec.get("opportunity_score") is None else rec.get("opportunity_score"),
@@ -152,6 +159,9 @@ def build_rows(
             "address": biz.get("address") or "",
             "status": rec.get("status") or "",
             "limitations": safe_join(rec.get("limitations")),
+            "verify_first_reason": vf.get("reason") or "",
+            "verify_first_source": vf.get("source") or "",
+            "verify_first_check_url": check_url,
         }
         rows.append({k: sanitize_csv_cell(v) for k, v in raw_row.items()})
 
@@ -159,6 +169,7 @@ def build_rows(
         key=lambda r: (
             TIER_ORDER.get(str(r["priority_tier"]), 99),
             -safe_score_sort(r["opportunity_score"]),
+            0 if r["verify_first_reason"] else 1,
             str(r["name"]).lower(),
         )
     )

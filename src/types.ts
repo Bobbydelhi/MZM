@@ -158,6 +158,17 @@ export interface SearchPlan {
   created_at: string;
 }
 
+/** Where the missing website field was observed. Absence there is a lead to check, not a fact. */
+export type WebsiteListingSource = "openstreetmap" | "google_profile" | "source_listing";
+
+/** Set on unscorable, operational records whose source lists no website. Never implies a score. */
+export interface VerifyFirst {
+  reason: "no_website_listed";
+  source: WebsiteListingSource;
+  next_step: string;
+  check_url: string;
+}
+
 export interface OpportunityRecord {
   business_id: string;
   name: string;
@@ -179,6 +190,7 @@ export interface OpportunityRecord {
   attack_diagram_mermaid?: string;
   evidence_gaps_summary: string[];
   limitations: string[];
+  verify_first?: VerifyFirst;
 }
 
 export interface OpportunitiesEnvelope {
@@ -197,6 +209,8 @@ export interface OpportunitiesEnvelope {
     tier_b: number;
     tier_c: number;
     unscorable: number;
+    /** Subset of unscorable that carries verify_first. Absent in older runs. */
+    verify_first?: number;
     top_service_demands: Record<string, number>;
     warnings: string[];
   };
