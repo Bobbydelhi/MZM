@@ -102,4 +102,19 @@ describe("tracker first impression", () => {
     const none = render().html;
     assert.doesNotMatch(none, /Search coverage|N\/A/);
   });
+
+  it("says there are no businesses instead of blaming the filters on an empty run", () => {
+    assert.match(render().html, /No businesses found for this search/);
+    assert.match(render({ lang: "es" }).html, /No se encontraron negocios en esta búsqueda/);
+    assert.match(render({ leads: [lead("v1")] }).html, /No matching leads/);
+  });
+
+  it("labels controls in the report language and writes each playbook label once", () => {
+    const { html } = render({ lang: "es", scoredList: [scored("s", 5)] });
+    assert.match(html, /aria-label="Prioridad de s"/);
+    assert.match(html, /aria-label="Estado de s"/);
+    assert.match(html, /aria-label="Notas de s"/);
+    assert.doesNotMatch(html, /Objeción:<\/strong> Objeción:/);
+    assert.doesNotMatch(render({ scoredList: [scored("s", 5)] }).html, /Objection:<\/strong> Objection:/);
+  });
 });
