@@ -1202,6 +1202,8 @@ ${leversList}
     dedupedCount: params.dedupedCount,
     discardedCount: params.discardedCount,
     coveragePct: params.coveragePct,
+    gridCellsCompleted: params.gridCellsCompleted,
+    gridCellsPlanned: params.gridCellsPlanned,
     sources: params.sources,
     opportunities,
     businesses: params.businesses,

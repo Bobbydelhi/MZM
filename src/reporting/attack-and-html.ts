@@ -285,6 +285,8 @@ export function generateHtmlReport(params: {
   dedupedCount: number;
   discardedCount: number;
   coveragePct?: number;
+  gridCellsCompleted?: number;
+  gridCellsPlanned?: number;
   sources: string[];
   opportunities: OpportunitiesEnvelope;
   businesses: BusinessBase[];
@@ -306,11 +308,17 @@ export function generateHtmlReport(params: {
   const verifyFirst = params.opportunities.records.filter((r) => r.verify_first);
   const verifyFirstLabel = escapeHtml(t("Verify first", "Verificar primero"));
 
-  const defaultPriority = (tier: string): "High" | "Medium" | "Low" => {
-    if (tier === "A") return "High";
-    if (tier === "B") return "Medium";
-    return "Low";
+  type Priority = "High" | "Medium" | "Low";
+  const defaultPriority = (r: OpportunityRecord): Priority => {
+    if (r.priority_tier === "A") return "High";
+    if (r.priority_tier === "B") return "Medium";
+    // No website listed is exactly what a website or app seller looks for, even before it is checked.
+    return r.verify_first && params.nicheProfile.is_web_or_app ? "Medium" : "Low";
   };
+  const priorityRank: Record<Priority, number> = { High: 0, Medium: 1, Low: 2 };
+  const orderedRecords = [...params.opportunities.records].sort(
+    (a, b) => priorityRank[defaultPriority(a)] - priorityRank[defaultPriority(b)]
+  );
 
   const dimRows = params.moduleAverages
     .map(
@@ -323,7 +331,7 @@ export function generateHtmlReport(params: {
     )
     .join("\n");
 
-  const tableRows = params.opportunities.records
+  const tableRows = orderedRecords
     .map((r) => {
       const b = bizById.get(r.business_id);
       const pb = playbookById.get(r.business_id);
@@ -347,7 +355,7 @@ export function generateHtmlReport(params: {
               ? "pill-c"
               : "pill-u";
 
-      const prio = defaultPriority(r.priority_tier);
+      const prio = defaultPriority(r);
       const prioClass = prio === "High" ? "sel-high" : prio === "Medium" ? "sel-med" : "sel-low";
 
       const cw = r.contact_window ?? pb?.contact_window;
@@ -428,6 +436,58 @@ export function generateHtmlReport(params: {
     .join("\n");
 
   const totalRows = params.opportunities.records.length;
+  const { summary } = params.opportunities;
+  const kpi = (value: string | number, label: string, hint: string, tier?: string) => {
+    const body = `<div class="v">${escapeHtml(value)}</div><div class="k">${escapeHtml(label)}</div><div class="s">${escapeHtml(hint)}</div>`;
+    return tier === undefined
+      ? `<div class="kpi">${body}</div>`
+      : `<button type="button" class="kpi kpi-btn" data-kpi-tier="${tier}" aria-pressed="${tier === ""}">${body}</button>`;
+  };
+  const kpis = [
+    kpi(
+      params.dedupedCount,
+      t("Unique Leads", "Negocios"),
+      t(`${params.rawCount} found, ${params.discardedCount} discarded`, `${params.rawCount} encontrados, ${params.discardedCount} descartados`),
+      ""
+    ),
+    kpi(summary.tier_a, "Tier A", t("Contact first", "Contactar primero"), "A"),
+    kpi(summary.tier_b, "Tier B", t("Good opportunity", "Buena oportunidad"), "B"),
+    kpi(summary.tier_c, "Tier C", t("Lower opportunity", "Menor oportunidad"), "C"),
+    ...(verifyFirst.length > 0
+      ? [
+          kpi(
+            verifyFirst.length,
+            t("Verify first", "Verificar primero"),
+            t("No website listed, check it", "Sin web indicada, compruébalo"),
+            "verify_first"
+          ),
+        ]
+      : []),
+    kpi(
+      summary.unscorable,
+      t("Unscorable", "Sin score"),
+      verifyFirst.length > 0
+        ? t(`Includes ${verifyFirst.length} to verify first`, `Incluye ${verifyFirst.length} por verificar`)
+        : t("Too little public data", "Faltan datos públicos"),
+      "unscorable"
+    ),
+    // Records added by hand have no search grid, so there is no coverage to report.
+    ...(typeof params.coveragePct === "number"
+      ? [
+          kpi(
+            `${params.coveragePct}%`,
+            t("Search coverage", "Cobertura"),
+            params.gridCellsPlanned !== undefined && params.gridCellsCompleted !== undefined
+              ? t(
+                  `${params.gridCellsCompleted} of ${params.gridCellsPlanned} searches answered`,
+                  `${params.gridCellsCompleted} de ${params.gridCellsPlanned} búsquedas con respuesta`
+                )
+              : t("Searches answered", "Búsquedas con respuesta")
+          ),
+        ]
+      : []),
+  ].join("\n    ");
+  const showVerifyNote = summary.tier_a + summary.tier_b === 0;
   const htmlLang = lang === "es" ? "es" : "en";
   return `<!DOCTYPE html>
 <html lang="${htmlLang}">
@@ -441,15 +501,15 @@ export function generateHtmlReport(params: {
 body{margin:0;background:var(--bg);color:var(--ink);font:12.5px/1.35 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow-x:hidden}
 .titlebar{background:var(--bar-bg);color:var(--bar-ink);padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid #020617}
 .titlebar h1{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
-.titlebar .meta{font-size:12px;color:#cbd5e1;margin-top:2px;word-break:break-word}
+.titlebar .meta{font-size:12px;color:#cbd5e1;margin-top:2px}
 .tag{background:#334155;color:#f8fafc;padding:3px 8px;font-size:11px;font-weight:600;border-radius:3px;border:1px solid #475569}
 .wrap{max-width:1440px;margin:0 auto;padding:12px 14px;display:grid;gap:12px}
-.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:1px;background:var(--grid);border:1px solid var(--grid)}
-.kpi{padding:8px 10px;background:var(--surface)}
-.kpi-btn{border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;display:block;width:100%}
+.kpi-strip{display:flex;flex-wrap:wrap;gap:1px;background:var(--grid);border:1px solid var(--grid)}
+.kpi{flex:1 1 135px;min-width:0;padding:8px 10px;background:var(--surface)}
+.kpi-btn{border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;display:block}
 .kpi-btn:hover,.kpi-btn:focus-visible{background:#eff6ff;outline:2px solid var(--accent);outline-offset:-2px}
 .kpi-btn[aria-pressed="true"]{background:#eff6ff;box-shadow:inset 0 -3px 0 var(--accent)}
-.kpi .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.kpi .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.kpi .s{font-size:11px;color:var(--muted)}
 .panel{background:var(--surface);border:1px solid var(--grid);min-width:0}
 .panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--grid);background:#f8fafc}
 .panel-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -538,13 +598,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
 
 <main class="wrap">
   <section class="kpi-strip">
-    <button type="button" class="kpi kpi-btn" data-kpi-tier="" aria-pressed="true"><div class="v">${params.dedupedCount}</div><div class="k">${escapeHtml(t("Unique Leads", "Negocios"))} (${params.rawCount}→${params.dedupedCount}→${params.discardedCount})</div></button>
-    <button type="button" class="kpi kpi-btn" data-kpi-tier="A" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_a}</div><div class="k">Tier A</div></button>
-    <button type="button" class="kpi kpi-btn" data-kpi-tier="B" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_b}</div><div class="k">Tier B</div></button>
-    <button type="button" class="kpi kpi-btn" data-kpi-tier="C" aria-pressed="false"><div class="v">${params.opportunities.summary.tier_c}</div><div class="k">Tier C</div></button>
-    <button type="button" class="kpi kpi-btn" data-kpi-tier="unscorable" aria-pressed="false"><div class="v">${params.opportunities.summary.unscorable}</div><div class="k">${escapeHtml(t("Unscorable", "Sin score"))}</div></button>${verifyFirst.length > 0 ? `
-    <button type="button" class="kpi kpi-btn" data-kpi-tier="verify_first" aria-pressed="false"><div class="v">${verifyFirst.length}</div><div class="k">${verifyFirstLabel}</div></button>` : ""}
-    <div class="kpi"><div class="v">${params.coveragePct !== undefined ? `${params.coveragePct}%` : "N/A"}</div><div class="k">${escapeHtml(t("Coverage", "Cobertura"))}</div></div>
+    ${kpis}
   </section>
 
   <section class="panel">
@@ -580,7 +634,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
         <button type="button" class="btn" id="btn-export">${escapeHtml(t("Export CSV", "Exportar CSV"))}</button>
       </div>
     </div>
-    ${verifyFirst.length > 0 ? `<div class="vf-note" id="vf-note" style="display:none"><strong>${verifyFirstLabel}:</strong> ${escapeHtml(verifyFirst[0].verify_first?.next_step)}</div>` : ""}
+    ${verifyFirst.length > 0 ? `<div class="vf-note" id="vf-note" data-always="${showVerifyNote ? "1" : ""}"${showVerifyNote ? "" : ' style="display:none"'}><strong>${verifyFirstLabel}:</strong> ${escapeHtml(verifyFirst[0].verify_first?.next_step)}</div>` : ""}
     <div class="tbl-scroll">
       <table class="grid" id="tracker">
         <thead>
@@ -663,7 +717,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       r.style.display=ok?'':'none';
       if(ok)vis++;
     });
-    if(vfNote)vfNote.style.display=tr==='verify_first'?'':'none';
+    if(vfNote)vfNote.style.display=tr==='verify_first'||(!tr&&vfNote.dataset.always)?'':'none';
     if(countEl)countEl.textContent=vis+' / '+rows.length;
     if(emptyRow)emptyRow.style.display=vis===0?'':'none';
   }

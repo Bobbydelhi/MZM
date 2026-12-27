@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { generateReports, scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
+import type { AuditRecord, BusinessBase, ReportLanguage } from "../src/types.js";
+import { auditRecord, business } from "./support.js";
+
+const OSM = "tier3_osm_overpass_public";
+const scored = (id: string, score: number) => ({
+  biz: business({ business_id: id, name: id, website_url: "https://example.org", sources: [OSM] }),
+  score,
+});
+const lead = (id: string): BusinessBase =>
+  business({ business_id: id, name: id, website_url: null, sources: [OSM] });
+
+function render(
+  opts: {
+    niche?: string | null;
+    lang?: ReportLanguage;
+    scoredList?: ReturnType<typeof scored>[];
+    leads?: BusinessBase[];
+    coverage?: { pct: number; done: number; planned: number };
+  } = {}
+) {
+  const { niche = null, lang = "en", scoredList = [], leads = [], coverage } = opts;
+  const businesses = [...leads, ...scoredList.map((s) => s.biz)];
+  const recs = (f: (id: string, score: number) => Partial<AuditRecord>) =>
+    scoredList.map((s) => auditRecord({ business_id: s.biz.business_id, score: s.score, ...f(s.biz.business_id, s.score) }));
+  const modules = { gbp: recs(() => ({})), web: recs(() => ({})), reputation: recs(() => ({})), paid: recs(() => ({})) };
+  const opportunities = scoreAndPackageOffers("z", "deep", businesses, modules, { niche, reportLanguage: lang });
+  const { html } = generateReports({
+    zoneQuery: "Zone",
+    zoneId: "z",
+    countryCode: "ES",
+    locale: "es-ES",
+    date: "2026-12-27",
+    runMode: "deep",
+    reportLanguage: lang,
+    niche,
+    rawCount: businesses.length + 2,
+    dedupedCount: businesses.length,
+    discardedCount: 2,
+    coveragePct: coverage?.pct,
+    gridCellsCompleted: coverage?.done,
+    gridCellsPlanned: coverage?.planned,
+    sources: [OSM],
+    businesses,
+    opportunities,
+    modules,
+  });
+  const rows = [...html.matchAll(/<tr data-id="([^"]*)" data-tier="([^"]*)" data-priority="([^"]*)"/g)].map((m) => ({
+    id: m[1],
+    tier: m[2],
+    priority: m[3],
+  }));
+  return { html, rows, opportunities };
+}
+
+describe("tracker first impression", () => {
+  it("gives verify_first leads Medium priority only when a website or app is for sale", () => {
+    const leads = [lead("v1")];
+    for (const niche of ["web development", "mobile app", "desarrollo web"]) {
+      const { rows, html, opportunities } = render({ niche, leads });
+      assert.deepEqual(rows, [{ id: "v1", tier: "unscorable", priority: "Medium" }], niche);
+      assert.match(html, /<option value="Medium" selected>/);
+      assert.equal(opportunities.records[0].opportunity_score, null);
+    }
+    for (const niche of [null, "NFC review cards", "office cleaning"]) {
+      assert.equal(render({ niche, leads }).rows[0].priority, "Low", String(niche));
+    }
+  });
+
+  it("keeps other unscorable records Low and lists rows by priority", () => {
+    const chain = business({ business_id: "chain", name: "chain", website_url: null, is_chain_suspected: true });
+    const { rows } = render({
+      niche: "web development",
+      leads: [chain, lead("v1")],
+      scoredList: [scored("weak", 95), scored("strong", 5)],
+    });
+    assert.equal(rows.find((r) => r.id === "chain")!.priority, "Low");
+    const rank = { High: 0, Medium: 1, Low: 2 } as Record<string, number>;
+    const order = rows.map((r) => rank[r.priority]);
+    assert.deepEqual(order, [...order].sort());
+    assert.equal(rows[0].id, "strong");
+    assert.equal(rows[rows.length - 1].id, "chain");
+  });
+
+  it("explains the counts, including that verify_first is part of unscorable", () => {
+    const chain = business({ business_id: "chain", name: "chain", website_url: null, is_chain_suspected: true });
+    const { html } = render({ leads: [lead("v1"), chain] });
+    assert.match(html, /4 found, 2 discarded/);
+    assert.match(html, /data-kpi-tier="unscorable".*Includes 1 to verify first/);
+    assert.ok(html.indexOf('data-kpi-tier="verify_first"') < html.indexOf('data-kpi-tier="unscorable"'));
+    // Without any A or B lead, the next step for these leads is visible from the start.
+    assert.match(html, /id="vf-note" data-always="1"/);
+    assert.match(render({ leads: [lead("v1")], scoredList: [scored("s", 5)] }).html, /id="vf-note" data-always=""/);
+  });
+
+  it("shows measured coverage and hides the tile when discovery did not measure it", () => {
+    const { html } = render({ coverage: { pct: 80, done: 4, planned: 5 } });
+    assert.match(html, /80%<\/div><div class="k">Search coverage<\/div><div class="s">4 of 5 searches answered/);
+    assert.match(render({ coverage: { pct: 0, done: 0, planned: 5 } }).html, />0%<\/div>/);
+    const none = render().html;
+    assert.doesNotMatch(none, /Search coverage|N\/A/);
+  });
+});
