@@ -68,6 +68,81 @@ describe("paid media honesty", () => {
   });
 });
 
+describe("claims match the source that was checked", () => {
+  const OSM = "tier3_osm_overpass_public";
+  const GOOGLE = "tier1_google_places_api";
+  /** Anything stated about Google by a run that only read OpenStreetMap or an import. */
+  const GOOGLE_AS_FACT = /(on|from) (Google Business Profile|GBP)|Google rating|\bno website\)/i;
+  const bare = (sources: string[], over: Partial<BusinessBase> = {}) => business({ address: "Calle Sol 1", sources, ...over });
+  const texts = (r: AuditRecord) => [...r.gaps.map((g) => g.summary), ...r.evidence.map((e) => e.note ?? "")].join("\n");
+
+  it("names OpenStreetMap, not Google, for OSM-only gaps", async () => {
+    const [rec] = await auditGbpBatch([bare([OSM])], testConfig());
+    assert.deepEqual(gapIds(rec), [
+      "missing_secondary_categories",
+      "missing_opening_hours",
+      "missing_phone",
+      "missing_website_on_gbp",
+    ]);
+    for (const gap of rec.gaps) assert.match(gap.summary, /OpenStreetMap.*unverified/, gap.gap_id);
+    assert.match(rec.evidence[0].note ?? "", /Google Business Profile was not checked/);
+    assert.doesNotMatch(texts(rec), GOOGLE_AS_FACT);
+    assert.equal(rec.signals.has_maps_listing, null, "nobody looked for a Maps listing");
+  });
+
+  it("names the source data for imported records", async () => {
+    const [rec, empty] = await auditGbpBatch([bare(["manual_import"]), business({ sources: ["manual_import"] })], testConfig());
+    for (const gap of [...rec.gaps, ...empty.gaps]) assert.match(gap.summary, /source data.*unverified/, gap.gap_id);
+  });
+
+  it("keeps Google wording when Google data was read", async () => {
+    const [rec] = await auditGbpBatch([bare([GOOGLE], { place_id: "p1" })], testConfig());
+    assert.equal(rec.signals.has_maps_listing, true);
+    assert.ok(rec.gaps.some((g) => g.summary === "No website listed on the Google profile"));
+    stubFetch(() => Response.json({ id: "p1" }));
+    const [checked] = await auditGbpBatch([bare([OSM], { place_id: "p1" })], testConfig({ googlePlacesKey: "k" }));
+    assert.doesNotMatch(texts(checked), /OpenStreetMap|unverified/);
+  });
+
+  it("does not report a missing UTM on a Google link nobody saw", async () => {
+    const utm = async (source: string) =>
+      gapIds((await auditGbpBatch([bare([source], { website_url: "https://a.es", website_has_utm_raw: false })], testConfig()))[0])
+        .includes("gbp_website_missing_utm");
+    assert.equal(await utm(OSM), false);
+    assert.equal(await utm(GOOGLE), true);
+  });
+
+  it("explains why ad tags were not scanned", async () => {
+    const paid = async (biz: BusinessBase, web: AuditRecord, connectors = {}) =>
+      (await auditPaidMediaBatch([biz], [web], "ES", testConfig(connectors)))[0];
+    const notFound = auditRecord({ status: "not_found", score: 0, signals: { has_own_domain: false, missing_from_osm_only: true } });
+    const osm = await paid(bare([OSM]), notFound);
+    assert.match(texts(osm), /Ad tags: not scanned \(No website listed in OpenStreetMap \(unverified\)\)/);
+    assert.doesNotMatch(texts(osm), GOOGLE_AS_FACT);
+
+    const google = await paid(bare([GOOGLE]), auditRecord({ status: "not_found", score: 0, signals: { has_own_domain: false } }));
+    assert.doesNotMatch(texts(google), /No ad tracking pixels detected/);
+    assert.equal(google.signals.has_meta_pixel, null);
+
+    stubFetch(() => Response.json({ data: [] }));
+    const blocked = await paid(
+      bare([OSM], { website_url: "https://a.es" }),
+      auditRecord({ status: "blocked", score: null }),
+      { metaAdLibraryToken: "t" }
+    );
+    assert.match(texts(blocked), /Ad tags: not scanned \(website audit: blocked\)/);
+    assert.equal(blocked.signals.has_meta_pixel, null);
+    assert.equal(blocked.signals.has_google_ads_tag, null);
+  });
+
+  it("only calls a rating a Google rating when it came from Google", async () => {
+    const rating = async (source: string) =>
+      (await auditReputationBatch([bare([source], { rating_raw: 3.5, review_count_raw: 50 })], testConfig()))[0].gaps[0].summary;
+    assert.match(await rating(GOOGLE), /^Average Google rating is 3\.5/);
+    assert.match(await rating("manual_import"), /^Average rating in the source data is 3\.5/);
+  });
+});
+
 describe("GBP and reputation audits", () => {
   it("detects published hours in both OSM and Google shapes, and reports them missing otherwise", async () => {
     const audit = async (opening_hours?: Record<string, unknown>) =>

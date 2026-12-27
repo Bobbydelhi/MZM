@@ -1,7 +1,19 @@
 import type { MzmEnvConfig } from "../config.js";
-import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
+import {
+  WEBSITE_ABSENCE_LABELS,
+  websiteAbsence,
+  websiteListingSource,
+} from "../intelligence/website-absence.js";
+import type { AuditRecord, BusinessBase, EvidenceItem, GapItem, WebsiteListingSource } from "../types.js";
 import { fetchWithTimeout, isoNow, mapWithConcurrency, sanitizeUrlForLog } from "../utils.js";
 import { SHARED_SOCIAL_HOSTS } from "./website-auditor.js";
+
+/** Where a listing field was looked up. Only a Google source says anything about the Google profile. */
+const LISTED_IN: Record<WebsiteListingSource, string> = {
+  openstreetmap: "in OpenStreetMap (unverified on Google)",
+  google_profile: "on the Google profile",
+  source_listing: "in the source data (unverified on Google)",
+};
 
 /**
  * MZM-02: Google Business Profile completeness auditor.
@@ -42,8 +54,9 @@ export async function auditGbpBatch(
       }
     }
 
-    const isOsmOnlySource =
-      biz.sources.length > 0 && biz.sources.every((s) => s.includes("osm_"));
+    const listingSource = details ? "google_profile" : websiteListingSource(biz.sources);
+    const isOsmOnlySource = listingSource === "openstreetmap";
+    const listedIn = LISTED_IN[listingSource];
     const hasRealMapsListing = Boolean(biz.place_id || (biz.maps_url && !biz.maps_url_is_synthetic));
     if (!hasRealMapsListing && !biz.address && !biz.phone_e164) {
       if (isOsmOnlySource) {
@@ -74,7 +87,10 @@ export async function auditGbpBatch(
           {
             gap_id: "missing_gbp_listing",
             severity: "critical",
-            summary: "No verified Google Business Profile / Maps listing detected.",
+            summary:
+              listingSource === "google_profile"
+                ? "No verified Google Business Profile / Maps listing detected."
+                : `No Google Business Profile / Maps listing found ${listedIn}.`,
             evidence_ref: "ev_1",
           },
         ],
@@ -131,7 +147,7 @@ export async function auditGbpBatch(
       gaps.push({
         gap_id: "missing_secondary_categories",
         severity: "medium",
-        summary: `Only ${secondaryCats.length} secondary categories visible.`,
+        summary: `Only ${secondaryCats.length} secondary categories listed ${listedIn}.`,
         evidence_ref: "ev_1",
       });
     }
@@ -142,7 +158,7 @@ export async function auditGbpBatch(
       gaps.push({
         gap_id: "missing_opening_hours",
         severity: "high",
-        summary: "Opening hours are missing or not populated on the listing.",
+        summary: `No opening hours listed ${listedIn}.`,
         evidence_ref: "ev_1",
       });
     }
@@ -153,7 +169,7 @@ export async function auditGbpBatch(
       gaps.push({
         gap_id: "missing_phone",
         severity: "high",
-        summary: "No commercial phone number listed.",
+        summary: `No phone number listed ${listedIn}.`,
         evidence_ref: "ev_1",
       });
     }
@@ -164,7 +180,7 @@ export async function auditGbpBatch(
       gaps.push({
         gap_id: "missing_website_on_gbp",
         severity: "high",
-        summary: "No website URL linked on Google Business Profile.",
+        summary: WEBSITE_ABSENCE_LABELS.en[listingSource],
         evidence_ref: "ev_1",
       });
     }
@@ -201,7 +217,8 @@ export async function auditGbpBatch(
     if (websiteUsesUtm !== null) {
       observable += 5;
       if (websiteUsesUtm) earned += 5;
-      else if (hasWebsite) {
+      // A link copied from another source says nothing about the one on the Google profile
+      else if (hasWebsite && listingSource === "google_profile") {
         gaps.push({
           gap_id: "gbp_website_missing_utm",
           severity: "low",
@@ -220,7 +237,7 @@ export async function auditGbpBatch(
       score,
       confidence: details ? 0.8 : hasRealMapsListing ? 0.58 : 0.45,
       signals: {
-        has_maps_listing: hasRealMapsListing,
+        has_maps_listing: hasRealMapsListing || (listingSource === "google_profile" ? false : null),
         maps_url_is_synthetic: Boolean(biz.maps_url_is_synthetic),
         secondary_category_count: secondaryCats.length,
         hours_complete: hasHours,
@@ -241,7 +258,7 @@ export async function auditGbpBatch(
           observed_at: now,
           note: details
             ? "Checked Google Places Details API (Posts/Q&A/claim status require browser enrichment)."
-            : `${fetchWarning ? `${fetchWarning} ` : ""}Evaluated observable baseline fields normalized over ${observable} pts; GBP Posts/Q&A/attributes require Tier 1 or browser enrichment.`,
+            : `${fetchWarning ? `${fetchWarning} ` : ""}Evaluated the fields listed ${listedIn}, normalized over ${observable} pts; ${listingSource === "google_profile" ? "Posts/Q&A/attributes require" : "the Google Business Profile was not checked and requires"} Tier 1 or browser enrichment.`,
         },
       ],
     };
@@ -350,6 +367,9 @@ export async function auditReputationBatch(
       };
     }
 
+    const ratingFromGoogle =
+      source === "tier1_google_places_reviews" || websiteListingSource(biz.sources) === "google_profile";
+    const ratingLabel = ratingFromGoogle ? "Google rating" : "rating in the source data";
     const negThemes = new Set<string>();
     const opPainSignals = new Set<string>();
     let daysSinceLastReview: number | null = null;
@@ -386,7 +406,7 @@ export async function auditReputationBatch(
         gaps.push({
           gap_id: "rating_below_4_2",
           severity: rating < 3.8 ? "critical" : "high",
-          summary: `Average Google rating is ${rating.toFixed(1)}/5, hurting click-through and trust.`,
+          summary: `Average ${ratingLabel} is ${rating.toFixed(1)}/5, hurting click-through and trust.`,
           evidence_ref: "ev_1",
         });
       }
@@ -593,6 +613,13 @@ export async function auditPaidMediaBatch(
     const verifiedMeta = metaActiveCount !== null;
     const verifiedGoogle = googleActiveHint !== null;
     const verifiedLibrary = verifiedMeta || verifiedGoogle;
+    // Tags are known only when the page was read, or when a partial read already found some
+    const tagsKnown = webOk || hasAnyPixel;
+    const absence = websiteAbsence(biz, web);
+    const notScanned = absence
+      ? WEBSITE_ABSENCE_LABELS.en[absence]
+      : `website audit: ${web?.status ?? "not run"}`;
+    const tagSummary = hasAnyPixel ? adTags.join(", ") : tagsKnown ? "none" : `not scanned (${notScanned})`;
     const webMissingOsmOnly = noWebsite && web?.signals?.missing_from_osm_only === true;
     const canScore = verifiedLibrary || webOk || (noWebsite && !webMissingOsmOnly);
 
@@ -602,7 +629,7 @@ export async function auditPaidMediaBatch(
         source: sources.join("+") || "mzm_08_no_source_available",
         url: biz.website_url ? sanitizeUrlForLog(biz.website_url) : undefined,
         observed_at: now,
-        note: `Ad tags: ${adTags.length > 0 ? adTags.join(", ") : noWebsite ? "n/a (no website)" : "none"}. Meta Ad Library active: ${metaActiveCount ?? "not_checked"}. Google Ads domain match: ${googleActiveHint ?? "not_checked"}.`,
+        note: `Ad tags: ${tagSummary}. Meta Ad Library active: ${metaActiveCount ?? "not_checked"}. Google Ads domain match: ${googleActiveHint ?? "not_checked"}.`,
       },
     ];
 
@@ -649,7 +676,7 @@ export async function auditPaidMediaBatch(
         severity: "low",
         summary: verifiedLibrary
           ? "No active paid campaigns detected on checked ad libraries."
-          : "No ad tracking pixels detected (ad libraries require Tier 1/2 key or browser verification).",
+          : `${tagsKnown ? "No ad tracking pixels detected" : `Ad activity unknown: ${notScanned}`} (ad libraries require Tier 1/2 key or browser verification).`,
         evidence_ref: "ev_1",
       });
     }
@@ -673,8 +700,8 @@ export async function auditPaidMediaBatch(
         meta_active_ads_count: metaActiveCount,
         google_active_ads_observed: googleActiveHint,
         ad_tags_detected: adTags,
-        has_meta_pixel: hasMetaPixel,
-        has_google_ads_tag: hasGoogleAdsTag,
+        has_meta_pixel: hasMetaPixel || (webOk ? false : null),
+        has_google_ads_tag: hasGoogleAdsTag || (webOk ? false : null),
         transparency_checked: verifiedLibrary,
       },
       gaps,
