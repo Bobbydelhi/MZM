@@ -23,17 +23,19 @@ function normalize(value: string): string {
 }
 
 const TECH_RE =
-  /\b(web|website|websites|landing|app|apps|mobile app|movil|saas|software|ai|ia|artificial intelligence|inteligencia artificial|agent|agents|agente|agentes|automation|automations|automatizacion|automatizaciones|chatbot|bot|whatsapp bot|crm|erp|api|ecommerce|e-commerce|tienda online|shopify|wordpress|react|next|node|development|desarrollo|programacion|no-?code|low-?code|dashboard|scrape|data)\b/;
+  /\b(web|website|websites|landing|app|apps|mobile app|movil|saas|software|ai|ia|artificial intelligence|inteligencia artificial|agent|agents|agente|agentes|automation|automations|automatizacion|automatizaciones|chatbots?|bots?|crm|erp|api|ecommerce|e-commerce|tienda online|shopify|wordpress|react|next|node|development|desarrollo|programacion|no-?code|low-?code|dashboard|scrape|data)\b/;
 
 const NON_TECH_RE =
   /\b(nfc|review card|review cards|tarjetas?|resenas?|reviews?|qr|stand|stands|placa|plaque|sticker|impresion|print|signage|rotulacion|vinilo|merch|packaging|marketing|local marketing|social|redes|community|ugc|photo|foto|fotografia|video|audiovisual|reel|reels|drone|branding|diseno|design|ads|paid media|publicidad|ppc|meta ads|google ads|google maps|gbp|local seo|seo local|consulting|consultoria|asesoria|coaching|training|formacion|event|evento|eventos|cleaning|limpieza|maintenance|mantenimiento|in-person|presencial|offline|comercial|commercial|equipamiento|equipment)\b/;
 
 const NFC_RE = /\b(nfc|review card|review cards|tarjeta|tarjetas|resena|resenas|reviews?|qr|placa|stand|reputacion|reputation)\b/;
-const VISUAL_RE = /\b(photo|foto|fotografia|video|audiovisual|reel|reels|drone|social|redes|ugc|content|contenido|branding|diseno|design)\b/;
+const VISUAL_RE = /\b(photo|foto|fotografia|video|audiovisual|reel|reels|drone|social|redes|ugc|content|contenido|branding)\b/;
+// "Design" alone is visual work, but "web design" / "app design" sells a website or an app
+const DESIGN_RE = /\b(diseno|design)\b/;
 const ADS_RE = /\b(ads|paid|publicidad|ppc|meta ads|google ads|marketing|local marketing|seo local|local seo|google maps|gbp)\b/;
-const CONSULT_RE = /\b(consult|consultoria|asesoria|coaching|training|formacion|ops|operativ|audit|auditoria|presencial|in-person|event|evento|cleaning|limpieza|signage|rotulacion|print|impresion)\b/;
-const WEB_RE = /\b(web|website|landing|ecommerce|e-commerce|tienda online|shopify|wordpress|app|apps|software|saas|desarrollo|development|dashboard)\b/;
-const AUTO_RE = /\b(ai|ia|agent|agents|agente|agentes|automation|automatizacion|chatbot|bot|crm|erp|whatsapp bot|no-?code|workflow)\b/;
+const CONSULT_RE = /\b(consult|consulting|consultancy|consultorias?|asesorias?|coaching|training|formacion|ops|operativ[oa]s?|audits?|auditorias?|presencial|in-person|event|evento|cleaning|limpieza|signage|rotulacion|print|impresion)\b/;
+const WEB_RE = /\b(web|websites?|landing|ecommerce|e-commerce|tienda online|shopify|wordpress|app|apps|software|saas|desarrollo|development|dashboard)\b/;
+const AUTO_RE = /\b(ai|ia|agent|agents|agente|agentes|automations?|automatizacion|automatizaciones|chatbots?|bots?|crm|erp|no-?code|workflow)\b/;
 
 /**
  * Classify a quoted user niche into tech vs non_tech vs general and derive
@@ -62,10 +64,10 @@ export function classifyNiche(rawNiche: string | undefined | null): NicheProfile
 
   const norm = normalize(cleaned);
   const isNfc = NFC_RE.test(norm);
-  const isVisual = VISUAL_RE.test(norm);
+  const isWeb = WEB_RE.test(norm);
+  const isVisual = VISUAL_RE.test(norm) || (DESIGN_RE.test(norm) && !isWeb);
   const isAds = ADS_RE.test(norm);
   const isConsult = CONSULT_RE.test(norm);
-  const isWeb = WEB_RE.test(norm);
   const isAuto = AUTO_RE.test(norm);
 
   const hasTech = TECH_RE.test(norm);
@@ -135,7 +137,7 @@ export function classifyNiche(rawNiche: string | undefined | null): NicheProfile
 }
 
 const SPANISH_CUE_RE =
-  /\b(desarrollo|tarjetas?|resenas?|automatizacion(?:es)?|consultoria|asesoria|fotografia|redes sociales|gestion|publicidad|servicios?|presenciales?|negocios?|informe|audita|auditoria|espanol|buscar|encuentra|genera|dame|quiero|necesito|vender|para|sobre|zona|barrio|ciudad|reputacion|impresion|rotulacion|limpieza|formacion|eventos?|agentes?|ia|web de|paginas?|tiendas?|clinicas?)\b/;
+  /\b(desarrollo|tarjetas?|resenas?|automatizacion(?:es)?|consultoria|asesoria|fotografia|redes sociales|gestion|publicidad|servicios?|presenciales?|negocios?|informe|audita|auditoria|espanol|buscar|encuentra|genera|dame|quiero|necesito|vender|para|sobre|zona|barrio|ciudad|reputacion|impresion|rotulacion|limpieza|formacion|eventos?|agentes?|ia|web de|paginas?|tiendas?|clinicas?|posicionamiento|mantenimiento|instalacion|programacion|camaras?|reformas?|diseno)\b/;
 
 /**
  * English-first global language detector.
