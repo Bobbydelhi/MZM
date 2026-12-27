@@ -10,6 +10,7 @@ import type {
   RunMode,
 } from "../types.js";
 import { SERVICE_NAMES_BY_LANG } from "../types.js";
+import { contactSlotLabel, parseOpeningHours } from "./opening-hours.js";
 
 export interface ProspectAttackPlan {
   business_id: string;
@@ -68,126 +69,69 @@ export function sanitizeMermaidLabel(value: unknown, maxLen = 78): string {
   return `${cleaned.slice(0, maxLen - 1).trim()}…`;
 }
 
-function extractRawHours(
-  biz: BusinessBase | undefined,
-  gbp: AuditRecord | undefined
-): string | null {
-  const gbpHours = gbp?.signals?.opening_hours;
-  const bizHours = biz?.opening_hours;
-  const candidates = [gbpHours, bizHours];
-  for (const h of candidates) {
-    if (!h) continue;
-    if (typeof h === "string" && h.trim()) return h.trim();
-    if (typeof h === "object" && !Array.isArray(h)) {
-      const obj = h as Record<string, unknown>;
-      if (typeof obj.raw === "string" && obj.raw.trim()) return obj.raw.trim();
-      if (Array.isArray(obj.weekdayDescriptions) && obj.weekdayDescriptions.length > 0) {
-        return obj.weekdayDescriptions.map(String).join("; ");
-      }
-    }
+const HOURS_DAY_KEYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+function hoursText(h: unknown): string | null {
+  if (typeof h === "string") return h.trim() || null;
+  if (Array.isArray(h)) {
+    const lines = h.filter((x): x is string => typeof x === "string" && x.trim() !== "");
+    return lines.length > 0 && lines.length === h.length ? lines.join("; ") : null;
   }
-  return null;
+  if (!h || typeof h !== "object") return null;
+  const obj = h as Record<string, unknown>;
+  // "raw" is OSM, weekdayDescriptions / weekday_text are Google, day keys are SerpAPI.
+  const listed = hoursText(obj.raw) ?? hoursText(obj.weekdayDescriptions) ?? hoursText(obj.weekday_text);
+  if (listed) return listed;
+  const byDay = HOURS_DAY_KEYS.filter((d) => typeof obj[d] === "string").map((d) => `${d}: ${obj[d]}`);
+  return byDay.length > 0 ? byDay.join("; ") : null;
 }
 
 function isHospitalityCategory(cat: string): boolean {
-  return /restaur|cafe|coffee|bar|pub|tabern|hotel|gastro|bakery|panad/.test(
+  return /restaur|cafe|coffee|(?<![a-z])(bar|pub)s?(?![a-z])|tabern|hotel|gastro|bakery|panad/.test(
     cat.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
   );
 }
 
 /**
- * Derive optimal outreach window from mzm-02 opening_hours.
- * Marks verified=true ONLY when mzm-02 status==='ok' and hours are actually parsed.
+ * Derive the outreach window from the listed opening hours.
+ * verified=true ONLY when mzm-02 status==='ok' and the hours were read without ambiguity.
  */
 export function deriveContactWindow(
   biz: BusinessBase | undefined,
   gbp: AuditRecord | undefined,
   lang: ReportLanguage
 ): ContactWindow {
-  const raw = extractRawHours(biz, gbp);
-  const category = biz?.primary_category ?? "general";
-  const hosp = isHospitalityCategory(category);
-  const gbpOk = gbp?.status === "ok";
-  const gbpPartial = gbp?.status === "partial";
+  const es = lang === "es";
+  const raw = hoursText(gbp?.signals?.opening_hours) ?? hoursText(biz?.opening_hours);
+  const hosp = isHospitalityCategory(biz?.primary_category ?? "general");
+  const hours = raw ? parseOpeningHours(raw) : null;
+  const derived = hours ? contactSlotLabel(hours, hosp, lang) : null;
 
-  const to24h = (hourStr: string, mer?: string): number => {
-    let h = Number(hourStr);
-    if (!mer) return h;
-    const m = mer.toUpperCase();
-    if (m === "AM") return h === 12 ? 0 : h;
-    if (m === "PM") return h === 12 ? 12 : h + 12;
-    return h;
-  };
-
-  const parseSnippet = (hoursRaw: string): string | null => {
-    const firstRange = hoursRaw.match(
-      /([01]?\d|2[0-3]):([0-5]\d)\s*(AM|PM)?\s*[-–—]\s*([01]?\d|2[0-4]):([0-5]\d)\s*(AM|PM)?/i
-    );
-    if (!firstRange) return null;
-    const startH = to24h(firstRange[1], firstRange[3]);
-    const endH = to24h(firstRange[4], firstRange[6]);
-    if (hosp) {
-      if (startH >= 18) {
-        return lang === "es" ? "Mié-Vie 16:30-18:15 (pre-apertura)" : "Wed-Fri 16:30-18:15 (pre-opening)";
-      }
-      if (startH <= 11 && endH >= 16) {
-        return lang === "es" ? "Mar-Jue 10:30-11:45 o 16:30-18:00 (entre servicios)" : "Tue-Thu 10:30-11:45 or 16:30-18:00 (off-peak)";
-      }
-      if (startH >= 12 && startH <= 14) {
-        return lang === "es" ? "Mar-Jue 11:00-12:30 (pre-servicio)" : "Tue-Thu 11:00-12:30 (pre-service)";
-      }
-    }
-    if (startH <= 10 && endH >= 17) {
-      return lang === "es" ? "Mar-Jue 10:00-11:30 o 16:00-17:30" : "Tue-Thu 10:00-11:30 or 16:00-17:30";
-    }
-    return lang === "es"
-      ? `Mar-Jue dentro de ${firstRange[0]} (evitar primera/última hora)`
-      : `Tue-Thu within ${firstRange[0]} (avoid opening/closing rush)`;
-  };
-
-  if (raw && gbpOk) {
-    const derived = parseSnippet(raw);
-    if (derived) {
-      return {
-        label: derived,
-        verified: true,
-        source_note:
-          lang === "es"
-            ? `Verificado desde mzm-02 (GBP): ${raw}`
-            : `Verified from mzm-02 (GBP): ${raw}`,
-        hours_raw: raw,
-      };
-    }
-  }
-
-  if (raw && gbpPartial) {
-    const derived = parseSnippet(raw) ?? (hosp
-      ? (lang === "es" ? "Mar-Jue 10:30-12:00 / 16:30-18:00" : "Tue-Thu 10:30-12:00 / 16:30-18:00")
-      : (lang === "es" ? "Mar-Jue 10:00-12:00 / 16:00-17:30" : "Tue-Thu 10:00-12:00 / 16:00-17:30"));
+  if (derived && hours?.daysStated && gbp?.status === "ok") {
     return {
       label: derived,
-      verified: false,
-      source_note:
-        lang === "es"
-          ? `Heurística general (no verificada en GBP — mzm-02 partial; horario OSM: ${raw})`
-          : `General heuristic (unverified in GBP — mzm-02 partial; OSM hours: ${raw})`,
+      verified: true,
+      source_note: es ? `Verificado desde mzm-02 (GBP): ${raw}` : `Verified from mzm-02 (GBP): ${raw}`,
       hours_raw: raw,
     };
   }
 
-  const fallbackWindow = hosp
-    ? (lang === "es" ? "Mar-Jue 10:30-12:00 o 16:30-18:00" : "Tue-Thu 10:30-12:00 or 16:30-18:00")
-    : (lang === "es" ? "Mar-Jue 10:00-12:00 o 16:00-17:30" : "Tue-Thu 10:00-12:00 or 16:00-17:30");
-
-  return {
-    label: fallbackWindow,
-    verified: false,
-    source_note:
-      lang === "es"
-        ? `Heurística general (no verificada — mzm-02 ${gbp?.status ?? "unavailable"} sin horarios)`
-        : `General heuristic (unverified — mzm-02 ${gbp?.status ?? "unavailable"} without opening hours)`,
-    hours_raw: null,
-  };
+  const generic = hosp
+    ? es ? "Mar-Jue 10:30-12:00 o 16:30-18:00" : "Tue-Thu 10:30-12:00 or 16:30-18:00"
+    : es ? "Mar-Jue 10:00-12:00 o 16:00-17:30" : "Tue-Thu 10:00-12:00 or 16:00-17:30";
+  const status = gbp?.status ?? "unavailable";
+  const note = !raw
+    ? es
+      ? `Heurística general (no verificada — mzm-02 ${status} sin horarios)`
+      : `General heuristic (unverified — mzm-02 ${status} without opening hours)`
+    : derived
+      ? es
+        ? `Heurística a partir del horario publicado (no verificada en GBP — mzm-02 ${status}): ${raw}`
+        : `Heuristic from listed hours (unverified in GBP — mzm-02 ${status}): ${raw}`
+      : es
+        ? `Heurística general (no verificada — el horario publicado no se pudo interpretar con seguridad): ${raw}`
+        : `General heuristic (unverified — listed hours could not be read reliably): ${raw}`;
+  return { label: derived ?? generic, verified: false, source_note: note, hours_raw: raw };
 }
 
 function buildAuditedHook(
