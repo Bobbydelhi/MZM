@@ -237,8 +237,42 @@ export async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
   return parsed;
 }
 
+function textDecoderFor(label: string | undefined): TextDecoder | null {
+  if (!label) return null;
+  try {
+    return new TextDecoder(label);
+  } catch {
+    return null; // unknown charset
+  }
+}
+
+/** Browsers scan the first 1024 bytes; allow for pages that declare the charset a little later. */
+const CHARSET_SCAN_BYTES = 4096;
+
 /**
- * Read a Response body up to maxBytes while keeping the caller's AbortController active.
+ * Decode a body like a browser does: byte order mark, Content-Type charset, then (HTML only)
+ * the charset declared in the first bytes. Anything unknown falls back to UTF-8.
+ */
+function decodeBody(body: Buffer, contentType: string): string {
+  if (body[0] === 0xef && body[1] === 0xbb && body[2] === 0xbf) return new TextDecoder("utf-8").decode(body);
+  if (body[0] === 0xfe && body[1] === 0xff) return new TextDecoder("utf-16be").decode(body);
+  if (body[0] === 0xff && body[1] === 0xfe) return new TextDecoder("utf-16le").decode(body);
+
+  let decoder = textDecoderFor(/;\s*charset\s*=\s*["']?\s*([^\s"';,]+)/i.exec(contentType)?.[1]);
+  if (!decoder && (!contentType || /html|xml/i.test(contentType))) {
+    const head = body.subarray(0, CHARSET_SCAN_BYTES).toString("latin1").replace(/<!--[\s\S]*?-->/g, "");
+    const declared =
+      /^\s*<\?xml\b[^>]*\bencoding\s*=\s*["']([^"']+)/i.exec(head) ??
+      /<meta\b[^>]*\bcharset\s*=\s*["']?\s*([^\s"'/>;]+)/i.exec(head);
+    decoder = textDecoderFor(declared?.[1]);
+    // The declaration was readable as ASCII, so the page cannot be UTF-16
+    if (decoder?.encoding.startsWith("utf-16")) decoder = null;
+  }
+  return (decoder ?? new TextDecoder("utf-8")).decode(body);
+}
+
+/**
+ * Read and decode a Response body up to maxBytes while keeping the caller's AbortController active.
  */
 export async function readBodyWithLimit(res: Response, maxBytes: number): Promise<string> {
   if (!res.body) return "";
@@ -261,7 +295,7 @@ export async function readBodyWithLimit(res: Response, maxBytes: number): Promis
   } finally {
     reader.releaseLock();
   }
-  return Buffer.concat(chunks.map((c) => Buffer.from(c))).toString("utf-8");
+  return decodeBody(Buffer.concat(chunks), res.headers.get("content-type") ?? "");
 }
 
 /**

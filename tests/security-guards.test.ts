@@ -146,6 +146,60 @@ describe("safe public fetch", () => {
   });
 });
 
+describe("page charset", () => {
+  const latin = (text: string) => Buffer.from(text, "latin1");
+  const fetchText = async (body: Buffer, contentType: string, maxBytes?: number) => {
+    stubFetch(() => new Response(new Uint8Array(body), { headers: { "content-type": contentType } }));
+    return (await safePublicFetchText(`${PUBLIC_ORIGIN}/`, { maxBytes })).text;
+  };
+
+  it("honours the Content-Type charset", async () => {
+    assert.equal(await fetchText(latin("Clínica Peñón"), "text/html; charset=ISO-8859-1"), "Clínica Peñón");
+    assert.equal(await fetchText(latin("Clínica"), 'text/html; charset="Windows-1252"'), "Clínica");
+    assert.equal(await fetchText(Buffer.from([0x82, 0xb7, 0x82, 0xb5]), "text/html; charset=Shift_JIS"), "すし");
+    assert.equal(await fetchText(Buffer.from([0xea, 0xe0, 0xf4, 0xe5]), "text/html; charset=windows-1251"), "кафе");
+  });
+
+  it("decodes the windows-1252 punctuation and euro sign that ISO-8859-1 pages really use", async () => {
+    const bytes = Buffer.from([0x93, 0x4d, 0x65, 0x6e, 0xfa, 0x94, 0x20, 0x31, 0x32, 0x80, 0x92, 0x81]);
+    for (const charset of ["iso-8859-1", "windows-1252"]) {
+      assert.equal(await fetchText(bytes, `text/html; charset=${charset}`), "“Menú” 12€’\u0081");
+    }
+  });
+
+  it("falls back to the charset declared in the page", async () => {
+    for (const head of [
+      '<meta charset="iso-8859-1">',
+      "<META HTTP-EQUIV='Content-Type' CONTENT='text/html; charset=windows-1252'>",
+      '<?xml version="1.0" encoding="ISO-8859-1"?>',
+      '<!-- <meta charset="utf-8"> --><meta charset=latin1>',
+    ]) {
+      const html = `${head}<title>Clínica</title>`;
+      assert.equal(await fetchText(latin(html), "text/html"), html);
+    }
+  });
+
+  it("prefers a byte order mark, then the header, over the page declaration", async () => {
+    const html = '<meta charset="iso-8859-1">Clínica';
+    assert.equal(await fetchText(Buffer.from(html), "text/html; charset=utf-8"), html);
+    assert.equal(await fetchText(Buffer.from(`\ufeff${html}`), "text/html; charset=iso-8859-1"), html);
+  });
+
+  it("uses UTF-8 when the charset is unknown, missing or impossible", async () => {
+    for (const type of ["text/html", "text/html; charset=klingon-8", "text/html; charset="]) {
+      assert.equal(await fetchText(Buffer.from("Clínica"), type), "Clínica");
+    }
+    // A meta tag that could be read as ASCII cannot be UTF-16
+    const html = '<meta charset="utf-16">Clínica';
+    assert.equal(await fetchText(Buffer.from(html), "text/html"), html);
+  });
+
+  it("still counts raw bytes against the limit", async () => {
+    assert.equal(await fetchText(latin("ñññ"), "text/html; charset=iso-8859-1", 3), "ñññ");
+    await assert.rejects(() => fetchText(latin("ññññ"), "text/html; charset=iso-8859-1", 3), /max size/);
+  });
+});
+
 describe("path containment and log redaction", () => {
   it("accepts run folders and rejects siblings, parents and the root itself", async () => {
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-path-"));
