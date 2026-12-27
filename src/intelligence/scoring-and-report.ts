@@ -18,24 +18,19 @@ import type {
   ServiceId,
 } from "../types.js";
 import { isoNow } from "../utils.js";
+import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore } from "./pitch-basis.js";
 import { buildVerifyFirst } from "./verify-first.js";
 import {
+  LISTED_IN,
   WEBSITE_ABSENCE_LABELS,
   isWebsiteUnobserved,
+  listingSourceRead,
   websiteAbsence,
-  websiteListingSource,
   type WebsiteAbsence,
 } from "./website-absence.js";
 
 function mapById(records: AuditRecord[] | undefined): Map<string, AuditRecord> {
   return new Map((records ?? []).map((r) => [r.business_id, r]));
-}
-
-function usableScore(r: AuditRecord | undefined): number | null {
-  if (!r || r.status === "blocked" || r.status === "unavailable" || r.status === "error") {
-    return null;
-  }
-  return typeof r.score === "number" ? r.score : null;
 }
 
 function escapeMdCell(value: string | number | null | undefined): string {
@@ -188,6 +183,27 @@ const GAP_LABELS_OVERRIDE_ES: Record<string, string> = {
   far_behind_leader_reviews: "Muy por detrás del líder en reseñas",
 };
 
+/** mzm-02 gaps about a field any map listing has; the source is appended unless it is the Google profile. */
+const LISTING_GAP_LABELS: Record<ReportLanguage, Record<string, string>> = {
+  en: {
+    missing_gbp_listing: "No Google Maps listing",
+    missing_secondary_categories: "No secondary categories listed",
+    missing_opening_hours: "No opening hours listed",
+    missing_phone: "No phone number listed",
+  },
+  es: {
+    missing_gbp_listing: "Sin ficha de Google Maps",
+    missing_secondary_categories: "Sin categorías secundarias indicadas",
+    missing_opening_hours: "Sin horario indicado",
+    missing_phone: "Sin teléfono indicado",
+  },
+};
+
+const AD_ACTIVITY_UNCHECKED: Record<ReportLanguage, string> = {
+  en: "Ad activity not checked",
+  es: "Publicidad sin revisar",
+};
+
 /** mzm-09/10 gaps inferred from the website: only as reliable as the website evidence itself. */
 const WEBSITE_DERIVED_GAPS = new Set([
   "no_booking_system",
@@ -202,20 +218,24 @@ function isUnverifiedAbsence(absence: WebsiteAbsence | null): boolean {
   return absence === "openstreetmap" || absence === "source_listing";
 }
 
-/** Localized gap label that names the source whenever a missing website is only "not listed". */
-function describeGap(
-  gapId: string,
-  fallback: string,
-  biz: BusinessBase | undefined,
-  web: AuditRecord | undefined,
-  lang: ReportLanguage
-): string {
-  const absence = websiteAbsence(biz, web);
+interface GapContext {
+  biz: BusinessBase | undefined;
+  gbp: AuditRecord | undefined;
+  web: AuditRecord | undefined;
+  paid: AuditRecord | undefined;
+}
+
+/** Localized gap label that names the source actually read, never one that was not consulted. */
+function describeGap(gapId: string, fallback: string, ctx: GapContext, lang: ReportLanguage): string {
+  const absence = websiteAbsence(ctx.biz, ctx.web);
   if (gapId === "no_website" && absence) return WEBSITE_ABSENCE_LABELS[lang][absence];
-  if (gapId === "missing_website_on_gbp") {
-    const source = websiteListingSource(biz?.sources);
-    if (source !== "google_profile") return WEBSITE_ABSENCE_LABELS[lang][source];
+  const listing = listingSourceRead(ctx.biz, ctx.gbp);
+  if (listing !== "google_profile") {
+    if (gapId === "missing_website_on_gbp") return WEBSITE_ABSENCE_LABELS[lang][listing];
+    const field = LISTING_GAP_LABELS[lang][gapId];
+    if (field) return `${field} ${LISTED_IN[lang][listing]}`;
   }
+  if (gapId === "no_active_paid_ads" && !adLibraryChecked(ctx.paid)) return AD_ACTIVITY_UNCHECKED[lang];
   const label = (lang === "es" ? GAP_LABELS_OVERRIDE_ES : GAP_LABELS_EN)[gapId] ?? fallback;
   if (WEBSITE_DERIVED_GAPS.has(gapId) && isUnverifiedAbsence(absence)) {
     return `${label} ${lang === "es" ? "(sin verificar)" : "(unverified)"}`;
@@ -258,18 +278,24 @@ function tailQuickWin(
   return lang === "es" ? QUICK_WINS_OVERRIDE_ES[serviceId] : QUICK_WINS_EN[serviceId];
 }
 
+/** How the main problem reads: a generic label, or a sentence of its own with an optional step to do first. */
+interface Pitch {
+  bottleneck: string;
+  standalone: boolean;
+  step?: string;
+}
+
 function buildOutreachAngle(
   biz: BusinessBase,
   ratingVal: number | null,
   reviews: number | null,
-  primaryServiceId: ServiceId,
+  ratingFromGoogle: boolean,
+  pitch: Pitch,
   nicheProfile: NicheProfile,
   lang: ReportLanguage,
   absence: WebsiteAbsence | null
 ): string {
-  const bottleneckText =
-    lang === "es" ? BOTTLENECK_LABELS_OVERRIDE_ES[primaryServiceId] : BOTTLENECK_LABELS_EN[primaryServiceId];
-  const bottleneckLowerFirst = bottleneckText.charAt(0).toLowerCase() + bottleneckText.slice(1);
+  const bottleneckLowerFirst = pitch.bottleneck.charAt(0).toLowerCase() + pitch.bottleneck.slice(1);
   const nicheClause = nicheProfile.niche
     ? lang === "es"
       ? ` Encaje directo para "${nicheProfile.niche}".`
@@ -279,25 +305,29 @@ function buildOutreachAngle(
   if (lang === "es") {
     const strengthText =
       ratingVal !== null && reviews !== null && reviews >= 10 && ratingVal >= 4.2
-        ? `su buena reputación en Google (${ratingVal.toFixed(1)}★ y ${reviews} reseñas)`
+        ? `su buena ${ratingFromGoogle ? "reputación en Google" : "valoración en la fuente de datos"} (${ratingVal.toFixed(1)}★ y ${reviews} reseñas)`
         : biz.address
           ? `su presencia física local (${biz.primary_category})`
           : `su actividad como ${biz.primary_category}`;
     if (absence) {
       return `Destaca por ${strengthText}. ${WEBSITE_ABSENCE_LABELS.es[absence]}: compruébalo antes de contactar y, si se confirma, propón una web con captura de leads.${nicheClause}`;
     }
+    if (pitch.step) return `Destaca por ${strengthText}. ${pitch.bottleneck}. ${pitch.step}.`;
+    if (pitch.standalone) return `Destaca por ${strengthText}. ${pitch.bottleneck}.${nicheClause}`;
     return `Destaca por ${strengthText}, aunque tiene margen inmediato de mejora por ${bottleneckLowerFirst}.${nicheClause}`;
   }
 
   const strengthText =
     ratingVal !== null && reviews !== null && reviews >= 10 && ratingVal >= 4.2
-      ? `its strong Google reputation (${ratingVal.toFixed(1)}★ across ${reviews} reviews)`
+      ? `its strong ${ratingFromGoogle ? "Google reputation" : "rating in the source data"} (${ratingVal.toFixed(1)}★ across ${reviews} reviews)`
       : biz.address
         ? `its established local storefront (${biz.primary_category})`
         : `its active ${biz.primary_category} presence`;
   if (absence) {
     return `Stands out for ${strengthText}. ${WEBSITE_ABSENCE_LABELS.en[absence]}: check this before contact and, if confirmed, offer a lead-capture website.${nicheClause}`;
   }
+  if (pitch.step) return `Stands out for ${strengthText}. ${pitch.bottleneck}. ${pitch.step}.`;
+  if (pitch.standalone) return `Stands out for ${strengthText}. ${pitch.bottleneck}.${nicheClause}`;
   return `Stands out for ${strengthText}, with immediate upside addressing ${bottleneckLowerFirst}.${nicheClause}`;
 }
 
@@ -631,17 +661,36 @@ export function scoreAndPackageOffers(
     ] as Array<[string, AuditRecord | undefined]>) {
       const topGap = rec?.gaps?.[0];
       if (topGap) {
-        evidenceSummary.push(`${label}: ${describeGap(topGap.gap_id, topGap.summary, biz, web, lang)}`);
+        evidenceSummary.push(`${label}: ${describeGap(topGap.gap_id, topGap.summary, { biz, gbp, web, paid }, lang)}`);
       }
       if (evidenceSummary.length >= 4) break;
     }
 
     const pitchedAbsence = primaryServiceId === "lead_web_conversion" ? websiteAbsence(biz, web) : null;
+    const basis = missingBasis(primaryServiceId, biz, {
+      gbp,
+      web,
+      seo,
+      reputation: rep,
+      social,
+      visual,
+      paid,
+      funnel,
+      automation: auto,
+    });
+    const observed =
+      primaryServiceId === "ai_whatsapp_automation" && !hasUnansweredPain ? missingWebsiteContact(biz, web, lang) : null;
+    const pitch: Pitch = pitchedAbsence
+      ? { bottleneck: WEBSITE_ABSENCE_LABELS[lang][pitchedAbsence], standalone: true }
+      : basis
+        ? { bottleneck: CHECK_FIRST[lang][basis].bottleneck, standalone: true, step: CHECK_FIRST[lang][basis].step }
+        : { bottleneck: observed ?? bottleneckLabels[primaryServiceId], standalone: observed !== null };
     const angle = buildOutreachAngle(
       biz,
       ratingVal,
       reviews,
-      primaryServiceId,
+      listingSourceRead(biz, rep) === "google_profile",
+      pitch,
       nicheProfile,
       lang,
       pitchedAbsence
@@ -657,13 +706,11 @@ export function scoreAndPackageOffers(
       digital_maturity_score: digitalMaturity,
       buying_signal_score: buyingSignal,
       data_confidence: dataConfidence,
-      primary_bottleneck: pitchedAbsence
-        ? WEBSITE_ABSENCE_LABELS[lang][pitchedAbsence]
-        : bottleneckLabels[primaryServiceId],
+      primary_bottleneck: pitch.bottleneck,
       primary_service_id: primaryServiceId,
       primary_service_name: serviceNames[primaryServiceId],
       secondary_service_ids: secondaryServiceIds,
-      quick_win: tailQuickWin(primaryServiceId, nicheProfile, lang),
+      quick_win: pitch.step ?? tailQuickWin(primaryServiceId, nicheProfile, lang),
       estimated_impact: oppScore >= 70 ? "high" : oppScore >= 50 ? "medium" : "low",
       outreach_angle: angle,
       evidence_gaps_summary: evidenceSummary,
@@ -754,16 +801,35 @@ function summarizeReportData(params: ReportBundleInput) {
   const nicheProfile = classifyNiche(params.niche ?? params.opportunities.niche);
   const { modules, opportunities } = params;
   const bizById = new Map(params.businesses.map((b) => [b.business_id, b]));
+  const gbpMap = mapById(modules.gbp);
   const webMap = mapById(modules.web);
+  const paidMap = mapById(modules.paid);
 
-  /** One label for a gap shared by many records; mixed website sources collapse to the neutral label. */
+  /** One label for a gap shared by many records; mixed sources collapse to a neutral label. */
   const sharedGapLabel = (gapId: string, recs: AuditRecord[]): string => {
     const labels = new Set(
       recs
         .filter((r) => r.gaps.some((g) => g.gap_id === gapId))
-        .map((r) => describeGap(gapId, gapId, bizById.get(r.business_id), webMap.get(r.business_id), lang))
+        .map((r) =>
+          describeGap(
+            gapId,
+            gapId,
+            {
+              biz: bizById.get(r.business_id),
+              gbp: gbpMap.get(r.business_id),
+              web: webMap.get(r.business_id),
+              paid: paidMap.get(r.business_id),
+            },
+            lang
+          )
+        )
     );
     if (labels.size === 1) return [...labels][0];
+    const field = LISTING_GAP_LABELS[lang][gapId];
+    if (field) return `${field}, ${lang === "es" ? "en parte sin verificar en Google" : "partly unverified on Google"}`;
+    if (gapId === "no_active_paid_ads") {
+      return lang === "es" ? "Sin anuncios activos, en parte sin revisar" : "No active ads, partly not checked";
+    }
     const neutral = (lang === "es" ? GAP_LABELS_OVERRIDE_ES : GAP_LABELS_EN)[
       gapId === "missing_website_on_gbp" ? "no_website" : gapId
     ];
@@ -808,10 +874,29 @@ function summarizeReportData(params: ReportBundleInput) {
     return { evaluated: usable.length, unavailable, unobserved, avg, topGap };
   };
 
+  const listingSources = new Set(
+    (modules.gbp ?? [])
+      .filter((r) => usableScore(r) !== null)
+      .map((r) => listingSourceRead(bizById.get(r.business_id), r))
+  );
+  const listingRow = (() => {
+    const [only] = listingSources;
+    if (listingSources.size === 0 || (listingSources.size === 1 && only === "google_profile")) {
+      return "Google Business Profile (02)";
+    }
+    if (listingSources.size === 1 && only === "openstreetmap") {
+      return lang === "es" ? "Ficha en OpenStreetMap (02)" : "OpenStreetMap listing (02)";
+    }
+    if (!listingSources.has("google_profile")) {
+      return lang === "es" ? "Ficha, sin verificar en Google (02)" : "Business listing, unverified on Google (02)";
+    }
+    return lang === "es" ? "Ficha, en parte sin verificar en Google (02)" : "Business listing, partly unverified on Google (02)";
+  })();
+
   const rows: Array<[string, string, AuditRecord[] | undefined]> =
     lang === "es"
       ? [
-          ["mzm-02", "Google Business Profile (02)", modules.gbp],
+          ["mzm-02", listingRow, modules.gbp],
           ["mzm-03", "Web y Conversión (03)", modules.web],
           ["mzm-04", "SEO Local y NAP (04)", modules.seo],
           ["mzm-05", "Reputación y Reseñas (05)", modules.reputation],
@@ -822,7 +907,7 @@ function summarizeReportData(params: ReportBundleInput) {
           ["mzm-10", "Automatización y Palancas (10)", modules.automation],
         ]
       : [
-          ["mzm-02", "Google Business Profile (02)", modules.gbp],
+          ["mzm-02", listingRow, modules.gbp],
           ["mzm-03", "Website & Conversion (03)", modules.web],
           ["mzm-04", "Local SEO & NAP (04)", modules.seo],
           ["mzm-05", "Reputation & Reviews (05)", modules.reputation],
@@ -850,7 +935,6 @@ function summarizeReportData(params: ReportBundleInput) {
     pendingModules.push(lang === "es" ? "`mzm-07` (contenido visual)" : "`mzm-07` (visual content)");
   }
 
-  const gbpMap = mapById(modules.gbp);
   const repMap = mapById(modules.reputation);
 
   const playbooks: ProspectAttackPlan[] = selectPlaybookTargets(opportunities.records, 6).map((r) =>

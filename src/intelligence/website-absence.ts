@@ -18,6 +18,37 @@ export function websiteListingSource(sources: string[] | undefined): WebsiteList
   return "source_listing";
 }
 
+/** Where a listing field was looked up. Only a Google source says anything about the Google profile. */
+export const LISTED_IN: Record<ReportLanguage, Record<WebsiteListingSource, string>> = {
+  en: {
+    openstreetmap: "in OpenStreetMap (unverified on Google)",
+    google_profile: "on the Google profile",
+    source_listing: "in the source data (unverified on Google)",
+  },
+  es: {
+    openstreetmap: "en OpenStreetMap (sin verificar en Google)",
+    google_profile: "en el perfil de Google",
+    source_listing: "en la fuente de datos (sin verificar en Google)",
+  },
+};
+
+/**
+ * Source an mzm-02 or mzm-05 record was read from. A business found in OpenStreetMap can still be
+ * audited on Google, by the API or by hand; copying the discovery data does not count as that.
+ */
+export function listingSourceRead(
+  biz: BusinessBase | undefined,
+  audit: AuditRecord | undefined
+): WebsiteListingSource {
+  if (audit?.status === "ok") return "google_profile";
+  const readOnGoogle = (audit?.evidence ?? []).some(
+    (e) =>
+      !e.source.startsWith("mzm_01_") &&
+      (/google|gbp|serpapi/i.test(e.source) || /^https:\/\/(?:(?:www\.|maps\.)?google\.|maps\.app\.goo\.gl\/)/i.test(e.url ?? ""))
+  );
+  return readOnGoogle ? "google_profile" : websiteListingSource(biz?.sources);
+}
+
 export function websiteAbsence(
   biz: BusinessBase | undefined,
   web: AuditRecord | undefined

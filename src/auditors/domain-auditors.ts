@@ -1,19 +1,13 @@
 import type { MzmEnvConfig } from "../config.js";
 import {
+  LISTED_IN,
   WEBSITE_ABSENCE_LABELS,
   websiteAbsence,
   websiteListingSource,
 } from "../intelligence/website-absence.js";
-import type { AuditRecord, BusinessBase, EvidenceItem, GapItem, WebsiteListingSource } from "../types.js";
+import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
 import { fetchWithTimeout, isoNow, mapWithConcurrency, sanitizeUrlForLog } from "../utils.js";
 import { SHARED_SOCIAL_HOSTS } from "./website-auditor.js";
-
-/** Where a listing field was looked up. Only a Google source says anything about the Google profile. */
-const LISTED_IN: Record<WebsiteListingSource, string> = {
-  openstreetmap: "in OpenStreetMap (unverified on Google)",
-  google_profile: "on the Google profile",
-  source_listing: "in the source data (unverified on Google)",
-};
 
 /**
  * MZM-02: Google Business Profile completeness auditor.
@@ -56,7 +50,7 @@ export async function auditGbpBatch(
 
     const listingSource = details ? "google_profile" : websiteListingSource(biz.sources);
     const isOsmOnlySource = listingSource === "openstreetmap";
-    const listedIn = LISTED_IN[listingSource];
+    const listedIn = LISTED_IN.en[listingSource];
     const hasRealMapsListing = Boolean(biz.place_id || (biz.maps_url && !biz.maps_url_is_synthetic));
     if (!hasRealMapsListing && !biz.address && !biz.phone_e164) {
       if (isOsmOnlySource) {
@@ -670,13 +664,11 @@ export async function auditPaidMediaBatch(
         summary: `Ad pixel(s) (${adTags.join(", ")}) present on site, but no active ads detected.`,
         evidence_ref: "ev_1",
       });
-    } else if (!hasActiveAds && (verifiedLibrary || !hasAnyPixel)) {
+    } else if (!hasActiveAds && verifiedLibrary) {
       gaps.push({
         gap_id: "no_active_paid_ads",
         severity: "low",
-        summary: verifiedLibrary
-          ? "No active paid campaigns detected on checked ad libraries."
-          : `${tagsKnown ? "No ad tracking pixels detected" : `Ad activity unknown: ${notScanned}`} (ad libraries require Tier 1/2 key or browser verification).`,
+        summary: "No active paid campaigns detected on checked ad libraries.",
         evidence_ref: "ev_1",
       });
     }
