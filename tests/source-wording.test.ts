@@ -181,3 +181,64 @@ describe("visible text names the source that was read", () => {
     assert.equal((await pitch({}, "es")).primary_bottleneck, "La web no muestra reserva online, formulario de contacto ni WhatsApp");
   });
 });
+
+describe("Google profile work is suggested only as far as Google was checked", () => {
+  const weakGbp = (source: string, status: AuditRecord["status"] = "partial") =>
+    auditRecord({ status, score: 20, confidence: 0.5, evidence: [{ evidence_id: "ev_1", source, observed_at: "" }] });
+  const baseline = weakGbp("mzm_01_baseline_partial");
+
+  it("puts what the website shows first and keeps the Google profile as a check", async () => {
+    for (const niche of ["local SEO", "web development", "AI automation", null]) {
+      const { rec } = await run([osmBiz()], [site("bzm_0001", 30)], { niche, gbp: [baseline] });
+      assert.notEqual(rec.primary_service_id, "gbp_local_seo", String(niche));
+      assert.ok(rec.secondary_service_ids.includes("gbp_local_seo"), String(niche));
+      assert.ok(rec.limitations.some((l) => l.startsWith("gbp_local_seo: Google profile not checked yet")));
+    }
+    const { rec } = await run([osmBiz()], [site("bzm_0001", 30)], { niche: "seo local", lang: "es", gbp: [baseline] });
+    assert.equal(rec.primary_service_id, "lead_web_conversion");
+    assert.ok(rec.limitations.some((l) => l.startsWith("gbp_local_seo: Perfil de Google aún sin revisar")));
+  });
+
+  it("offers the check to local SEO sellers even when the other listing is complete", async () => {
+    const complete = osmBiz({ phone_e164: "+441632960101", opening_hours: { raw: "Mo-Fr 09:00-18:00" } });
+    const secondary = async (niche: string) =>
+      (await run([complete], [site("bzm_0001", 30)], { niche })).rec.secondary_service_ids;
+    assert.equal((await secondary("local SEO"))[0], "gbp_local_seo");
+    assert.ok(!(await secondary("web development")).includes("gbp_local_seo"));
+  });
+
+  it("keeps it first, as a check on Google, only when nothing else is supported", async () => {
+    for (const [lang, check] of [["en", /Check Google first/], ["es", /Mira Google primero/]] as const) {
+      const { rec } = await run([osmBiz()], [site("bzm_0001", 90, HEALTHY)], { niche: "web development", lang, gbp: [baseline] });
+      assert.equal(rec.primary_service_id, "gbp_local_seo");
+      assert.match(rec.quick_win, check);
+      assert.match(rec.outreach_angle, check);
+      assert.doesNotMatch(rec.outreach_angle, /immediate upside|margen inmediato/);
+    }
+  });
+
+  it("still puts it first when Google itself was read, or a local SEO audit found it weak", async () => {
+    const google = await run([osmBiz()], [site("bzm_0001", 30)], { niche: "local SEO", gbp: [weakGbp("tier1_google_places_details")] });
+    assert.equal(google.rec.primary_service_id, "gbp_local_seo");
+    assert.match(google.rec.primary_bottleneck, /incomplete profile/);
+    assert.ok(!google.rec.limitations.some((l) => l.startsWith("gbp_local_seo")));
+    const seo = scoreAndPackageOffers("z", "deep", [osmBiz()], {
+      gbp: [baseline],
+      web: [site("bzm_0001", 30)],
+      seo: [auditRecord({ score: 20 })],
+    }, { niche: "local SEO" });
+    assert.equal(seo.records[0].primary_service_id, "gbp_local_seo");
+  });
+
+  it("treats a listing missing from an import as unverified too", async () => {
+    const imported = osmBiz({ sources: ["manual_import"], address: null });
+    const { rec, modules } = await run([imported], [site("bzm_0001", 30)], { niche: "local SEO" });
+    assert.equal(modules.gbp[0].status, "not_found");
+    assert.equal(rec.primary_service_id, "lead_web_conversion");
+  });
+
+  it("does not let an unverified listing unlock paid ads as the first suggestion", async () => {
+    const { rec } = await run([osmBiz()], [site("bzm_0001", 90, HEALTHY)], { niche: "Google Ads", gbp: [baseline] });
+    assert.equal(rec.primary_service_id, "gbp_local_seo");
+  });
+});

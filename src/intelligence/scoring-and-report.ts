@@ -18,7 +18,7 @@ import type {
   ServiceId,
 } from "../types.js";
 import { isoNow } from "../utils.js";
-import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore } from "./pitch-basis.js";
+import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore, type PitchModules } from "./pitch-basis.js";
 import { buildVerifyFirst } from "./verify-first.js";
 import {
   LISTED_IN,
@@ -544,7 +544,21 @@ export function scoreAndPackageOffers(
       return idx === 0 ? 10 : 5;
     };
 
-    const rankedCandidates: Array<{ id: ServiceId; weight: number }> = [];
+    const pitchModules: PitchModules = {
+      gbp,
+      web,
+      seo,
+      reputation: rep,
+      social,
+      visual,
+      paid,
+      funnel,
+      automation: auto,
+    };
+    // Weak data in another listing is a reason to look at Google, not a problem found there
+    const googleUnverified = missingBasis("gbp_local_seo", biz, pitchModules) === "google";
+
+    const rankedCandidates: Array<{ id: ServiceId; weight: number; checkFirst?: boolean }> = [];
     if (hasCriticalRep || (repScore !== null && repScore < 45)) {
       rankedCandidates.push({ id: "reputation_reviews", weight: 95 + prefBonus("reputation_reviews") });
     } else if (nicheProfile.is_nfc_or_reviews && (repScore === null || repScore < 75)) {
@@ -554,11 +568,14 @@ export function scoreAndPackageOffers(
     if (
       gbp?.status === "not_found" ||
       (gbpScore !== null && gbpScore < 55) ||
-      (seoScore !== null && seoScore < 50)
+      (seoScore !== null && seoScore < 50) ||
+      // A complete listing elsewhere says nothing about Google, which is what this seller works on
+      (googleUnverified && nicheProfile.preferred_service_ids[0] === "gbp_local_seo")
     ) {
       rankedCandidates.push({
         id: "gbp_local_seo",
         weight: (gbp?.status === "not_found" ? 94 : 84) + prefBonus("gbp_local_seo"),
+        checkFirst: googleUnverified,
       });
     }
     if (noWebsite || (webScore !== null && webScore < 55)) {
@@ -614,13 +631,10 @@ export function scoreAndPackageOffers(
     }
     rankedCandidates.sort((a, b) => b.weight - a.weight);
 
-    if (rankedCandidates[0].id === "paid_ads" && !paidEligibleFirst) {
-      rankedCandidates.unshift({ id: safeFallbackService, weight: 50 });
-    }
-
-    const primaryServiceId = rankedCandidates[0].id;
+    // A check-first service leads only when no other candidate may
+    const mayLead = rankedCandidates.filter((c) => c.id !== "paid_ads" || paidEligibleFirst);
+    const primaryServiceId = (mayLead.find((c) => !c.checkFirst) ?? mayLead[0])?.id ?? safeFallbackService;
     const secondaryServiceIds = rankedCandidates
-      .slice(1)
       .map((c) => c.id)
       .filter((id, idx, arr) => id !== primaryServiceId && arr.indexOf(id) === idx)
       .slice(0, 2);
@@ -667,17 +681,10 @@ export function scoreAndPackageOffers(
     }
 
     const pitchedAbsence = primaryServiceId === "lead_web_conversion" ? websiteAbsence(biz, web) : null;
-    const basis = missingBasis(primaryServiceId, biz, {
-      gbp,
-      web,
-      seo,
-      reputation: rep,
-      social,
-      visual,
-      paid,
-      funnel,
-      automation: auto,
-    });
+    const basis = missingBasis(primaryServiceId, biz, pitchModules);
+    if (googleUnverified && secondaryServiceIds.includes("gbp_local_seo")) {
+      limitations.push(`gbp_local_seo: ${CHECK_FIRST[lang].google.bottleneck}`);
+    }
     const observed =
       primaryServiceId === "ai_whatsapp_automation" && !hasUnansweredPain ? missingWebsiteContact(biz, web, lang) : null;
     const pitch: Pitch = pitchedAbsence
