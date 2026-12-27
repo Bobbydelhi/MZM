@@ -71,6 +71,22 @@ class TestDuplicateDecisions(unittest.TestCase):
         self.assertEqual(len(kept), 1)
         self.assertEqual(dropped[0]["reason"], "duplicate_domain_location")
 
+    def test_ampersand_and_its_word_are_the_same_name(self) -> None:
+        for a, b in (("The Gannet & Ladle", "Gannet and Ladle"), ("Sol & Sal", "Sol y Sal")):
+            with self.subTest(a=a):
+                items, _ = run(
+                    {"name": a, "primary_category": "bar", "lat": 40.0, "lng": -3.0},
+                    {"name": b, "primary_category": "bar", "lat": 40.0001, "lng": -3.0},
+                )
+                self.assertEqual(len(items), 1)
+
+    def test_different_names_with_and_stay_separate(self) -> None:
+        items, _ = run(
+            {"name": "Bread & Butter", "primary_category": "bar", "lat": 40.0, "lng": -3.0},
+            {"name": "Salt and Pepper", "primary_category": "bar", "lat": 40.0001, "lng": -3.0},
+        )
+        self.assertEqual(len(items), 2)
+
     def test_chain_branches_far_apart_stay_separate_and_are_flagged(self) -> None:
         kept, _ = run(*({"name": "Farmacia Luz", "lat": 40.0 + i, "lng": -3.0} for i in range(3)))
         self.assertEqual(len(kept), 3)

@@ -225,9 +225,15 @@ def haversine_m(
     return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+def _comparable_name(name: str) -> str:
+    """Drop "The" and conjunctions, so "The Fox & Hen" and "Fox and Hen" compare as equal."""
+    text = normalize_text(name).removeprefix("the ")
+    return " ".join(w for w in text.split() if w not in ("and", "y", "et", "und")) or text
+
+
 def name_similarity(name_a: str, name_b: str) -> float:
-    na = normalize_text(name_a)
-    nb = normalize_text(name_b)
+    na = _comparable_name(name_a)
+    nb = _comparable_name(name_b)
     if not na or not nb:
         return 0.0
     return difflib.SequenceMatcher(None, na, nb).ratio()
