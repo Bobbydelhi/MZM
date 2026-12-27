@@ -6,10 +6,12 @@ import { classifyNiche } from "./niche.js";
 import type { GridQuery, NicheType, RunMode, SearchPlan } from "./types.js";
 import {
   assertSafePublicUrl,
+  connectionHint,
   fetchWithTimeout,
   haversineMeters,
   isoNow,
   readBodyWithLimit,
+  safeHost,
   sanitizeUrlForLog,
   slugifyZoneId,
 } from "./utils.js";
@@ -416,21 +418,51 @@ async function geocodeZone(
   nomUrl.searchParams.set("format", "jsonv2");
   nomUrl.searchParams.set("addressdetails", "1");
   nomUrl.searchParams.set("limit", "1");
-  const res = await fetchWithTimeout(nomUrl.toString(), {
-    timeoutMs: config.httpTimeoutMs,
-    headers: { "User-Agent": config.userAgent, Accept: "application/json" },
-  });
-  if (!res.ok) {
-    throw new Error(`Nominatim geocoding failed with HTTP ${res.status} for '${zoneQuery}'`);
+  // `warnings` is non-empty only when Google was tried first: keep its reason in the final error.
+  const fail = (what: string, nextStep: string) =>
+    new Error(`${[what, ...warnings].join(" ")}\nNext step: ${nextStep}`);
+  const bboxHint = "MCP clients can also pass bounding_box to skip geocoding.";
+
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(nomUrl.toString(), {
+      timeoutMs: config.httpTimeoutMs,
+      headers: { "User-Agent": config.userAgent, Accept: "application/json" },
+    });
+  } catch (err) {
+    throw fail(
+      `Could not look up '${zoneQuery}' in OpenStreetMap Nominatim. ${(err as Error).message}.`,
+      `${connectionHint()} ${bboxHint}`
+    );
   }
-  const items = (await res.json()) as Array<{
+  if (!res.ok) {
+    await res.body?.cancel().catch(() => undefined);
+    throw fail(
+      `OpenStreetMap Nominatim (${nomUrl.host}) answered HTTP ${res.status} for '${zoneQuery}'.`,
+      res.status === 429 || res.status >= 500
+        ? `The public service is busy or rate-limiting: wait a minute, then retry. ${bboxHint}`
+        : `Check any proxy or firewall, and MZM_USER_AGENT if you set it, then retry. ${bboxHint}`
+    );
+  }
+  let items: Array<{
     lat: string;
     lon: string;
     boundingbox?: [string, string, string, string];
     address?: { country_code?: string };
   }>;
+  try {
+    items = (await res.json()) as typeof items;
+  } catch {
+    throw fail(
+      `The answer from OpenStreetMap Nominatim (${nomUrl.host}) for '${zoneQuery}' was not valid JSON.`,
+      "A proxy or network sign-in page may be intercepting requests: open the host in a browser, then retry."
+    );
+  }
   if (!items || items.length === 0) {
-    throw new Error(`Could not geocode zone '${zoneQuery}'. Pass manual bounding_box to override.`);
+    throw fail(
+      `No place found for '${zoneQuery}' in OpenStreetMap.`,
+      `Check the spelling, or be more specific with city and country (e.g. "Soho, Málaga, Spain"). ${bboxHint}`
+    );
   }
   const item = items[0];
   if (!item.boundingbox || item.boundingbox.length !== 4) {
@@ -649,14 +681,6 @@ function roundRobinCap(rows: Record<string, unknown>[], maxResults: number): Rec
     idx++;
   }
   return result;
-}
-
-function safeHost(endpoint: string): string {
-  try {
-    return new URL(endpoint).hostname || "invalid-url";
-  } catch {
-    return "invalid-url";
-  }
 }
 
 function normalizeWhatsappTag(raw: string | undefined): string | null {
@@ -1298,6 +1322,21 @@ export async function discoverBusinesses(
     warnings: allWarnings,
     captured_at: isoNow(),
   });
+
+  // No source answered. An empty report would read as "no businesses here", which is not what happened.
+  if (planned > 0 && result.completed === 0) {
+    const failures = new Set(
+      allWarnings
+        .filter((w) => /Could not reach|\bHTTP \d{3}\b| error/.test(w))
+        .map((w) => w.replace(/^.*(?=Could not reach )/, "").replace(/ (?:for '.*?'|on \S+?)(?=:|$)/, ""))
+    );
+    throw new Error(
+      `No discovery source answered for '${plan.zone_query}'. ${[...failures].slice(0, 8).join("; ")}. ` +
+        `Details: ${logFile}\n` +
+        `Next step: ${connectionHint()} If only Overpass is blocked or busy, set MZM_OVERPASS_URL to another public HTTPS Overpass endpoint. ` +
+        "MCP clients can also add records with mzm_ingest_raw_places."
+    );
+  }
 
   return {
     source_tier: tier,

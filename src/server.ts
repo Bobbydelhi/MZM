@@ -77,6 +77,19 @@ function errorContent(message: string) {
   };
 }
 
+/**
+ * The pipeline needs Python 3 right after discovery: fail before the network work, with the fix.
+ */
+export async function assertPythonAvailable(): Promise<void> {
+  const python = await checkPythonAvailable();
+  if (!python.ok) {
+    throw new Error(
+      "Python 3 was not found, and MZM needs it to deduplicate, export and validate runs.\n" +
+        "Next step: install Python 3 (https://www.python.org/downloads/) or set MZM_PYTHON to its path, then run 'mzm doctor'."
+    );
+  }
+}
+
 async function loadModulesBundle(runDir: string): Promise<RunModulesBundle> {
   const load = async (file: string): Promise<AuditRecord[] | undefined> => {
     const env = await readJsonIfExists<AuditEnvelope>(path.join(runDir, file));
@@ -1075,6 +1088,7 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
     },
     async (args) => {
       try {
+        await assertPythonAvailable();
         const result = await executeMzmPipeline(args, config);
         return jsonContent(result);
       } catch (err) {

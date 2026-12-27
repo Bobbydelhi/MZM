@@ -9,7 +9,7 @@ import { collectDoctorReport, loadConfig, PACKAGE_VERSION, SKILLS_ROOT } from ".
 import { checkPythonAvailable, runPythonScript } from "./fs-bridge.js";
 import { parseDirectCliInvocation } from "./niche.js";
 import { executeMzmPipeline } from "./pipeline.js";
-import { createMzmServer } from "./server.js";
+import { assertPythonAvailable, createMzmServer } from "./server.js";
 import { listRuns } from "./run-store.js";
 import { EXPECTED_SKILLS } from "./types.js";
 
@@ -396,6 +396,7 @@ async function main(): Promise<void> {
   const direct = parseDirectCliInvocation(args);
   if (direct) {
     const config = loadConfig();
+    await assertPythonAvailable();
     const res = await executeMzmPipeline(
       {
         zone_query: direct.zoneQuery,

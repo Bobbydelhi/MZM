@@ -138,6 +138,74 @@ export function sanitizeUrlForLog(rawUrl: string): string {
   }
 }
 
+const NETWORK_CODE_LABELS: Record<string, string> = {
+  ENOTFOUND: "DNS lookup failed",
+  EAI_AGAIN: "DNS lookup failed",
+  ECONNREFUSED: "connection refused",
+  ECONNRESET: "connection reset",
+  ETIMEDOUT: "connection timed out",
+  UND_ERR_CONNECT_TIMEOUT: "connection timed out",
+  UND_ERR_SOCKET: "connection closed early",
+};
+
+/**
+ * Node's fetch throws a bare "fetch failed" and hides the useful part in err.cause.
+ * The message names only the host and the cause, never the URL path or query,
+ * which may hold API keys.
+ */
+function toNetworkError(err: unknown, url: string, timedOutAfterMs?: number): Error {
+  const fail = (reason: string) => new Error(`Could not reach ${safeHost(url)}: ${reason}`, { cause: err });
+  if (timedOutAfterMs !== undefined) return fail(`no response within ${timedOutAfterMs} ms`);
+
+  let code: string | undefined;
+  let detail = "";
+  let cursor: unknown = err;
+  for (let depth = 0; cursor instanceof Error && depth < 5; depth++) {
+    const e = cursor as Error & { code?: unknown; errors?: Array<{ code?: unknown }> };
+    const found = e.code ?? e.errors?.[0]?.code;
+    // UND_ERR_ABORTED is generic; its message (e.g. a proxy refusal) says more.
+    if (typeof found === "string" && found !== "UND_ERR_ABORTED") code = found;
+    if (e.message) detail = e.message;
+    cursor = e.cause;
+  }
+  if (code) {
+    const label = NETWORK_CODE_LABELS[code];
+    return fail(label ? `${label} (${code})` : code);
+  }
+  return fail(detail.replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, "[url]").replace(/\s+/g, " ").slice(0, 160) || "unknown error");
+}
+
+/** Host (and port) of a URL, safe to print: no userinfo, path or query. */
+export function safeHost(url: string): string {
+  try {
+    return new URL(url).host || "invalid-url";
+  } catch {
+    return "invalid-url";
+  }
+}
+
+/**
+ * Node's fetch ignores HTTPS_PROXY unless told otherwise. Returns null when that
+ * cannot be the problem. Never echoes the proxy URL, which may hold credentials.
+ */
+export function proxyHint(
+  env: NodeJS.ProcessEnv = process.env,
+  execArgv: string[] = process.execArgv,
+  supported = process.allowedNodeEnvironmentFlags.has("--use-env-proxy")
+): string | null {
+  const flag = "--use-env-proxy";
+  if (!env.HTTPS_PROXY && !env.https_proxy) return null;
+  if (env.NODE_USE_ENV_PROXY === "1" || env.NODE_OPTIONS?.includes(flag) || execArgv.includes(flag)) return null;
+  return supported
+    ? "HTTPS_PROXY is set, but Node's fetch ignores it by default: set NODE_USE_ENV_PROXY=1 as well."
+    : `HTTPS_PROXY is set, but fetch in Node ${process.version} ignores it: use Node 22.21+ or 24.5+ with NODE_USE_ENV_PROXY=1.`;
+}
+
+/** Next step for a host that could not be reached. */
+export function connectionHint(): string {
+  return ["Check your internet connection, firewall or proxy, then retry.", proxyHint()].filter(Boolean).join(" ");
+}
+
 /**
  * Validate a target URL before fetching it from the website auditor.
  * Prevents SSRF against loopback, internal networks, IPv6/mapped forms, and non-HTTP schemes.
@@ -242,6 +310,8 @@ export async function safePublicFetchText(
         redirect: "manual",
         signal: controller.signal,
         headers: options.headers,
+      }).catch((err: unknown) => {
+        throw toNetworkError(err, currentUrl, controller.signal.aborted ? timeoutMs : undefined);
       });
       if (hop === 0) ttfbMs = Date.now() - startedAt;
 
@@ -420,6 +490,8 @@ export async function fetchWithTimeout(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...rest, signal: controller.signal });
+  } catch (err) {
+    throw toNetworkError(err, url, controller.signal.aborted ? timeoutMs : undefined);
   } finally {
     clearTimeout(timer);
   }
