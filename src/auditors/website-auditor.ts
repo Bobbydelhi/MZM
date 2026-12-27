@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { adapter as htmlTreeAdapter } from "parse5-htmlparser2-tree-adapter";
 import type { MzmEnvConfig } from "../config.js";
 import { WEBSITE_ABSENCE_LABELS, websiteListingSource } from "../intelligence/website-absence.js";
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
@@ -291,6 +292,32 @@ async function fetchPageSpeed(
   }
 }
 
+/** Same depth at which Chromium stops nesting elements. */
+const MAX_HTML_DEPTH = 512;
+
+/**
+ * Parse third-party HTML. Extremely nested markup makes the parser quadratic and
+ * overflows the stack in DOM traversal, so one hostile page could end a whole run.
+ * The parser itself reports its open elements: counting tags in the source could be
+ * fooled with closing tags that HTML ignores.
+ */
+function loadUntrustedHtml(html: string): cheerio.CheerioAPI {
+  let depth = 0;
+  return cheerio.load(html, {
+    treeAdapter: {
+      ...htmlTreeAdapter,
+      onItemPush: () => {
+        if (++depth > MAX_HTML_DEPTH) {
+          throw new Error(`HTML nested deeper than ${MAX_HTML_DEPTH} levels; page not analyzed.`);
+        }
+      },
+      onItemPop: () => {
+        depth--;
+      },
+    },
+  });
+}
+
 export async function auditSingleWebsite(
   biz: BusinessBase,
   config: MzmEnvConfig,
@@ -458,7 +485,28 @@ export async function auditSingleWebsite(
 
   const html = fetched.text;
   const htmlBytes = Buffer.byteLength(html, "utf-8");
-  const $ = cheerio.load(html);
+  let $: cheerio.CheerioAPI;
+  try {
+    $ = loadUntrustedHtml(html);
+  } catch (err) {
+    return {
+      business_id: biz.business_id,
+      status: "error",
+      score: null,
+      confidence: 0.25,
+      signals: { url: safeFinalUrl, http_status: fetched.status },
+      gaps: [],
+      evidence: [
+        {
+          evidence_id: "ev_1",
+          source: "mzm_03_html_parse",
+          url: safeFinalUrl,
+          observed_at: now,
+          note: (err as Error).message,
+        },
+      ],
+    };
+  }
   const httpsValid = fetched.finalUrl.startsWith("https://");
   const title = $("title").first().text().trim();
   const bodyClone = $("body").clone();
