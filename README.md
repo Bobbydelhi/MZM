@@ -80,7 +80,7 @@ A blocked or broken check counts as "unknown", never as a fault of the business.
 
 ### "Verify first"
 
-These businesses have no website listed in the source. That does not prove they have none. MZM gives you a link to check each one on Google. If you sell websites, the ones you confirm can be good leads.
+These businesses have no website listed, or the listed one is parked or its domain no longer exists. That does not prove they have no website elsewhere. MZM gives you a link to check each one on Google. If you sell websites, the ones you confirm can be good leads.
 
 ## Use it responsibly
 

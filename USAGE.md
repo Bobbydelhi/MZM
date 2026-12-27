@@ -204,12 +204,12 @@ Runs are saved in `MZM_OUTPUT_DIR/<zone_id>/<YYYY-MM-DD>/`. Running the same pla
 
 ### Verify first
 
-A business with no website listed often has too little data for a score. If it looks open and is not part of a chain, MZM marks it "Verify first" and adds a `verify_first` object to its record in `opportunities.json`:
+A business with no website listed, a parked website or a domain that no longer exists often has too little data for a score. If it looks open and is not part of a chain, MZM marks it "Verify first" and adds a `verify_first` object to its record in `opportunities.json`:
 
 | Field | Meaning |
 |---|---|
-| `reason` | Always `no_website_listed` for now |
-| `source` | Where no website was listed: `openstreetmap`, `google_profile` or `source_listing` |
+| `reason` | `no_website_listed`, `placeholder_website` (parked or under construction) or `domain_not_found` |
+| `source` | Where MZM saw it: `openstreetmap`, `google_profile`, `source_listing`, `website_audit` or `dns_lookup` |
 | `next_step` | What to check, adapted to your service |
 | `check_url` | Google link for the check |
 
