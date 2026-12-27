@@ -4,6 +4,7 @@ import type { MzmEnvConfig } from "../config.js";
 import { WEBSITE_ABSENCE_LABELS, websiteListingSource } from "../intelligence/website-absence.js";
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
 import { isoNow, isWhatsappContactUrl, mapWithConcurrency, safePublicFetchText, sanitizeUrlForLog } from "../utils.js";
+import { isDomainMissing } from "./domain-check.js";
 import { hasLocalBusinessSchema } from "./local-schema.js";
 import { classifyPage, visibleText } from "./page-state.js";
 
@@ -385,13 +386,17 @@ export async function auditSingleWebsite(
       },
     });
   } catch (err) {
-    const msg = sanitizeUrlForLog((err as Error).message);
+    const domainMissing =
+      (err as NodeJS.ErrnoException).code === "ENOTFOUND" && (await isDomainMissing(new URL(candidateUrl).hostname));
+    const msg = domainMissing
+      ? "The listed domain does not exist: DNS answered NXDOMAIN. It may have expired or be misspelled in the listing."
+      : sanitizeUrlForLog((err as Error).message);
     return {
       business_id: biz.business_id,
       status: "error",
       score: null,
       confidence: 0.25,
-      signals: { url: sanitizeUrlForLog(candidateUrl) },
+      signals: { url: sanitizeUrlForLog(candidateUrl), ...(domainMissing ? { domain_not_found: true } : {}) },
       gaps: [],
       evidence: [
         {

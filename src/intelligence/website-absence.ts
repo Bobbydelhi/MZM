@@ -1,7 +1,10 @@
 import type {
   AuditRecord,
   BusinessBase,
+  OpportunityRecord,
   ReportLanguage,
+  VerifyFirst,
+  VerifyFirstReason,
   WebsiteListingSource,
 } from "../types.js";
 
@@ -99,3 +102,45 @@ export const WEBSITE_ABSENCE_HOOKS: Record<ReportLanguage, Record<WebsiteAbsence
     not_found_in_audit: "La auditoría no encontró web propia: compruébalo y pregunta cómo les encuentran.",
   },
 };
+
+const VERIFY_FIRST_LABELS: Record<ReportLanguage, Record<VerifyFirstReason, string>> = {
+  en: {
+    no_website_listed: "No website listed in the source, which does not prove there is none",
+    placeholder_website: "Listed website shows a parked or unfinished page",
+    domain_not_found: "Listed web address does not exist",
+  },
+  es: {
+    no_website_listed: "Sin web indicada en la fuente, lo que no prueba que no la tengan",
+    placeholder_website: "La web indicada muestra una página aparcada o sin terminar",
+    domain_not_found: "La dirección web indicada no existe",
+  },
+};
+
+/** What was observed about one lead, naming the source when a website is only not listed. */
+export function verifyFirstLabel(vf: Pick<VerifyFirst, "reason" | "source">, lang: ReportLanguage): string {
+  if (vf.reason === "no_website_listed") {
+    return (WEBSITE_ABSENCE_LABELS[lang] as Record<string, string>)[vf.source] ?? vf.source;
+  }
+  return VERIFY_FIRST_LABELS[lang][vf.reason] ?? vf.reason;
+}
+
+/** One entry per reason present in the records, each with its own next step. */
+export function verifyFirstGroups(
+  records: OpportunityRecord[],
+  lang: ReportLanguage
+): Array<{ label: string; count: number; next_step: string }> {
+  const groups = new Map<string, { label: string; count: number; next_step: string }>();
+  for (const { verify_first: vf } of records) {
+    if (!vf) continue;
+    const group = groups.get(vf.reason);
+    if (group) group.count++;
+    else {
+      groups.set(vf.reason, {
+        label: VERIFY_FIRST_LABELS[lang][vf.reason] ?? vf.reason,
+        count: 1,
+        next_step: vf.next_step,
+      });
+    }
+  }
+  return [...groups.values()];
+}

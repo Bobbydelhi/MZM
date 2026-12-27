@@ -161,10 +161,14 @@ export interface SearchPlan {
 /** Where the missing website field was observed. Absence there is a lead to check, not a fact. */
 export type WebsiteListingSource = "openstreetmap" | "google_profile" | "source_listing";
 
-/** Set on unscorable, operational records whose source lists no website. Never implies a score. */
+/** no_website_listed is unverified; the other two were observed when the listed website was opened. */
+export type VerifyFirstReason = "no_website_listed" | "placeholder_website" | "domain_not_found";
+
+/** Set on unscorable, operational records with a website lead to check by hand. Never implies a score. */
 export interface VerifyFirst {
-  reason: "no_website_listed";
-  source: WebsiteListingSource;
+  reason: VerifyFirstReason;
+  /** Where the reason was observed: the listing, the website itself, or DNS. */
+  source: WebsiteListingSource | "website_audit" | "dns_lookup";
   next_step: string;
   check_url: string;
 }

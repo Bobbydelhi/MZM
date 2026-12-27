@@ -159,12 +159,12 @@
             "items": { "type": "string" }
           },
           "verify_first": {
-            "description": "Only on unscorable, operational records whose source lists no website. Absence is unverified.",
+            "description": "Only on unscorable, operational records with a website lead to check by hand. no_website_listed is unverified; the other reasons were observed on the listed website or in DNS.",
             "type": "object",
             "required": ["reason", "source", "next_step", "check_url"],
             "properties": {
-              "reason": { "enum": ["no_website_listed"] },
-              "source": { "enum": ["openstreetmap", "google_profile", "source_listing"] },
+              "reason": { "enum": ["no_website_listed", "placeholder_website", "domain_not_found"] },
+              "source": { "enum": ["openstreetmap", "google_profile", "source_listing", "website_audit", "dns_lookup"] },
               "next_step": { "type": "string", "minLength": 1 },
               "check_url": { "type": "string", "pattern": "^https?://" }
             }

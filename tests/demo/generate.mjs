@@ -50,6 +50,13 @@ mock.method(dns, "lookup", async (host) => {
   return [{ address: "93.184.215.14", family: 4 }]; // any public address: the fetch below never connects
 });
 
+// Same answers as a public DNS server: unknown hosts are NXDOMAIN, and the top-level domain exists
+mock.method(dns.Resolver.prototype, "resolve4", async (host) => {
+  if (!SITES[host]) throw Object.assign(new Error(`queryA ENOTFOUND ${host}`), { code: "ENOTFOUND" });
+  return ["93.184.215.14"];
+});
+mock.method(dns.Resolver.prototype, "resolveNs", async () => ["ns.example"]);
+
 const json = (value) => Response.json(value);
 
 mock.method(globalThis, "fetch", async (input, init) => {
@@ -112,7 +119,7 @@ mzm "${NICHE}" "${ZONE_QUERY}"
 | After removing duplicates and closed places | ${counts.deduped} |
 | Scored: tier A / B / C | ${s.tier_a} / ${s.tier_b} / ${s.tier_c} |
 | Not scored: too little public data | ${s.unscorable} |
-| ...of which "Verify first" (no website listed) | ${s.verify_first} |
+| ...of which "Verify first" (website missing or not working) | ${s.verify_first} |
 
 Most businesses have no score, and that is typical without API keys: OpenStreetMap often lists only a name and an address. MZM leaves the score empty instead of guessing.
 

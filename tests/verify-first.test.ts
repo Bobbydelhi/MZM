@@ -3,7 +3,8 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { describe, it } from "node:test";
+import dns from "node:dns/promises";
+import { afterEach, describe, it, mock } from "node:test";
 import { promisify } from "node:util";
 import { auditSingleWebsite } from "../src/auditors/website-auditor.js";
 import { loadConfig } from "../src/config.js";
@@ -15,6 +16,8 @@ import type {
   OpportunityRecord,
   ReportLanguage,
 } from "../src/types.js";
+
+afterEach(() => mock.restoreAll());
 
 const run = promisify(execFile);
 const SCRIPTS = path.resolve("skills/mzm-orchestrator/scripts");
@@ -203,6 +206,137 @@ describe("verify_first leads", () => {
       assert.deepEqual([...got.searchParams.keys()], ["q"]);
       assert.equal(got.hash, "");
       assert.ok(got.searchParams.get("q")!.startsWith('A&b=1 "<x>" #'));
+    }
+  });
+});
+
+describe("verify_first for listed websites that do not work", () => {
+  const fail = (code: string) => Object.assign(new Error(`query ${code}`), { code });
+  /** A DNS server where only the given hosts exist; null means the resolver knows no public name at all. */
+  function stubDns(hosts: string[] | null, resolveError?: string) {
+    const exists = (host: string) => hosts?.includes(host) ?? false;
+    mock.method(dns, "lookup", async (host: string) => {
+      if (!exists(host)) throw fail(resolveError === "EAI_AGAIN" ? "EAI_AGAIN" : "ENOTFOUND");
+      return [{ address: "93.184.215.14", family: 4 }];
+    });
+    mock.method(dns.Resolver.prototype, "resolve4", async (host: string) => {
+      if (!exists(host)) throw fail(resolveError ?? "ENOTFOUND");
+      return ["93.184.215.14"];
+    });
+    mock.method(dns.Resolver.prototype, "resolveNs", async () => {
+      if (hosts === null) throw fail("ENOTFOUND");
+      return ["ns.example"];
+    });
+  }
+  const serve = (body: string, status = 200) =>
+    mock.method(globalThis, "fetch", async () => new Response(body, { status, headers: { "content-type": "text/html" } }));
+  const PARKED = "<title>a.example</title><h1>This domain is for sale</h1>";
+  const parked = (id = 1, over: Partial<BusinessBase> = {}) => biz(id, { website_url: "https://parked.example", ...over });
+  const dead = (id = 2, over: Partial<BusinessBase> = {}) => biz(id, { website_url: "https://www.dead.example/x", ...over });
+
+  it("flags a parked page with its own reason, source and step, still without a score", async () => {
+    stubDns(["parked.example"]);
+    serve(PARKED);
+    for (const [lang, step, label] of [
+      ["en", /Open the listed website.*"web development"/, /^Listed website shows a parked or unfinished page/],
+      ["es", /Abre la web indicada.*"web development"/, /^La web indicada muestra una página aparcada/],
+    ] as const) {
+      const { opportunities } = await score([parked()], { niche: "web development", lang });
+      const [rec] = opportunities.records;
+      assert.equal(rec.priority_tier, "unscorable");
+      assert.equal(rec.opportunity_score, null);
+      assert.equal(rec.primary_service_id, null);
+      assert.equal(rec.verify_first?.reason, "placeholder_website");
+      assert.equal(rec.verify_first?.source, "website_audit");
+      assert.match(rec.verify_first!.next_step, step);
+      assert.match(rec.primary_bottleneck, label);
+      assert.equal(opportunities.summary.verify_first, 1);
+    }
+  });
+
+  it("flags a domain only when DNS says it does not exist", async () => {
+    stubDns(["other.example"]);
+    const { opportunities, modules } = await score([dead()], { niche: "web design" });
+    assert.equal(modules.web[0].status, "error");
+    assert.equal(modules.web[0].score, null);
+    assert.equal(modules.web[0].signals.domain_not_found, true);
+    assert.match(modules.web[0].evidence[0].note ?? "", /NXDOMAIN/);
+    const vf = opportunities.records[0].verify_first!;
+    assert.deepEqual([vf.reason, vf.source], ["domain_not_found", "dns_lookup"]);
+    assert.match(vf.next_step, /expired or be misspelled/);
+  });
+
+  it("does not flag timeouts, blocks, other DNS failures, or networks where nothing resolves", async () => {
+    const flagged = async () => {
+      const { opportunities, modules } = await score([dead()], { niche: "web design" });
+      assert.equal(modules.web[0].signals.domain_not_found, undefined);
+      return opportunities.records[0].verify_first;
+    };
+    for (const code of ["EAI_AGAIN", "ETIMEOUT", "ESERVFAIL", "ENODATA", "ECONNREFUSED"]) {
+      stubDns(["other.example"], code);
+      assert.equal(await flagged(), undefined, code);
+    }
+    stubDns(null); // a sandbox or proxy network: even the top-level domain is unknown
+    assert.equal(await flagged(), undefined);
+    stubDns(["dead.example"]); // only the www name is missing: the domain itself is alive
+    assert.equal(await flagged(), undefined);
+    stubDns(["www.dead.example"]);
+    serve("Forbidden", 403);
+    assert.equal(await flagged(), undefined);
+    mock.method(globalThis, "fetch", async () => {
+      throw new TypeError("fetch failed", { cause: fail("ENOTFOUND") });
+    });
+    assert.equal(await flagged(), undefined);
+  });
+
+  it("does not flag chains or closed businesses", async () => {
+    stubDns(["parked.example"]);
+    serve(PARKED);
+    const { opportunities } = await score([
+      parked(1, { is_chain_suspected: true }),
+      dead(2, { is_chain_suspected: true }),
+      dead(3, { business_status: "CLOSED_PERMANENTLY" }),
+    ]);
+    assert.equal(opportunities.summary.verify_first, 0);
+  });
+
+  it("lists observed website problems first for website sellers, and warns other sellers", async () => {
+    stubDns(["parked.example"]);
+    serve(PARKED);
+    const list = [biz(3, { name: "Aaa" }), parked(1, { name: "Ppp" }), dead(2, { name: "Ddd" })];
+    const names = async (niche: string | null) =>
+      (await score(list, { niche })).opportunities.records.map((r) => r.name);
+    assert.deepEqual(await names("web development"), ["Ddd", "Ppp", "Aaa"]);
+    assert.deepEqual(await names(null), ["Ddd", "Ppp", "Aaa"]);
+    assert.deepEqual(await names("NFC review cards"), ["Aaa", "Ddd", "Ppp"]);
+    const nfc = (await score(list, { niche: "NFC review cards" })).opportunities.records[1];
+    assert.match(nfc.verify_first!.next_step, /^It may not be open\. .*Google reviews/);
+  });
+
+  it("explains each reason in the reports and keeps the order in the CSV", async () => {
+    stubDns(["parked.example"]);
+    serve(PARKED);
+    const list = [biz(3, { name: "Aaa" }), parked(1, { name: "Ppp" }), dead(2, { name: "Ddd" })];
+    const { opportunities, modules } = await score(list, { niche: "web development" });
+    const { markdown, html } = render(list, opportunities, modules);
+    const section = markdown.split("### Verify first")[1].split("\n## ")[0];
+    for (const label of [/No website listed in the source.* \(1\)/, /parked or unfinished page \(1\)/, /address does not exist \(1\)/]) {
+      assert.match(section, label);
+      assert.match(html, label);
+    }
+    assert.match(section, /\| 1 \| Ddd \| Bar \| Listed web address does not exist \|/);
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-vf-site-"));
+    try {
+      const opp = path.join(dir, "o.json");
+      const csv = path.join(dir, "p.csv");
+      await fs.writeFile(opp, JSON.stringify(opportunities));
+      await run("python3", [path.join(SCRIPTS, "export_csv.py"), "--opportunities", opp, "--output", csv]);
+      const lines = (await fs.readFile(csv, "utf-8")).trim().split("\r\n").slice(1);
+      assert.match(lines[0], /Ddd.*,domain_not_found,dns_lookup,https/);
+      assert.match(lines[1], /Ppp.*,placeholder_website,website_audit,https/);
+      assert.match(lines[2], /Aaa.*,no_website_listed,openstreetmap,https/);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
     }
   });
 });

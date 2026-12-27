@@ -1,4 +1,4 @@
-import { WEBSITE_ABSENCE_HOOKS, websiteAbsence } from "../intelligence/website-absence.js";
+import { WEBSITE_ABSENCE_HOOKS, verifyFirstGroups, websiteAbsence } from "../intelligence/website-absence.js";
 import type { NicheProfile } from "../niche.js";
 import type {
   AuditRecord,
@@ -312,7 +312,7 @@ export function generateHtmlReport(params: {
   const defaultPriority = (r: OpportunityRecord): Priority => {
     if (r.priority_tier === "A") return "High";
     if (r.priority_tier === "B") return "Medium";
-    // No website listed is exactly what a website or app seller looks for, even before it is checked.
+    // A missing or broken website is exactly what a website or app seller looks for, even before it is checked.
     return r.verify_first && params.nicheProfile.is_web_or_app ? "Medium" : "Low";
   };
   const priorityRank: Record<Priority, number> = { High: 0, Medium: 1, Low: 2 };
@@ -458,7 +458,7 @@ export function generateHtmlReport(params: {
           kpi(
             verifyFirst.length,
             t("Verify first", "Verificar primero"),
-            t("No website listed, check it", "Sin web indicada, compruébalo"),
+            t("Website missing or down, check it", "Sin web o caída, compruébalo"),
             "verify_first"
           ),
         ]
@@ -640,7 +640,9 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
         <button type="button" class="btn" id="btn-export">${escapeHtml(t("Export CSV", "Exportar CSV"))}</button>
       </div>
     </div>
-    ${verifyFirst.length > 0 ? `<div class="vf-note" id="vf-note" data-always="${showVerifyNote ? "1" : ""}"${showVerifyNote ? "" : ' style="display:none"'}><strong>${verifyFirstLabel}:</strong> ${escapeHtml(verifyFirst[0].verify_first?.next_step)}</div>` : ""}
+    ${verifyFirst.length > 0 ? `<div class="vf-note" id="vf-note" data-always="${showVerifyNote ? "1" : ""}"${showVerifyNote ? "" : ' style="display:none"'}><strong>${verifyFirstLabel}:</strong> ${verifyFirstGroups(verifyFirst, lang)
+      .map((g) => `<div>${escapeHtml(`${g.label} (${g.count}). ${g.next_step}`)}</div>`)
+      .join("")}</div>` : ""}
     <div class="tbl-scroll tbl-tall">
       <table class="grid" id="tracker">
         <thead>

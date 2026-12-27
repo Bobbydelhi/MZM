@@ -12,7 +12,12 @@ All JSON files use UTF-8, `schema_version: "1.0"`, and UTC ISO-8601 `captured_at
 - **`businesses_base.json` (`mzm-01`):** `{ module_id, schema_version, zone_id, run_mode, country_code, locale, captured_at, businesses[], summary: { raw_count, deduped_count, discarded_count } }` (`raw_count == deduped_count + discarded_count`).
 - **Audit envelopes (`mzm-02`..`mzm-11`):** `{ module_id, schema_version, zone_id, run_mode, captured_at, records[{ business_id, status, score, confidence, signals, gaps[], evidence[] }], summary: { total_businesses, ok, partial, not_found, blocked, unavailable, error, warnings[] } }`.
 - **`opportunities.json` (`mzm-12`):** `{ module_id, schema_version, zone_id, run_mode, report_language: "en"|"es", niche, niche_type: "tech"|"non_tech"|"general", captured_at, records[], summary }` — each record carries `opportunity_score`, `priority_tier` (`A|B|C|unscorable`), `primary_bottleneck`, `primary_service_id`, `primary_service_name`, `secondary_service_ids` (max 2 unique, != primary), `quick_win`, `outreach_angle`, optional `contact_window` (`{ label, verified, source_note, hours_raw }`), optional `attack_diagram_mermaid`, `evidence_gaps_summary`, `limitations`, optional `verify_first`.
-  - **`verify_first`** (`{ reason: "no_website_listed", source: "openstreetmap"|"google_profile"|"source_listing", next_step, check_url }`): only on `unscorable`, operational, non-chain records whose source lists no website. It is a prompt to check by hand, never a score or proof that no website exists. `summary.verify_first` counts them; both fields are absent in older runs.
+  - **`verify_first`** (`{ reason, source, next_step, check_url }`): only on `unscorable`, operational, non-chain records. It is a prompt to check by hand, never a score. `reason` and `source` are one of:
+    - `no_website_listed` with `openstreetmap`|`google_profile`|`source_listing`: that source lists no website. This does not prove that none exists.
+    - `placeholder_website` with `website_audit`: the listed website served a parked, for-sale or unfinished page (`parked_or_placeholder_site` in `web_audit.json`).
+    - `domain_not_found` with `dns_lookup`: DNS answered that the listed domain does not exist (`signals.domain_not_found` in `web_audit.json`). Timeouts, blocks and other DNS failures never set it.
+
+    `summary.verify_first` counts them; both fields are absent in older runs.
 
 ## Real Anonymized Reference Snapshots (Málaga, Tier 3 OSM Run)
 Taken verbatim (personal contact fields omitted) from verified runs in Soho & Centro Histórico, Málaga (`2026-12-23`):

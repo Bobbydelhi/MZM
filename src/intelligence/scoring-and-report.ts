@@ -19,12 +19,14 @@ import type {
 } from "../types.js";
 import { isoNow } from "../utils.js";
 import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore, type PitchModules } from "./pitch-basis.js";
-import { buildVerifyFirst } from "./verify-first.js";
+import { buildVerifyFirst, verifyFirstRank } from "./verify-first.js";
 import {
   LISTED_IN,
   WEBSITE_ABSENCE_LABELS,
   isWebsiteUnobserved,
   listingSourceRead,
+  verifyFirstGroups,
+  verifyFirstLabel,
   websiteAbsence,
   type WebsiteAbsence,
 } from "./website-absence.js";
@@ -730,7 +732,7 @@ export function scoreAndPackageOffers(
     (a, b) =>
       tierOrder[a.priority_tier] - tierOrder[b.priority_tier] ||
       (b.opportunity_score ?? -1) - (a.opportunity_score ?? -1) ||
-      Number(Boolean(b.verify_first)) - Number(Boolean(a.verify_first)) ||
+      verifyFirstRank(b.verify_first, nicheProfile) - verifyFirstRank(a.verify_first, nicheProfile) ||
       a.name.localeCompare(b.name) ||
       a.business_id.localeCompare(b.business_id)
   );
@@ -981,8 +983,7 @@ function verifyFirstMarkdown(records: OpportunityRecord[], lang: ReportLanguage)
   const es = lang === "es";
   const rows = leads.slice(0, VERIFY_FIRST_MD_LIMIT).map((r, i) => {
     const vf = r.verify_first!;
-    const missing = WEBSITE_ABSENCE_LABELS[lang][vf.source] ?? vf.source;
-    return `| ${i + 1} | ${escapeMdText(r.name)} | ${escapeMdText(capitalizeFirst(r.primary_category))} | ${escapeMdText(missing)} | ${mdLink(es ? "Comprobar en Google" : "Check on Google", vf.check_url)} |`;
+    return `| ${i + 1} | ${escapeMdText(r.name)} | ${escapeMdText(capitalizeFirst(r.primary_category))} | ${escapeMdText(verifyFirstLabel(vf, lang))} | ${mdLink(es ? "Comprobar en Google" : "Check on Google", vf.check_url)} |`;
   });
   const hidden = leads.length - rows.length;
   const more =
@@ -992,12 +993,15 @@ function verifyFirstMarkdown(records: OpportunityRecord[], lang: ReportLanguage)
         : `\n*Plus ${hidden} more: filter \`report.html\` by "Verify first" or \`prospects.csv\` by \`verify_first_reason\`.*\n`
       : "";
   const intro = es
-    ? `**${leads.length}** negocios sin puntuar no tienen web indicada en la fuente. Eso no prueba que no la tengan.`
-    : `**${leads.length}** unscored businesses have no website listed in the source. That does not prove they have none.`;
+    ? `**${leads.length}** negocios sin puntuar que puedes comprobar a mano antes de contactar:`
+    : `**${leads.length}** unscored businesses you can check by hand before contact:`;
+  const steps = verifyFirstGroups(leads, lang)
+    .map((g) => `- **${g.label} (${g.count}).** ${escapeMdText(g.next_step)}`)
+    .join("\n");
   const header = es
-    ? "| # | Negocio | Rubro | Qué falta | Enlace |\n|---|---|---|---|---|"
-    : "| # | Business | Category | What is missing | Link |\n|---|---|---|---|---|";
-  return `\n### ${es ? "Verificar primero" : "Verify first"}\n\n${intro} ${escapeMdText(leads[0].verify_first!.next_step)}\n\n${header}\n${rows.join("\n")}\n${more}`;
+    ? "| # | Negocio | Rubro | Qué se observó | Enlace |\n|---|---|---|---|---|"
+    : "| # | Business | Category | What was found | Link |\n|---|---|---|---|---|";
+  return `\n### ${es ? "Verificar primero" : "Verify first"}\n\n${intro}\n\n${steps}\n\n${header}\n${rows.join("\n")}\n${more}`;
 }
 
 export function generateReports(params: ReportBundleInput): {

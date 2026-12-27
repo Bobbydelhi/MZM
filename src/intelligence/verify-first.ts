@@ -1,7 +1,7 @@
 import type { NicheProfile } from "../niche.js";
 import { sanitizeHref } from "../reporting/attack-and-html.js";
-import type { AuditRecord, BusinessBase, ReportLanguage, VerifyFirst } from "../types.js";
-import { WEBSITE_ABSENCE_LABELS, websiteListingSource } from "./website-absence.js";
+import type { AuditRecord, BusinessBase, ReportLanguage, VerifyFirst, VerifyFirstReason } from "../types.js";
+import { verifyFirstLabel, websiteListingSource } from "./website-absence.js";
 
 export interface VerifyFirstLead {
   verify_first: VerifyFirst;
@@ -28,18 +28,38 @@ export function buildCheckUrl(biz: BusinessBase): string {
   return search.toString();
 }
 
-function nextStep(niche: NicheProfile, lang: ReportLanguage): { text: string; websiteIsThePitch: boolean } {
+/** Whether a missing or broken website is itself what the user can sell into. */
+function websiteIsThePitch(niche: NicheProfile): boolean {
+  if (!niche.niche) return true;
+  return niche.is_web_or_app && !niche.is_nfc_or_reviews;
+}
+
+/** Order among unscorable records: an observed website problem beats an unverified absence for a web seller. */
+export function verifyFirstRank(vf: VerifyFirst | undefined, niche: NicheProfile): number {
+  if (!vf) return 0;
+  return vf.reason !== "no_website_listed" && websiteIsThePitch(niche) ? 2 : 1;
+}
+
+function websiteStep(reason: VerifyFirstReason, ifNone: string, es: boolean): string {
+  if (reason === "placeholder_website") {
+    return es
+      ? `Abre la web indicada para confirmar que sigue aparcada o sin terminar, y mira en el enlace si el negocio está abierto y tiene otra web. Si no la tiene, ${ifNone}.`
+      : `Open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. If it has none, ${ifNone}.`;
+  }
+  if (reason === "domain_not_found") {
+    return es
+      ? `Mira en el enlace si el negocio está abierto y tiene otra web: la dirección puede haber caducado o estar mal escrita. Si no la tiene, ${ifNone}.`
+      : `Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, ${ifNone}.`;
+  }
+  return es
+    ? `Abre el enlace y busca su web oficial. Si no la hay, ${ifNone}; si existe, revísala antes de contactar.`
+    : `Open the check link and look for an official website. If there is none, ${ifNone}; if there is one, review it before contact.`;
+}
+
+function nextStep(reason: VerifyFirstReason, niche: NicheProfile, lang: ReportLanguage): string {
   const es = lang === "es";
   const offer = niche.niche ? `"${niche.niche}"` : null;
-  if (offer && niche.is_nfc_or_reviews) {
-    return {
-      websiteIsThePitch: false,
-      text: es
-        ? `Abre el enlace y mira sus reseñas en Google (nota, cantidad y fechas) antes de ofrecer ${offer}.`
-        : `Open the check link and look at its Google reviews (rating, number, dates) before pitching ${offer}.`,
-    };
-  }
-  if (!offer || niche.is_web_or_app) {
+  if (websiteIsThePitch(niche)) {
     const ifNone = es
       ? offer
         ? `encaja con ${offer}`
@@ -47,32 +67,36 @@ function nextStep(niche: NicheProfile, lang: ReportLanguage): { text: string; we
       : offer
         ? `it is a good fit for ${offer}`
         : "a website could be your opening offer";
-    return {
-      websiteIsThePitch: true,
-      text: es
-        ? `Abre el enlace y busca su web oficial. Si no la hay, ${ifNone}; si existe, revísala antes de contactar.`
-        : `Open the check link and look for an official website. If there is none, ${ifNone}; if there is one, review it before contact.`,
-    };
+    return websiteStep(reason, ifNone, es);
   }
-  if (niche.is_visual_or_social) {
-    return {
-      websiteIsThePitch: false,
-      text: es
+  // For other sellers a dead website is mostly a hint that the business may be closed or not open yet
+  const caution =
+    reason === "no_website_listed" ? "" : es ? "Puede que no esté abierto. " : "It may not be open. ";
+  const step = niche.is_nfc_or_reviews
+    ? es
+      ? `Abre el enlace y mira sus reseñas en Google (nota, cantidad y fechas) antes de ofrecer ${offer}.`
+      : `Open the check link and look at its Google reviews (rating, number, dates) before pitching ${offer}.`
+    : niche.is_visual_or_social
+      ? es
         ? `Abre el enlace y mira sus fotos y redes sociales antes de ofrecer ${offer}.`
-        : `Open the check link and look at its photos and social profiles before pitching ${offer}.`,
-    };
+        : `Open the check link and look at its photos and social profiles before pitching ${offer}.`
+      : es
+        ? `Abre el enlace y confirma que sigue abierto y cómo se le contacta antes de ofrecer ${offer}.`
+        : `Open the check link and confirm it is still open and how to contact it before pitching ${offer}.`;
+  return caution + step;
+}
+
+function observedWebsiteProblem(web: AuditRecord | undefined): Pick<VerifyFirst, "reason" | "source"> | null {
+  if (web?.gaps.some((g) => g.gap_id === "parked_or_placeholder_site")) {
+    return { reason: "placeholder_website", source: "website_audit" };
   }
-  return {
-    websiteIsThePitch: false,
-    text: es
-      ? `Abre el enlace y confirma que sigue abierto y cómo se le contacta antes de ofrecer ${offer}.`
-      : `Open the check link and confirm it is still open and how to contact it before pitching ${offer}.`,
-  };
+  return web?.signals?.domain_not_found === true ? { reason: "domain_not_found", source: "dns_lookup" } : null;
 }
 
 /**
- * Turn an unscorable record with no listed website into something the user can act on.
- * Returns null when a website is known, the business is not operating, or it looks like a chain.
+ * Turn an unscorable record into something the user can act on: no listed website, a listed one that
+ * is only a placeholder, or a listed domain that does not exist.
+ * Returns null when a website works or could not be read, the business is not operating, or it looks like a chain.
  */
 export function buildVerifyFirst(
   biz: BusinessBase,
@@ -86,25 +110,28 @@ export function buildVerifyFirst(
     gbp?.signals?.has_website === true ||
     web?.signals?.has_own_domain === true ||
     (web !== undefined && web.status !== "not_found" && web.status !== "unavailable");
-  if (websiteKnown || biz.is_chain_suspected) return null;
+  const problem = observedWebsiteProblem(web);
+  if ((websiteKnown && !problem) || biz.is_chain_suspected) return null;
   if ((biz.business_status || "OPERATIONAL").toUpperCase() !== "OPERATIONAL") return null;
 
-  const source = websiteListingSource(biz.sources);
-  const label = WEBSITE_ABSENCE_LABELS[lang][source];
-  const step = nextStep(niche, lang);
+  const finding = problem ?? ({ reason: "no_website_listed", source: websiteListingSource(biz.sources) } as const);
+  const label = verifyFirstLabel(finding, lang);
   const es = lang === "es";
   return {
     verify_first: {
-      reason: "no_website_listed",
-      source,
-      next_step: step.text,
+      ...finding,
+      next_step: nextStep(finding.reason, niche, lang),
       check_url: buildCheckUrl(biz),
     },
-    primary_bottleneck: step.websiteIsThePitch
+    primary_bottleneck: websiteIsThePitch(niche)
       ? `${label}${es ? "; aún sin puntuar" : "; not scored yet"}`
       : `${es ? "Faltan datos públicos para puntuar" : "Too little public data to score yet"}. ${label}`,
-    outreach_angle: es
-      ? "Todavía no hay argumento de venta: es una pista sin verificar. Compruébala y escribe el mensaje con lo que confirmes."
-      : "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
+    outreach_angle: problem
+      ? es
+        ? "Todavía no hay argumento de venta: confirma lo que vio la auditoría y que el negocio sigue abierto, y escribe el mensaje con lo que confirmes."
+        : "No pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm."
+      : es
+        ? "Todavía no hay argumento de venta: es una pista sin verificar. Compruébala y escribe el mensaje con lo que confirmes."
+        : "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
   };
 }

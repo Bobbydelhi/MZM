@@ -170,7 +170,7 @@ def build_rows(
             TIER_ORDER.get(str(r["priority_tier"]), 99),
             -safe_score_sort(r["opportunity_score"]),
             0 if r["verify_first_reason"] else 1,
-            str(r["name"]).lower(),
+            # Ties keep the order of opportunities.json, which knows what the user sells
         )
     )
     return rows
