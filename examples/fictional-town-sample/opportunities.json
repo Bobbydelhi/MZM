@@ -13,9 +13,9 @@
       "name": "Quillmouth Nail Room",
       "primary_category": "beauty salon",
       "status": "ok",
-      "opportunity_score": 75,
+      "opportunity_score": 74,
       "priority_tier": "B",
-      "digital_maturity_score": 10,
+      "digital_maturity_score": 12,
       "buying_signal_score": 35,
       "data_confidence": 0.48,
       "primary_bottleneck": "Listed website is a social or link page, not an own site",
@@ -29,13 +29,14 @@
       "estimated_impact": "high",
       "outreach_angle": "Stands out for its established local storefront (beauty salon). Listed website is a social or link page, not an own site: check this before contact and, if confirmed, offer a lead-capture website. Direct fit for \"web development\".",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
+        "mzm-02: No opening hours listed in OpenStreetMap (unverified on Google)",
         "mzm-03: Listed website is a social or link page, not an own site",
-        "mzm-08: No active paid ads detected",
-        "mzm-09: No online booking system"
+        "mzm-09: No online booking system",
+        "mzm-10: Manual booking/appointment handling"
       ],
       "limitations": [
-        "mzm-05: unavailable"
+        "mzm-05: unavailable",
+        "gbp_local_seo: Google profile not checked yet, so no problem is confirmed there"
       ],
       "contact_window": {
         "label": "Tue-Thu 10:00-12:00 or 16:00-17:30",
@@ -50,9 +51,9 @@
       "name": "Marrowfen Kitchen",
       "primary_category": "restaurant",
       "status": "ok",
-      "opportunity_score": 70,
+      "opportunity_score": 69,
       "priority_tier": "B",
-      "digital_maturity_score": 19,
+      "digital_maturity_score": 21,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
       "primary_bottleneck": "Non-mobile or low-converting website without clear lead capture",
@@ -63,16 +64,17 @@
         "ai_whatsapp_automation"
       ],
       "quick_win": "Pitch a mobile prototype for \"web development\" focused on call, WhatsApp, and booking within 7 days",
-      "estimated_impact": "high",
+      "estimated_impact": "medium",
       "outreach_angle": "Stands out for its established local storefront (restaurant), with immediate upside addressing non-mobile or low-converting website without clear lead capture. Direct fit for \"web development\".",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
+        "mzm-02: No opening hours listed in OpenStreetMap (unverified on Google)",
         "mzm-03: No HTTPS",
-        "mzm-08: No active paid ads detected",
+        "mzm-08: Missing conversion pixel",
         "mzm-09: No online booking system"
       ],
       "limitations": [
-        "mzm-05: unavailable"
+        "mzm-05: unavailable",
+        "gbp_local_seo: Google profile not checked yet, so no problem is confirmed there"
       ],
       "contact_window": {
         "label": "Tue-Thu 10:30-12:00 or 16:30-18:00",
@@ -87,9 +89,9 @@
       "name": "Pennthorne Dask",
       "primary_category": "lawyer",
       "status": "ok",
-      "opportunity_score": 63,
+      "opportunity_score": 62,
       "priority_tier": "B",
-      "digital_maturity_score": 26,
+      "digital_maturity_score": 28,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
       "primary_bottleneck": "Non-mobile or low-converting website without clear lead capture",
@@ -103,13 +105,14 @@
       "estimated_impact": "medium",
       "outreach_angle": "Stands out for its established local storefront (lawyer), with immediate upside addressing non-mobile or low-converting website without clear lead capture. Direct fit for \"web development\".",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
+        "mzm-02: No opening hours listed in OpenStreetMap (unverified on Google)",
         "mzm-03: Not mobile responsive",
-        "mzm-08: No active paid ads detected",
+        "mzm-08: Missing conversion pixel",
         "mzm-09: No online booking system"
       ],
       "limitations": [
-        "mzm-05: unavailable"
+        "mzm-05: unavailable",
+        "gbp_local_seo: Google profile not checked yet, so no problem is confirmed there"
       ],
       "contact_window": {
         "label": "Tue-Thu 10:00-12:00 or 16:00-17:30",
@@ -124,9 +127,9 @@
       "name": "Grindlewick Garage",
       "primary_category": "auto repair",
       "status": "ok",
-      "opportunity_score": 58,
+      "opportunity_score": 55,
       "priority_tier": "B",
-      "digital_maturity_score": 27,
+      "digital_maturity_score": 31,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
       "primary_bottleneck": "Non-mobile or low-converting website without clear lead capture",
@@ -140,50 +143,51 @@
       "estimated_impact": "medium",
       "outreach_angle": "Stands out for its established local storefront (auto repair), with immediate upside addressing non-mobile or low-converting website without clear lead capture. Direct fit for \"web development\".",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
         "mzm-03: No HTTPS",
-        "mzm-08: No active paid ads detected",
-        "mzm-09: No online booking system"
+        "mzm-08: Missing conversion pixel",
+        "mzm-09: No online booking system",
+        "mzm-10: Manual quote triage"
       ],
       "limitations": [
         "mzm-05: unavailable"
       ],
       "contact_window": {
-        "label": "Tue-Thu 10:00-11:30 or 16:00-17:30",
+        "label": "Tue-Thu 10:00-11:30 or 16:00-17:00",
         "verified": false,
-        "source_note": "General heuristic (unverified in GBP — mzm-02 partial; OSM hours: Mo-Fr 08:00-17:30; Sa 08:30-12:30)",
+        "source_note": "Heuristic from listed hours (unverified in GBP — mzm-02 partial): Mo-Fr 08:00-17:30; Sa 08:30-12:30",
         "hours_raw": "Mo-Fr 08:00-17:30; Sa 08:30-12:30"
       },
-      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Grindlewick Garage (auto repair)\"]\n    D2[\"Non-mobile or low-converting website without clear lead capture\"]\n    D3[\"Offer: web development\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Grindlewick Garage while reviewing local auto repair businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 22), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of web development tailored to Grindlewick Garage?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:00-11:30 or 16:00-17:30\"]\n  end\n  D3 --> A1\n  A4 --> W1"
+      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Grindlewick Garage (auto repair)\"]\n    D2[\"Non-mobile or low-converting website without clear lead capture\"]\n    D3[\"Offer: web development\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Grindlewick Garage while reviewing local auto repair businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 22), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of web development tailored to Grindlewick Garage?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:00-11:30 or 16:00-17:00\"]\n  end\n  D3 --> A1\n  A4 --> W1"
     },
     {
       "business_id": "bzm_0028",
       "name": "Ferrowe Skin Studio",
       "primary_category": "beauty salon",
       "status": "ok",
-      "opportunity_score": 55,
+      "opportunity_score": 50,
       "priority_tier": "B",
-      "digital_maturity_score": 32,
+      "digital_maturity_score": 34,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
-      "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Google Maps & Local SEO Optimization",
+      "primary_bottleneck": "No online booking, contact form or WhatsApp found on the website",
+      "primary_service_id": "ai_whatsapp_automation",
+      "primary_service_name": "Workflow Automation, AI Agents & WhatsApp",
       "secondary_service_ids": [
-        "ai_whatsapp_automation",
+        "gbp_local_seo",
         "paid_ads"
       ],
-      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
+      "quick_win": "Set up WhatsApp Business quick replies, FAQs, and after-hours lead capture",
       "estimated_impact": "medium",
-      "outreach_angle": "Stands out for its established local storefront (beauty salon), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers. Direct fit for \"web development\".",
+      "outreach_angle": "Stands out for its established local storefront (beauty salon). No online booking, contact form or WhatsApp found on the website. Direct fit for \"web development\".",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
+        "mzm-02: No opening hours listed in OpenStreetMap (unverified on Google)",
         "mzm-03: No WhatsApp CTA",
-        "mzm-08: No active paid ads detected",
+        "mzm-08: Missing conversion pixel",
         "mzm-09: No online booking system"
       ],
       "limitations": [
-        "mzm-05: unavailable"
+        "mzm-05: unavailable",
+        "gbp_local_seo: Google profile not checked yet, so no problem is confirmed there"
       ],
       "contact_window": {
         "label": "Tue-Thu 10:00-12:00 or 16:00-17:30",
@@ -191,86 +195,19 @@
         "source_note": "General heuristic (unverified — mzm-02 partial without opening hours)",
         "hours_raw": null
       },
-      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Ferrowe Skin Studio (beauty salon)\"]\n    D2[\"Low Google Maps visibility or incomplete profile vs. local peers\"]\n    D3[\"Offer: web development\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Ferrowe Skin Studio while reviewing local beauty salon businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 64), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of web development tailored to Ferrowe Skin Studio?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:00-12:00 or 16:00-17:30\"]\n  end\n  D3 --> A1\n  A4 --> W1"
+      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Ferrowe Skin Studio (beauty salon)\"]\n    D2[\"No online booking, contact form or WhatsApp found on the website\"]\n    D3[\"Offer: web development\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Ferrowe Skin Studio while reviewing local beauty salon businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 64), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of web development tailored to Ferrowe Skin Studio?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:00-12:00 or 16:00-17:30\"]\n  end\n  D3 --> A1\n  A4 --> W1"
     },
     {
       "business_id": "bzm_0032",
       "name": "Velvet Gannet Hair",
       "primary_category": "beauty salon",
       "status": "ok",
-      "opportunity_score": 55,
-      "priority_tier": "B",
-      "digital_maturity_score": 33,
-      "buying_signal_score": 45,
-      "data_confidence": 0.45,
-      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
-      "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Google Maps & Local SEO Optimization",
-      "secondary_service_ids": [
-        "ai_whatsapp_automation",
-        "paid_ads"
-      ],
-      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
-      "estimated_impact": "medium",
-      "outreach_angle": "Stands out for its established local storefront (beauty salon), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers. Direct fit for \"web development\".",
-      "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
-        "mzm-03: No WhatsApp CTA",
-        "mzm-08: No active paid ads detected",
-        "mzm-09: No online booking system"
-      ],
-      "limitations": [
-        "mzm-05: unavailable"
-      ],
-      "contact_window": {
-        "label": "Tue-Thu 10:00-12:00 or 16:00-17:30",
-        "verified": false,
-        "source_note": "General heuristic (unverified — mzm-02 partial without opening hours)",
-        "hours_raw": null
-      },
-      "attack_diagram_mermaid": "flowchart LR\n  subgraph D[\"1. Diagnosis\"]\n    D1[\"Velvet Gannet Hair (beauty salon)\"]\n    D2[\"Low Google Maps visibility or incomplete profile vs. local peers\"]\n    D3[\"Offer: web development\"]\n    D1 --> D2 --> D3\n  end\n  subgraph A[\"2. Attack sequence\"]\n    A1[\"Opener: Hi, this is (Your name). I saw Velvet Gannet Hair while reviewing local beauty salon businesses — got 30 seconds?\"]\n    A2[\"Real hook: Website is live (score 56), yet shows no direct WhatsApp contact button.\"]\n    A3[\"Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.\"]\n    A4[\"CTA: Can I send a 2-minute sample of web development tailored to Velvet Gannet Hair?\"]\n    A1 --> A2 --> A3 --> A4\n  end\n  subgraph W[\"3. Contact window\"]\n    W1[\"HEURISTIC UNVERIFIED: Tue-Thu 10:00-12:00 or 16:00-17:30\"]\n  end\n  D3 --> A1\n  A4 --> W1"
-    },
-    {
-      "business_id": "bzm_0020",
-      "name": "Vexmoor Hythe Solicitors",
-      "primary_category": "lawyer",
-      "status": "ok",
-      "opportunity_score": 47,
+      "opportunity_score": 49,
       "priority_tier": "C",
-      "digital_maturity_score": 46,
+      "digital_maturity_score": 36,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
-      "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Google Maps & Local SEO Optimization",
-      "secondary_service_ids": [
-        "ai_whatsapp_automation",
-        "paid_ads"
-      ],
-      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
-      "estimated_impact": "low",
-      "outreach_angle": "Stands out for its established local storefront (lawyer), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers. Direct fit for \"web development\".",
-      "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
-        "mzm-03: No WhatsApp CTA",
-        "mzm-08: No active paid ads detected",
-        "mzm-09: No online booking system"
-      ],
-      "limitations": [
-        "mzm-05: unavailable"
-      ]
-    },
-    {
-      "business_id": "bzm_0008",
-      "name": "The Salted Quill",
-      "primary_category": "restaurant",
-      "status": "ok",
-      "opportunity_score": 44,
-      "priority_tier": "C",
-      "digital_maturity_score": 45,
-      "buying_signal_score": 45,
-      "data_confidence": 0.45,
-      "primary_bottleneck": "Manual inquiry handling, booking, or follow-up causing lead leakage",
+      "primary_bottleneck": "No online booking, contact form or WhatsApp found on the website",
       "primary_service_id": "ai_whatsapp_automation",
       "primary_service_name": "Workflow Automation, AI Agents & WhatsApp",
       "secondary_service_ids": [
@@ -278,11 +215,11 @@
       ],
       "quick_win": "Set up WhatsApp Business quick replies, FAQs, and after-hours lead capture",
       "estimated_impact": "low",
-      "outreach_angle": "Stands out for its established local storefront (restaurant), with immediate upside addressing manual inquiry handling, booking, or follow-up causing lead leakage. Direct fit for \"web development\".",
+      "outreach_angle": "Stands out for its established local storefront (beauty salon). No online booking, contact form or WhatsApp found on the website. Direct fit for \"web development\".",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
+        "mzm-02: No opening hours listed in OpenStreetMap (unverified on Google)",
         "mzm-03: No WhatsApp CTA",
-        "mzm-08: No active paid ads detected",
+        "mzm-08: Missing conversion pixel",
         "mzm-09: No online booking system"
       ],
       "limitations": [
@@ -294,24 +231,82 @@
       "name": "Copperwhisk Grill",
       "primary_category": "restaurant",
       "status": "ok",
-      "opportunity_score": 43,
+      "opportunity_score": 42,
       "priority_tier": "C",
-      "digital_maturity_score": 55,
+      "digital_maturity_score": 57,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
+      "primary_bottleneck": "Google profile not checked yet, so no problem is confirmed there",
       "primary_service_id": "gbp_local_seo",
       "primary_service_name": "Google Maps & Local SEO Optimization",
       "secondary_service_ids": [
         "paid_ads"
       ],
-      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
+      "quick_win": "Check Google first: open its profile, look at categories, hours, website and reviews, and pitch only what you confirm",
       "estimated_impact": "low",
-      "outreach_angle": "Stands out for its established local storefront (restaurant), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers. Direct fit for \"web development\".",
+      "outreach_angle": "Stands out for its established local storefront (restaurant). Google profile not checked yet, so no problem is confirmed there. Check Google first: open its profile, look at categories, hours, website and reviews, and pitch only what you confirm.",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
+        "mzm-02: No opening hours listed in OpenStreetMap (unverified on Google)",
         "mzm-03: No WhatsApp CTA",
         "mzm-10: No automated WhatsApp/FAQ assistant"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0008",
+      "name": "The Salted Quill",
+      "primary_category": "restaurant",
+      "status": "ok",
+      "opportunity_score": 41,
+      "priority_tier": "C",
+      "digital_maturity_score": 50,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "No online booking, contact form or WhatsApp found on the website",
+      "primary_service_id": "ai_whatsapp_automation",
+      "primary_service_name": "Workflow Automation, AI Agents & WhatsApp",
+      "secondary_service_ids": [
+        "paid_ads"
+      ],
+      "quick_win": "Set up WhatsApp Business quick replies, FAQs, and after-hours lead capture",
+      "estimated_impact": "low",
+      "outreach_angle": "Stands out for its established local storefront (restaurant). No online booking, contact form or WhatsApp found on the website. Direct fit for \"web development\".",
+      "evidence_gaps_summary": [
+        "mzm-03: No WhatsApp CTA",
+        "mzm-08: Missing conversion pixel",
+        "mzm-09: No online booking system",
+        "mzm-10: Manual booking/appointment handling"
+      ],
+      "limitations": [
+        "mzm-05: unavailable"
+      ]
+    },
+    {
+      "business_id": "bzm_0020",
+      "name": "Vexmoor Hythe Solicitors",
+      "primary_category": "lawyer",
+      "status": "ok",
+      "opportunity_score": 41,
+      "priority_tier": "C",
+      "digital_maturity_score": 50,
+      "buying_signal_score": 45,
+      "data_confidence": 0.45,
+      "primary_bottleneck": "No online booking or WhatsApp found on the website",
+      "primary_service_id": "ai_whatsapp_automation",
+      "primary_service_name": "Workflow Automation, AI Agents & WhatsApp",
+      "secondary_service_ids": [
+        "paid_ads"
+      ],
+      "quick_win": "Set up WhatsApp Business quick replies, FAQs, and after-hours lead capture",
+      "estimated_impact": "low",
+      "outreach_angle": "Stands out for its established local storefront (lawyer). No online booking or WhatsApp found on the website. Direct fit for \"web development\".",
+      "evidence_gaps_summary": [
+        "mzm-02: No opening hours listed in OpenStreetMap (unverified on Google)",
+        "mzm-03: No WhatsApp CTA",
+        "mzm-08: Missing conversion pixel",
+        "mzm-09: No online booking system"
       ],
       "limitations": [
         "mzm-05: unavailable"
@@ -322,24 +317,24 @@
       "name": "Tarnwick Physio Rooms",
       "primary_category": "physiotherapy",
       "status": "ok",
-      "opportunity_score": 42,
+      "opportunity_score": 40,
       "priority_tier": "C",
-      "digital_maturity_score": 56,
+      "digital_maturity_score": 59,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Low Google Maps visibility or incomplete profile vs. local peers",
-      "primary_service_id": "gbp_local_seo",
-      "primary_service_name": "Google Maps & Local SEO Optimization",
+      "primary_bottleneck": "No clear problem found in the data checked",
+      "primary_service_id": "lead_web_conversion",
+      "primary_service_name": "Lead-Capture Website Build or Upgrade",
       "secondary_service_ids": [
         "paid_ads"
       ],
-      "quick_win": "Complete secondary categories, hours, UTM link, and first Google Business Profile post",
+      "quick_win": "Do not open with a problem: ask what they want to improve, or start with another lead",
       "estimated_impact": "low",
-      "outreach_angle": "Stands out for its established local storefront (physiotherapy), with immediate upside addressing low Google Maps visibility or incomplete profile vs. local peers. Direct fit for \"web development\".",
+      "outreach_angle": "Stands out for its established local storefront (physiotherapy). No clear problem found in the data checked. Do not open with a problem: ask what they want to improve, or start with another lead.",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
+        "mzm-02: No opening hours listed in OpenStreetMap (unverified on Google)",
         "mzm-03: No WhatsApp CTA",
-        "mzm-08: No active paid ads detected",
+        "mzm-08: Missing conversion pixel",
         "mzm-09: No visible CRM or analytics"
       ],
       "limitations": [
@@ -351,28 +346,118 @@
       "name": "Quillmouth Dental Rooms",
       "primary_category": "dental clinic",
       "status": "ok",
-      "opportunity_score": 33,
+      "opportunity_score": 31,
       "priority_tier": "C",
-      "digital_maturity_score": 71,
+      "digital_maturity_score": 76,
       "buying_signal_score": 45,
       "data_confidence": 0.45,
-      "primary_bottleneck": "Non-mobile or low-converting website without clear lead capture",
+      "primary_bottleneck": "No clear problem found in the data checked",
       "primary_service_id": "lead_web_conversion",
       "primary_service_name": "Lead-Capture Website Build or Upgrade",
       "secondary_service_ids": [
         "paid_ads"
       ],
-      "quick_win": "Pitch a mobile prototype for \"web development\" focused on call, WhatsApp, and booking within 7 days",
+      "quick_win": "Do not open with a problem: ask what they want to improve, or start with another lead",
       "estimated_impact": "low",
-      "outreach_angle": "Stands out for its established local storefront (dental clinic), with immediate upside addressing non-mobile or low-converting website without clear lead capture. Direct fit for \"web development\".",
+      "outreach_angle": "Stands out for its established local storefront (dental clinic). No clear problem found in the data checked. Do not open with a problem: ask what they want to improve, or start with another lead.",
       "evidence_gaps_summary": [
-        "mzm-02: Missing GBP secondary categories",
-        "mzm-08: No active paid ads detected",
+        "mzm-08: Missing conversion pixel",
         "mzm-10: No automated WhatsApp/FAQ assistant"
       ],
       "limitations": [
         "mzm-05: unavailable"
       ]
+    },
+    {
+      "business_id": "bzm_0010",
+      "name": "Bistro Umberleaf",
+      "primary_category": "restaurant",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Listed web address does not exist; not scored yet",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for \"web development\".",
+      "estimated_impact": "low",
+      "outreach_angle": "No pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-03: error",
+        "mzm-05: unavailable",
+        "mzm-08: unavailable",
+        "mzm-11: unavailable"
+      ],
+      "verify_first": {
+        "reason": "domain_not_found",
+        "source": "dns_lookup",
+        "next_step": "Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for \"web development\".",
+        "check_url": "https://google.com/maps/search?api=1&query=Bistro+Umberleaf+55.4956%2C2.4937"
+      }
+    },
+    {
+      "business_id": "bzm_0003",
+      "name": "Brackenfold Smiles",
+      "primary_category": "dental clinic",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Listed website shows a parked or unfinished page; not scored yet",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. If it has none, it is a good fit for \"web development\".",
+      "estimated_impact": "low",
+      "outreach_angle": "No pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ],
+      "verify_first": {
+        "reason": "placeholder_website",
+        "source": "website_audit",
+        "next_step": "Open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. If it has none, it is a good fit for \"web development\".",
+        "check_url": "https://google.com/maps/search?api=1&query=Brackenfold+Smiles+55.4935%2C2.4937"
+      }
+    },
+    {
+      "business_id": "bzm_0033",
+      "name": "The Snippet Yard",
+      "primary_category": "beauty salon",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "Listed web address does not exist; not scored yet",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for \"web development\".",
+      "estimated_impact": "low",
+      "outreach_angle": "No pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-03: error",
+        "mzm-05: unavailable",
+        "mzm-08: unavailable",
+        "mzm-11: unavailable"
+      ],
+      "verify_first": {
+        "reason": "domain_not_found",
+        "source": "dns_lookup",
+        "next_step": "Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for \"web development\".",
+        "check_url": "https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081"
+      }
     },
     {
       "business_id": "bzm_0036",
@@ -901,54 +986,6 @@
       }
     },
     {
-      "business_id": "bzm_0010",
-      "name": "Bistro Umberleaf",
-      "primary_category": "restaurant",
-      "status": "unavailable",
-      "opportunity_score": null,
-      "priority_tier": "unscorable",
-      "digital_maturity_score": null,
-      "buying_signal_score": null,
-      "data_confidence": 0.25,
-      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
-      "primary_service_id": null,
-      "primary_service_name": null,
-      "secondary_service_ids": [],
-      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
-      "estimated_impact": "low",
-      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
-      "evidence_gaps_summary": [],
-      "limitations": [
-        "mzm-03: error",
-        "mzm-05: unavailable",
-        "mzm-08: unavailable",
-        "mzm-11: unavailable"
-      ]
-    },
-    {
-      "business_id": "bzm_0003",
-      "name": "Brackenfold Smiles",
-      "primary_category": "dental clinic",
-      "status": "unavailable",
-      "opportunity_score": null,
-      "priority_tier": "unscorable",
-      "digital_maturity_score": null,
-      "buying_signal_score": null,
-      "data_confidence": 0.25,
-      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
-      "primary_service_id": null,
-      "primary_service_name": null,
-      "secondary_service_ids": [],
-      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
-      "estimated_impact": "low",
-      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
-      "evidence_gaps_summary": [],
-      "limitations": [
-        "mzm-05: unavailable",
-        "mzm-08: unavailable"
-      ]
-    },
-    {
       "business_id": "bzm_0013",
       "name": "Copperwhisk Grill",
       "primary_category": "restaurant",
@@ -1043,44 +1080,19 @@
         "mzm-08: unavailable",
         "mzm-11: unavailable"
       ]
-    },
-    {
-      "business_id": "bzm_0033",
-      "name": "The Snippet Yard",
-      "primary_category": "beauty salon",
-      "status": "unavailable",
-      "opportunity_score": null,
-      "priority_tier": "unscorable",
-      "digital_maturity_score": null,
-      "buying_signal_score": null,
-      "data_confidence": 0.25,
-      "primary_bottleneck": "Insufficient verified data to prioritize reliably",
-      "primary_service_id": null,
-      "primary_service_name": null,
-      "secondary_service_ids": [],
-      "quick_win": "Complete manual review or enable Tier 1/2 API connectors",
-      "estimated_impact": "low",
-      "outreach_angle": "Insufficient verified public evidence to draft an outreach angle.",
-      "evidence_gaps_summary": [],
-      "limitations": [
-        "mzm-03: error",
-        "mzm-05: unavailable",
-        "mzm-08: unavailable",
-        "mzm-11: unavailable"
-      ]
     }
   ],
   "summary": {
     "total_businesses": 36,
     "tier_a": 0,
-    "tier_b": 6,
-    "tier_c": 5,
+    "tier_b": 5,
+    "tier_c": 6,
     "unscorable": 25,
-    "verify_first": 18,
+    "verify_first": 21,
     "top_service_demands": {
-      "lead_web_conversion": 5,
-      "gbp_local_seo": 5,
-      "ai_whatsapp_automation": 1
+      "lead_web_conversion": 6,
+      "ai_whatsapp_automation": 4,
+      "gbp_local_seo": 1
     },
     "warnings": []
   }

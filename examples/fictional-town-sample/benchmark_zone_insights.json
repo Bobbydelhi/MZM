@@ -9,14 +9,14 @@
       "leader_name": "Quillmouth Dental Rooms",
       "leader_id": "bzm_0001",
       "medians": {
-        "gbp": 35.5,
-        "web": 7.5,
+        "gbp": 44,
+        "web": 55,
         "seo_local": null,
         "reputation": null,
         "social": null,
         "visual": null,
         "paid_media": 0,
-        "composite": 17.5,
+        "composite": 20.5,
         "review_count": null
       }
     },
@@ -27,14 +27,14 @@
       "leader_name": "Tarnwick Physio Rooms",
       "leader_id": "bzm_0005",
       "medians": {
-        "gbp": 38,
-        "web": 41.5,
+        "gbp": 46,
+        "web": 83,
         "seo_local": null,
         "reputation": null,
         "social": null,
         "visual": null,
         "paid_media": 0,
-        "composite": 29,
+        "composite": 31.5,
         "review_count": null
       }
     },
@@ -45,14 +45,14 @@
       "leader_name": "The Salted Quill",
       "leader_id": "bzm_0008",
       "medians": {
-        "gbp": 26.5,
-        "web": 0,
+        "gbp": 33.5,
+        "web": 75,
         "seo_local": null,
         "reputation": null,
         "social": null,
         "visual": null,
         "paid_media": 0,
-        "composite": 7,
+        "composite": 9,
         "review_count": null
       }
     },
@@ -63,14 +63,14 @@
       "leader_name": "Vexmoor Hythe Solicitors",
       "leader_id": "bzm_0020",
       "medians": {
-        "gbp": 38,
-        "web": 49,
+        "gbp": 46,
+        "web": 62.5,
         "seo_local": null,
         "reputation": null,
         "social": null,
         "visual": null,
         "paid_media": 0,
-        "composite": 32,
+        "composite": 34,
         "review_count": null
       }
     },
@@ -81,14 +81,14 @@
       "leader_name": "Grindlewick Garage",
       "leader_id": "bzm_0023",
       "medians": {
-        "gbp": 29,
-        "web": 0,
+        "gbp": 35.5,
+        "web": 22,
         "seo_local": null,
         "reputation": null,
         "social": null,
         "visual": null,
         "paid_media": 0,
-        "composite": 7,
+        "composite": 9,
         "review_count": null
       }
     },
@@ -96,24 +96,23 @@
       "category": "beauty salon",
       "peer_count": 9,
       "small_peer_group": false,
-      "leader_name": "Ferrowe Skin Studio",
-      "leader_id": "bzm_0028",
+      "leader_name": "Velvet Gannet Hair",
+      "leader_id": "bzm_0032",
       "medians": {
-        "gbp": 38,
-        "web": 0,
+        "gbp": 46,
+        "web": 56,
         "seo_local": null,
         "reputation": null,
         "social": null,
         "visual": null,
         "paid_media": 0,
-        "composite": 10,
+        "composite": 12,
         "review_count": null
       }
     }
   ],
   "whitespace_levers": [
-    "Only 10% (3/31) show online booking: fast mobile-conversion differentiator.",
-    "Only 3% (1/31) show a direct WhatsApp CTA: low-friction quick win."
+    "Only 10% (1 of 10 websites read; 36 businesses in the zone) show a direct WhatsApp CTA: low-friction quick win."
   ],
   "paid_saturation_pct": null
 }

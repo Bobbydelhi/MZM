@@ -14,9 +14,9 @@ mzm "web development" "Quillmouth (fictional town)"
 |---|---:|
 | Map entries found | 38 |
 | After removing duplicates and closed places | 36 |
-| Scored: tier A / B / C | 0 / 6 / 5 |
+| Scored: tier A / B / C | 0 / 5 / 6 |
 | Not scored: too little public data | 25 |
-| ...of which "Verify first" (no website listed) | 18 |
+| ...of which "Verify first" (website missing or not working) | 21 |
 
 Most businesses have no score, and that is typical without API keys: OpenStreetMap often lists only a name and an address. MZM leaves the score empty instead of guessing.
 

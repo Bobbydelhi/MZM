@@ -7,16 +7,19 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 ### Changed
 - **A run now fails when no discovery source answers.** Before, it ended normally with an empty report, as if the area had no businesses. The command exits with code 1 and says what failed and what to do next.
 - Node.js 20.18.1 or later is required. The HTML parser already needed it, and the command did not start on Node 18.
+- **Google profile work is no longer the first suggestion when Google was not checked.** What the website shows goes first, and the Google profile stays as a secondary suggestion to verify.
+- OpenStreetMap listings no longer lose points for missing secondary categories, a field OpenStreetMap does not have. Scores without API keys can change by a few points.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
-- **"Verify first" leads.** Businesses with no website listed in the source used to be a dead end. They now come with a reason, a next step and a link to check them. They still have no score. See `verify_first` in `opportunities.json`, the filter in `report.html`, the section in `mzm_report.md`, and three new columns at the end of `prospects.csv`: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`.
+- **"Verify first" leads.** Businesses with no website listed in the source, a parked or unfinished website, or a domain that does not exist used to be a dead end. They now come with a reason, a next step and a link to check them. They still have no score. See `verify_first` in `opportunities.json`, the filter in `report.html`, the section in `mzm_report.md`, and three new columns at the end of `prospects.csv`: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`.
 - Tests on Linux, macOS and Windows, and a check of the npm package contents.
 - A script that rebuilds the sample run offline (`tests/demo/generate.mjs`).
 
 ### Fixed
 - **Reports**
   - Reports no longer state that a business has no website when the source just does not list one.
+  - Listing, review and ad findings name the source that was read. Without API keys, reports no longer describe problems on a Google profile, in reviews or in ads that nobody checked.
   - Missing ad pixels are no longer reported when a pixel was found.
   - Meta ads count only when the advertiser page matches the business, and Google ads are no longer matched against shared social domains.
 - **Errors**
