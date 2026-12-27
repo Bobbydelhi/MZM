@@ -5,6 +5,7 @@ import { WEBSITE_ABSENCE_LABELS, websiteListingSource } from "../intelligence/we
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
 import { isoNow, isWhatsappContactUrl, mapWithConcurrency, safePublicFetchText, sanitizeUrlForLog } from "../utils.js";
 import { hasLocalBusinessSchema } from "./local-schema.js";
+import { classifyPage, visibleText } from "./page-state.js";
 
 export const SHARED_SOCIAL_HOSTS = [
   "instagram.com",
@@ -92,18 +93,6 @@ function detectBookingTools(html: string): string[] {
     if (regex.test(lower) && !hits.includes(label)) hits.push(label);
   }
   return hits;
-}
-
-function detectParkedOrPlaceholder(html: string, title: string, bodyText: string, htmlBytes: number): boolean {
-  const hay = `${title} ${bodyText}`.toLowerCase();
-  const strongPlaceholderRegex =
-    /(domain (is )?for sale|buy this domain|this domain (may be|is) for sale|parked (free|by)|sedoparking|afternic|dan\.com|godaddy.*parking|coming soon|under construction|sitio en construcci[oó]n|p[aá]gina en construcci[oó]n|en mantenimiento|proximamente|pr[oó]ximamente)/i;
-  if (htmlBytes < 6000 && strongPlaceholderRegex.test(hay)) return true;
-  const visibleLen = bodyText.replace(/\s+/g, " ").trim().length;
-  if (htmlBytes < 2500 && visibleLen < 120 && !/<form\b/i.test(html) && !/wa\.me|tel:/i.test(html)) {
-    return true;
-  }
-  return false;
 }
 
 export function detectBotChallenge(html: string, title: string, bodyText: string): boolean {
@@ -510,9 +499,7 @@ export async function auditSingleWebsite(
   }
   const httpsValid = fetched.finalUrl.startsWith("https://");
   const title = $("title").first().text().trim();
-  const bodyClone = $("body").clone();
-  bodyClone.find("script, style, noscript").remove();
-  const bodyText = bodyClone.text().replace(/\s+/g, " ").trim();
+  const bodyText = visibleText($);
 
   if (detectBotChallenge(html, title, bodyText)) {
     return {
@@ -538,7 +525,36 @@ export async function auditSingleWebsite(
     };
   }
 
-  if (detectParkedOrPlaceholder(html, title, bodyText, htmlBytes)) {
+  const pageState = classifyPage($, { url: fetched.finalUrl, html, title, bodyText });
+  if (pageState === "unreadable") {
+    return {
+      business_id: biz.business_id,
+      status: "unavailable",
+      score: null,
+      confidence: 0.3,
+      signals: {
+        has_own_domain: true,
+        content_unreadable: true,
+        url: safeFinalUrl,
+        http_status: fetched.status,
+        https_valid: httpsValid,
+        html_bytes: htmlBytes,
+        title: title || null,
+      },
+      gaps: [],
+      evidence: [
+        {
+          evidence_id: "ev_1",
+          source: "mzm_03_http_html_crawler",
+          url: safeFinalUrl,
+          observed_at: now,
+          note: `HTTP ${fetched.status}, but the content could not be read from the HTML (visible text ${bodyText.length} chars; the rest needs scripts, frames, images or another page). Open it in a browser; business not penalized.`,
+        },
+      ],
+    };
+  }
+
+  if (pageState === "placeholder") {
     return {
       business_id: biz.business_id,
       status: "partial",

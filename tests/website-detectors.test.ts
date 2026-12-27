@@ -167,6 +167,72 @@ describe("sites that must not be scored as normal websites", () => {
     assert.equal(rec.signals.is_parked_or_placeholder, false);
   });
 
+  const parked: Array<[string, string]> = [
+    ["a marketplace offer", "<title>elpuerto.com</title><body><h1>elpuerto.com</h1><p>The domain elpuerto.com is for sale. Call +1 855 555 0100</p></body>"],
+    ["a registrar page", "<title>elpuerto.es</title><body>This Web page is parked FREE, courtesy of GoDaddy.com.</body>"],
+    ["a registrar redirect", '<!DOCTYPE html><html><head><script>window.onload=function(){window.location.href="/lander"}</script></head></html>'],
+    ["a parking script", '<html><head><script src="https://img.sedoparking.com/js/a.js"></script></head><body><div id="root"></div></body></html>'],
+    ["a coming soon title", '<title>El Puerto - Coming Soon</title><script src="/a.js"></script><body><p>El Puerto</p></body>'],
+    ["a coming soon heading", "<title>El Puerto</title><body><h1>Próximamente</h1><p>Estamos preparando algo nuevo para ti.</p></body>"],
+    ["a coming soon page with contact details", '<body><h1>Nuestra nueva web estará disponible próximamente</h1><a href="tel:+34910111222">Llámanos</a></body>'],
+    ["Spanish construction notice", "<title>El Puerto</title><body><p>Página en construcción</p><a href='mailto:a@elpuerto.es'>a@elpuerto.es</a></body>"],
+    ["French construction notice", "<title>Le Port</title><body><p>Notre site est en construction, merci de votre patience.</p></body>"],
+    ["German construction notice", "<title>Hafen</title><body><p>Hier entsteht eine neue Internetpräsenz.</p></body>"],
+    ["Japanese construction notice", "<title>港</title><body><p>工事中</p></body>"],
+    ["a server default page", "<title>Welcome to nginx!</title><body><h1>Welcome to nginx!</h1><p>If you see this page, the nginx web server is successfully installed and working. Further configuration is required.</p></body>"],
+    ["an empty static stub", "<html><head><title>elpuerto.es</title></head><body>elpuerto.es</body></html>"],
+  ];
+  for (const [name, body] of parked) {
+    it(`flags a parked or placeholder page: ${name}`, async () => {
+      const rec = await audit(body);
+      assert.equal(rec.signals.is_parked_or_placeholder, true);
+      assert.equal(rec.score, 15);
+      assert.deepEqual(gapIds(rec), ["parked_or_placeholder_site"]);
+    });
+  }
+
+  const live: Array<[string, string]> = [
+    ["a new menu coming soon", "<title>Bar Pepe</title><body><h1>Bar Pepe</h1><p>Próximamente nueva carta</p><p>Calle Mayor 3, Málaga</p><p>Cocina casera desde 1980, menú del día y terraza junto al puerto.</p></body>"],
+    ["a section headed coming soon", '<title>Bar Pepe</title><body><h1>Bar Pepe</h1><h2>Próximamente</h2><p>Nueva carta de verano</p><a href="tel:+34910111222">910 111 222</a></body>'],
+    ["a maintenance company", "<title>Calderas Ruiz</title><body><h1>Calderas Ruiz</h1><p>Especialistas en mantenimiento de calderas y aire acondicionado en Sevilla desde 1995. Pide presupuesto sin compromiso.</p></body>"],
+    ["a builder", "<title>Smith Homes</title><body><h1>Smith Homes</h1><p>See our homes under construction in Leeds. Family builders with more than thirty years of experience in the region.</p></body>"],
+    ["an address that ends like a marketplace", "<title>Jordan</title><body><h1>Jordan Hair Studio</h1><p>Walk-ins welcome from Monday to Saturday at 12 Hope Street, Glasgow. Write to hello@jordan.com for bookings.</p></body>"],
+    ["a hotel with parking on a GoDaddy site", "<title>Hotel Sol</title><body><h1>Hotel Sol</h1><p>Rooms by the beach with breakfast. Website built with GoDaddy. Free private parking for all our guests.</p></body>"],
+    ["a tiny page with a phone number", "<title>Taxi Ruiz</title><body><h1>Taxi Ruiz</h1><p>Tel. 910 111 222</p></body>"],
+  ];
+  for (const [name, body] of live) {
+    it(`scores a small live site normally: ${name}`, async () => {
+      const rec = await audit(body);
+      assert.equal(rec.status, "ok");
+      assert.equal(rec.signals.is_parked_or_placeholder, false);
+    });
+  }
+
+  const unreadable: Array<[string, string]> = [
+    ["React shell", '<!DOCTYPE html><html><head><title>Bar Pepe</title><script type="module" src="/a.js"></script></head><body><div id=root></div></body></html>'],
+    ["shell with a noscript notice", '<title>Bar Pepe</title><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="app"></div><script src="/a.js"></script></body>'],
+    ["large shell with metadata and a loader", `<title>Bar Pepe</title><style>${"x".repeat(9000)}</style><body><div id="__nuxt"><span>Loading...</span></div><script src="/a.js"></script></body>`],
+    ["Angular shell", '<title>Bar Pepe</title><body><app-root></app-root><script src="/main.js"></script></body>'],
+    ["frameset", '<html><head><title>Bar Pepe</title></head><frameset cols="100%"><frame src="/home.html"></frameset></html>'],
+    ["script redirect", '<html><body><script>location.replace("/es/")</script></body></html>'],
+    ["meta refresh", '<html><head><meta http-equiv="refresh" content="0; url=/es/"></head><body></body></html>'],
+    ["splash page", '<title>Bar Pepe</title><body><a href="/home"><img src="/logo.jpg"></a></body>'],
+  ];
+  for (const [name, body] of unreadable) {
+    it(`reports content it cannot read as unmeasurable: ${name}`, async () => {
+      const rec = await audit(body);
+      assert.deepEqual([rec.status, rec.score, rec.gaps], ["unavailable", null, []]);
+      assert.equal(rec.signals.has_own_domain, true);
+      assert.equal(rec.signals.is_parked_or_placeholder, undefined);
+      assert.match(rec.evidence[0].note ?? "", /could not be read|not penalized/);
+    });
+  }
+
+  it("scores a server-rendered app that has enough readable content", async () => {
+    const rec = await audit(`<title>Bar Pepe</title><body><div id="root"><h1>Bar Pepe</h1>${FILLER}</div><script src="/a.js"></script></body>`);
+    assert.equal(rec.status, "ok");
+  });
+
   const challenges: Array<[string, string, ResponseInit]> = [
     ["Cloudflare page served with 200", "<html><title>Just a moment...</title><body>Checking</body></html>", {}],
     ["short human check", "<html><title>x</title><body>Please complete the security check</body></html>", {}],
