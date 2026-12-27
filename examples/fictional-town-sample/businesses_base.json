@@ -1,32 +1,34 @@
 {
   "module_id": "mzm-01-maps-zone-discovery",
   "schema_version": "1.0",
-  "zone_id": "es-soho-malaga-espana",
+  "zone_id": "gb-quillmouth-fictional-town",
   "run_mode": "deep",
-  "country_code": "ES",
-  "locale": "es-ES",
-  "captured_at": "2026-12-23T19:48:55Z",
+  "country_code": "GB",
+  "locale": "en-GB",
+  "captured_at": "2026-12-15T10:00:00Z",
   "businesses": [
     {
       "business_id": "bzm_0001",
       "place_id": null,
-      "name": "La Rambla",
-      "primary_category": "restaurante",
+      "name": "Quillmouth Dental Rooms",
+      "primary_category": "dental clinic",
       "secondary_categories": [
-        "restaurant"
+        "dentist"
       ],
-      "address": "Calle Tomás Heredia 23, 29001",
-      "lat": 36.7152945,
-      "lng": -4.4225756,
-      "phone_e164": null,
+      "address": "Ropewalk Lane 4, Quillmouth",
+      "lat": 55.4935,
+      "lng": 2.4865,
+      "phone_e164": "+441632960101",
       "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=La+Rambla+36.7152945%2C-4.4225756",
+      "website_url": "https://quillmouthdental.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Quillmouth+Dental+Rooms+55.4935%2C2.4865",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
-      "opening_hours": {},
+      "opening_hours": {
+        "raw": "Mo-Fr 08:30-17:30"
+      },
       "price_level": null,
       "rating_raw": null,
       "review_count_raw": null,
@@ -35,29 +37,27 @@
       "sources": [
         "tier3_osm_overpass_public"
       ],
-      "data_confidence": 0.5
+      "data_confidence": 0.71
     },
     {
       "business_id": "bzm_0002",
       "place_id": null,
-      "name": "Play Planet Coffee and Shop",
-      "primary_category": "cafetería",
+      "name": "Pellwick Dental Care",
+      "primary_category": "dental clinic",
       "secondary_categories": [
-        "cafe"
+        "dentist"
       ],
-      "address": "Calle San Lorenzo 18, 29001, Málaga",
-      "lat": 36.7143201,
-      "lng": -4.4239585,
-      "phone_e164": null,
+      "address": "Gannet Street 18, Quillmouth",
+      "lat": 55.4935,
+      "lng": 2.4901,
+      "phone_e164": "+441632960102",
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Play+Planet+Coffee+and+Shop+36.7143201%2C-4.4239585",
+      "maps_url": "https://google.com/maps/search?api=1&query=Pellwick+Dental+Care+55.4935%2C2.4901",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
-      "social_links_raw": {
-        "facebook": "https://www.facebook.com/PLAY-PLANET-coffee-shop-162011937292059/"
-      },
+      "social_links_raw": {},
       "opening_hours": {},
       "price_level": null,
       "rating_raw": null,
@@ -72,19 +72,19 @@
     {
       "business_id": "bzm_0003",
       "place_id": null,
-      "name": "Hotel Alameda Málaga",
-      "primary_category": "hotel",
+      "name": "Brackenfold Smiles",
+      "primary_category": "dental clinic",
       "secondary_categories": [
-        "hotel"
+        "dentist"
       ],
-      "address": "Calle Córdoba 15, 29001",
-      "lat": 36.7160403,
-      "lng": -4.421739,
+      "address": "Tidewrack Row 2, Quillmouth",
+      "lat": 55.4935,
+      "lng": 2.4937,
       "phone_e164": null,
       "public_email": null,
-      "website_url": "https://hotelalamedamalaga.com",
+      "website_url": "https://brackenfoldsmiles.example",
       "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Hotel+Alameda+M%C3%A1laga+36.7160403%2C-4.421739",
+      "maps_url": "https://google.com/maps/search?api=1&query=Brackenfold+Smiles+55.4935%2C2.4937",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -102,53 +102,19 @@
     {
       "business_id": "bzm_0004",
       "place_id": null,
-      "name": "Antigua Casa de Guardia",
-      "primary_category": "bar",
+      "name": "Dentry Moss Dental",
+      "primary_category": "dental clinic",
       "secondary_categories": [
-        "pub"
+        "dentist"
       ],
-      "address": "Alameda Principal 18",
-      "lat": 36.7178132,
-      "lng": -4.4233107,
-      "phone_e164": "+34952214680",
-      "public_email": null,
-      "website_url": "https://antiguacasadeguardia.com",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Antigua+Casa+de+Guardia+36.7178132%2C-4.4233107",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {
-        "facebook": "https://www.facebook.com/casadeguardia/"
-      },
-      "opening_hours": {
-        "raw": "Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00"
-      },
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.79
-    },
-    {
-      "business_id": "bzm_0005",
-      "place_id": null,
-      "name": "Mesón Gallego",
-      "primary_category": "restaurante",
-      "secondary_categories": [
-        "restaurant"
-      ],
-      "address": "Calle Martínez Campos 9, 29001, Málaga",
-      "lat": 36.7153997,
-      "lng": -4.4231825,
+      "address": "Beacon Hill 31, Quillmouth",
+      "lat": 55.4935,
+      "lng": 2.4973,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Mes%C3%B3n+Gallego+36.7153997%2C-4.4231825",
+      "maps_url": "https://google.com/maps/search?api=1&query=Dentry+Moss+Dental+55.4935%2C2.4973",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -164,29 +130,25 @@
       "data_confidence": 0.5
     },
     {
-      "business_id": "bzm_0006",
+      "business_id": "bzm_0005",
       "place_id": null,
-      "name": "La Dispensa Italiana",
-      "primary_category": "cafetería",
+      "name": "Tarnwick Physio Rooms",
+      "primary_category": "physiotherapy",
       "secondary_categories": [
-        "cafe"
+        "physiotherapist"
       ],
-      "address": "Calle Tomás Heredia 19, 29001, Mälaga",
-      "lat": 36.7156681,
-      "lng": -4.4227123,
-      "phone_e164": "+34952223373",
-      "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=La+Dispensa+Italiana+36.7156681%2C-4.4227123",
+      "address": "Lantern Yard 9, Quillmouth",
+      "lat": 55.4935,
+      "lng": 2.5009,
+      "phone_e164": "+441632960111",
+      "public_email": "hello@tarnwickphysio.example",
+      "website_url": "https://tarnwickphysio.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Tarnwick+Physio+Rooms+55.4935%2C2.5009",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
-      "social_links_raw": {
-        "facebook": "https://www.facebook.com/ladispensamalaga/"
-      },
-      "opening_hours": {
-        "raw": "Mo-Fr 10:00-22:00"
-      },
+      "social_links_raw": {},
+      "opening_hours": {},
       "price_level": null,
       "rating_raw": null,
       "review_count_raw": null,
@@ -198,21 +160,51 @@
       "data_confidence": 0.71
     },
     {
+      "business_id": "bzm_0006",
+      "place_id": null,
+      "name": "Ottervane Physiotherapy",
+      "primary_category": "physiotherapy",
+      "secondary_categories": [
+        "physiotherapist"
+      ],
+      "address": "Beacon Hill 22, Quillmouth",
+      "lat": 55.4935,
+      "lng": 2.5045,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://ottervanephysio.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Ottervane+Physiotherapy+55.4935%2C2.5045",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
       "business_id": "bzm_0007",
       "place_id": null,
-      "name": "Castilla Guerrero",
-      "primary_category": "hotel",
+      "name": "Hobblegate Physio",
+      "primary_category": "physiotherapy",
       "secondary_categories": [
-        "hotel"
+        "physiotherapist"
       ],
-      "address": "Calle Córdoba 7, 29001, Malaga",
-      "lat": 36.7165469,
-      "lng": -4.4219537,
+      "address": "Netmaker Close 5, Quillmouth",
+      "lat": 55.4935,
+      "lng": 2.5081,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Castilla+Guerrero+36.7165469%2C-4.4219537",
+      "maps_url": "https://google.com/maps/search?api=1&query=Hobblegate+Physio+55.4935%2C2.5081",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -230,19 +222,51 @@
     {
       "business_id": "bzm_0008",
       "place_id": null,
-      "name": "Colón",
-      "primary_category": "bar",
+      "name": "The Salted Quill",
+      "primary_category": "restaurant",
       "secondary_categories": [
-        "bar"
+        "restaurant"
       ],
-      "address": "Alameda de Colón 22, 29001",
-      "lat": 36.7144984,
-      "lng": -4.4245946,
+      "address": "Harbour Parade 1, Quillmouth",
+      "lat": 55.4956,
+      "lng": 2.4865,
+      "phone_e164": "+441632960121",
+      "public_email": null,
+      "website_url": "https://thesaltedquill.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=The+Salted+Quill+55.4956%2C2.4865",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {
+        "raw": "We-Su 12:00-22:00"
+      },
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.71
+    },
+    {
+      "business_id": "bzm_0009",
+      "place_id": null,
+      "name": "Marrowfen Kitchen",
+      "primary_category": "restaurant",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Gannet Street 14, Quillmouth",
+      "lat": 55.4956,
+      "lng": 2.4901,
       "phone_e164": null,
       "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Col%C3%B3n+36.7144984%2C-4.4245946",
+      "website_url": "http://marrowfenkitchen.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Marrowfen+Kitchen+55.4956%2C2.4901",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -255,60 +279,28 @@
       "sources": [
         "tier3_osm_overpass_public"
       ],
-      "data_confidence": 0.5
-    },
-    {
-      "business_id": "bzm_0009",
-      "place_id": null,
-      "name": "Mesón Ibérico",
-      "primary_category": "restaurante",
-      "secondary_categories": [
-        "restaurant"
-      ],
-      "address": "Calle San Lorenzo 27, 29001",
-      "lat": 36.7146773,
-      "lng": -4.4239115,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": "https://mesoniberico.net",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Mes%C3%B3n+Ib%C3%A9rico+36.7146773%2C-4.4239115",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {
-        "raw": "Mo-Fr 13:00-17:00,20:30-24:00"
-      },
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.64
+      "data_confidence": 0.57
     },
     {
       "business_id": "bzm_0010",
       "place_id": null,
-      "name": "La Cordobesa",
-      "primary_category": "cafetería",
+      "name": "Bistro Umberleaf",
+      "primary_category": "restaurant",
       "secondary_categories": [
-        "cafe"
+        "restaurant"
       ],
-      "address": "Calle Córdoba 7, 29001",
-      "lat": 36.7168019,
-      "lng": -4.4220587,
-      "phone_e164": "+34951514629",
+      "address": "Harbour Parade 7, Quillmouth",
+      "lat": 55.4956,
+      "lng": 2.4937,
+      "phone_e164": null,
       "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=La+Cordobesa+36.7168019%2C-4.4220587",
+      "website_url": "https://bistroumberleaf.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Bistro+Umberleaf+55.4956%2C2.4937",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {
-        "instagram": "https://www.instagram.com/lacordobesamalaga/"
+        "instagram": "https://www.instagram.com/bistroumberleaf.fictional/"
       },
       "opening_hours": {},
       "price_level": null,
@@ -324,19 +316,19 @@
     {
       "business_id": "bzm_0011",
       "place_id": null,
-      "name": "Feel Málaga Hostel Siente Turismo",
-      "primary_category": "hotel",
+      "name": "Gannet & Ladle",
+      "primary_category": "restaurant",
       "secondary_categories": [
-        "hotel"
+        "restaurant"
       ],
-      "address": "Calle Vendeja 25, 29001",
-      "lat": 36.7160848,
-      "lng": -4.4241687,
-      "phone_e164": null,
+      "address": "Harbour Parade 11, Quillmouth",
+      "lat": 55.4957,
+      "lng": 2.4973,
+      "phone_e164": "+441632960124",
       "public_email": null,
-      "website_url": "http://feelmalagahostel.com",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Feel+M%C3%A1laga+Hostel+Siente+Turismo+36.7160848%2C-4.4241687",
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Gannet+%26+Ladle+55.4957%2C2.4973",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -354,52 +346,19 @@
     {
       "business_id": "bzm_0012",
       "place_id": null,
-      "name": "El Rincón del Cervecero",
-      "primary_category": "bar",
-      "secondary_categories": [
-        "beverages",
-        "pub"
-      ],
-      "address": "Calle Casas de Campos 5, 29001",
-      "lat": 36.7162997,
-      "lng": -4.4223352,
-      "phone_e164": "+34952226426",
-      "public_email": null,
-      "website_url": "http://elrincondelcervecero.com",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=El+Rinc%C3%B3n+del+Cervecero+36.7162997%2C-4.4223352",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {
-        "raw": "Mo-Th 19:00-00:00; Fr,Sa 13:00-00:00; Su off"
-      },
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.71
-    },
-    {
-      "business_id": "bzm_0013",
-      "place_id": null,
-      "name": "Cazorla",
-      "primary_category": "restaurante",
+      "name": "Copperwhisk Grill",
+      "primary_category": "restaurant",
       "secondary_categories": [
         "restaurant"
       ],
-      "address": "Alameda de Colón 13, 29001",
-      "lat": 36.7149743,
-      "lng": -4.4243916,
+      "address": "Station Approach 3, Quillmouth",
+      "lat": 55.4956,
+      "lng": 2.5045,
       "phone_e164": null,
       "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Cazorla+36.7149743%2C-4.4243916",
+      "website_url": "https://copperwhiskgrill.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Copperwhisk+Grill+55.4956%2C2.5045",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -408,7 +367,37 @@
       "rating_raw": null,
       "review_count_raw": null,
       "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
+      "is_chain_suspected": true,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0013",
+      "place_id": null,
+      "name": "Copperwhisk Grill",
+      "primary_category": "restaurant",
+      "secondary_categories": [
+        "restaurant"
+      ],
+      "address": "Beacon Hill 40, Quillmouth",
+      "lat": 55.4956,
+      "lng": 2.5081,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Copperwhisk+Grill+55.4956%2C2.5081",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": true,
       "sources": [
         "tier3_osm_overpass_public"
       ],
@@ -417,19 +406,19 @@
     {
       "business_id": "bzm_0014",
       "place_id": null,
-      "name": "Salón Axarquia",
-      "primary_category": "cafetería",
+      "name": "Copperwhisk Grill",
+      "primary_category": "restaurant",
       "secondary_categories": [
-        "cafe"
+        "restaurant"
       ],
-      "address": "Alameda Principal 36, 29005",
-      "lat": 36.7173945,
-      "lng": -4.4247174,
+      "address": "Saltpan Road 8, Quillmouth",
+      "lat": 55.4977,
+      "lng": 2.4865,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Sal%C3%B3n+Axarquia+36.7173945%2C-4.4247174",
+      "maps_url": "https://google.com/maps/search?api=1&query=Copperwhisk+Grill+55.4977%2C2.4865",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -438,7 +427,7 @@
       "rating_raw": null,
       "review_count_raw": null,
       "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
+      "is_chain_suspected": true,
       "sources": [
         "tier3_osm_overpass_public"
       ],
@@ -447,19 +436,19 @@
     {
       "business_id": "bzm_0015",
       "place_id": null,
-      "name": "Apartamento Nonos",
-      "primary_category": "hotel",
+      "name": "Thistlepan",
+      "primary_category": "restaurant",
       "secondary_categories": [
-        "hotel"
+        "restaurant"
       ],
-      "address": null,
-      "lat": 36.7160399,
-      "lng": -4.4231963,
+      "address": "Gannet Street 26, Quillmouth",
+      "lat": 55.4977,
+      "lng": 2.4901,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Apartamento+Nonos+36.7160399%2C-4.4231963",
+      "maps_url": "https://google.com/maps/search?api=1&query=Thistlepan+55.4977%2C2.4901",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -472,24 +461,24 @@
       "sources": [
         "tier3_osm_overpass_public"
       ],
-      "data_confidence": 0.43
+      "data_confidence": 0.5
     },
     {
       "business_id": "bzm_0016",
       "place_id": null,
-      "name": "La Fábrica",
-      "primary_category": "bar",
+      "name": "Noodle Slipway",
+      "primary_category": "restaurant",
       "secondary_categories": [
-        "bar"
+        "restaurant"
       ],
-      "address": "Calle Trinidad Grund 29",
-      "lat": 36.7164705,
-      "lng": -4.4239141,
-      "phone_e164": "+34952123904",
+      "address": "Slipway Walk 2, Quillmouth",
+      "lat": 55.4977,
+      "lng": 2.4937,
+      "phone_e164": null,
       "public_email": null,
-      "website_url": "https://lafabricadecerveza.com",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=La+F%C3%A1brica+36.7164705%2C-4.4239141",
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Noodle+Slipway+55.4977%2C2.4937",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -502,208 +491,24 @@
       "sources": [
         "tier3_osm_overpass_public"
       ],
-      "data_confidence": 0.64
+      "data_confidence": 0.5
     },
     {
       "business_id": "bzm_0017",
       "place_id": null,
-      "name": "Óleo Restaurante",
-      "primary_category": "restaurante",
+      "name": "Saffron Cormorant",
+      "primary_category": "restaurant",
       "secondary_categories": [
         "restaurant"
       ],
-      "address": "Calle Casas de Campos 4, 29001",
-      "lat": 36.7165787,
-      "lng": -4.4217637,
-      "phone_e164": "+34952219062",
-      "public_email": null,
-      "website_url": "https://oleorestaurante.es",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=%C3%93leo+Restaurante+36.7165787%2C-4.4217637",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.64
-    },
-    {
-      "business_id": "bzm_0018",
-      "place_id": null,
-      "name": "Bar Los Pueblos",
-      "primary_category": "cafetería",
-      "secondary_categories": [
-        "cafe"
-      ],
-      "address": "Calle Atarazanas 17, 29005",
-      "lat": 36.7178661,
-      "lng": -4.4244207,
-      "phone_e164": "+34951253693",
+      "address": "Gannet Street 33, Quillmouth",
+      "lat": 55.4977,
+      "lng": 2.4973,
+      "phone_e164": "+441632960126",
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Bar+Los+Pueblos+36.7178661%2C-4.4244207",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {
-        "facebook": "https://www.facebook.com/BarLosPueblos/"
-      },
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.64
-    },
-    {
-      "business_id": "bzm_0019",
-      "place_id": null,
-      "name": "Hotel Atarazanas",
-      "primary_category": "hotel",
-      "secondary_categories": [
-        "hotel"
-      ],
-      "address": "Calle Atarazanas 19",
-      "lat": 36.7178234,
-      "lng": -4.4245698,
-      "phone_e164": "+34952121910",
-      "public_email": null,
-      "website_url": "https://hotel-atarazanas-malaga.com",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Hotel+Atarazanas+36.7178234%2C-4.4245698",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.64
-    },
-    {
-      "business_id": "bzm_0020",
-      "place_id": null,
-      "name": "La Cepa de Cádiz",
-      "primary_category": "bar",
-      "secondary_categories": [
-        "pub"
-      ],
-      "address": "Calle Tomás Heredia 25, 29001, Málaga",
-      "lat": 36.7151518,
-      "lng": -4.422541,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=La+Cepa+de+C%C3%A1diz+36.7151518%2C-4.422541",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.5
-    },
-    {
-      "business_id": "bzm_0021",
-      "place_id": null,
-      "name": "Taberna La Antigua",
-      "primary_category": "restaurante",
-      "secondary_categories": [
-        "restaurant"
-      ],
-      "address": "Calle Trinidad Grund 12",
-      "lat": 36.7172011,
-      "lng": -4.4220362,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Taberna+La+Antigua+36.7172011%2C-4.4220362",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.5
-    },
-    {
-      "business_id": "bzm_0022",
-      "place_id": null,
-      "name": "Santa Coffee",
-      "primary_category": "cafetería",
-      "secondary_categories": [
-        "cafe"
-      ],
-      "address": "Calle Tomás Heredia 5",
-      "lat": 36.7168402,
-      "lng": -4.4233085,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": "http://santacanelacafe.com",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Santa+Coffee+36.7168402%2C-4.4233085",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {
-        "raw": "Mo-Sa 00:00-24:00; Su 08:00-20:00"
-      },
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.64
-    },
-    {
-      "business_id": "bzm_0023",
-      "place_id": null,
-      "name": "Only You Hotel Málaga",
-      "primary_category": "hotel",
-      "secondary_categories": [
-        "hotel"
-      ],
-      "address": "Alameda Principal 1, 29001",
-      "lat": 36.7176684,
-      "lng": -4.4210419,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": "https://onlyyouhotels.com",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Only+You+Hotel+M%C3%A1laga+36.7176684%2C-4.4210419",
+      "maps_url": "https://google.com/maps/search?api=1&query=Saffron+Cormorant+55.4977%2C2.4973",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -719,21 +524,21 @@
       "data_confidence": 0.57
     },
     {
-      "business_id": "bzm_0024",
+      "business_id": "bzm_0018",
       "place_id": null,
-      "name": "Hasta los Andares",
-      "primary_category": "bar",
+      "name": "Tidewrack Fish Bar",
+      "primary_category": "restaurant",
       "secondary_categories": [
-        "pub"
+        "restaurant"
       ],
-      "address": "Calle Casas de Campos 10",
-      "lat": 36.7163126,
-      "lng": -4.422735,
+      "address": "Tidewrack Row 6, Quillmouth",
+      "lat": 55.4977,
+      "lng": 2.5009,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Hasta+los+Andares+36.7163126%2C-4.422735",
+      "maps_url": "https://google.com/maps/search?api=1&query=Tidewrack+Fish+Bar+55.4977%2C2.5009",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -749,21 +554,203 @@
       "data_confidence": 0.5
     },
     {
-      "business_id": "bzm_0025",
+      "business_id": "bzm_0019",
       "place_id": null,
-      "name": "La Carlo",
-      "primary_category": "restaurante",
+      "name": "Umma Fennick's Table",
+      "primary_category": "restaurant",
       "secondary_categories": [
         "restaurant"
       ],
-      "address": "Calle Casas de Campos 26",
-      "lat": 36.7158675,
-      "lng": -4.4243055,
+      "address": "Saltpan Road 15, Quillmouth",
+      "lat": 55.4977,
+      "lng": 2.5045,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=La+Carlo+36.7158675%2C-4.4243055",
+      "maps_url": "https://google.com/maps/search?api=1&query=Umma+Fennick%27s+Table+55.4977%2C2.5045",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0020",
+      "place_id": null,
+      "name": "Vexmoor Hythe Solicitors",
+      "primary_category": "lawyer",
+      "secondary_categories": [
+        "lawyer"
+      ],
+      "address": "Exchange Court 10, Quillmouth",
+      "lat": 55.4998,
+      "lng": 2.4865,
+      "phone_e164": "+441632960131",
+      "public_email": null,
+      "website_url": "https://vexmoorhythe.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Vexmoor+Hythe+Solicitors+55.4998%2C2.4865",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.64
+    },
+    {
+      "business_id": "bzm_0021",
+      "place_id": null,
+      "name": "Pennthorne Dask",
+      "primary_category": "lawyer",
+      "secondary_categories": [
+        "lawyer"
+      ],
+      "address": "Exchange Court 12, Quillmouth",
+      "lat": 55.4998,
+      "lng": 2.4901,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://pennthornedask.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Pennthorne+Dask+55.4998%2C2.4901",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0022",
+      "place_id": null,
+      "name": "Quillmouth Legal Rooms",
+      "primary_category": "lawyer",
+      "secondary_categories": [
+        "lawyer"
+      ],
+      "address": "Exchange Court 3, Quillmouth",
+      "lat": 55.4998,
+      "lng": 2.4937,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Quillmouth+Legal+Rooms+55.4998%2C2.4937",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0023",
+      "place_id": null,
+      "name": "Grindlewick Garage",
+      "primary_category": "auto repair",
+      "secondary_categories": [
+        "car_repair"
+      ],
+      "address": "Saltpan Road Unit 2, Quillmouth",
+      "lat": 55.4998,
+      "lng": 2.4973,
+      "phone_e164": "+441632960141",
+      "public_email": null,
+      "website_url": "http://grindlewickgarage.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Grindlewick+Garage+55.4998%2C2.4973",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {
+        "raw": "Mo-Fr 08:00-17:30; Sa 08:30-12:30"
+      },
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.71
+    },
+    {
+      "business_id": "bzm_0024",
+      "place_id": null,
+      "name": "Slipway Motors Quillmouth",
+      "primary_category": "auto repair",
+      "secondary_categories": [
+        "car_repair"
+      ],
+      "address": "Slipway Walk 19, Quillmouth",
+      "lat": 55.4998,
+      "lng": 2.5009,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://slipwaymotors.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Slipway+Motors+Quillmouth+55.4998%2C2.5009",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0025",
+      "place_id": null,
+      "name": "Fennick Auto Repairs",
+      "primary_category": "auto repair",
+      "secondary_categories": [
+        "car_repair"
+      ],
+      "address": "Saltpan Road Unit 7, Quillmouth",
+      "lat": 55.4998,
+      "lng": 2.5045,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Fennick+Auto+Repairs+55.4998%2C2.5045",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -781,49 +768,19 @@
     {
       "business_id": "bzm_0026",
       "place_id": null,
-      "name": "The Cereal Boom",
-      "primary_category": "cafetería",
+      "name": "Quillmouth Tyre & Brake",
+      "primary_category": "auto repair",
       "secondary_categories": [
-        "cafe"
-      ],
-      "address": "Calle Córdoba 14, Malaga",
-      "lat": 36.7159014,
-      "lng": -4.421972,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=The+Cereal+Boom+36.7159014%2C-4.421972",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.5
-    },
-    {
-      "business_id": "bzm_0027",
-      "place_id": null,
-      "name": "Soho Boutique Urban",
-      "primary_category": "hotel",
-      "secondary_categories": [
-        "hotel"
+        "car_repair"
       ],
       "address": null,
-      "lat": 36.716383,
-      "lng": -4.4224885,
+      "lat": 55.4998,
+      "lng": 2.5081,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Soho+Boutique+Urban+36.716383%2C-4.4224885",
+      "maps_url": "https://google.com/maps/search?api=1&query=Quillmouth+Tyre+%26+Brake+55.4998%2C2.5081",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -839,29 +796,177 @@
       "data_confidence": 0.43
     },
     {
-      "business_id": "bzm_0028",
+      "business_id": "bzm_0027",
       "place_id": null,
-      "name": "87 Fusión Tapas and Drinks",
-      "primary_category": "bar",
+      "name": "Tabb & Orrin Motor Works",
+      "primary_category": "auto repair",
       "secondary_categories": [
-        "pub"
+        "car_repair"
       ],
-      "address": "Calle Vendeja 29, 29001",
-      "lat": 36.7160224,
-      "lng": -4.4244559,
+      "address": "Kiln Track 1, Quillmouth",
+      "lat": 55.5019,
+      "lng": 2.4865,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=87+Fusi%C3%B3n+Tapas+and+Drinks+36.7160224%2C-4.4244559",
+      "maps_url": "https://google.com/maps/search?api=1&query=Tabb+%26+Orrin+Motor+Works+55.5019%2C2.4865",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0028",
+      "place_id": null,
+      "name": "Ferrowe Skin Studio",
+      "primary_category": "beauty salon",
+      "secondary_categories": [
+        "beauty"
+      ],
+      "address": "Lantern Yard 16, Quillmouth",
+      "lat": 55.5019,
+      "lng": 2.4901,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://ferroweskin.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Ferrowe+Skin+Studio+55.5019%2C2.4901",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0029",
+      "place_id": null,
+      "name": "Quillmouth Nail Room",
+      "primary_category": "beauty salon",
+      "secondary_categories": [
+        "beauty"
+      ],
+      "address": "Gannet Street 24, Quillmouth",
+      "lat": 55.5019,
+      "lng": 2.4937,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": "https://facebook.com/quillmouthnailroom.fictional",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Quillmouth+Nail+Room+55.5019%2C2.4937",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0030",
+      "place_id": null,
+      "name": "Lashwick & Co",
+      "primary_category": "beauty salon",
+      "secondary_categories": [
+        "beauty"
+      ],
+      "address": "Lantern Yard 8, Quillmouth",
+      "lat": 55.5019,
+      "lng": 2.4973,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Lashwick+%26+Co+55.5019%2C2.4973",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {
-        "instagram": "https://www.instagram.com/87.fusiontapas.drinks/"
+        "instagram": "https://www.instagram.com/lashwickandco.fictional/"
       },
-      "opening_hours": {
-        "raw": "Mo-Sa 13:00-24:00; Su 13:00-17:00"
-      },
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.57
+    },
+    {
+      "business_id": "bzm_0031",
+      "place_id": null,
+      "name": "Ferndrake Beauty",
+      "primary_category": "beauty salon",
+      "secondary_categories": [
+        "beauty"
+      ],
+      "address": "Netmaker Close 13, Quillmouth",
+      "lat": 55.5019,
+      "lng": 2.5009,
+      "phone_e164": null,
+      "public_email": null,
+      "website_url": null,
+      "website_has_utm_raw": null,
+      "maps_url": "https://google.com/maps/search?api=1&query=Ferndrake+Beauty+55.5019%2C2.5009",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
+      "price_level": null,
+      "rating_raw": null,
+      "review_count_raw": null,
+      "business_status": "OPERATIONAL",
+      "is_chain_suspected": false,
+      "sources": [
+        "tier3_osm_overpass_public"
+      ],
+      "data_confidence": 0.5
+    },
+    {
+      "business_id": "bzm_0032",
+      "place_id": null,
+      "name": "Velvet Gannet Hair",
+      "primary_category": "beauty salon",
+      "secondary_categories": [
+        "hairdresser"
+      ],
+      "address": "Gannet Street 5, Quillmouth",
+      "lat": 55.5019,
+      "lng": 2.5045,
+      "phone_e164": "+441632960151",
+      "public_email": null,
+      "website_url": "https://velvetgannet.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=Velvet+Gannet+Hair+55.5019%2C2.5045",
+      "maps_url_is_synthetic": true,
+      "whatsapp_url": null,
+      "social_links_raw": {},
+      "opening_hours": {},
       "price_level": null,
       "rating_raw": null,
       "review_count_raw": null,
@@ -873,141 +978,21 @@
       "data_confidence": 0.64
     },
     {
-      "business_id": "bzm_0029",
-      "place_id": null,
-      "name": "Er Pichi de Caí",
-      "primary_category": "restaurante",
-      "secondary_categories": [
-        "restaurant"
-      ],
-      "address": "Calle Trinidad Grund 8",
-      "lat": 36.717286,
-      "lng": -4.4217091,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Er+Pichi+de+Ca%C3%AD+36.717286%2C-4.4217091",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.5
-    },
-    {
-      "business_id": "bzm_0030",
-      "place_id": null,
-      "name": "Grand Café Gezellig",
-      "primary_category": "cafetería",
-      "secondary_categories": [
-        "cafe"
-      ],
-      "address": "Calle Trinidad Grund 33-35, 29001",
-      "lat": 36.7164454,
-      "lng": -4.4243082,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Grand+Caf%C3%A9+Gezellig+36.7164454%2C-4.4243082",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.5
-    },
-    {
-      "business_id": "bzm_0031",
-      "place_id": null,
-      "name": "Room Mate Valeria Hotel",
-      "primary_category": "hotel",
-      "secondary_categories": [
-        "hotel"
-      ],
-      "address": "5, 29001",
-      "lat": 36.7172449,
-      "lng": -4.4209669,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": "https://room-matehotels.com/en/valeria",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Room+Mate+Valeria+Hotel+36.7172449%2C-4.4209669",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.57
-    },
-    {
-      "business_id": "bzm_0032",
-      "place_id": null,
-      "name": "Élite Café",
-      "primary_category": "bar",
-      "secondary_categories": [
-        "pub"
-      ],
-      "address": "Calle Vendeja 30, 29001",
-      "lat": 36.7164001,
-      "lng": -4.4234387,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": "https://elitecafe.es",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=%C3%89lite+Caf%C3%A9+36.7164001%2C-4.4234387",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.57
-    },
-    {
       "business_id": "bzm_0033",
       "place_id": null,
-      "name": "La Ménsula",
-      "primary_category": "restaurante",
+      "name": "The Snippet Yard",
+      "primary_category": "beauty salon",
       "secondary_categories": [
-        "restaurant"
+        "hairdresser"
       ],
-      "address": null,
-      "lat": 36.7167367,
-      "lng": -4.4237139,
+      "address": "Lantern Yard 21, Quillmouth",
+      "lat": 55.5019,
+      "lng": 2.5081,
       "phone_e164": null,
       "public_email": null,
-      "website_url": null,
-      "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=La+M%C3%A9nsula+36.7167367%2C-4.4237139",
+      "website_url": "https://thesnippetyard.example",
+      "website_has_utm_raw": false,
+      "maps_url": "https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -1020,24 +1005,24 @@
       "sources": [
         "tier3_osm_overpass_public"
       ],
-      "data_confidence": 0.43
+      "data_confidence": 0.57
     },
     {
       "business_id": "bzm_0034",
       "place_id": null,
-      "name": "Next Level",
-      "primary_category": "cafetería",
+      "name": "Comb & Lather",
+      "primary_category": "beauty salon",
       "secondary_categories": [
-        "cafe"
+        "hairdresser"
       ],
-      "address": "Calle Panaderos 14, 29005",
-      "lat": 36.7178047,
-      "lng": -4.4241271,
+      "address": "Gannet Street 29, Quillmouth",
+      "lat": 55.504,
+      "lng": 2.4865,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Next+Level+36.7178047%2C-4.4241271",
+      "maps_url": "https://google.com/maps/search?api=1&query=Comb+%26+Lather+55.504%2C2.4865",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -1055,23 +1040,25 @@
     {
       "business_id": "bzm_0035",
       "place_id": null,
-      "name": "Cervecería Mapamundi",
-      "primary_category": "bar",
+      "name": "Obbin's Barbershop",
+      "primary_category": "beauty salon",
       "secondary_categories": [
-        "pub"
+        "hairdresser"
       ],
-      "address": "Calle Trinidad Grund 7, 29001, Málaga",
-      "lat": 36.7172381,
-      "lng": -4.4214812,
-      "phone_e164": "[REDACTED_PERSONAL_MOBILE]",
-      "public_email": "[REDACTED_PERSONAL_EMAIL]",
+      "address": "Station Approach 17, Quillmouth",
+      "lat": 55.504,
+      "lng": 2.4901,
+      "phone_e164": null,
+      "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Cervecer%C3%ADa+Mapamundi+36.7172381%2C-4.4214812",
+      "maps_url": "https://google.com/maps/search?api=1&query=Obbin%27s+Barbershop+55.504%2C2.4901",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
-      "opening_hours": {},
+      "opening_hours": {
+        "raw": "Tu-Sa 09:00-18:00"
+      },
       "price_level": null,
       "rating_raw": null,
       "review_count_raw": null,
@@ -1080,24 +1067,24 @@
       "sources": [
         "tier3_osm_overpass_public"
       ],
-      "data_confidence": 0.71
+      "data_confidence": 0.57
     },
     {
       "business_id": "bzm_0036",
       "place_id": null,
-      "name": "Casa Miguel",
-      "primary_category": "restaurante",
+      "name": "Bramblecut",
+      "primary_category": "beauty salon",
       "secondary_categories": [
-        "restaurant"
+        "hairdresser"
       ],
       "address": null,
-      "lat": 36.7158977,
-      "lng": -4.422323,
+      "lat": 55.504,
+      "lng": 2.4937,
       "phone_e164": null,
       "public_email": null,
       "website_url": null,
       "website_has_utm_raw": null,
-      "maps_url": "https://google.com/maps/search?api=1&query=Casa+Miguel+36.7158977%2C-4.422323",
+      "maps_url": "https://google.com/maps/search?api=1&query=Bramblecut+55.504%2C2.4937",
       "maps_url_is_synthetic": true,
       "whatsapp_url": null,
       "social_links_raw": {},
@@ -1111,111 +1098,16 @@
         "tier3_osm_overpass_public"
       ],
       "data_confidence": 0.43
-    },
-    {
-      "business_id": "bzm_0037",
-      "place_id": null,
-      "name": "Bombon Boss",
-      "primary_category": "cafetería",
-      "secondary_categories": [
-        "cafe"
-      ],
-      "address": "Alameda de Colón 13",
-      "lat": 36.7147723,
-      "lng": -4.4243199,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": "https://bombonboss.com",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Bombon+Boss+36.7147723%2C-4.4243199",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.57
-    },
-    {
-      "business_id": "bzm_0038",
-      "place_id": null,
-      "name": "Soho Boutique Málaga",
-      "primary_category": "hotel",
-      "secondary_categories": [
-        "hotel"
-      ],
-      "address": "Calle Córdoba 5, 29001",
-      "lat": 36.7169984,
-      "lng": -4.4221033,
-      "phone_e164": null,
-      "public_email": null,
-      "website_url": "https://sohohoteles.com/hotel-soho-boutique-malaga-en-malaga",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Soho+Boutique+M%C3%A1laga+36.7169984%2C-4.4221033",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {},
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.57
-    },
-    {
-      "business_id": "bzm_0039",
-      "place_id": null,
-      "name": "Boston",
-      "primary_category": "bar",
-      "secondary_categories": [
-        "pub"
-      ],
-      "address": "Alameda de Colón 26, 29001",
-      "lat": 36.7141306,
-      "lng": -4.4245418,
-      "phone_e164": "+34952061829",
-      "public_email": "cerveza@savis.es",
-      "website_url": "https://bostonmalaga.makro.rest",
-      "website_has_utm_raw": false,
-      "maps_url": "https://google.com/maps/search?api=1&query=Boston+36.7141306%2C-4.4245418",
-      "maps_url_is_synthetic": true,
-      "whatsapp_url": null,
-      "social_links_raw": {
-        "instagram": "https://www.instagram.com/boston.malaga/",
-        "facebook": "https://www.facebook.com/Boston-CoffeSandwichBar-1390465084436995/"
-      },
-      "opening_hours": {},
-      "price_level": null,
-      "rating_raw": null,
-      "review_count_raw": null,
-      "business_status": "OPERATIONAL",
-      "is_chain_suspected": false,
-      "sources": [
-        "tier3_osm_overpass_public"
-      ],
-      "data_confidence": 0.79
     }
   ],
   "summary": {
-    "raw_count": 40,
-    "deduped_count": 39,
-    "discarded_count": 1,
+    "raw_count": 38,
+    "deduped_count": 36,
+    "discarded_count": 2,
     "warnings": [],
-    "grid_cells_planned": 5,
-    "grid_cells_completed": 5,
+    "grid_cells_planned": 6,
+    "grid_cells_completed": 6,
     "coverage_pct": 100,
-    "empty_categories": [
-      "clínica dental"
-    ]
+    "empty_categories": []
   }
 }

@@ -1,0 +1,1376 @@
+{
+  "module_id": "mzm-03-web-conversion-audit",
+  "schema_version": "1.0",
+  "zone_id": "gb-quillmouth-fictional-town",
+  "run_mode": "deep",
+  "captured_at": "2026-12-15T10:00:08Z",
+  "records": [
+    {
+      "business_id": "bzm_0001",
+      "status": "ok",
+      "score": 95,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "https://quillmouthdental.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "cms_detected": null,
+        "html_bytes": 40128,
+        "ttfb_ms": 210,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": true,
+        "lang": "en",
+        "title": "Quillmouth Dental Rooms | Family dentist",
+        "h1": "Gentle family dentistry by the harbour",
+        "meta_description_present": true,
+        "has_local_schema": true,
+        "has_tel_link": true,
+        "has_whatsapp": true,
+        "whatsapp_url_detected": "https://wa.me/447700900101",
+        "form_count": 1,
+        "first_form_fields": 3,
+        "has_legal_links": true,
+        "booking_tools_detected": [
+          "Calendly"
+        ],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [
+          "GA4"
+        ],
+        "ad_tags_detected": [],
+        "social_links_detected": {},
+        "public_email_detected": "reception@quillmouthdental.example",
+        "unoptimized_images_est": 0
+      },
+      "gaps": [],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://quillmouthdental.example/",
+          "observed_at": "2026-12-15T10:00:00Z",
+          "note": "HTTP 200, 39 KB, TTFB 210 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0002",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:00Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0003",
+      "status": "partial",
+      "score": 15,
+      "confidence": 0.72,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": true,
+        "url": "https://brackenfoldsmiles.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "html_bytes": 160,
+        "ttfb_ms": 180,
+        "title": "brackenfoldsmiles.example"
+      },
+      "gaps": [
+        {
+          "gap_id": "parked_or_placeholder_site",
+          "severity": "critical",
+          "summary": "Domain serves a parked/placeholder/coming-soon stub instead of an active conversion website.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://brackenfoldsmiles.example/",
+          "observed_at": "2026-12-15T10:00:00Z",
+          "note": "HTTP 200, 160 bytes stub/placeholder detected (visible text 50 chars)."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0004",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:00Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0005",
+      "status": "ok",
+      "score": 83,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "https://tarnwickphysio.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "cms_detected": "WordPress",
+        "html_bytes": 46970,
+        "ttfb_ms": 540,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": true,
+        "lang": "en",
+        "title": "Tarnwick Physio Rooms",
+        "h1": "Get moving again",
+        "meta_description_present": true,
+        "has_local_schema": false,
+        "has_tel_link": true,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 1,
+        "first_form_fields": 3,
+        "has_legal_links": true,
+        "booking_tools_detected": [
+          "Calendly"
+        ],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [],
+        "ad_tags_detected": [],
+        "social_links_detected": {},
+        "public_email_detected": null,
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://tarnwickphysio.example/",
+          "observed_at": "2026-12-15T10:00:00Z",
+          "note": "HTTP 200, 46 KB, TTFB 540 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0006",
+      "status": "blocked",
+      "score": null,
+      "confidence": 0.3,
+      "signals": {
+        "url": "https://ottervanephysio.example/",
+        "http_status": 403
+      },
+      "gaps": [],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_fetch",
+          "url": "https://ottervanephysio.example/",
+          "observed_at": "2026-12-15T10:00:00Z",
+          "note": "HTTP 403 (WAF/auth/rate limit/bot check); business not penalized."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0007",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:01Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0008",
+      "status": "ok",
+      "score": 75,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "https://thesaltedquill.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "cms_detected": null,
+        "html_bytes": 31418,
+        "ttfb_ms": 410,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": true,
+        "lang": "en",
+        "title": "The Salted Quill | Seafood on the quay",
+        "h1": "Seafood on the quay",
+        "meta_description_present": true,
+        "has_local_schema": false,
+        "has_tel_link": true,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 0,
+        "first_form_fields": 0,
+        "has_legal_links": true,
+        "booking_tools_detected": [],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [],
+        "ad_tags_detected": [],
+        "social_links_detected": {
+          "instagram": "https://www.instagram.com/thesaltedquill.fictional/"
+        },
+        "public_email_detected": null,
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_contact_form",
+          "severity": "high",
+          "summary": "No lead-capture form detected on homepage.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_booking_cta",
+          "severity": "medium",
+          "summary": "No online booking/scheduling widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://thesaltedquill.example/",
+          "observed_at": "2026-12-15T10:00:01Z",
+          "note": "HTTP 200, 31 KB, TTFB 410 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0009",
+      "status": "ok",
+      "score": 28,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "http://marrowfenkitchen.example/",
+        "http_status": 200,
+        "https_valid": false,
+        "cms_detected": null,
+        "html_bytes": 6486,
+        "ttfb_ms": 1320,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": false,
+        "lang": "en",
+        "title": "Marrowfen Kitchen - Home",
+        "h1": null,
+        "meta_description_present": false,
+        "has_local_schema": false,
+        "has_tel_link": false,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 0,
+        "first_form_fields": 0,
+        "has_legal_links": false,
+        "booking_tools_detected": [],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [],
+        "ad_tags_detected": [],
+        "social_links_detected": {},
+        "public_email_detected": null,
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "no_https",
+          "severity": "high",
+          "summary": "Website does not enforce HTTPS.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "not_mobile_responsive",
+          "severity": "high",
+          "summary": "Missing responsive viewport meta tag.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_h1_offer",
+          "severity": "medium",
+          "summary": "Missing clear H1 headline describing main offer.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_contact_form",
+          "severity": "high",
+          "summary": "No lead-capture form detected on homepage.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_booking_cta",
+          "severity": "medium",
+          "summary": "No online booking/scheduling widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "http://marrowfenkitchen.example/",
+          "observed_at": "2026-12-15T10:00:01Z",
+          "note": "HTTP 200, 6 KB, TTFB 1320 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0010",
+      "status": "error",
+      "score": null,
+      "confidence": 0.25,
+      "signals": {
+        "url": "https://bistroumberleaf.example/"
+      },
+      "gaps": [],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_safe_fetch",
+          "url": "https://bistroumberleaf.example/",
+          "observed_at": "2026-12-15T10:00:02Z",
+          "note": "getaddrinfo ENOTFOUND bistroumberleaf.example"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0011",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:02Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0012",
+      "status": "ok",
+      "score": 78,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "https://copperwhiskgrill.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "cms_detected": null,
+        "html_bytes": 62448,
+        "ttfb_ms": 290,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": true,
+        "lang": "en",
+        "title": "Copperwhisk Grill | Three restaurants in Quillmouth",
+        "h1": "Fire-grilled plates in three places",
+        "meta_description_present": true,
+        "has_local_schema": false,
+        "has_tel_link": false,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 1,
+        "first_form_fields": 3,
+        "has_legal_links": true,
+        "booking_tools_detected": [
+          "OpenTable"
+        ],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [
+          "GA4"
+        ],
+        "ad_tags_detected": [
+          "Meta Pixel"
+        ],
+        "social_links_detected": {},
+        "public_email_detected": null,
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://copperwhiskgrill.example/",
+          "observed_at": "2026-12-15T10:00:02Z",
+          "note": "HTTP 200, 61 KB, TTFB 290 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0013",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0014",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0015",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0016",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0017",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0018",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0019",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0020",
+      "status": "ok",
+      "score": 76,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "https://vexmoorhythe.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "cms_detected": "WordPress",
+        "html_bytes": 54292,
+        "ttfb_ms": 760,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": true,
+        "lang": "en",
+        "title": "Vexmoor Hythe Solicitors",
+        "h1": "Clear advice on property, wills and family law",
+        "meta_description_present": true,
+        "has_local_schema": false,
+        "has_tel_link": true,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 1,
+        "first_form_fields": 3,
+        "has_legal_links": true,
+        "booking_tools_detected": [],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [
+          "GA4"
+        ],
+        "ad_tags_detected": [],
+        "social_links_detected": {},
+        "public_email_detected": "office@vexmoorhythe.example",
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_booking_cta",
+          "severity": "medium",
+          "summary": "No online booking/scheduling widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://vexmoorhythe.example/",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "HTTP 200, 53 KB, TTFB 760 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0021",
+      "status": "ok",
+      "score": 49,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "https://pennthornedask.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "cms_detected": null,
+        "html_bytes": 9625,
+        "ttfb_ms": 890,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": false,
+        "lang": "en",
+        "title": "Pennthorne Dask",
+        "h1": "Pennthorne Dask",
+        "meta_description_present": false,
+        "has_local_schema": false,
+        "has_tel_link": false,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 0,
+        "first_form_fields": 0,
+        "has_legal_links": true,
+        "booking_tools_detected": [],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [],
+        "ad_tags_detected": [],
+        "social_links_detected": {},
+        "public_email_detected": null,
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "not_mobile_responsive",
+          "severity": "high",
+          "summary": "Missing responsive viewport meta tag.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_contact_form",
+          "severity": "high",
+          "summary": "No lead-capture form detected on homepage.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_booking_cta",
+          "severity": "medium",
+          "summary": "No online booking/scheduling widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://pennthornedask.example/",
+          "observed_at": "2026-12-15T10:00:03Z",
+          "note": "HTTP 200, 9 KB, TTFB 890 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0022",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:04Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0023",
+      "status": "ok",
+      "score": 22,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "http://grindlewickgarage.example/",
+        "http_status": 200,
+        "https_valid": false,
+        "cms_detected": null,
+        "html_bytes": 4433,
+        "ttfb_ms": 2240,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": false,
+        "lang": "en",
+        "title": "Grindlewick Garage",
+        "h1": null,
+        "meta_description_present": false,
+        "has_local_schema": false,
+        "has_tel_link": false,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 0,
+        "first_form_fields": 0,
+        "has_legal_links": false,
+        "booking_tools_detected": [],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [],
+        "ad_tags_detected": [],
+        "social_links_detected": {},
+        "public_email_detected": null,
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "no_https",
+          "severity": "high",
+          "summary": "Website does not enforce HTTPS.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "not_mobile_responsive",
+          "severity": "high",
+          "summary": "Missing responsive viewport meta tag.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "slow_ttfb",
+          "severity": "medium",
+          "summary": "Slow initial HTML response (2240 ms).",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_h1_offer",
+          "severity": "medium",
+          "summary": "Missing clear H1 headline describing main offer.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_contact_form",
+          "severity": "high",
+          "summary": "No lead-capture form detected on homepage.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_booking_cta",
+          "severity": "medium",
+          "summary": "No online booking/scheduling widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "http://grindlewickgarage.example/",
+          "observed_at": "2026-12-15T10:00:04Z",
+          "note": "HTTP 200, 4 KB, TTFB 2240 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0024",
+      "status": "blocked",
+      "score": null,
+      "confidence": 0.3,
+      "signals": {
+        "url": "https://slipwaymotors.example/",
+        "http_status": 200,
+        "bot_challenge_detected": true
+      },
+      "gaps": [],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://slipwaymotors.example/",
+          "observed_at": "2026-12-15T10:00:06Z",
+          "note": "HTTP 200 served a WAF/bot-check interstitial; business not penalized."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0025",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:07Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0026",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:07Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0027",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:07Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0028",
+      "status": "ok",
+      "score": 64,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "https://ferroweskin.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "cms_detected": null,
+        "html_bytes": 25067,
+        "ttfb_ms": 480,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": true,
+        "lang": "en",
+        "title": "Ferrowe Skin Studio",
+        "h1": "Facials and skin treatments",
+        "meta_description_present": false,
+        "has_local_schema": false,
+        "has_tel_link": false,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 0,
+        "first_form_fields": 0,
+        "has_legal_links": true,
+        "booking_tools_detected": [],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [],
+        "ad_tags_detected": [],
+        "social_links_detected": {
+          "instagram": "https://www.instagram.com/ferroweskin.fictional/"
+        },
+        "public_email_detected": null,
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_contact_form",
+          "severity": "high",
+          "summary": "No lead-capture form detected on homepage.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_booking_cta",
+          "severity": "medium",
+          "summary": "No online booking/scheduling widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://ferroweskin.example/",
+          "observed_at": "2026-12-15T10:00:07Z",
+          "note": "HTTP 200, 24 KB, TTFB 480 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0029",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.9,
+      "signals": {
+        "has_own_domain": false,
+        "website_points_to_social": true,
+        "url": "https://facebook.com/quillmouthnailroom.fictional"
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "critical",
+          "summary": "Website field points to a social/link-tree page instead of an owned conversion website.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_url_check",
+          "url": "https://facebook.com/quillmouthnailroom.fictional",
+          "observed_at": "2026-12-15T10:00:07Z",
+          "note": "Shared social host detected instead of owned domain"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0030",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:07Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0031",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:07Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0032",
+      "status": "ok",
+      "score": 56,
+      "confidence": 0.78,
+      "signals": {
+        "has_own_domain": true,
+        "is_parked_or_placeholder": false,
+        "url": "https://velvetgannet.example/",
+        "http_status": 200,
+        "https_valid": true,
+        "cms_detected": "WordPress",
+        "html_bytes": 34320,
+        "ttfb_ms": 1150,
+        "measurement_tier": "tier3_html_speed_heuristic",
+        "mobile_performance_score": null,
+        "lcp_ms": null,
+        "cls": null,
+        "mobile_viewport_ok": true,
+        "lang": "en",
+        "title": "Velvet Gannet Hair",
+        "h1": "Cuts, colour and good coffee",
+        "meta_description_present": false,
+        "has_local_schema": false,
+        "has_tel_link": true,
+        "has_whatsapp": false,
+        "whatsapp_url_detected": null,
+        "form_count": 0,
+        "first_form_fields": 0,
+        "has_legal_links": false,
+        "booking_tools_detected": [],
+        "crm_or_chat_detected": [],
+        "analytics_detected": [],
+        "ad_tags_detected": [],
+        "social_links_detected": {},
+        "public_email_detected": null,
+        "unoptimized_images_est": 0
+      },
+      "gaps": [
+        {
+          "gap_id": "missing_whatsapp_cta",
+          "severity": "medium",
+          "summary": "No WhatsApp quick-contact link/widget detected.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_contact_form",
+          "severity": "high",
+          "summary": "No lead-capture form detected on homepage.",
+          "evidence_ref": "ev_1"
+        },
+        {
+          "gap_id": "missing_booking_cta",
+          "severity": "medium",
+          "summary": "No online booking/scheduling widget detected.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_http_html_crawler",
+          "url": "https://velvetgannet.example/",
+          "observed_at": "2026-12-15T10:00:07Z",
+          "note": "HTTP 200, 34 KB, TTFB 1150 ms"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0033",
+      "status": "error",
+      "score": null,
+      "confidence": 0.25,
+      "signals": {
+        "url": "https://thesnippetyard.example/"
+      },
+      "gaps": [],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_03_safe_fetch",
+          "url": "https://thesnippetyard.example/",
+          "observed_at": "2026-12-15T10:00:08Z",
+          "note": "getaddrinfo ENOTFOUND thesnippetyard.example"
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0034",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:08Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0035",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:08Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    },
+    {
+      "business_id": "bzm_0036",
+      "status": "not_found",
+      "score": 0,
+      "confidence": 0.6,
+      "signals": {
+        "has_own_domain": false,
+        "missing_from_osm_only": true
+      },
+      "gaps": [
+        {
+          "gap_id": "no_website",
+          "severity": "high",
+          "summary": "No website listed in OpenStreetMap (unverified); check with a web search before pitching.",
+          "evidence_ref": "ev_1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "ev_1",
+          "source": "mzm_01_baseline",
+          "observed_at": "2026-12-15T10:00:08Z",
+          "note": "website_url empty in businesses_base.json; not listed there, which does not prove absence."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_businesses": 36,
+    "ok": 10,
+    "partial": 1,
+    "not_found": 21,
+    "blocked": 2,
+    "unavailable": 0,
+    "error": 2,
+    "warnings": []
+  }
+}

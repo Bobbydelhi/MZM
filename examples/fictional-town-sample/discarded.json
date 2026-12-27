@@ -1,0 +1,17 @@
+{
+  "zone_id": "gb-quillmouth-fictional-town",
+  "captured_at": "2026-12-15T10:00:00Z",
+  "discarded_count": 2,
+  "items": [
+    {
+      "name": "Gannet & Ladle",
+      "place_id": null,
+      "reason": "duplicate_name_prefix_geo"
+    },
+    {
+      "name": "The Drowned Lantern",
+      "place_id": null,
+      "reason": "closed_permanently"
+    }
+  ]
+}

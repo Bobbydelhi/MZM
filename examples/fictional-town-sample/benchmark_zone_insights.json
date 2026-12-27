@@ -1,0 +1,119 @@
+{
+  "niche": "web development",
+  "niche_type": "tech",
+  "peer_groups": [
+    {
+      "category": "dental clinic",
+      "peer_count": 4,
+      "small_peer_group": false,
+      "leader_name": "Quillmouth Dental Rooms",
+      "leader_id": "bzm_0001",
+      "medians": {
+        "gbp": 35.5,
+        "web": 7.5,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 17.5,
+        "review_count": null
+      }
+    },
+    {
+      "category": "physiotherapy",
+      "peer_count": 3,
+      "small_peer_group": false,
+      "leader_name": "Tarnwick Physio Rooms",
+      "leader_id": "bzm_0005",
+      "medians": {
+        "gbp": 38,
+        "web": 41.5,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 29,
+        "review_count": null
+      }
+    },
+    {
+      "category": "restaurant",
+      "peer_count": 12,
+      "small_peer_group": false,
+      "leader_name": "The Salted Quill",
+      "leader_id": "bzm_0008",
+      "medians": {
+        "gbp": 26.5,
+        "web": 0,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 7,
+        "review_count": null
+      }
+    },
+    {
+      "category": "lawyer",
+      "peer_count": 3,
+      "small_peer_group": false,
+      "leader_name": "Vexmoor Hythe Solicitors",
+      "leader_id": "bzm_0020",
+      "medians": {
+        "gbp": 38,
+        "web": 49,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 32,
+        "review_count": null
+      }
+    },
+    {
+      "category": "auto repair",
+      "peer_count": 5,
+      "small_peer_group": false,
+      "leader_name": "Grindlewick Garage",
+      "leader_id": "bzm_0023",
+      "medians": {
+        "gbp": 29,
+        "web": 0,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 7,
+        "review_count": null
+      }
+    },
+    {
+      "category": "beauty salon",
+      "peer_count": 9,
+      "small_peer_group": false,
+      "leader_name": "Ferrowe Skin Studio",
+      "leader_id": "bzm_0028",
+      "medians": {
+        "gbp": 38,
+        "web": 0,
+        "seo_local": null,
+        "reputation": null,
+        "social": null,
+        "visual": null,
+        "paid_media": 0,
+        "composite": 10,
+        "review_count": null
+      }
+    }
+  ],
+  "whitespace_levers": [
+    "Only 10% (3/31) show online booking: fast mobile-conversion differentiator.",
+    "Only 3% (1/31) show a direct WhatsApp CTA: low-friction quick win."
+  ],
+  "paid_saturation_pct": null
+}

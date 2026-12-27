@@ -310,7 +310,7 @@ describe("verify_first in reports, CSV, and validation", () => {
   it("still renders, exports, and validates old runs without verify_first", async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-vf-old-"));
     try {
-      const sample = path.resolve("examples/malaga-soho-sample");
+      const sample = path.resolve("examples/fictional-town-sample");
       const opp = JSON.parse(await fs.readFile(path.join(sample, "opportunities.json"), "utf-8"));
       for (const r of opp.records) delete r.verify_first;
       delete opp.summary.verify_first;

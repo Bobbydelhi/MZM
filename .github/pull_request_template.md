@@ -5,7 +5,7 @@
 - [ ] `npm run build`
 - [ ] `npm run doctor`
 - [ ] `npm run test:all` (Node + Python + `validate_skills.py`)
-- [ ] `python3 skills/mzm-orchestrator/scripts/validate_run.py --run-dir examples/malaga-soho-sample` (if report/schema logic changed)
+- [ ] `python3 skills/mzm-orchestrator/scripts/validate_run.py --run-dir examples/fictional-town-sample` (if report/schema logic changed)
 
 ## Invariants
 - [ ] English-first repo preserved
