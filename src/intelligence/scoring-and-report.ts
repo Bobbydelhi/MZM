@@ -21,6 +21,7 @@ import { isoNow } from "../utils.js";
 import { buildVerifyFirst } from "./verify-first.js";
 import {
   WEBSITE_ABSENCE_LABELS,
+  isWebsiteUnobserved,
   websiteAbsence,
   websiteListingSource,
   type WebsiteAbsence,
@@ -777,8 +778,10 @@ function summarizeReportData(params: ReportBundleInput) {
         r.status !== "blocked" &&
         r.status !== "unavailable" &&
         r.status !== "error" &&
-        typeof r.score === "number"
+        typeof r.score === "number" &&
+        !isWebsiteUnobserved(r)
     );
+    const unobserved = all.filter(isWebsiteUnobserved).length;
     const unavailable = all.filter(
       (r) => r.status === "blocked" || r.status === "unavailable" || r.status === "error"
     ).length;
@@ -786,6 +789,7 @@ function summarizeReportData(params: ReportBundleInput) {
       return {
         evaluated: 0,
         unavailable,
+        unobserved,
         avg: null as number | null,
         topGap: lang === "es" ? "Sin datos en esta ejecución" : "No verified data in this run",
       };
@@ -801,7 +805,7 @@ function summarizeReportData(params: ReportBundleInput) {
       : lang === "es"
         ? "Ninguna crítica"
         : "No critical gaps";
-    return { evaluated: usable.length, unavailable, avg, topGap };
+    return { evaluated: usable.length, unavailable, unobserved, avg, topGap };
   };
 
   const rows: Array<[string, string, AuditRecord[] | undefined]> =
@@ -1201,7 +1205,7 @@ ${leversList}
     sources: params.sources,
     opportunities,
     businesses: params.businesses,
-    moduleAverages,
+    moduleAverages: moduleAverages.map((m) => ({ ...m, unavailable: m.unavailable + m.unobserved })),
     playbooks,
     pendingModules: pendingModules.map((p) => p.replace(/`/g, "")),
     paidSaturationPct: params.paidSaturationPct,

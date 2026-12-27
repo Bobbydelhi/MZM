@@ -1,6 +1,7 @@
 import { classifyNiche } from "../niche.js";
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
 import { isoNow } from "../utils.js";
+import { isWebsiteUnobserved } from "./website-absence.js";
 
 function byIdMap(records: AuditRecord[] | undefined): Map<string, AuditRecord> {
   return new Map((records ?? []).map((r) => [r.business_id, r]));
@@ -532,6 +533,9 @@ export interface BenchmarkZoneResult {
   };
 }
 
+/** Below this many observed businesses a zone percentage says more about the sample than the zone. */
+const MIN_CLAIM_SAMPLE = 10;
+
 /**
  * MZM-11: Zone Competitive Benchmark (multi-niche)
  */
@@ -564,6 +568,8 @@ export function benchmarkZone(
     }
     return typeof r.score === "number" ? r.score : null;
   };
+
+  const observedWebMap = new Map([...webMap].filter(([, rec]) => !isWebsiteUnobserved(rec)));
 
   const reviewCountFor = (biz: BusinessBase): number | null => {
     const rc = repMap.get(biz.business_id)?.signals?.google_review_count;
@@ -627,7 +633,7 @@ export function benchmarkZone(
 
     const medians: Record<string, number | null> = {
       gbp: median(collect(gbpMap)),
-      web: median(collect(webMap)),
+      web: median(collect(observedWebMap)),
       seo_local: median(collect(seoMap)),
       reputation: median(collect(repMap)),
       social: median(collect(socialMap)),
@@ -649,7 +655,7 @@ export function benchmarkZone(
 
     const dims: Array<[string, Map<string, AuditRecord>]> = [
       ["gbp", gbpMap],
-      ["web", webMap],
+      ["web", observedWebMap],
       ["seo_local", seoMap],
       ["reputation", repMap],
       ["social", socialMap],
@@ -743,74 +749,93 @@ export function benchmarkZone(
     }
   }
 
-  // Compute whitespace levers only over businesses actually audited for each signal
+  // Zone-wide claims: only over businesses actually observed for each signal, and only with enough of them
   const levers: string[] = [];
+  const es = outLang === "es";
+  const total = businesses.length;
+  const share = (n: number, sample: number, verb: { en: string; es: string; none: string }): string => {
+    if (n === 0) {
+      return es
+        ? `Ninguna de las ${sample} webs leídas (${total} negocios en la zona) ${verb.es}`
+        : `None of the ${sample} websites read (${total} businesses in the zone) ${verb.none}`;
+    }
+    const pct = Math.round((n / sample) * 100);
+    return es
+      ? `Solo el ${pct}% (${n} de ${sample} webs leídas; ${total} negocios en la zona) ${verb.es}`
+      : `Only ${pct}% (${n} of ${sample} websites read; ${total} businesses in the zone) ${verb.en}`;
+  };
+
+  // A website was read when its audit reports booking tools, even an empty list.
+  const readSites = businesses.filter((b) => {
+    const web = webMap.get(b.business_id);
+    return web?.status === "ok" && Array.isArray(web.signals?.booking_tools_detected);
+  });
+  if (readSites.length >= MIN_CLAIM_SAMPLE) {
+    const bookingCount = readSites.filter(
+      (b) => (webMap.get(b.business_id)!.signals.booking_tools_detected as unknown[]).length > 0
+    ).length;
+    if (bookingCount / readSites.length < 0.25) {
+      const claim = share(bookingCount, readSites.length, {
+        en: "show online booking",
+        es: "tiene reserva online visible",
+        none: "shows online booking",
+      });
+      levers.push(
+        es
+          ? `${claim}: ventaja rápida para captar clientes desde móvil.`
+          : `${claim}: fast mobile-conversion differentiator.`
+      );
+    }
+    const whatsappCount = readSites.filter(
+      (b) => b.whatsapp_url || webMap.get(b.business_id)?.signals?.has_whatsapp === true
+    ).length;
+    if (whatsappCount / readSites.length < 0.35) {
+      const claim = share(whatsappCount, readSites.length, {
+        en: "show a direct WhatsApp CTA",
+        es: "integra WhatsApp visible",
+        none: "shows a direct WhatsApp CTA",
+      });
+      levers.push(
+        es
+          ? `${claim}: fricción baja y fácil diferenciación.`
+          : `${claim}: low-friction quick win.`
+      );
+    }
+  }
+
+  if (nicheProfile.is_nfc_or_reviews && total > 0) {
+    const withReviews = businesses.filter((b) => reviewCountFor(b) !== null);
+    const lowVol = withReviews.filter((b) => (reviewCountFor(b) ?? 0) < 40).length;
+    if (withReviews.length === 0) {
+      levers.push(
+        es
+          ? "El volumen de reseñas no está verificado en Tier 3; revisa GBP manualmente o activa GOOGLE_PLACES_API_KEY antes de estimar ROI."
+          : "Review volume is unverified in Tier 3; inspect live GBP listings or set GOOGLE_PLACES_API_KEY before pitching review-volume ROI."
+      );
+    } else if (withReviews.length >= MIN_CLAIM_SAMPLE && lowVol > 0) {
+      levers.push(
+        es
+          ? `${lowVol} de ${withReviews.length} negocios con número de reseñas conocido (${total} en la zona) tienen <40: candidatos para captación presencial NFC/QR.`
+          : `${lowVol} of ${withReviews.length} businesses with a known review count (${total} in the zone) have <40 reviews: candidates for NFC/QR review capture.`
+      );
+    }
+  }
+
   let paidSatPct: number | null = null;
-  if (businesses.length > 0) {
-    const auditedWeb = businesses.filter((b) => {
-      const st = webMap.get(b.business_id)?.status;
-      return st === "ok" || st === "not_found";
-    });
-    if (auditedWeb.length > 0) {
-      const bookingCount = auditedWeb.filter((b) => {
-        const bt = webMap.get(b.business_id)?.signals?.booking_tools_detected;
-        return Array.isArray(bt) && bt.length > 0;
-      }).length;
-      if (bookingCount / auditedWeb.length < 0.25) {
-        const pct = Math.round((bookingCount / auditedWeb.length) * 100);
-        levers.push(
-          outLang === "es"
-            ? `Solo el ${pct}% (${bookingCount}/${auditedWeb.length}) tiene reserva online visible: ventaja rápida para captar clientes desde móvil.`
-            : `Only ${pct}% (${bookingCount}/${auditedWeb.length}) show online booking: fast mobile-conversion differentiator.`
-        );
-      }
-      const whatsappCount = auditedWeb.filter(
-        (b) => b.whatsapp_url || webMap.get(b.business_id)?.signals?.has_whatsapp === true
-      ).length;
-      if (whatsappCount / auditedWeb.length < 0.35) {
-        const pct = Math.round((whatsappCount / auditedWeb.length) * 100);
-        levers.push(
-          outLang === "es"
-            ? `Solo el ${pct}% (${whatsappCount}/${auditedWeb.length}) integra WhatsApp visible: fricción baja y fácil diferenciación.`
-            : `Only ${pct}% (${whatsappCount}/${auditedWeb.length}) show a direct WhatsApp CTA: low-friction quick win.`
-        );
-      }
-    }
-
-    if (nicheProfile.is_nfc_or_reviews) {
-      const withReviews = businesses.filter((b) => reviewCountFor(b) !== null);
-      const lowVol = withReviews.filter((b) => (reviewCountFor(b) ?? 0) < 40).length;
-      if (withReviews.length > 0 && lowVol > 0) {
-        levers.push(
-          outLang === "es"
-            ? `${lowVol}/${withReviews.length} negocios con reseñas verificadas tienen <40 reseñas: hueco claro para captación presencial NFC/QR.`
-            : `${lowVol}/${withReviews.length} businesses with verified review counts have <40 reviews: strong local whitespace for NFC/QR review capture.`
-        );
-      } else if (withReviews.length === 0) {
-        levers.push(
-          outLang === "es"
-            ? "El volumen de reseñas no está verificado en Tier 3; revisa GBP manualmente o activa GOOGLE_PLACES_API_KEY antes de estimar ROI."
-            : "Review volume is unverified in Tier 3; inspect live GBP listings or set GOOGLE_PLACES_API_KEY before pitching review-volume ROI."
-        );
-      }
-    }
-
-    const auditedPaid = businesses.filter((b) => {
-      const rec = paidMap.get(b.business_id);
-      return rec && rec.signals?.transparency_checked === true;
-    });
-    if (auditedPaid.length > 0) {
-      const active = auditedPaid.filter(
-        (b) => paidMap.get(b.business_id)?.signals?.has_active_ads === true
-      ).length;
-      paidSatPct = Number(((active / auditedPaid.length) * 100).toFixed(1));
-      if (paidSatPct < 20) {
-        levers.push(
-          outLang === "es"
-            ? `Baja saturación publicitaria (${paidSatPct}% en ${auditedPaid.length} negocios verificados en bibliotecas de anuncios): ventana atractiva para captación pagada en negocios ya maduros.`
-            : `Low ad saturation (${paidSatPct}% across ${auditedPaid.length} ad-library-verified businesses): attractive window for already-mature operators.`
-        );
-      }
+  const checkedPaid = businesses.filter(
+    (b) => paidMap.get(b.business_id)?.signals?.transparency_checked === true
+  );
+  if (checkedPaid.length >= MIN_CLAIM_SAMPLE) {
+    const active = checkedPaid.filter(
+      (b) => paidMap.get(b.business_id)?.signals?.has_active_ads === true
+    ).length;
+    paidSatPct = Number(((active / checkedPaid.length) * 100).toFixed(1));
+    if (paidSatPct < 20) {
+      levers.push(
+        es
+          ? `Baja saturación publicitaria (${paidSatPct}% en ${checkedPaid.length} negocios verificados en bibliotecas de anuncios): ventana atractiva para captación pagada en negocios ya maduros.`
+          : `Low ad saturation (${paidSatPct}% across ${checkedPaid.length} ad-library-verified businesses): attractive window for already-mature operators.`
+      );
     }
   }
 

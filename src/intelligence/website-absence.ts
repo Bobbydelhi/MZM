@@ -29,6 +29,11 @@ export function websiteAbsence(
   return websiteListingSource(biz?.sources);
 }
 
+/** OpenStreetMap listing no website is not an observation of the business's website. */
+export function isWebsiteUnobserved(web: AuditRecord | undefined): boolean {
+  return web?.status === "not_found" && web.signals?.missing_from_osm_only === true;
+}
+
 export const WEBSITE_ABSENCE_LABELS: Record<ReportLanguage, Record<WebsiteAbsence, string>> = {
   en: {
     openstreetmap: "No website listed in OpenStreetMap (unverified)",
