@@ -251,3 +251,34 @@ describe("actionable network and geocoding errors", () => {
     }
   });
 });
+
+describe("plugin launcher", () => {
+  it("starts from an npm install whose dependencies were hoisted, without reinstalling", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-hoisted-"));
+    try {
+      const sdk = path.join(dir, "node_modules/@modelcontextprotocol/sdk");
+      const pkg = path.join(dir, "node_modules/@bobbydelhi/mzm");
+      await fs.mkdir(path.join(sdk, "server"), { recursive: true });
+      await fs.writeFile(path.join(sdk, "server/stdio.js"), "");
+      await fs.mkdir(path.join(pkg, "dist/src"), { recursive: true });
+      await fs.mkdir(path.join(pkg, "scripts"));
+      await fs.writeFile(path.join(pkg, "dist/src/index.js"), 'process.stdout.write("started");');
+      await fs.copyFile("scripts/start-mcp.mjs", path.join(pkg, "scripts/start-mcp.mjs"));
+
+      const res = await new Promise<{ err: unknown; stdout: string; stderr: string }>((resolve) => {
+        // Empty PATH: any attempt to run npm fails instead of touching the network.
+        execFile(
+          process.execPath,
+          [path.join(pkg, "scripts/start-mcp.mjs")],
+          { env: { ...process.env, PATH: dir } },
+          (err, stdout, stderr) => resolve({ err, stdout, stderr })
+        );
+      });
+      assert.equal(res.err, null, res.stderr);
+      assert.equal(res.stdout, "started");
+      assert.equal(res.stderr, "");
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+});

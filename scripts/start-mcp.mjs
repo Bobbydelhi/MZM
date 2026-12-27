@@ -9,6 +9,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,16 +17,28 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const pluginRoot = path.resolve(__dirname, "..");
 const entryPoint = path.join(pluginRoot, "dist", "src", "index.js");
-const sdkMarker = path.join(pluginRoot, "node_modules", "@modelcontextprotocol", "sdk");
+
+/** Resolve like Node does, so dependencies hoisted by an npm install are found too. */
+function hasDependencies() {
+  try {
+    createRequire(entryPoint).resolve("@modelcontextprotocol/sdk/server/stdio.js");
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function ensureBuilt() {
-  if (fs.existsSync(entryPoint) && fs.existsSync(sdkMarker)) {
+  if (fs.existsSync(entryPoint) && hasDependencies()) {
     return;
   }
   const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
   const useShell = process.platform === "win32";
   process.stderr.write("[mzm-plugin] First-time setup: installing dependencies and building MCP server...\n");
-  const install = spawnSync(npmCmd, ["install", "--include=dev", "--no-audit", "--no-fund"], {
+  // `npm ci` leaves package-lock.json untouched, so later git updates of the checkout stay clean.
+  // Scripts are skipped because `prepare` would run the same build a second time.
+  const installCmd = fs.existsSync(path.join(pluginRoot, "package-lock.json")) ? "ci" : "install";
+  const install = spawnSync(npmCmd, [installCmd, "--include=dev", "--ignore-scripts", "--no-audit", "--no-fund"], {
     cwd: pluginRoot,
     shell: useShell,
     stdio: ["ignore", "pipe", "pipe"],
@@ -36,7 +49,7 @@ function ensureBuilt() {
   if (install.error) process.stderr.write(`[mzm-plugin] ${install.error.message}\n`);
   if (install.status !== 0) {
     process.stderr.write(
-      "[mzm-plugin] Error: npm install failed. Run 'npm install && npm run build' inside the plugin directory.\n"
+      `[mzm-plugin] Error: npm ${installCmd} failed. Run 'npm install && npm run build' in ${pluginRoot}, then restart.\n`
     );
     process.exit(1);
   }

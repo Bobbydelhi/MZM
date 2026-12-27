@@ -459,6 +459,29 @@ class TestMzmScripts(unittest.TestCase):
         self.assertEqual(meta["description"], "Find each business's #1 bottleneck.")
         self.assertEqual(body.strip(), "Body")
 
+        # MCP launchers: the plugin and the opened clone each need their own root variable.
+        def mcp_errors(plugin_arg: str, project_arg: str, project_name: str = "mzm") -> str:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                (root / "scripts").mkdir()
+                (root / "scripts" / "start-mcp.mjs").write_text("", encoding="utf-8")
+                (root / ".claude-plugin").mkdir()
+                (root / "package.json").write_text("{}", encoding="utf-8")
+                plugin = {"mcpServers": {"mzm": {"command": "node", "args": [plugin_arg]}}}
+                project = {"mcpServers": {project_name: {"command": "node", "args": [project_arg]}}}
+                (root / ".claude-plugin" / "plugin.json").write_text(json.dumps(plugin), encoding="utf-8")
+                (root / ".mcp.json").write_text(json.dumps(project), encoding="utf-8")
+                return "\n".join(e for e in validate_skills.validate_plugin_manifests(root) if "mcp" in e.lower())
+
+        in_plugin = "${CLAUDE_PLUGIN_ROOT}/scripts/start-mcp.mjs"
+        in_project = "${CLAUDE_PROJECT_DIR:-.}/scripts/start-mcp.mjs"
+        self.assertEqual(mcp_errors(in_plugin, in_project), "")
+        self.assertIn(".mcp.json", mcp_errors(in_plugin, in_plugin))
+        self.assertIn("plugin.json", mcp_errors(in_project, in_project))
+        self.assertIn("launcher missing", mcp_errors(in_plugin, in_project.replace("start-mcp", "gone")))
+        self.assertIn("launcher missing", mcp_errors(in_plugin.replace("start-mcp", "gone"), in_project))
+        self.assertIn("other", mcp_errors(in_plugin, in_project, project_name="other"))
+
 
 if __name__ == "__main__":
     unittest.main()

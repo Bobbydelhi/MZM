@@ -224,8 +224,28 @@ def _scan_text_safety(path: Path, text: str) -> list[str]:
     return errs
 
 
+PLUGIN_ROOT_PREFIX = "${CLAUDE_PLUGIN_ROOT}/"
+PROJECT_ROOT_PREFIX = "${CLAUDE_PROJECT_DIR:-.}/"
+
+
+def _validate_mcp_launcher(repo_root: Path, label: str, servers: object, prefix: str) -> list[str]:
+    """Require an 'mzm' server whose launcher starts with the root variable that is set in that context."""
+    server = servers.get("mzm") if isinstance(servers, dict) else None
+    if not isinstance(server, dict):
+        return [f"{label} missing mcpServers.mzm entry"]
+    launchers = [a for a in server.get("args") or [] if isinstance(a, str) and a.startswith(prefix)]
+    if not launchers:
+        return [f"{label} mcpServers.mzm launcher must start with '{prefix}'"]
+    return [
+        f"{label} mcpServers.mzm launcher missing: {a[len(prefix):]}"
+        for a in launchers
+        if not (repo_root / a[len(prefix):]).exists()
+    ]
+
+
 def validate_plugin_manifests(repo_root: Path) -> list[str]:
     errors: list[str] = []
+    plugin_servers: object = None
     pkg_path = repo_root / "package.json"
     plugin_path = repo_root / ".claude-plugin" / "plugin.json"
     market_path = repo_root / ".claude-plugin" / "marketplace.json"
@@ -254,6 +274,10 @@ def validate_plugin_manifests(repo_root: Path) -> list[str]:
             ref = plugin.get(key)
             if isinstance(ref, str) and not (repo_root / ref).exists():
                 errors.append(f"plugin.json '{key}' target does not exist: {ref}")
+        plugin_servers = plugin.get("mcpServers")
+        if isinstance(plugin_servers, str) and (repo_root / plugin_servers).exists():
+            plugin_servers = json.loads((repo_root / plugin_servers).read_text(encoding="utf-8")).get("mcpServers")
+        errors.extend(_validate_mcp_launcher(repo_root, "plugin.json", plugin_servers, PLUGIN_ROOT_PREFIX))
         cmd_dir = repo_root / "commands"
         if cmd_dir.exists():
             cmd_files = sorted(cmd_dir.glob("*.md"))
@@ -294,15 +318,10 @@ def validate_plugin_manifests(repo_root: Path) -> list[str]:
         errors.extend(_scan_text_safety(mcp_path, mcptext))
         mcp = json.loads(mcptext)
         servers = mcp.get("mcpServers") or {}
-        if "mzm" not in servers:
-            errors.append(".mcp.json missing mcpServers.mzm entry")
-        else:
-            args = servers["mzm"].get("args") or []
-            for a in args:
-                if isinstance(a, str) and "${CLAUDE_PLUGIN_ROOT}/" in a:
-                    rel = a.split("${CLAUDE_PLUGIN_ROOT}/", 1)[1]
-                    if not (repo_root / rel).exists():
-                        errors.append(f".mcp.json referenced launcher missing: {rel}")
+        errors.extend(_validate_mcp_launcher(repo_root, ".mcp.json", servers, PROJECT_ROOT_PREFIX))
+        # Claude Code also loads this file in plugin mode; only same-named plugin.json servers override it.
+        for name in sorted(set(servers) - set(plugin_servers if isinstance(plugin_servers, dict) else {})):
+            errors.append(f".mcp.json server '{name}' is not declared in plugin.json, so plugin installs would register it too")
     else:
         errors.append("Missing .mcp.json")
 
