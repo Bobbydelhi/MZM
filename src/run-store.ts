@@ -45,6 +45,22 @@ export function recomputeAuditSummary(records: AuditRecord[], warnings: string[]
   return counts;
 }
 
+// Parallel auditors may merge batches into the same module file. Serialize the
+// read-merge-write cycle per file so no batch silently overwrites another.
+const pendingModuleWrites = new Map<string, Promise<unknown>>();
+
+async function withModuleLock<T>(filePath: string, task: () => Promise<T>): Promise<T> {
+  const key = path.resolve(filePath);
+  const previous = pendingModuleWrites.get(key) ?? Promise.resolve();
+  const current = previous.catch(() => undefined).then(task);
+  pendingModuleWrites.set(key, current);
+  try {
+    return await current;
+  } finally {
+    if (pendingModuleWrites.get(key) === current) pendingModuleWrites.delete(key);
+  }
+}
+
 export async function saveAuditModule(
   runDir: string,
   moduleId: keyof typeof MODULE_FILENAMES,
@@ -53,6 +69,20 @@ export async function saveAuditModule(
   records: AuditRecord[],
   warnings: string[] = [],
   merge = false
+): Promise<{ path: string; envelope: AuditEnvelope }> {
+  return withModuleLock(path.join(runDir, MOD_FILES[moduleId]), () =>
+    writeAuditModule(runDir, moduleId, zoneId, runMode, records, warnings, merge)
+  );
+}
+
+async function writeAuditModule(
+  runDir: string,
+  moduleId: keyof typeof MODULE_FILENAMES,
+  zoneId: string,
+  runMode: RunMode,
+  records: AuditRecord[],
+  warnings: string[],
+  merge: boolean
 ): Promise<{ path: string; envelope: AuditEnvelope }> {
   const filename = MOD_FILES[moduleId];
   const filePath = path.join(runDir, filename);
