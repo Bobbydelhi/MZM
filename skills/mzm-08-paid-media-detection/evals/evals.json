@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Detect paid media signals for El Rincón del Cervecero (Soho, Málaga) without Meta/SerpAPI keys",
+      "prompt": "Detect paid media signals for El Lúpulo Perdido (Soho, Málaga) without Meta/SerpAPI keys",
       "expected_output": "Inspects ad tags from web_audit.json only, sets transparency_checked=false when no ad-library API ran, and avoids claiming zero active ad spend.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0012",
-        "name": "El Rincón del Cervecero",
+        "name": "El Lúpulo Perdido",
         "web_status": "ok",
         "web_score": 44,
         "transparency_checked": false
@@ -16,12 +16,12 @@
     },
     {
       "id": 2,
-      "prompt": "Evaluate paid signals for sparse OSM-only listing 87 Fusión Tapas and Drinks with no accessible website",
+      "prompt": "Evaluate paid signals for sparse OSM-only listing Tapas Ochenta Lunas with no accessible website",
       "expected_output": "Returns status='unavailable', score=null when neither website HTML nor ad-library API is available.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0028",
-        "name": "87 Fusión Tapas and Drinks",
+        "name": "Tapas Ochenta Lunas",
         "web_status": "not_found",
         "web_score": 0,
         "paid_status": "unavailable",

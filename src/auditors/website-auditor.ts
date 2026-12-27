@@ -221,12 +221,12 @@ function isExcludedEmail(email: string): boolean {
 }
 
 export function extractPublicEmail(html: string): string | null {
-  const mailtoMatches = html.matchAll(/mailto:([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi);
+  const mailtoMatches = html.matchAll(/mailto:([a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-zA-Z]{2,24})/gi);
   for (const m of mailtoMatches) {
     const email = m[1].toLowerCase();
     if (!isExcludedEmail(email)) return email;
   }
-  const matches = html.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) ?? [];
+  const matches = html.match(/(?<![a-zA-Z0-9._%+-])[a-zA-Z0-9._%+-]{1,64}@[a-zA-Z0-9.-]{1,253}\.[a-zA-Z]{2,24}/g) ?? [];
   for (const m of matches) {
     const email = m.toLowerCase();
     if (!isExcludedEmail(email)) return email;

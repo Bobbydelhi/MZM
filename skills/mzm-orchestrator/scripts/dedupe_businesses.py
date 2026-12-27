@@ -457,8 +457,8 @@ def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
         return True, "duplicate_name_geo"
 
     # Merge typos/prefix variants within 60m in the same (or missing) category
-    # e.g. "Castilla Guerrero" vs "Hotel Castlla Guerrero" (0.97 core sim, 34m)
-    # without merging distinct nearby venues like "Soho Boutique Urban" vs "Soho Boutique Málaga" (0.77).
+    # e.g. "Tornaviento" vs "Hotel Tornavinto" (0.97 core sim, 34m)
+    # without merging distinct nearby venues like "Mirlo Boutique Urban" vs "Mirlo Boutique Puerto" (0.77).
     if dist is not None and dist <= 60:
         cat_a = normalize_text(a.get("primary_category", ""))
         cat_b = normalize_text(b.get("primary_category", ""))

@@ -43,6 +43,20 @@ describe("hostile website HTML", () => {
     });
   }
 
+  const slowPatterns: Array<[string, string]> = [
+    ["spaces in the title", `<title>a${" ".repeat(400_000)}b</title><body>hi</body>`],
+    ["broken JSON-LD types", `<body>hi<script type="application/ld+json">{${'"@type":['.repeat(50_000)}</script></body>`],
+    ["an endless word", `<body>${"a".repeat(400_000)}</body>`],
+    ["an endless domain", `<body>a@${"a.".repeat(200_000)}</body>`],
+  ];
+  for (const [name, html] of slowPatterns) {
+    it(`reads ${name} in linear time`, async () => {
+      const startedAt = Date.now();
+      await audit({ "93.184.215.14": html });
+      assert.ok(Date.now() - startedAt < 3_000, `took ${Date.now() - startedAt} ms`);
+    });
+  }
+
   it("still scores long legacy pages with unclosed list items and paragraphs", async () => {
     const [rec] = await audit({
       "93.184.215.14": `<html><body><ul>${"<li>Item<p>Text".repeat(3_000)}</ul></body></html>`,

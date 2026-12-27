@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Enrich local SEO / NAP for Mesón Ibérico (Soho, Málaga) using public web search",
+      "prompt": "Enrich local SEO / NAP for Mesón Tresolivares (Soho, Málaga) using public web search",
       "expected_output": "Compares canonical name/address/phone against website and directories, attaches evidence URLs for every gap, and persists via mzm_save_module_audit.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0009",
-        "name": "Mesón Ibérico",
+        "name": "Mesón Tresolivares",
         "primary_category": "restaurante",
         "status": "unavailable",
         "score": null
@@ -16,12 +16,12 @@
     },
     {
       "id": 2,
-      "prompt": "Handle SERP block when checking local keyword rankings for Brunchit (Centro Histórico, Málaga)",
+      "prompt": "Handle SERP block when checking local keyword rankings for Brunch Pelícano (Centro Histórico, Málaga)",
       "expected_output": "Records status='blocked' or 'unavailable' with score=null and never fabricates local-pack ranks.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0013",
-        "name": "Brunchit",
+        "name": "Brunch Pelícano",
         "primary_category": "restaurante",
         "status": "unavailable",
         "score": null

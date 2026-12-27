@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Audit GBP completeness for Antigua Casa de Guardia (Soho, Málaga) in Tier 3 without GOOGLE_PLACES_API_KEY",
+      "prompt": "Audit GBP completeness for Bodega Marejada Azul (Soho, Málaga) in Tier 3 without GOOGLE_PLACES_API_KEY",
       "expected_output": "Returns status='partial', score=69, preserves OSM opening_hours ('Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00'), and does NOT allow mzm-12 to label the contact window as verified GBP hours.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0004",
-        "name": "Antigua Casa de Guardia",
+        "name": "Bodega Marejada Azul",
         "status": "partial",
         "score": 69,
         "opening_hours_raw": "Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00"
@@ -16,12 +16,12 @@
     },
     {
       "id": 2,
-      "prompt": "Audit sparse OSM-only listing Peluquería Árabe (Centro Histórico, Málaga) with no phone, website, or hours",
+      "prompt": "Audit sparse OSM-only listing Peluquería Tijera Lunar (Centro Histórico, Málaga) with no phone, website, or hours",
       "expected_output": "Returns status='unavailable', score=null, gaps=[] without fabricating missing_gbp_listing.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0012",
-        "name": "Peluquería Árabe",
+        "name": "Peluquería Tijera Lunar",
         "status": "unavailable",
         "score": null,
         "gaps": []

@@ -200,6 +200,8 @@ describe("verify_first leads", () => {
       "https://google.com.evil.example/maps/x",
       "https://google.com@evil.example/maps/x",
       "https://google.com/url?q=https://evil.example",
+      "https://maps.google.com/url?q=https://evil.example",
+      "https://google.xyz/maps/x",
     ]) {
       const got = new URL(await url({ maps_url: bad, name: 'A&b=1 "<x>" #\ud800', address: "Calle 1" }));
       assert.equal(got.origin + got.pathname, "https://www.google.com/search");

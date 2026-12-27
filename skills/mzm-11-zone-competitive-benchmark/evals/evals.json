@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Benchmark cafes in Soho, Málaga excluding parked stub Santa Coffee",
-      "expected_output": "Excludes Santa Coffee (is_parked_or_placeholder=true, web score 8) from leader eligibility, computes medians across valid scores only, and emits English-default whitespace_levers.",
+      "prompt": "Benchmark cafes in Soho, Málaga excluding parked stub Café Brumalina",
+      "expected_output": "Excludes Café Brumalina (is_parked_or_placeholder=true, web score 8) from leader eligibility, computes medians across valid scores only, and emits English-default whitespace_levers.",
       "files": [],
       "reference_snapshot": {
         "zone_id": "es-soho-malaga-espana",
-        "excluded_stub": "Santa Coffee",
+        "excluded_stub": "Café Brumalina",
         "web_score": 8,
         "is_parked_or_placeholder": true
       }
@@ -21,9 +21,9 @@
       "reference_snapshot": {
         "zone_id": "es-centro-historico-malaga-espana",
         "leader_candidates": [
-          "Brunchit",
-          "El Mesón de Cervantes",
-          "Tapeo de Cervantes"
+          "Brunch Pelícano",
+          "Mesón del Farolillo",
+          "Tapeo del Farolillo"
         ],
         "paid_saturation_pct": null
       }

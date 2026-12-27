@@ -40,7 +40,7 @@ function describesLocalBusiness(node: unknown, depth = 0): boolean {
 
 /** Real pages often ship JSON-LD with trailing commas or raw line breaks: read the declared types directly. */
 function declaredTypes(source: string): string[] {
-  return [...source.matchAll(/"@type"\s*:\s*(?:"([^"]*)"|\[([^\]]*)\])/g)].flatMap((m) =>
+  return [...source.matchAll(/"@type"\s*:\s*(?:"([^"]{0,200})"|\[([^\][]{0,1000})\])/g)].flatMap((m) =>
     m[1] !== undefined ? [m[1]] : m[2].split(",").map((t) => t.replace(/["\s]/g, ""))
   );
 }

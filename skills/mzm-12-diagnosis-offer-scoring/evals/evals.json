@@ -4,11 +4,11 @@
     {
       "id": 1,
       "prompt": "Score Soho, Málaga for non_tech niche 'NFC review cards' in English and emit report.html + Mermaid attack diagram",
-      "expected_output": "Outputs report_language='en', aligns Antigua Casa de Guardia / El Rincón del Cervecero offers and quick_win to NFC review capture, marks contact_window.verified=false (Heuristic unverified — mzm-02 partial OSM hours), never ranks paid_ads #1 without healthy web/reputation, and generates XSS-safe report.html + Mermaid flowchart LR.",
+      "expected_output": "Outputs report_language='en', aligns Bodega Marejada Azul / El Lúpulo Perdido offers and quick_win to NFC review capture, marks contact_window.verified=false (Heuristic unverified — mzm-02 partial OSM hours), never ranks paid_ads #1 without healthy web/reputation, and generates XSS-safe report.html + Mermaid flowchart LR.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0004",
-        "name": "Antigua Casa de Guardia",
+        "name": "Bodega Marejada Azul",
         "tier_baseline": "B",
         "opp_score_baseline": 51,
         "gbp_status": "partial",
@@ -19,11 +19,11 @@
     {
       "id": 2,
       "prompt": "Explicit Spanish-override check: generate the final report for Centro Histórico, Málaga targeting 'web development' with report_language='es'.",
-      "expected_output": "Overrides report_language='es', emits mzm_report.md + report.html + prospects.csv in Spanish, keeps Dentix/Biopeluquería Organic unscorable (opportunity_score=null) because web status='error' and reputation='unavailable', and includes Spanish Mermaid attack sequence.",
+      "expected_output": "Overrides report_language='es', emits mzm_report.md + report.html + prospects.csv in Spanish, keeps Clínica Dentalumbre/Peluquería Rizo Verdemar unscorable (opportunity_score=null) because web status='error' and reputation='unavailable', and includes Spanish Mermaid attack sequence.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0001",
-        "name": "Dentix",
+        "name": "Clínica Dentalumbre",
         "web_status": "error",
         "reputation_status": "unavailable",
         "priority_tier": "unscorable",

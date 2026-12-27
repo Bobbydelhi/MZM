@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Analyze customer journey and follow-up friction for Mesón Ibérico (Soho, Málaga) under non_tech niche 'NFC review cards'",
+      "prompt": "Analyze customer journey and follow-up friction for Mesón Tresolivares (Soho, Málaga) under non_tech niche 'NFC review cards'",
       "expected_output": "Propagates niche='NFC review cards' (niche_type='non_tech'), inventories objective channels without assuming CRM-only fixes, and reports verified web/form/booking signals.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0009",
-        "name": "Mesón Ibérico",
+        "name": "Mesón Tresolivares",
         "web_status": "ok",
         "web_score": 70,
         "niche": "NFC review cards",
@@ -17,12 +17,12 @@
     },
     {
       "id": 2,
-      "prompt": "Analyze funnel leakage for Brunchit (Centro Histórico, Málaga) when mzm-05 is unavailable",
+      "prompt": "Analyze funnel leakage for Brunch Pelícano (Centro Histórico, Málaga) when mzm-05 is unavailable",
       "expected_output": "Never fabricates unanswered-call complaints; keeps confidence honest and marks verified_response_pain=false.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0013",
-        "name": "Brunchit",
+        "name": "Brunch Pelícano",
         "web_status": "ok",
         "web_score": 86,
         "reputation_status": "unavailable",

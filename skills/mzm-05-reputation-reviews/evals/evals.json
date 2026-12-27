@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Run reputation audit for El Mesón de Cervantes (Centro Histórico, Málaga) without GOOGLE_PLACES_API_KEY",
+      "prompt": "Run reputation audit for Mesón del Farolillo (Centro Histórico, Málaga) without GOOGLE_PLACES_API_KEY",
       "expected_output": "Returns status='unavailable', score=null, gaps=[] because OSM does not supply verified ratings or review text.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0031",
-        "name": "El Mesón de Cervantes",
+        "name": "Mesón del Farolillo",
         "status": "unavailable",
         "score": null,
         "google_rating": null,
@@ -22,7 +22,7 @@
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0012",
-        "name": "El Rincón del Cervecero",
+        "name": "El Lúpulo Perdido",
         "status": "unavailable",
         "score": null,
         "note": "Tier 3 baseline; requires Tier 1 Places key for live reviews"

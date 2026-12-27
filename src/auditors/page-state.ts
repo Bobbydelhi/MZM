@@ -122,7 +122,8 @@ function countInternalLinks($: CheerioAPI, pageUrl: string): number {
 }
 
 function hasUnfinishedNotice($: CheerioAPI, title: string): boolean {
-  if (title.split(/\s*[|–—·]\s*|\s+-\s+/).some((part) => isNotice(part))) return true;
+  // Collapse whitespace first: on a long run of spaces this split would be quadratic
+  if (title.replace(/\s+/g, " ").slice(0, 500).split(/ ?[|–—·] ?| - /).some((part) => isNotice(part))) return true;
   return $("body, body *")
     .toArray()
     .some((el) => {

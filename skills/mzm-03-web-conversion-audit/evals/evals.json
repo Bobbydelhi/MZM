@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Audit Santa Coffee's website (Soho, Málaga) where the domain serves a parked/placeholder stub",
+      "prompt": "Audit Café Brumalina's website (Soho, Málaga) where the domain serves a parked/placeholder stub",
       "expected_output": "Returns status='partial', score=8, signals.is_parked_or_placeholder=true, preventing mzm-11 from naming it a category leader.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0022",
-        "name": "Santa Coffee",
+        "name": "Café Brumalina",
         "status": "partial",
         "score": 8,
         "is_parked_or_placeholder": true
@@ -16,12 +16,12 @@
     },
     {
       "id": 2,
-      "prompt": "Audit Dentix and Biopeluquería Organic (Centro Histórico, Málaga) when HTTP fetch fails",
+      "prompt": "Audit Clínica Dentalumbre and Peluquería Rizo Verdemar (Centro Histórico, Málaga) when HTTP fetch fails",
       "expected_output": "Returns status='error', score=null with sanitized error note in evidence[] and never assigns 0.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0001",
-        "name": "Dentix",
+        "name": "Clínica Dentalumbre",
         "status": "error",
         "score": null
       }

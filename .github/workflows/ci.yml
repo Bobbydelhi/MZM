@@ -56,6 +56,12 @@ jobs:
           node dist/src/index.js version
           node dist/src/index.js doctor
 
+      - name: Check that the published sample matches the code
+        if: matrix.os == 'ubuntu-latest' && matrix.node == '22'
+        run: |
+          node tests/demo/generate.mjs
+          git diff --exit-code -- examples
+
       - name: Check npm package contents
         run: node tests/check-package.mjs
 

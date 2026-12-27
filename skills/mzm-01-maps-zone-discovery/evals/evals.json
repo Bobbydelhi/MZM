@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Plan and discover businesses for mzm \"NFC review cards\" Soho, Málaga",
-      "expected_output": "search_plan.json records niche='NFC review cards', niche_type='non_tech', injects hospitality/clinic/salon default categories and niche synonyms, executes Tier 3 Overpass multi-mirror + Nominatim fallback, and dedupes Castilla Guerrero / Hotel Castlla Guerrero into raw_count == deduped_count + discarded_count.",
+      "expected_output": "search_plan.json records niche='NFC review cards', niche_type='non_tech', injects hospitality/clinic/salon default categories and niche synonyms, executes Tier 3 Overpass multi-mirror + Nominatim fallback, and dedupes Tornaviento / Hotel Tornavinto into raw_count == deduped_count + discarded_count.",
       "files": [],
       "reference_snapshot": {
         "zone_id": "es-soho-malaga-espana",
@@ -17,7 +17,7 @@
     {
       "id": 2,
       "prompt": "Discover local clinics and salons in Centro Histórico, Málaga without API keys",
-      "expected_output": "Uses Tier 3 OSM Overpass/Nominatim fallback, retains opening_hours.raw when tagged (e.g. Dentix 'Mo-Sa 09:00-21:00', Biopeluquería Organic 'Mo-Fr 10:00-18:30'), marks synthetic Maps URLs clearly, and leaves unavailable fields null.",
+      "expected_output": "Uses Tier 3 OSM Overpass/Nominatim fallback, retains opening_hours.raw when tagged (e.g. Clínica Dentalumbre 'Mo-Sa 09:00-21:00', Peluquería Rizo Verdemar 'Mo-Fr 10:00-18:30'), marks synthetic Maps URLs clearly, and leaves unavailable fields null.",
       "files": [],
       "reference_snapshot": {
         "zone_id": "es-centro-historico-malaga-espana",

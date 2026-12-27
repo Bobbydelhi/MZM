@@ -17,6 +17,9 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - A script that rebuilds the sample run offline (`tests/demo/generate.mjs`).
 
 ### Fixed
+- Long runs of spaces in a page title, broken JSON-LD or very long words no longer freeze a run.
+- Business names can no longer add HTML or links to `mzm_report.md`.
+- Skill examples use invented business names.
 - **Reports**
   - Reports no longer state that a business has no website when the source just does not list one.
   - Listing, review and ad findings name the source that was read. Without API keys, reports no longer describe problems on a Google profile, in reviews or in ads that nobody checked.

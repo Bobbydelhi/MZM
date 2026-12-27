@@ -614,7 +614,7 @@ describe("MZM MCP Server (full integration & security)", () => {
     // Contact window honesty: verified ONLY when mzm-02 status === 'ok'
     const biz = {
       business_id: "bzm_0004",
-      name: "Antigua Casa de Guardia",
+      name: "Bodega Marejada Azul",
       primary_category: "bar",
       opening_hours: { raw: "Mo-Th 10:00-22:00" },
       business_status: "OPERATIONAL",

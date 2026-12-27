@@ -19,15 +19,15 @@ All JSON files use UTF-8, `schema_version: "1.0"`, and UTC ISO-8601 `captured_at
 
     `summary.verify_first` counts them; both fields are absent in older runs.
 
-## Real Anonymized Reference Snapshots (Málaga, Tier 3 OSM Run)
-Taken verbatim (personal contact fields omitted) from verified runs in Soho & Centro Histórico, Málaga (`2026-12-23`):
+## Reference Snapshots (Fictional Businesses)
+Illustrative values that show the shape of Tier 3 (OSM-only) records:
 
 ```json
 [
   {
     "business_id": "bzm_0004",
     "zone_id": "es-soho-malaga-espana",
-    "name": "Antigua Casa de Guardia",
+    "name": "Bodega Marejada Azul",
     "primary_category": "bar",
     "opening_hours": { "raw": "Mo-Th 10:00-22:00; Fr,Sa 10:00-22:45; Su 11:00-15:00" },
     "gbp": { "status": "partial", "score": 69 },
@@ -38,7 +38,7 @@ Taken verbatim (personal contact fields omitted) from verified runs in Soho & Ce
   {
     "business_id": "bzm_0022",
     "zone_id": "es-soho-malaga-espana",
-    "name": "Santa Coffee",
+    "name": "Café Brumalina",
     "primary_category": "cafetería",
     "opening_hours": { "raw": "Mo-Sa 00:00-24:00; Su 08:00-20:00" },
     "gbp": { "status": "partial", "score": 56 },
@@ -49,7 +49,7 @@ Taken verbatim (personal contact fields omitted) from verified runs in Soho & Ce
   {
     "business_id": "bzm_0001",
     "zone_id": "es-centro-historico-malaga-espana",
-    "name": "Dentix",
+    "name": "Clínica Dentalumbre",
     "primary_category": "clínica dental",
     "opening_hours": { "raw": "Mo-Sa 09:00-21:00" },
     "gbp": { "status": "partial", "score": 69 },

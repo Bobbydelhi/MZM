@@ -307,11 +307,11 @@ class TestMzmScripts(unittest.TestCase):
                 formula_rows = list(csv.DictReader(fh))
             self.assertTrue(formula_rows[0]["outreach_angle"].startswith("'="))
 
-        # Prefix-stripped typo dedupe: Castilla Guerrero vs Hotel Castlla Guerrero MUST merge (~34m)
-        # Nearby distinct venues: Soho Boutique Urban vs Soho Boutique Málaga MUST NOT merge (~77m)
+        # Prefix-stripped typo dedupe: Tornaviento vs Hotel Tornavinto MUST merge (~34m)
+        # Nearby distinct venues: Mirlo Boutique Urban vs Mirlo Boutique Puerto MUST NOT merge (~77m)
         malaga_raw = [
             {
-                "name": "Castilla Guerrero",
+                "name": "Tornaviento",
                 "category": "hotel",
                 "address": "Calle Córdoba 7",
                 "lat": 36.7176,
@@ -319,7 +319,7 @@ class TestMzmScripts(unittest.TestCase):
                 "source": "tier3_osm_overpass_public",
             },
             {
-                "name": "Hotel Castlla Guerrero",
+                "name": "Hotel Tornavinto",
                 "category": "hotel",
                 "address": "Calle Córdoba",
                 "lat": 36.7179,
@@ -327,14 +327,14 @@ class TestMzmScripts(unittest.TestCase):
                 "source": "tier3_osm_overpass_public",
             },
             {
-                "name": "Soho Boutique Urban",
+                "name": "Mirlo Boutique Urban",
                 "category": "hotel",
                 "lat": 36.7155,
                 "lng": -4.4250,
                 "source": "tier3_osm_overpass_public",
             },
             {
-                "name": "Soho Boutique Málaga",
+                "name": "Mirlo Boutique Puerto",
                 "category": "hotel",
                 "lat": 36.7161,
                 "lng": -4.4254,

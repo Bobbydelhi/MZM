@@ -1043,7 +1043,7 @@ export function generateReports(params: ReportBundleInput): {
       ? topTierA
           .map(
             (r, i) =>
-              `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_bottleneck)} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} | ${escapeMdCell(r.outreach_angle)} |`
+              `| ${i + 1} | ${escapeMdText(r.name)} | ${escapeMdText(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_bottleneck)} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} | ${escapeMdText(r.outreach_angle)} |`
           )
           .join("\n")
       : lang === "es"
@@ -1056,13 +1056,13 @@ export function generateReports(params: ReportBundleInput): {
         ? `\n### Mejores oportunidades Tier B (muestra inicial)\n\n| # | Negocio | Rubro | Puntuación | Servicio #1 recomendado | Quick win (< 7 días) |\n|---|---|---|---:|---|---|\n${topTierB
             .map(
               (r, i) =>
-                `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} |`
+                `| ${i + 1} | ${escapeMdText(r.name)} | ${escapeMdText(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} |`
             )
             .join("\n")}\n`
         : `\n### Top Tier B opportunities (initial sample)\n\n| # | Business | Category | Score | #1 Offer / Service | Quick win (<7d) |\n|---|---|---|---:|---|---|\n${topTierB
             .map(
               (r, i) =>
-                `| ${i + 1} | ${escapeMdCell(r.name)} | ${escapeMdCell(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} |`
+                `| ${i + 1} | ${escapeMdText(r.name)} | ${escapeMdText(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} |`
             )
             .join("\n")}\n`
       : "";
@@ -1081,7 +1081,7 @@ export function generateReports(params: ReportBundleInput): {
       ? playbooks
           .map(
             (p) =>
-              `### ${escapeMdCell(p.name)} (Tier ${p.tier} · ${p.score ?? "—"}/100)\n\n- **${lang === "es" ? "Ventana de contacto" : "Contact window"}:** ${escapeMdCell(p.contact_window.label)} — *${escapeMdCell(p.contact_window.source_note)}*\n\n\`\`\`mermaid\n${p.mermaid}\n\`\`\`\n`
+              `### ${escapeMdText(p.name)} (Tier ${p.tier} · ${p.score ?? "—"}/100)\n\n- **${lang === "es" ? "Ventana de contacto" : "Contact window"}:** ${escapeMdCell(p.contact_window.label)} — *${escapeMdCell(p.contact_window.source_note)}*\n\n\`\`\`mermaid\n${p.mermaid}\n\`\`\`\n`
           )
           .join("\n")
       : lang === "es"
@@ -1103,7 +1103,7 @@ export function generateReports(params: ReportBundleInput): {
           .filter((p) => p.leader_name)
           .map(
             (p) =>
-              `${escapeMdCell(capitalizeFirst(p.category))}: **${escapeMdCell(p.leader_name)}** (${p.peer_count})`
+              `${escapeMdCell(capitalizeFirst(p.category))}: **${escapeMdText(p.leader_name ?? "—")}** (${p.peer_count})`
           )
           .join(" · ")
       : lang === "es"

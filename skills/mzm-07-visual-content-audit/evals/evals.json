@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Audit visual assets for Room Mate Valeria Hotel (Soho, Málaga) from its public website (web score 86)",
+      "prompt": "Audit visual assets for Hotel Faro Cobrizo (Soho, Málaga) from its public website (web score 86)",
       "expected_output": "Evaluates real venue imagery, identity consistency, and usable vertical/ad assets with evidence URLs; persists via mzm_save_module_audit.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0031",
-        "name": "Room Mate Valeria Hotel",
+        "name": "Hotel Faro Cobrizo",
         "primary_category": "hotel",
         "web_status": "ok",
         "web_score": 86,
@@ -18,12 +18,12 @@
     },
     {
       "id": 2,
-      "prompt": "Handle inaccessible media for Biopeluquería Organic (Centro Histórico, Málaga) where website returned error",
+      "prompt": "Handle inaccessible media for Peluquería Rizo Verdemar (Centro Histórico, Málaga) where website returned error",
       "expected_output": "Returns status='unavailable', score=null without guessing photo quality.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0030",
-        "name": "Biopeluquería Organic",
+        "name": "Peluquería Rizo Verdemar",
         "web_status": "error",
         "web_score": null,
         "visual_status": "unavailable",

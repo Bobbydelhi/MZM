@@ -8,7 +8,7 @@
       "files": [],
       "reference_snapshot": {
         "zone_id": "es-soho-malaga-espana",
-        "sample_business": "Antigua Casa de Guardia",
+        "sample_business": "Bodega Marejada Azul",
         "gbp_status": "partial",
         "gbp_score": 69,
         "web_status": "ok",
@@ -20,11 +20,11 @@
     {
       "id": 2,
       "prompt": "Explicit Spanish-override check: user writes in Spanish requesting a /quick audit for 'web development' in Centro Histórico, Málaga (report_language='es').",
-      "expected_output": "Classifies niche='web development' as tech, overrides report_language='es' solely because the user explicitly prompted in Spanish, runs quick mode, writes mzm_report.md + report.html + prospects.csv in Spanish, preserves web error score=null on Dentix and Biopeluquería Organic, and labels unverified opening hours as general heuristic.",
+      "expected_output": "Classifies niche='web development' as tech, overrides report_language='es' solely because the user explicitly prompted in Spanish, runs quick mode, writes mzm_report.md + report.html + prospects.csv in Spanish, preserves web error score=null on Clínica Dentalumbre and Peluquería Rizo Verdemar, and labels unverified opening hours as general heuristic.",
       "files": [],
       "reference_snapshot": {
         "zone_id": "es-centro-historico-malaga-espana",
-        "sample_business": "Dentix",
+        "sample_business": "Clínica Dentalumbre",
         "gbp_status": "partial",
         "gbp_score": 69,
         "web_status": "error",
@@ -35,12 +35,12 @@
     },
     {
       "id": 3,
-      "prompt": "Run MZM on Soho, Málaga and handle Santa Coffee's parked domain safely without falsely promoting it as a category leader",
-      "expected_output": "Detects is_parked_or_placeholder=true on Santa Coffee (web status='partial', score=8), excludes it from mzm-11 cafe category leadership, keeps reputation score=null (unavailable), and outputs unscorable (opportunity_score=null) when fewer than 3 primary modules are usable.",
+      "prompt": "Run MZM on Soho, Málaga and handle Café Brumalina's parked domain safely without falsely promoting it as a category leader",
+      "expected_output": "Detects is_parked_or_placeholder=true on Café Brumalina (web status='partial', score=8), excludes it from mzm-11 cafe category leadership, keeps reputation score=null (unavailable), and outputs unscorable (opportunity_score=null) when fewer than 3 primary modules are usable.",
       "files": [],
       "reference_snapshot": {
         "zone_id": "es-soho-malaga-espana",
-        "sample_business": "Santa Coffee",
+        "sample_business": "Café Brumalina",
         "gbp_status": "partial",
         "gbp_score": 56,
         "web_status": "partial",

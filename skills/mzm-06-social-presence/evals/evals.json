@@ -3,12 +3,12 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Enrich social presence for Tapeo de Cervantes (Centro Histórico, Málaga) without bypassing login walls",
+      "prompt": "Enrich social presence for Tapeo del Farolillo (Centro Histórico, Málaga) without bypassing login walls",
       "expected_output": "Validates allowlisted official social URLs only; returns status='blocked' and score=null if login wall blocks post cadence inspection.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0035",
-        "name": "Tapeo de Cervantes",
+        "name": "Tapeo del Farolillo",
         "primary_category": "restaurante",
         "status": "unavailable",
         "score": null
@@ -16,12 +16,12 @@
     },
     {
       "id": 2,
-      "prompt": "Audit bio conversion links for La Dispensa Italiana (Soho, Málaga) with no website listed in OSM",
+      "prompt": "Audit bio conversion links for La Dispensa Girasole (Soho, Málaga) with no website listed in OSM",
       "expected_output": "Checks accessible public profiles for direct WhatsApp/booking/address CTA; outputs unavailable/score=null if no official handle is verified.",
       "files": [],
       "reference_snapshot": {
         "business_id": "bzm_0006",
-        "name": "La Dispensa Italiana",
+        "name": "La Dispensa Girasole",
         "primary_category": "cafetería",
         "status": "unavailable",
         "score": null

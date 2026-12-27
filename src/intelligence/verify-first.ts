@@ -16,8 +16,8 @@ function googleMapsUrl(raw: string | null | undefined): string | null {
   const url = new URL(href);
   if (url.protocol !== "https:" || url.username || url.password) return null;
   if (url.hostname === "maps.app.goo.gl") return href;
-  const google = /^(?:(maps|www)\.)?google\.(?:com?\.)?[a-z]{2,3}$/.exec(url.hostname);
-  return google && (google[1] === "maps" || /^\/maps(\/|$)/.test(url.pathname)) ? href : null;
+  const google = /^(?:(maps|www)\.)?google\.(?:com?\.[a-z]{2}|com|[a-z]{2})$/.exec(url.hostname);
+  return google && (/^\/maps(\/|$)/.test(url.pathname) || (google[1] === "maps" && url.pathname === "/")) ? href : null;
 }
 
 export function buildCheckUrl(biz: BusinessBase): string {

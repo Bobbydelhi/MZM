@@ -232,6 +232,22 @@ describe("path containment and log redaction", () => {
     }
   });
 
+  it("accepts back the real path of a run when the output folder is reached through a symlink", async () => {
+    const tmp = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "mzm-base-")));
+    try {
+      const run = path.join(tmp, "real", "zone", "2026-01-01");
+      await fs.mkdir(run, { recursive: true });
+      await fs.mkdir(path.join(tmp, "elsewhere"));
+      await fs.symlink(path.join(tmp, "real"), path.join(tmp, "alias"), "junction");
+      const base = path.join(tmp, "alias");
+      assert.equal(await assertInsideOutputDirReal(base, path.join(base, "zone", "2026-01-01")), run);
+      assert.equal(await assertInsideOutputDirReal(base, run), run);
+      await assert.rejects(() => assertInsideOutputDirReal(base, path.join(tmp, "elsewhere")), /Access denied/);
+    } finally {
+      await fs.rm(tmp, { recursive: true, force: true });
+    }
+  });
+
   it("removes credentials from valid and malformed URLs", () => {
     for (const url of ["https://user:hunter2@a.es/?API_KEY=hunter2&q=1", "https://user:hunter2@[bad/?token=hunter2"]) {
       assert.ok(!sanitizeUrlForLog(url).includes("hunter2"), url);
