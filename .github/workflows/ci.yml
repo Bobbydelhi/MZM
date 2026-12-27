@@ -9,9 +9,25 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Cancel superseded pull request runs, but always finish runs on main
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
+  node:
+    name: Node ${{ matrix.node }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20.18.1 is the oldest version the cheerio dependency supports
+        include:
+          - { os: ubuntu-latest, node: "20.18.1" }
+          - { os: ubuntu-latest, node: "22" }
+          - { os: macos-latest, node: "22" }
+          - { os: windows-latest, node: "22" }
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,9 +35,10 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
-          cache: "npm"
+          node-version: ${{ matrix.node }}
+          cache: npm
 
+      # The Node suite also runs the bundled Python scripts through the MCP tools
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -30,11 +47,45 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build TypeScript
-        run: npm run build
+      - name: Run Node test suite
+        run: npm test
 
-      - name: Run full test suite (Node + Python + Skill manifests)
-        run: npm run test:all
+      - name: Build and smoke-test the CLI
+        run: |
+          npm run build
+          node dist/src/index.js version
+          node dist/src/index.js doctor
+
+      - name: Check npm package contents
+        run: node tests/check-package.mjs
+
+  python:
+    name: Python ${{ matrix.python }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.12" }
+          - { os: windows-latest, python: "3.10" }
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # Same commands as "npm run test:python", using "python" because
+      # python.org installs on Windows do not provide "python3"
+      - name: Validate skills and manifests
+        run: python skills/mzm-orchestrator/scripts/validate_skills.py
+
+      - name: Run Python test suite
+        run: python -m unittest discover -s tests -v
 
       - name: Validate real Málaga sample run
-        run: python3 skills/mzm-orchestrator/scripts/validate_run.py --run-dir examples/malaga-soho-sample
+        run: python skills/mzm-orchestrator/scripts/validate_run.py --run-dir examples/malaga-soho-sample
