@@ -223,6 +223,62 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
     terms: ["fontanero", "fontanería"],
     osmTags: ['["craft"="plumber"]'],
   },
+  plumber: {
+    terms: ["plumber", "plumbing"],
+    osmTags: ['["craft"="plumber"]'],
+  },
+  electrician: {
+    terms: ["electrician"],
+    osmTags: ['["craft"="electrician"]'],
+  },
+  veterinary: {
+    terms: ["veterinary", "vet clinic"],
+    osmTags: ['["amenity"="veterinary"]'],
+  },
+  veterinarian: {
+    terms: ["veterinarian", "vet clinic"],
+    osmTags: ['["amenity"="veterinary"]'],
+  },
+  hairdresser: {
+    terms: ["hairdresser", "hair salon"],
+    osmTags: ['["shop"="hairdresser"]'],
+  },
+  hair_salon: {
+    terms: ["hair salon", "hairdresser"],
+    osmTags: ['["shop"="hairdresser"]'],
+  },
+  barber: {
+    terms: ["barber", "barbershop"],
+    osmTags: ['["shop"="hairdresser"]["name"~"barber",i]', '["shop"="hairdresser"]["hairdresser"="barber"]'],
+  },
+  pharmacy: {
+    terms: ["pharmacy", "chemist"],
+    osmTags: ['["amenity"="pharmacy"]'],
+  },
+  psychologist: {
+    terms: ["psychologist"],
+    osmTags: ['["healthcare"="psychotherapist"]', '["healthcare:speciality"~"psych",i]'],
+  },
+  optician: {
+    terms: ["optician"],
+    osmTags: ['["shop"="optician"]'],
+  },
+  panaderia: {
+    terms: ["panadería"],
+    osmTags: ['["shop"="bakery"]'],
+  },
+  floristeria: {
+    terms: ["floristería"],
+    osmTags: ['["shop"="florist"]'],
+  },
+  libreria: {
+    terms: ["librería"],
+    osmTags: ['["shop"="books"]'],
+  },
+  bookshop: {
+    terms: ["bookshop", "bookstore"],
+    osmTags: ['["shop"="books"]'],
+  },
 };
 
 const COUNTRY_TO_LOCALE: Record<string, string> = {
@@ -281,6 +337,36 @@ const WORKSHOP_KINDS: Array<[RegExp, string]> = [
   [/_(?:mecanic[oa]s?|autos?|automotriz|automocion|vehiculos?|neumaticos)_/, "taller"],
 ];
 
+const OSM_TYPE_KEYS = ["shop", "craft", "office", "amenity", "leisure", "tourism", "healthcare"];
+const NAME_FILLERS = new Set(["de", "del", "la", "el", "los", "las", "y", "and", "of", "the", "shop", "store", "tienda"]);
+const ACCENTED: Record<string, string> = {
+  a: "[aáàâäã]",
+  e: "[eéèêë]",
+  i: "[iíìîï]",
+  o: "[oóòôöõ]",
+  u: "[uúùûü]",
+  n: "[nñ]",
+  c: "[cç]",
+};
+
+/**
+ * Tags for a category we have no mapping for: OSM values with that exact word ("florist") and places
+ * whose name contains it. Returning few results is better than listing every shop in the area.
+ */
+function unknownCategoryTags(category: string, key: string): string[] {
+  if (!key) {
+    // No Latin letters: match the name as written. Anything but letters, digits and spaces is dropped.
+    const raw = category.replace(/[^\p{L}\p{M}\p{N} ]/gu, "").trim();
+    return raw ? [`["name"~"${raw}",i]`] : [];
+  }
+  const singular = key.replace(/s$/, "");
+  const words = key.split("_").filter((w) => w.length >= 3 && !NAME_FILLERS.has(w));
+  const nameFilter = words
+    .map((w) => `["name"~"${(w.length > 4 ? w.replace(/e?s$/, "") : w).replace(/[aeiounc]/g, (ch) => ACCENTED[ch])}",i]`)
+    .join("");
+  return [...OSM_TYPE_KEYS.map((k) => `["${k}"~"^(${key}|${singular})$"]`), ...(nameFilter ? [nameFilter] : [])];
+}
+
 /**
  * Token-safe category expansion (prevents empty-string or substring false positives
  * like "autoescuela" matching "auto_repair" or "clínica" matching "clinica_dental").
@@ -290,7 +376,7 @@ export function expandCategory(category: string): { terms: string[]; osmTags: st
   if (!key) {
     return {
       terms: [category.trim()].filter(Boolean),
-      osmTags: ['["shop"]', '["amenity"~"restaurant|cafe|clinic|dentist|doctors|pharmacy|veterinary"]'],
+      osmTags: unknownCategoryTags(category, key),
     };
   }
   // 1. Exact match first
@@ -351,7 +437,7 @@ export function expandCategory(category: string): { terms: string[]; osmTags: st
   }
   return {
     terms: [category],
-    osmTags: ['["shop"]', '["amenity"~"restaurant|cafe|clinic|dentist|doctors|pharmacy|veterinary"]'],
+    osmTags: unknownCategoryTags(category, key),
   };
 }
 

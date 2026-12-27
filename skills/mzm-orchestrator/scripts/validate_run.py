@@ -24,7 +24,7 @@ ALLOWED_SERVICES = {
     "social_content",
     "ai_whatsapp_automation",
 }
-ALLOWED_VERIFY_REASONS = {"no_website_listed", "placeholder_website", "domain_not_found"}
+ALLOWED_VERIFY_REASONS = {"no_website_listed", "placeholder_website", "domain_not_found", "website_error"}
 
 AUDIT_FILENAMES = {
     "gbp_audit.json": "mzm-02-gbp-audit",

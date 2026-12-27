@@ -225,8 +225,8 @@ export async function auditGbpBatch(
     }
 
     const score = observable > 0 ? Math.min(100, Math.round((earned / observable) * 100)) : null;
-    // Places Details v1 still does not expose Google Posts or Q&A, so always note partial depth honestly
-    const status = "partial" as const;
+    // "ok" means every field scored above was read on Google. Posts and Q&A are not scored; the evidence note says so.
+    const status = details ? ("ok" as const) : ("partial" as const);
     return {
       business_id: biz.business_id,
       status,

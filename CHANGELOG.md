@@ -17,6 +17,11 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - A script that rebuilds the sample run offline (`tests/demo/generate.mjs`).
 
 ### Fixed
+- Unknown categories search OpenStreetMap by type and name instead of listing every shop in the area. Common English trades such as "plumber" are recognized.
+- If you sell websites, a readable site with no form and no online booking is now offered website work first.
+- Listed pages that answer 404 or 410 are marked "Verify first".
+- Google profile checks count as complete when a Google Places key is used, so contact times can be verified.
+- Live sites that mention an unfinished page or a domain sale are less often taken for parked ones.
 - Long runs of spaces in a page title, broken JSON-LD or very long words no longer freeze a run.
 - Business names can no longer add HTML or links to `mzm_report.md`.
 - Skill examples use invented business names.

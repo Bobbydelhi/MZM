@@ -31,6 +31,17 @@ function below(r: AuditRecord | undefined, limit: number): boolean {
   return score !== null && score < limit;
 }
 
+/** The website was read and offers neither a form nor online booking: a problem a web seller can fix. */
+export function websiteLacksLeadCapture(web: AuditRecord | undefined): boolean {
+  const s = web?.signals ?? {};
+  return (
+    web?.status === "ok" &&
+    s.form_count === 0 &&
+    Array.isArray(s.booking_tools_detected) &&
+    s.booking_tools_detected.length === 0
+  );
+}
+
 /** Whether an ad library, not just the website, was consulted. */
 export function adLibraryChecked(paid: AuditRecord | undefined): boolean {
   return paid?.signals?.transparency_checked === true || typeof paid?.signals?.has_active_ads === "boolean";
@@ -46,6 +57,7 @@ export function missingBasis(serviceId: ServiceId, biz: BusinessBase, m: PitchMo
     }
     case "lead_web_conversion": {
       if (m.web?.status === "not_found" || m.web?.signals?.has_own_domain === false || below(m.web, 55)) return null;
+      if (websiteLacksLeadCapture(m.web)) return null;
       return usableScore(m.web) === null ? "website" : "nothing_found";
     }
     case "reputation_reviews": {

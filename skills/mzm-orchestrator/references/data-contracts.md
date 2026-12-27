@@ -15,6 +15,7 @@ All JSON files use UTF-8, `schema_version: "1.0"`, and UTC ISO-8601 `captured_at
   - **`verify_first`** (`{ reason, source, next_step, check_url }`): only on `unscorable`, operational, non-chain records. It is a prompt to check by hand, never a score. `reason` and `source` are one of:
     - `no_website_listed` with `openstreetmap`|`google_profile`|`source_listing`: that source lists no website. This does not prove that none exists.
     - `placeholder_website` with `website_audit`: the listed website served a parked, for-sale or unfinished page (`parked_or_placeholder_site` in `web_audit.json`).
+    - `website_error` with `website_audit`: the listed address answered HTTP 404 or 410 (`signals.http_status` in `web_audit.json`).
     - `domain_not_found` with `dns_lookup`: DNS answered that the listed domain does not exist (`signals.domain_not_found` in `web_audit.json`). Timeouts, blocks and other DNS failures never set it.
 
     `summary.verify_first` counts them; both fields are absent in older runs.

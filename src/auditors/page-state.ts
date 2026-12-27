@@ -41,7 +41,8 @@ const UNFINISHED =
   "(?:under construction|under maintenance|coming soon|launching soon|en construccion|en mantenimiento|en obras|(?:disponible )?(?:proximamente|muy pronto)|en (?:cours de )?construction|en maintenance|bientot disponible|em construcao|em manutencao|em breve|in costruzione|in manutenzione|in arrivo|im aufbau|in bearbeitung|in wartung)";
 /** The page talks about the website itself, not about a new menu or homes "under construction". */
 const SITE_UNFINISHED_RE = new RegExp(
-  `\\b${SITE} ${LINK_WORDS}${UNFINISHED}\\b` +
+  // "Our shop page coming soon" is about one page of a live site, "our page is coming soon" is not
+  `(?<!\\b(?:shop|store|menu|booking|product|gallery|events?|blog|careers?) )\\b${SITE} ${LINK_WORDS}${UNFINISHED}\\b` +
     `|\\b(?:coming soon|launching soon|proximamente|muy pronto)[ :,!-]+(?:(?:our|the|new|nuestra|nuestro|la|el|nueva|nuevo) )*${SITE}\\b` +
     `|\\b(?:working on|trabajando en|preparando|construyendo) (?:(?:our|the|new|nuestra|nuestro|la|el|nueva|nuevo) )+${SITE}\\b` +
     `|\\bhier entsteht\\b`
@@ -166,12 +167,12 @@ export function classifyPage(
     .map((el) => hostOf($(el).attr("src"), page.url));
   if ([hostOf(page.url, page.url), ...loadedHosts].some(isParkingHost)) return "placeholder";
   if (weight < 120 && REGISTRAR_LANDER_RE.test(page.html)) return "placeholder";
-  if (weight < 1500 && FOR_SALE_RE.test(`${fold(page.title)} ${text}`)) return "placeholder";
+  const internalLinks = countInternalLinks($, page.url);
+  if (weight < 1500 && internalLinks < 3 && FOR_SALE_RE.test(`${fold(page.title)} ${text}`)) return "placeholder";
   if (weight < 1500 && [page.title, $("h1").first().text()].some((t) => SERVER_DEFAULT_RE.test(fold(t)))) {
     return "placeholder";
   }
 
-  const internalLinks = countInternalLinks($, page.url);
   if (weight < 600 && internalLinks < 3 && SITE_UNFINISHED_RE.test(`${fold(page.title)} ${text}`)) {
     return "placeholder";
   }

@@ -18,7 +18,7 @@ import type {
   ServiceId,
 } from "../types.js";
 import { isoNow } from "../utils.js";
-import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore, type PitchModules } from "./pitch-basis.js";
+import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore, websiteLacksLeadCapture, type PitchModules } from "./pitch-basis.js";
 import { buildVerifyFirst, verifyFirstRank } from "./verify-first.js";
 import {
   LISTED_IN,
@@ -580,7 +580,9 @@ export function scoreAndPackageOffers(
         checkFirst: googleUnverified,
       });
     }
-    if (noWebsite || (webScore !== null && webScore < 55)) {
+    const sellsWebsites = nicheProfile.is_web_or_app && !nicheProfile.is_nfc_or_reviews;
+    const lacksCapture = sellsWebsites && websiteLacksLeadCapture(web);
+    if (noWebsite || (webScore !== null && webScore < 55) || lacksCapture) {
       rankedCandidates.push({
         id: "lead_web_conversion",
         weight: (noWebsite ? 92 : 82) + prefBonus("lead_web_conversion"),
@@ -687,8 +689,11 @@ export function scoreAndPackageOffers(
     if (googleUnverified && secondaryServiceIds.includes("gbp_local_seo")) {
       limitations.push(`gbp_local_seo: ${CHECK_FIRST[lang].google.bottleneck}`);
     }
-    const observed =
-      primaryServiceId === "ai_whatsapp_automation" && !hasUnansweredPain ? missingWebsiteContact(biz, web, lang) : null;
+    const citesMissingContact =
+      (primaryServiceId === "ai_whatsapp_automation" && !hasUnansweredPain) ||
+      (primaryServiceId === "lead_web_conversion" && websiteLacksLeadCapture(web) &&
+        ((webScore ?? 0) >= 55 || web?.signals?.mobile_viewport_ok === true));
+    const observed = citesMissingContact ? missingWebsiteContact(biz, web, lang) : null;
     const pitch: Pitch = pitchedAbsence
       ? { bottleneck: WEBSITE_ABSENCE_LABELS[lang][pitchedAbsence], standalone: true }
       : basis

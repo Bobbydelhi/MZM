@@ -46,6 +46,11 @@ function websiteStep(reason: VerifyFirstReason, ifNone: string, es: boolean): st
       ? `Abre la web indicada para confirmar que sigue aparcada o sin terminar, y mira en el enlace si el negocio está abierto y tiene otra web. Si no la tiene, ${ifNone}.`
       : `Open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. If it has none, ${ifNone}.`;
   }
+  if (reason === "website_error") {
+    return es
+      ? `Abre la web indicada para confirmar que sigue dando error, y mira en el enlace si el negocio está abierto y tiene otra dirección. Si no la tiene, ${ifNone}.`
+      : `Open the listed website to confirm it still fails, then use the check link to see if the business is open and has another address. If it has none, ${ifNone}.`;
+  }
   if (reason === "domain_not_found") {
     return es
       ? `Mira en el enlace si el negocio está abierto y tiene otra web: la dirección puede haber caducado o estar mal escrita. Si no la tiene, ${ifNone}.`
@@ -89,6 +94,10 @@ function nextStep(reason: VerifyFirstReason, niche: NicheProfile, lang: ReportLa
 function observedWebsiteProblem(web: AuditRecord | undefined): Pick<VerifyFirst, "reason" | "source"> | null {
   if (web?.gaps.some((g) => g.gap_id === "parked_or_placeholder_site")) {
     return { reason: "placeholder_website", source: "website_audit" };
+  }
+  const missingPage = web?.signals?.http_status === 404 || web?.signals?.http_status === 410;
+  if (missingPage && web?.gaps.some((g) => g.gap_id === "http_error_status")) {
+    return { reason: "website_error", source: "website_audit" };
   }
   return web?.signals?.domain_not_found === true ? { reason: "domain_not_found", source: "dns_lookup" } : null;
 }

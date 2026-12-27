@@ -108,11 +108,13 @@ const VERIFY_FIRST_LABELS: Record<ReportLanguage, Record<VerifyFirstReason, stri
     no_website_listed: "No website listed in the source, which does not prove there is none",
     placeholder_website: "Listed website shows a parked or unfinished page",
     domain_not_found: "Listed web address does not exist",
+    website_error: "Listed web page was not found on its server",
   },
   es: {
     no_website_listed: "Sin web indicada en la fuente, lo que no prueba que no la tengan",
     placeholder_website: "La web indicada muestra una página aparcada o sin terminar",
     domain_not_found: "La dirección web indicada no existe",
+    website_error: "El servidor no encontró la página web indicada",
   },
 };
 

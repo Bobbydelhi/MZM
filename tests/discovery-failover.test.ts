@@ -242,6 +242,25 @@ describe("category expansion", () => {
     });
   }
 
+  it("searches unknown categories by exact type and name instead of listing every shop", () => {
+    for (const category of ["taller de teatro", "librería esotérica", "sushi bar x", "florists", "寿司", "---", 'a"](1);out;//']) {
+      const { osmTags } = expandCategory(category);
+      assert.ok(!osmTags.includes('["shop"]'), category);
+      for (const tag of osmTags) assert.match(tag, /^(?:\["[a-z:]+"(?:=|~)"[^"]*"(?:,i)?\])+$/, category);
+    }
+    assert.ok(expandCategory("florists").osmTags.includes('["shop"~"^(florists|florist)$"]'));
+    const name = expandCategory("taller de teatro").osmTags.at(-1)!;
+    const patterns = [...name.matchAll(/"name"~"([^"]+)"/g)].map((m) => new RegExp(m[1], "i"));
+    assert.ok(patterns.every((p) => p.test("Taller de Teatro Luna")));
+    assert.ok(!patterns.every((p) => p.test("Taller Mecánico Luna")));
+    assert.deepEqual(expandCategory("寿司").osmTags, ['["name"~"寿司",i]']);
+  });
+
+  it("maps common English trades", () => {
+    assert.deepEqual(expandCategory("plumber").osmTags, ['["craft"="plumber"]']);
+    assert.deepEqual(expandCategory("veterinary").osmTags, ['["amenity"="veterinary"]']);
+  });
+
   it('does not map "barbershop" to bars', () => {
     assert.ok(!expandCategory("barbershop").osmTags.includes('["amenity"="bar"]'));
   });

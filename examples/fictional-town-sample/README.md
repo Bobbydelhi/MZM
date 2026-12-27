@@ -14,7 +14,7 @@ mzm "web development" "Quillmouth (fictional town)"
 |---|---:|
 | Map entries found | 38 |
 | After removing duplicates and closed places | 36 |
-| Scored: tier A / B / C | 0 / 5 / 6 |
+| Scored: tier A / B / C | 0 / 6 / 5 |
 | Not scored: too little public data | 25 |
 | ...of which "Verify first" (website missing or not working) | 21 |
 

@@ -193,6 +193,8 @@ describe("sites that must not be scored as normal websites", () => {
 
   const live: Array<[string, string]> = [
     ["a new menu coming soon", "<title>Bar Pepe</title><body><h1>Bar Pepe</h1><p>Próximamente nueva carta</p><p>Calle Mayor 3, Málaga</p><p>Cocina casera desde 1980, menú del día y terraza junto al puerto.</p></body>"],
+    ["one unfinished page of a live site", "<title>Bar Luna</title><body><h1>Bar Luna</h1><p>Calle Mayor 3. Our shop page coming soon. Tel 910 111 222</p></body>"],
+    ["an agency that writes about domains", '<title>Name Studio</title><body><h1>Is this domain for sale?</h1><a href="/a">A</a><a href="/b">B</a><a href="/c">C</a></body>'],
     ["a section headed coming soon", '<title>Bar Pepe</title><body><h1>Bar Pepe</h1><h2>Próximamente</h2><p>Nueva carta de verano</p><a href="tel:+34910111222">910 111 222</a></body>'],
     ["a maintenance company", "<title>Calderas Ruiz</title><body><h1>Calderas Ruiz</h1><p>Especialistas en mantenimiento de calderas y aire acondicionado en Sevilla desde 1995. Pide presupuesto sin compromiso.</p></body>"],
     ["a builder", "<title>Smith Homes</title><body><h1>Smith Homes</h1><p>See our homes under construction in Leeds. Family builders with more than thirty years of experience in the region.</p></body>"],

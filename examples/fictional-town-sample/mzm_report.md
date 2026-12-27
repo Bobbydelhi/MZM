@@ -10,7 +10,7 @@
 
 ## 1. Executive Summary
 
-Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A**, **5 Tier B**, **6 Tier C**, and **25 unscorable** (21 to verify first). Dominant bottleneck: **Lead-Capture Website Build or Upgrade**.
+Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A**, **6 Tier B**, **5 Tier C**, and **25 unscorable** (21 to verify first). Dominant bottleneck: **Lead-Capture Website Build or Upgrade**.
 
 ## 2. Digital Health Overview
 
@@ -28,16 +28,16 @@ Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A*
 
 ## 3. Opportunity Distribution & Offer Demand
 
-- **Tier A:** 0 · **Tier B:** 5 · **Tier C:** 6 · **Unscorable:** 25
+- **Tier A:** 0 · **Tier B:** 6 · **Tier C:** 5 · **Unscorable:** 25
 
 | Priority offer / service | #1 bottleneck count | % of scorable |
 |---|---:|---:|
 | Google Maps & Local SEO Optimization | 1 | 9.1% |
-| Lead-Capture Website Build or Upgrade | 6 | 54.5% |
+| Lead-Capture Website Build or Upgrade | 9 | 81.8% |
 | Reputation & Review Generation | 0 | 0.0% |
 | Paid Media Campaigns (Google Ads / Meta Ads) | 0 | 0.0% |
 | Visual Content & Social Media Management | 0 | 0.0% |
-| Workflow Automation, AI Agents & WhatsApp | 4 | 36.4% |
+| Workflow Automation, AI Agents & WhatsApp | 1 | 9.1% |
 
 ## 4. Top Priority Prospects (Tier A)
 
@@ -53,7 +53,8 @@ Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A*
 | 2 | Marrowfen Kitchen | Restaurant | 69 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
 | 3 | Pennthorne Dask | Lawyer | 62 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
 | 4 | Grindlewick Garage | Auto repair | 55 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
-| 5 | Ferrowe Skin Studio | Beauty salon | 50 | Workflow Automation, AI Agents & WhatsApp | Set up WhatsApp Business quick replies, FAQs, and after-hours lead capture |
+| 5 | Ferrowe Skin Studio | Beauty salon | 54 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
+| 6 | Velvet Gannet Hair | Beauty salon | 53 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
 
 ### Verify first
 
@@ -186,7 +187,7 @@ flowchart LR
   A4 --> W1
 ```
 
-### Ferrowe Skin Studio (Tier B · 50/100)
+### Ferrowe Skin Studio (Tier B · 54/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
 
@@ -203,6 +204,32 @@ flowchart LR
     A2["Real hook: Website is live (score 64), yet shows no direct WhatsApp contact button."]
     A3["Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations."]
     A4["CTA: Can I send a 2-minute sample of web development tailored to Ferrowe Skin Studio?"]
+    A1 --> A2 --> A3 --> A4
+  end
+  subgraph W["3. Contact window"]
+    W1["HEURISTIC UNVERIFIED: Tue-Thu 10:00-12:00 or 16:00-17:30"]
+  end
+  D3 --> A1
+  A4 --> W1
+```
+
+### Velvet Gannet Hair (Tier B · 53/100)
+
+- **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+
+```mermaid
+flowchart LR
+  subgraph D["1. Diagnosis"]
+    D1["Velvet Gannet Hair (beauty salon)"]
+    D2["No online booking, contact form or WhatsApp found on the website"]
+    D3["Offer: web development"]
+    D1 --> D2 --> D3
+  end
+  subgraph A["2. Attack sequence"]
+    A1["Opener: Hi, this is (Your name). I saw Velvet Gannet Hair while reviewing local beauty salon businesses — got 30 seconds?"]
+    A2["Real hook: Website is live (score 56), yet shows no direct WhatsApp contact button."]
+    A3["Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations."]
+    A4["CTA: Can I send a 2-minute sample of web development tailored to Velvet Gannet Hair?"]
     A1 --> A2 --> A3 --> A4
   end
   subgraph W["3. Contact window"]

@@ -173,6 +173,14 @@ describe("GBP and reputation audits", () => {
     }
   });
 
+  it("is complete when Google was read, so its hours can count as verified", async () => {
+    const hours = { weekdayDescriptions: ["Monday: 9:00 AM – 5:00 PM"] };
+    stubFetch(() => Response.json({ id: "p1", regularOpeningHours: hours }));
+    const [rec] = await auditGbpBatch([business({ place_id: "p1" })], testConfig({ googlePlacesKey: "k" }));
+    assert.equal(rec.status, "ok");
+    assert.deepEqual(rec.signals.opening_hours, hours);
+  });
+
   it("falls back to baseline data without leaking the API key when Places fails", async () => {
     stubFetch(() => {
       throw new Error("connect failed https://places.googleapis.com/?key=SECRET123");

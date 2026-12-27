@@ -163,7 +163,7 @@
             "type": "object",
             "required": ["reason", "source", "next_step", "check_url"],
             "properties": {
-              "reason": { "enum": ["no_website_listed", "placeholder_website", "domain_not_found"] },
+              "reason": { "enum": ["no_website_listed", "placeholder_website", "domain_not_found", "website_error"] },
               "source": { "enum": ["openstreetmap", "google_profile", "source_listing", "website_audit", "dns_lookup"] },
               "next_step": { "type": "string", "minLength": 1 },
               "check_url": { "type": "string", "pattern": "^https?://" }

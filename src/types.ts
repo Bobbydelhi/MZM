@@ -162,7 +162,7 @@ export interface SearchPlan {
 export type WebsiteListingSource = "openstreetmap" | "google_profile" | "source_listing";
 
 /** no_website_listed is unverified; the other two were observed when the listed website was opened. */
-export type VerifyFirstReason = "no_website_listed" | "placeholder_website" | "domain_not_found";
+export type VerifyFirstReason = "no_website_listed" | "placeholder_website" | "domain_not_found" | "website_error";
 
 /** Set on unscorable, operational records with a website lead to check by hand. Never implies a score. */
 export interface VerifyFirst {

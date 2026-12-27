@@ -268,6 +268,16 @@ describe("verify_first for listed websites that do not work", () => {
     assert.match(vf.next_step, /expired or be misspelled/);
   });
 
+  it("flags a listed page that no longer exists, but not a server that is down or blocking", async () => {
+    stubDns(null);
+    for (const [status, expected] of [[404, "website_error"], [410, "website_error"], [400, undefined], [403, undefined], [503, undefined]] as const) {
+      serve("error", status);
+      const { opportunities } = await score([biz(1, { website_url: "https://93.184.215.14/" })], { niche: "web design" });
+      assert.equal(opportunities.records[0].verify_first?.reason, expected, String(status));
+      assert.equal(opportunities.records[0].opportunity_score, null);
+    }
+  });
+
   it("does not flag timeouts, blocks, other DNS failures, or networks where nothing resolves", async () => {
     const flagged = async () => {
       const { opportunities, modules } = await score([dead()], { niche: "web design" });
@@ -531,5 +541,29 @@ describe("verify_first in reports, CSV, and validation", () => {
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("web sellers and sites without lead capture", () => {
+  const site = (body: string) =>
+    mock.method(globalThis, "fetch", async () => new Response(
+      `<html lang="es"><head><title>Clínica</title><meta name="viewport" content="width=device-width"><meta name="description" content="x"></head><body><h1>Clínica</h1><p>${"Texto sobre la clínica. ".repeat(30)}</p><a href="tel:+34910111222">Llamar</a>${body}</body></html>`,
+      { headers: { "content-type": "text/html" } }
+    ));
+  const pitch = async (niche: string) => {
+    const { opportunities } = await score([biz(1, { website_url: "https://93.184.215.14/" })], { niche, enriched: true });
+    return opportunities.records[0];
+  };
+
+  it("pitches website work citing only what the page was seen to lack", async () => {
+    site("");
+    const rec = await pitch("web design");
+    assert.equal(rec.primary_service_id, "lead_web_conversion");
+    assert.match(rec.primary_bottleneck, /^No online booking, contact form or WhatsApp found on the website$/);
+  });
+
+  it("does not cite a missing form when the page has one", async () => {
+    site('<form><input name="name"><input name="email"><button>Enviar</button></form>');
+    assert.doesNotMatch((await pitch("web design")).primary_bottleneck, /contact form/);
   });
 });
