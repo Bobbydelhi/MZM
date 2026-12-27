@@ -1,7 +1,7 @@
 ---
 name: mzm-12-diagnosis-offer-scoring
 description: "Score opportunity vs. buying signals, assign Tier A/B/C, package each business's #1 bottleneck offer aligned to any quoted niche (tech or non_tech), emit Mermaid commercial attack diagrams with honest contact windows, and deliver opportunities.json, mzm_report.md, self-contained report.html (Artifact in Claude), and prospects.csv. Default language: English; override to Spanish only when explicitly prompted in Spanish."
-compatibility: Node.js 18.18+, Python 3.10+ stdlib (export_csv.py, validate_run.py).
+compatibility: Node.js 20.18.1+, Python 3.10+ stdlib (export_csv.py, validate_run.py).
 ---
 
 # mzm-12-diagnosis-offer-scoring

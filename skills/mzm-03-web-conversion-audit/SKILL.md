@@ -1,7 +1,7 @@
 ---
 name: mzm-03-web-conversion-audit
 description: Crawl business websites safely (SSRF-protected) to audit HTTPS, mobile viewport, speed/Core Web Vitals, parked/placeholder domains, LocalBusiness schema, contact forms, WhatsApp/call CTAs, booking/CRM tools, public email, socials, and ad pixels.
-compatibility: Node.js 18.18+ Cheerio crawler; optional Google PageSpeed Insights API.
+compatibility: Node.js 20.18.1+ Cheerio crawler; optional Google PageSpeed Insights API.
 ---
 
 # mzm-03-web-conversion-audit

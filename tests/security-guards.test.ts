@@ -129,7 +129,7 @@ describe("safe public fetch", () => {
           init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
         })
     );
-    await assert.rejects(() => safePublicFetchText(`${PUBLIC_ORIGIN}/`, { timeoutMs: 20 }), /aborted/);
+    await assert.rejects(() => safePublicFetchText(`${PUBLIC_ORIGIN}/`, { timeoutMs: 20 }), /no response within 20 ms/);
   });
 });
 

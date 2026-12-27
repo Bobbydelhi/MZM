@@ -445,8 +445,12 @@ export async function assertInsideOutputDirReal(
   baseOutputDir: string,
   candidate: string
 ): Promise<string> {
-  const lexical = assertInsideOutputDir(baseOutputDir, candidate);
   const realBase = await realpathNearestExisting(baseOutputDir);
+  // Tools return real paths, so accept them back when MZM_OUTPUT_DIR itself sits under a symlink
+  const resolved = path.resolve(candidate);
+  const lexical = isRelativeOutside(realBase, resolved, true)
+    ? assertInsideOutputDir(baseOutputDir, candidate)
+    : resolved;
   const realCandidate = await realpathNearestExisting(lexical);
   if (isRelativeOutside(realBase, realCandidate, true)) {
     throw new Error("Access denied: symlink target escapes MZM_OUTPUT_DIR.");

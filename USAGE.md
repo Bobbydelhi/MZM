@@ -28,7 +28,7 @@
 ## 2. Installation
 
 ### Prerequisites
-- **Node.js >= 18.18**
+- **Node.js >= 20.18.1**
 - **Python 3.10+** (stdlib only; override binary with `MZM_PYTHON`)
 
 ### A. Claude Code Plugin

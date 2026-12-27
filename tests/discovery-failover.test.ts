@@ -99,14 +99,11 @@ describe("discovery failover", () => {
     assert.equal(rows[0].source, "tier3_osm_nominatim_poi");
   });
 
-  it("reports zero coverage, not an empty zone, when everything is down", async () => {
+  it("fails with a next step, instead of reporting an empty zone, when everything is down", async () => {
     stubFetch(() => {
       throw new Error("offline");
     });
-    const { result, rows } = await discover();
-    assert.deepEqual(rows, []);
-    assert.equal(result.coverage_pct, 0);
-    assert.deepEqual(result.empty_categories, []);
+    await assert.rejects(() => discover(), /No discovery source answered[\s\S]*Next step:/);
   });
 
   it("reports a genuinely empty category as covered and empty", async () => {

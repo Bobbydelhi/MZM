@@ -1,7 +1,7 @@
 ---
 name: mzm-orchestrator
 description: "Orchestrate MZM (Money Zone Maker): multi-niche local-business discovery, 10-domain digital audits, competitive benchmarking, Mermaid attack playbooks, and self-contained HTML/Markdown/CSV exports for any geographic zone. Supports quoted niche invocation (mzm niche zone or /mzm niche), deep mode by default (/quick for sampling), and English-first output with Spanish prompt override."
-compatibility: Node.js 18.18+ (MCP server/CLI), Python 3.10+ stdlib; tool-agnostic Tier 1/2/3 connectors.
+compatibility: Node.js 20.18.1+ (MCP server/CLI), Python 3.10+ stdlib; tool-agnostic Tier 1/2/3 connectors.
 ---
 
 # MZM Orchestrator
