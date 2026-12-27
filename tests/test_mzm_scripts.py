@@ -482,6 +482,16 @@ class TestMzmScripts(unittest.TestCase):
         self.assertIn("launcher missing", mcp_errors(in_plugin.replace("start-mcp", "gone"), in_project))
         self.assertIn("other", mcp_errors(in_plugin, in_project, project_name="other"))
 
+        # A broken README image is an error in a checkout, not in an npm install (images are not packed).
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel, expected in (("checkout", True), ("node_modules/@bobbydelhi/mzm", False)):
+                root = Path(tmp) / rel
+                root.mkdir(parents=True)
+                (root / "package.json").write_text("{}", encoding="utf-8")
+                (root / "README.md").write_text("![Preview](docs/preview.png)", encoding="utf-8")
+                found = any("missing local image" in e for e in validate_skills.validate_plugin_manifests(root))
+                self.assertEqual(found, expected, rel)
+
 
 if __name__ == "__main__":
     unittest.main()

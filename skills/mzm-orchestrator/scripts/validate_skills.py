@@ -332,7 +332,8 @@ def validate_plugin_manifests(repo_root: Path) -> list[str]:
                 errors.extend(_scan_text_safety(ef, ef.read_text(encoding="utf-8")))
 
     readme_path = repo_root / "README.md"
-    if readme_path.exists():
+    # Preview images are deliberately left out of the npm package, so check them only in a checkout.
+    if readme_path.exists() and "node_modules" not in repo_root.parts:
         rtext = readme_path.read_text(encoding="utf-8")
         for img_ref in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", rtext):
             if not re.match(r"^https?://", img_ref, flags=re.IGNORECASE):
