@@ -97,7 +97,66 @@ describe("discovery failover", () => {
     assert.equal(result.coverage_pct, 100);
     assert.equal(rows[0].name, "Casa Luz");
     assert.equal(rows[0].source, "tier3_osm_nominatim_poi");
+    assert.equal(result.source_tier, "tier3_osm_nominatim_poi");
+    const log = JSON.parse(await fs.readFile(result.log_file, "utf-8")) as { source_tier: string };
+    assert.equal(log.source_tier, "tier3_osm_nominatim_poi");
   });
+
+  it("keeps Overpass as the tier when Nominatim only fills in one failed category", async () => {
+    stubFetch((url, init) => {
+      if (host(url) === "nominatim.openstreetmap.org") return Response.json([{ name: "Hotel Sol", lat: "40", lon: "-3" }]);
+      return String(init?.body).includes("hotel") ? new Response("", { status: 503 }) : overpass(osmNode("Casa Luz"));
+    });
+    const { result, rows } = await discover(plan(["restaurante", "hotel"]));
+    assert.equal(result.source_tier, "tier3_osm_overpass_public");
+    assert.equal(result.coverage_pct, 100);
+    assert.deepEqual(rows.map((r) => r.name), ["Casa Luz", "Hotel Sol"]);
+  });
+
+  it("skips call shops tagged as cafes in both OSM sources, but keeps cafes that also offer calls", async () => {
+    const names = ["Locutorio", "Locutorio Telecom", "Locutorio-Internet Sol", "Café Locutorio Sol", "Café Luz"];
+    const kept = ["Café Locutorio Sol", "Café Luz"];
+    stubFetch(() => overpass(...names.map((n) => osmNode(n, { amenity: "cafe" }))));
+    assert.deepEqual((await discover(plan(["cafetería"]))).rows.map((r) => r.name), kept);
+    mock.restoreAll();
+    stubFetch((url) =>
+      host(url) === "nominatim.openstreetmap.org"
+        ? Response.json(names.map((name) => ({ name, category: "amenity", type: "cafe", lat: "40", lon: "-3" })))
+        : new Response("", { status: 503 })
+    );
+    assert.deepEqual((await discover(plan(["cafetería"]))).rows.map((r) => r.name), kept);
+  });
+
+  const whatsapp: Array<[string, string, string | null]> = [
+    ["ES", "600 111 222", "https://wa.me/34600111222"],
+    ["ES", "34600111222", "https://wa.me/34600111222"],
+    ["ES", "0034 600 111 222", "https://wa.me/34600111222"],
+    ["ES", "600111222; 600333444", "https://wa.me/34600111222"],
+    ["ES", "+44 (0)7700 900123", "https://wa.me/447700900123"],
+    ["ES", "12345678", null],
+    ["ES", "447700900123", null],
+    ["ES", "600111222 (9-14)", null],
+    ["ES", "yes", null],
+    ["ES", "https://api.whatsapp.com/send?text=hola", null],
+    ["ES", "https://wa.me/34600111222", "https://wa.me/34600111222"],
+    ["GB", "07700 900123", "https://wa.me/447700900123"],
+    ["FR", "06 12 34 56 78", "https://wa.me/33612345678"],
+    ["IT", "347 123 4567", "https://wa.me/393471234567"],
+    ["US", "(212) 555-0123", "https://wa.me/12125550123"],
+    ["MX", "55 1234 5678", "https://wa.me/525512345678"],
+    ["BR", "(11) 91234-5678", "https://wa.me/5511912345678"],
+    ["JP", "090-1234-5678", "https://wa.me/819012345678"],
+    ["AR", "011 15 1234 5678", null],
+    ["XX", "600 111 222", null],
+    ["XX", "+34 600 111 222", "https://wa.me/34600111222"],
+  ];
+  for (const [country_code, tag, expected] of whatsapp) {
+    it(`turns the ${country_code} WhatsApp tag "${tag}" into ${expected}`, async () => {
+      stubFetch(() => overpass(osmNode("Casa Luz", { "contact:whatsapp": tag })));
+      const { rows } = await discover({ ...plan(), country_code });
+      assert.equal(rows[0].whatsapp_url, expected);
+    });
+  }
 
   it("fails with a next step, instead of reporting an empty zone, when everything is down", async () => {
     stubFetch(() => {
@@ -162,9 +221,25 @@ describe("category expansion", () => {
     ["fisioterapeuta deportivo", '["healthcare"="physiotherapist"]'],
     ["coffee shop", '["amenity"="cafe"]'],
     ["bar", '["amenity"="bar"]'],
+    ["taller", '["shop"="car_repair"]'],
+    ["Talleres mecánicos", '["shop"="car_repair"]'],
+    ["taller de chapa y pintura", '["shop"="car_repair"]'],
+    ["taller de coches", '["shop"="car_repair"]'],
+    ["taller de coches y motos", '["shop"="car_repair"]'],
+    ["taller de costura", '["craft"="dressmaker"]'],
+    ["taller de bicicletas", '["shop"="bicycle"]'],
+    ["taller mecánico de motos", '["shop"="motorcycle_repair"]'],
   ];
   for (const [category, tag] of cases) {
     it(`maps "${category}" to ${tag}`, () => assert.ok(expandCategory(category).osmTags.includes(tag)));
+  }
+
+  for (const category of ["taller de costura", "taller de cerámica", "taller de bicicletas", "taller de teatro"]) {
+    it(`does not map "${category}" to car repair`, () => {
+      const { terms, osmTags } = expandCategory(category);
+      assert.ok(!osmTags.includes('["shop"="car_repair"]'));
+      assert.ok(!terms.includes("taller mecánico"));
+    });
   }
 
   it('does not map "barbershop" to bars', () => {

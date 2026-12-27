@@ -10,6 +10,7 @@ import {
   fetchWithTimeout,
   haversineMeters,
   isoNow,
+  isWhatsappContactUrl,
   readBodyWithLimit,
   safeHost,
   sanitizeUrlForLog,
@@ -109,6 +110,22 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   optica: {
     terms: ["óptica", "centro óptico", "optometrista"],
     osmTags: ['["shop"="optician"]'],
+  },
+  taller_de_costura: {
+    terms: ["taller de costura", "modista", "arreglos de ropa"],
+    osmTags: ['["craft"="dressmaker"]', '["craft"="tailor"]', '["shop"="tailor"]'],
+  },
+  taller_de_ceramica: {
+    terms: ["taller de cerámica", "alfarería"],
+    osmTags: ['["craft"="pottery"]', '["shop"="pottery"]'],
+  },
+  taller_de_bicicletas: {
+    terms: ["taller de bicicletas", "tienda de bicicletas"],
+    osmTags: ['["shop"="bicycle"]'],
+  },
+  taller_de_motos: {
+    terms: ["taller de motos", "mecánico de motos"],
+    osmTags: ['["shop"="motorcycle_repair"]', '["shop"="motorcycle"]'],
   },
   taller: {
     terms: ["taller mecánico", "reparación de coches", "mecánico"],
@@ -254,6 +271,16 @@ function localizedQuery(category: string, zoneQuery: string, locale: string): st
   return `${category} ${zoneQuery}`;
 }
 
+/** "Taller" alone means a garage, but it is any workshop when qualified: the other words decide. */
+const WORKSHOP_KINDS: Array<[RegExp, string]> = [
+  [/_(?:costura|confeccion|modista|sastreria)_/, "taller_de_costura"],
+  [/_(?:ceramica|alfareria)_/, "taller_de_ceramica"],
+  [/_(?:bicis?|bicicletas?)_/, "taller_de_bicicletas"],
+  [/_(?:coches?|carros?|automovil(?:es)?|chapa)_/, "taller"],
+  [/_(?:motos?|motocicletas?)_/, "taller_de_motos"],
+  [/_(?:mecanic[oa]s?|autos?|automotriz|automocion|vehiculos?|neumaticos)_/, "taller"],
+];
+
 /**
  * Token-safe category expansion (prevents empty-string or substring false positives
  * like "autoescuela" matching "auto_repair" or "clínica" matching "clinica_dental").
@@ -273,9 +300,18 @@ export function expandCategory(category: string): { terms: string[]; osmTags: st
       osmTags: SYNONYM_MAP[key].osmTags,
     };
   }
+  const isWorkshop = /_taller(?:es)?_/.test(`_${key}_`);
+  const workshopKind = isWorkshop ? WORKSHOP_KINDS.find(([kind]) => kind.test(`_${key}_`))?.[1] : undefined;
+  if (workshopKind) {
+    return {
+      terms: Array.from(new Set([category, ...SYNONYM_MAP[workshopKind].terms])),
+      osmTags: SYNONYM_MAP[workshopKind].osmTags,
+    };
+  }
   // 2. Whole-token match (only for tokens >= 4 chars or explicit 3-char whitelist)
   const keyTokens = new Set(key.split("_").filter(Boolean));
   for (const [pattern, data] of Object.entries(SYNONYM_MAP)) {
+    if (pattern === "taller" && key !== "talleres") continue;
     const patternTokens = pattern.split("_").filter(Boolean);
     if (
       patternTokens.every(
@@ -683,30 +719,58 @@ function roundRobinCap(rows: Record<string, unknown>[], maxResults: number): Rec
   return result;
 }
 
-function normalizeWhatsappTag(raw: string | undefined): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
+/**
+ * Calling code and shape of a national mobile number, trunk zero included where the country
+ * dials one. A country is listed only when the shape alone tells how to dial it from abroad:
+ * Argentina is not, because its mobiles need a 9 that local notations write as 15 or omit.
+ */
+const MOBILE_NUMBERS: Record<string, { cc: string; national: RegExp; trunkZero?: boolean }> = {
+  AT: { cc: "43", national: /^6\d{8,10}$/, trunkZero: true },
+  AU: { cc: "61", national: /^4\d{8}$/, trunkZero: true },
+  BE: { cc: "32", national: /^4\d{8}$/, trunkZero: true },
+  BR: { cc: "55", national: /^[1-9]{2}9\d{8}$/, trunkZero: true },
+  CA: { cc: "1", national: /^[2-9]\d{2}[2-9]\d{6}$/ },
+  CH: { cc: "41", national: /^7[4-9]\d{7}$/, trunkZero: true },
+  CL: { cc: "56", national: /^9\d{8}$/ },
+  CO: { cc: "57", national: /^3\d{9}$/ },
+  DE: { cc: "49", national: /^1[5-7]\d{8,9}$/, trunkZero: true },
+  EC: { cc: "593", national: /^9\d{8}$/, trunkZero: true },
+  ES: { cc: "34", national: /^[6-9]\d{8}$/ },
+  FR: { cc: "33", national: /^[67]\d{8}$/, trunkZero: true },
+  GB: { cc: "44", national: /^7\d{9}$/, trunkZero: true },
+  IE: { cc: "353", national: /^8[3-9]\d{7}$/, trunkZero: true },
+  IT: { cc: "39", national: /^3\d{8,9}$/ },
+  JP: { cc: "81", national: /^[789]0\d{8}$/, trunkZero: true },
+  MX: { cc: "52", national: /^[2-9]\d{9}$/ },
+  NL: { cc: "31", national: /^6\d{8}$/, trunkZero: true },
+  PE: { cc: "51", national: /^9\d{8}$/ },
+  PT: { cc: "351", national: /^9\d{8}$/ },
+  US: { cc: "1", national: /^[2-9]\d{2}[2-9]\d{6}$/ },
+  UY: { cc: "598", national: /^9\d{7}$/, trunkZero: true },
+};
+
+/** Digits for wa.me, which only works with a country code, or null when it cannot be told reliably. */
+function whatsappDigits(raw: string, countryCode: string): string | null {
+  const number = raw.split(/[;,/]/)[0].trim();
+  if (!/^\+?[\d\s().-]+$/.test(number)) return null;
+  const international = /^(?:\+|00)/.test(number);
+  const digits = (international ? number.replace("(0)", "") : number).replace(/\D/g, "").replace(/^00/, "");
+  if (international) return /^[1-9]\d{7,14}$/.test(digits) ? digits : null;
+
+  const plan = MOBILE_NUMBERS[countryCode.toUpperCase()];
+  if (!plan) return null;
+  const national = plan.trunkZero ? digits.replace(/^0/, "") : digits;
+  if (plan.national.test(national)) return `${plan.cc}${national}`;
+  const hasCountryCode = digits.startsWith(plan.cc) && plan.national.test(digits.slice(plan.cc.length));
+  return hasCountryCode ? digits : null;
+}
+
+function normalizeWhatsappTag(raw: string | undefined, countryCode: string): string | null {
+  const trimmed = raw?.trim();
   if (!trimmed) return null;
-  if (/^https?:\/\//i.test(trimmed)) {
-    try {
-      const parsed = new URL(trimmed);
-      const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
-      if (
-        host === "wa.me" ||
-        host === "api.whatsapp.com" ||
-        host === "chat.whatsapp.com" ||
-        host === "whatsapp.com"
-      ) {
-        return parsed.toString();
-      }
-      return null;
-    } catch {
-      return null;
-    }
-  }
-  if (/^whatsapp:\/\//i.test(trimmed)) return null;
-  const digits = trimmed.replace(/\D/g, "");
-  return digits.length >= 7 && digits.length <= 15 ? `https://wa.me/${digits}` : null;
+  if (/^https?:\/\//i.test(trimmed)) return isWhatsappContactUrl(trimmed) ? new URL(trimmed).toString() : null;
+  const digits = whatsappDigits(trimmed, countryCode);
+  return digits ? `https://wa.me/${digits}` : null;
 }
 
 const SOCIAL_PLATFORM_HOSTS: Record<string, string[]> = {
@@ -785,16 +849,14 @@ export function inferOsmBusinessStatus(tags: Record<string, string>): "OPERATION
 
 function isLikelyMisTaggedOsmVenue(name: string, cat: string, tags: Record<string, string>): boolean {
   const catNorm = normalizeKey(cat);
-  const nameNorm = normalizeKey(name);
-  if (
+  const nameWords = normalizeKey(name).split("_");
+  return (
     (catNorm === "cafe" || catNorm === "cafeteria" || catNorm === "coffee_shop") &&
-    /\blocutorio\b/.test(nameNorm) &&
+    nameWords.some((w) => w === "locutorio" || w === "locutorios") &&
+    !nameWords.some((w) => /^(?:cafe|cafeteria|coffee|bar)$/.test(w)) &&
     tags.amenity === "cafe" &&
     !tags.cuisine
-  ) {
-    return true;
-  }
-  return false;
+  );
 }
 
 function zoomForRadius(radiusM: number): string {
@@ -1107,7 +1169,7 @@ async function discoverViaOverpass(
             phone: t.phone ?? t["contact:phone"] ?? null,
             public_email: t.email ?? t["contact:email"] ?? null,
             website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
-            whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp),
+            whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp, plan.country_code),
             social_links_raw: socialRaw,
             opening_hours: t.opening_hours ? { raw: t.opening_hours } : {},
             maps_url:
@@ -1186,6 +1248,7 @@ async function discoverViaNominatimPoi(
       const items = JSON.parse(rawText) as Array<{
         name?: string;
         display_name?: string;
+        category?: string;
         type?: string;
         lat?: string;
         lon?: string;
@@ -1197,7 +1260,9 @@ async function discoverViaNominatimPoi(
         const name = el.name?.trim();
         if (!name) continue;
         const t = el.extratags ?? {};
-        if (isLikelyMisTaggedOsmVenue(name, cat, t)) {
+        // Nominatim reports the main tag as category/type, not among the extra tags
+        const mainTag = el.category && el.type ? { [el.category]: el.type } : {};
+        if (isLikelyMisTaggedOsmVenue(name, cat, { ...t, ...mainTag })) {
           warnings.push(`Skipped likely mis-tagged OSM venue '${name}' for category '${cat}'.`);
           continue;
         }
@@ -1218,7 +1283,7 @@ async function discoverViaNominatimPoi(
           phone: t.phone ?? t["contact:phone"] ?? null,
           public_email: t.email ?? t["contact:email"] ?? null,
           website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
-          whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp),
+          whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp, plan.country_code),
           social_links_raw: socialRaw,
           opening_hours: t.opening_hours ? { raw: t.opening_hours } : {},
           maps_url:
@@ -1286,7 +1351,7 @@ export async function discoverBusinesses(
     tier = "tier3_osm_overpass_public";
     planned = plan.categories.length;
     const ov = await discoverViaOverpass(plan, config, maxResults);
-    result = ov;
+    result = { rows: ov.rows, completed: ov.completed, warnings: ov.warnings };
     emptyCategories = [...ov.emptyCats];
     allWarnings.push(...ov.warnings);
 
@@ -1300,7 +1365,7 @@ export async function discoverBusinesses(
       result.rows.push(...nom.rows);
       result.completed += nom.completed;
       emptyCategories.push(...nom.emptyCats);
-      if (ov.completed === 0) {
+      if (ov.completed === 0 && nom.completed > 0) {
         tier = "tier3_osm_nominatim_poi";
       }
     }
