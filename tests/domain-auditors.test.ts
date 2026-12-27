@@ -79,7 +79,6 @@ describe("claims match the source that was checked", () => {
   it("names OpenStreetMap, not Google, for OSM-only gaps", async () => {
     const [rec] = await auditGbpBatch([bare([OSM])], testConfig());
     assert.deepEqual(gapIds(rec), [
-      "missing_secondary_categories",
       "missing_opening_hours",
       "missing_phone",
       "missing_website_on_gbp",
@@ -88,6 +87,20 @@ describe("claims match the source that was checked", () => {
     assert.match(rec.evidence[0].note ?? "", /Google Business Profile was not checked/);
     assert.doesNotMatch(texts(rec), GOOGLE_AS_FACT);
     assert.equal(rec.signals.has_maps_listing, null, "nobody looked for a Maps listing");
+  });
+
+  it("does not count secondary categories for OpenStreetMap, which has no such field", async () => {
+    const full = { phone_e164: "+441632960101", website_url: "https://a.example", opening_hours: { raw: "Mo-Fr 09:00-18:00" } };
+    const one = async (source: string, over: Partial<BusinessBase> = {}) =>
+      (await auditGbpBatch([bare([source], { ...full, ...over })], testConfig()))[0];
+    const osm = await one(OSM, { secondary_categories: ["dentist"] });
+    assert.deepEqual(osm.gaps, []);
+    assert.equal(osm.signals.secondary_category_count, null);
+    assert.equal(osm.score, 92, "55 of 60 points: only WhatsApp is not listed");
+    assert.equal((await one(OSM, { secondary_categories: ["a", "b"] })).score, 92, "extra tags earn nothing either");
+    const google = await one(GOOGLE);
+    assert.deepEqual(gapIds(google), ["missing_secondary_categories"]);
+    assert.equal(google.score, 73, "55 of 75 points");
   });
 
   it("names the source data for imported records", async () => {

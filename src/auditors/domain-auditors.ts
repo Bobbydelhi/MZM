@@ -131,19 +131,21 @@ export async function auditGbpBatch(
     let observable = 0;
     const gaps: GapItem[] = [];
 
-    // Always observable baseline fields (70 pts)
+    // Baseline fields (70 pts, or 55 from OpenStreetMap, which has no secondary categories)
     observable += 15;
     if (biz.primary_category && biz.primary_category !== "unknown") earned += 15;
 
-    observable += 15;
-    if (secondaryCats.length >= 2) earned += 15;
-    else {
-      gaps.push({
-        gap_id: "missing_secondary_categories",
-        severity: "medium",
-        summary: `Only ${secondaryCats.length} secondary categories listed ${listedIn}.`,
-        evidence_ref: "ev_1",
-      });
+    if (!isOsmOnlySource) {
+      observable += 15;
+      if (secondaryCats.length >= 2) earned += 15;
+      else {
+        gaps.push({
+          gap_id: "missing_secondary_categories",
+          severity: "medium",
+          summary: `Only ${secondaryCats.length} secondary categories listed ${listedIn}.`,
+          evidence_ref: "ev_1",
+        });
+      }
     }
 
     observable += 15;
@@ -233,7 +235,7 @@ export async function auditGbpBatch(
       signals: {
         has_maps_listing: hasRealMapsListing || (listingSource === "google_profile" ? false : null),
         maps_url_is_synthetic: Boolean(biz.maps_url_is_synthetic),
-        secondary_category_count: secondaryCats.length,
+        secondary_category_count: isOsmOnlySource ? null : secondaryCats.length,
         hours_complete: hasHours,
         opening_hours: details?.regularOpeningHours ?? (hasHours ? biz.opening_hours : null),
         has_phone: hasPhone,
