@@ -27,6 +27,21 @@ const DEFAULT_CATEGORIES_BY_LANG: Record<string, string[]> = {
 
 const SHORT_TOKEN_WHITELIST = new Set(["bar", "pub", "spa", "gym"]);
 
+const PHYSIO_TAGS = [
+  '["healthcare"="physiotherapist"]',
+  '["healthcare"="rehabilitation"]',
+  '["healthcare:speciality"~"physiotherap|kinesither",i]',
+];
+const LAWYER_TAGS = ['["office"="lawyer"]', '["office"="solicitor"]'];
+const PSYCHOLOGY_TAGS = ['["healthcare"="psychotherapist"]', '["healthcare:speciality"~"psycholog|psychother",i]'];
+
+const RENOVATION_TAGS = [
+  '["craft"~"^(builder|tiler|plasterer|floorer|parquet_layer)$"]',
+  '["office"="construction_company"]',
+  '["shop"~"^(trade|kitchen|bathroom_furnishing|yes)$"]["name"~"reformas",i]',
+  '["office"~"^(yes|company)$"]["name"~"reformas",i]',
+];
+
 const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   dental: {
     terms: ["clínica dental", "dentista", "odontología", "ortodoncia"],
@@ -54,19 +69,19 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   },
   fisio: {
     terms: ["fisioterapia", "clínica de fisioterapia", "osteopatía"],
-    osmTags: ['["healthcare"="physiotherapist"]', '["healthcare"="rehabilitation"]'],
+    osmTags: PHYSIO_TAGS,
   },
   fisioterapia: {
     terms: ["fisioterapia", "fisioterapeuta", "clínica de fisioterapia", "osteopatía"],
-    osmTags: ['["healthcare"="physiotherapist"]', '["healthcare"="rehabilitation"]'],
+    osmTags: PHYSIO_TAGS,
   },
   fisioterapeuta: {
     terms: ["fisioterapeuta", "fisioterapia", "osteopatía"],
-    osmTags: ['["healthcare"="physiotherapist"]', '["healthcare"="rehabilitation"]'],
+    osmTags: PHYSIO_TAGS,
   },
   physiotherapy: {
     terms: ["physiotherapy", "physical therapy", "osteopathy"],
-    osmTags: ['["healthcare"="physiotherapist"]', '["healthcare"="rehabilitation"]'],
+    osmTags: PHYSIO_TAGS,
   },
   restaurante: {
     terms: ["restaurante", "gastronomía", "bar restaurante"],
@@ -166,15 +181,15 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   },
   abogado: {
     terms: ["abogado", "despacho de abogados", "asesoría legal"],
-    osmTags: ['["office"="lawyer"]'],
+    osmTags: LAWYER_TAGS,
   },
   abogados: {
     terms: ["abogados", "despacho de abogados", "asesoría legal"],
-    osmTags: ['["office"="lawyer"]'],
+    osmTags: LAWYER_TAGS,
   },
   lawyer: {
     terms: ["lawyer", "law firm", "attorney"],
-    osmTags: ['["office"="lawyer"]'],
+    osmTags: LAWYER_TAGS,
   },
   gimnasio: {
     terms: ["gimnasio", "centro fitness", "entrenamiento personal"],
@@ -202,7 +217,7 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   },
   psicologo: {
     terms: ["psicólogo", "clínica de psicología"],
-    osmTags: ['["healthcare"="psychotherapist"]'],
+    osmTags: PSYCHOLOGY_TAGS,
   },
   barberia: {
     terms: ["barbería", "peluquería"],
@@ -210,11 +225,11 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   },
   reforma: {
     terms: ["reformas", "construcción", "contratista"],
-    osmTags: ['["craft"="builder"]', '["office"="construction_company"]'],
+    osmTags: RENOVATION_TAGS,
   },
   reformas: {
     terms: ["reformas", "construcción", "contratista"],
-    osmTags: ['["craft"="builder"]', '["office"="construction_company"]'],
+    osmTags: RENOVATION_TAGS,
   },
   electricista: {
     terms: ["electricista", "instalaciones eléctricas"],
@@ -258,7 +273,7 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
   },
   psychologist: {
     terms: ["psychologist"],
-    osmTags: ['["healthcare"="psychotherapist"]', '["healthcare:speciality"~"psych",i]'],
+    osmTags: PSYCHOLOGY_TAGS,
   },
   optician: {
     terms: ["optician"],
@@ -281,6 +296,78 @@ const SYNONYM_MAP: Record<string, { terms: string[]; osmTags: string[] }> = {
     osmTags: ['["shop"="books"]'],
   },
 };
+
+/**
+ * Trades people type in several languages, and how OpenStreetMap tags them. Names are written as
+ * `normalizeKey` returns them. They match the whole category or a run of whole words inside it
+ * ("fotógrafo de bodas"), except those ending in "!", which are too ambiguous for that.
+ */
+const TRADES: Array<[names: string, osmTags: string[]]> = [
+  ["kinesitherapeute kinesitherapie kine physiotherapeute physiotherapist physical_therapist physical_therapy fisioterapista physiotherapie", PHYSIO_TAGS],
+  ["solicitor attorney law_firm avocat advogado rechtsanwalt avvocato", LAWYER_TAGS],
+  ["psychologue psicologa psicologia psicoterapeuta psychotherapist psychotherapeut psychologe psicologo therapist! counselor! counsellor!", PSYCHOLOGY_TAGS],
+  ["osteopath osteopathe osteopata osteopatia osteopathy osteopathie", ['["healthcare:speciality"~"osteopath",i]', '["healthcare"]["name"~"oste[oó]pat",i]']],
+  ["dentista_infantil zahnarzt", ['["amenity"="dentist"]']],
+  ["garage! garage_automobile garagiste mechanic! mecanicien oficina_mecanica autowerkstatt autofficina car_repair mot_garage", ['["shop"="car_repair"]']],
+  ["institut_de_beaute salao_de_beleza kosmetikstudio centro_estetico beautician", ['["shop"="beauty"]']],
+  ["nail_salon nail_bar manicura unas! salon_de_unas onglerie nagelstudio", ['["shop"="beauty"]["beauty"~"nails"]', '["shop"="beauty"]["name"~"nail|uñas|ongle|nägel",i]']],
+  ["coiffeur coiffure salon_de_coiffure cabeleireiro friseur parrucchiere", ['["shop"="hairdresser"]']],
+  ["barbershop barbier barbearia barbiere barberos", ['["shop"="hairdresser"]["name"~"barb",i]', '["shop"="hairdresser"]["hairdresser"="barber"]']],
+  ["peluqueria_canina dog_groomer dog_grooming pet_groomer pet_grooming toilettage", ['["shop"="pet_grooming"]']],
+  ["estate_agent estate_agency letting_agent realtor agence_immobiliere agent_immobilier imobiliaria immobilienmakler immobiliare", ['["office"="estate_agent"]', '["shop"="estate_agent"]']],
+  ["accountant accounting bookkeeper bookkeeping tax_advisor asesoria! asesoria_fiscal asesoria_contable asesor_fiscal gestoria contable! contador comptable expert_comptable contabilista steuerberater commercialista", ['["office"="accountant"]', '["office"="tax_advisor"]']],
+  ["insurance! insurance_agency insurance_agent insurance_broker seguros! correduria_de_seguros agencia_de_seguros corredor_de_seguros assurance! assurances! courtier_en_assurance versicherung! assicurazioni!", ['["office"="insurance"]']],
+  ["architect arquitecto arquitecta estudio_de_arquitectura architecte arquiteto architekt architetto", ['["office"="architect"]']],
+  ["notary notaria notario notaire notar", ['["office"="notary"]']],
+  ["travel_agency travel_agent agencia_de_viajes agence_de_voyage agence_de_voyages reisebuero reiseburo agenzia_viaggi", ['["shop"="travel_agency"]', '["office"="travel_agent"]']],
+  ["photographer photography_studio fotografo fotografa estudio_fotografico estudio_de_fotografia photographe fotograf", ['["craft"="photographer"]', '["shop"="photo"]', '["shop"="photo_studio"]', '["amenity"="studio"]["studio"="photography"]']],
+  ["guest_house bed_and_breakfast b_b hostal hostales pension! chambre_d_hotes affittacamere", ['["tourism"="guest_house"]', '["tourism"="hostel"]["name"~"hostal|pensi[oó]n",i]', '["tourism"="hotel"]["name"~"hostal|pensi[oó]n|guest ?house|b ?& ?b",i]']],
+  ["motel", ['["tourism"="motel"]']],
+  ["locksmith cerrajero cerrajeria serrurier schlusseldienst fabbro! chaveiro", ['["craft"="locksmith"]', '["shop"="locksmith"]']],
+  ["carpenter joiner carpintero carpinteria menuisier menuiserie ebeniste carpinteiro tischler schreiner falegname", ['["craft"="carpenter"]', '["craft"="joiner"]', '["craft"="cabinet_maker"]']],
+  ["roofer roofing roofing_contractor couvreur dachdecker tejados!", ['["craft"="roofer"]']],
+  ["painter! painter_and_decorator painting_contractor decorator! pintor! pintores! peintre_en_batiment malerbetrieb imbianchino", ['["craft"="painter"]', '["craft"="decorator"]']],
+  ["builder! builders! building_contractor general_contractor construction_company empresa_de_construccion constructora entreprise_de_construction bauunternehmen impresa_edile", ['["craft"="builder"]', '["office"="construction_company"]']],
+  ["plombier plomberie encanador canalizador klempner idraulico plumbing", ['["craft"="plumber"]']],
+  ["electricien eletricista elektriker elettricista electrical_contractor", ['["craft"="electrician"]']],
+  ["hvac heating_engineer air_conditioning aire_acondicionado climatizacion calefaccion chauffagiste climatisation", ['["craft"="hvac"]', '["craft"="heating_engineer"]']],
+  ["landscaper landscaping gardener jardinero jardineria paysagiste jardineiro gartner giardiniere", ['["craft"="gardener"]', '["craft"="landscaper"]']],
+  ["cleaning_company cleaning_service empresa_de_limpieza limpieza! entreprise_de_nettoyage", ['["craft"="cleaning"]', '["office"="cleaning"]']],
+  ["dry_cleaner dry_cleaning laundry! laundrette tintoreria lavanderia pressing! blanchisserie lavandaria wascherei", ['["shop"="dry_cleaning"]', '["shop"="laundry"]']],
+  ["podologo podologa podologia clinica_podologica podiatrist chiropodist podologue", ['["healthcare"="podiatrist"]', '["amenity"="podiatrist"]', '["healthcare:speciality"~"podiatr|podolog",i]']],
+  ["chiropractor quiropractico quiropractica chiropracteur chiropraktiker chiropratico", ['["healthcare"="chiropractor"]', '["healthcare:speciality"~"chiropract",i]']],
+  ["massage! massage_therapist massage_therapy masajes! masajista", ['["shop"="massage"]', '["healthcare:speciality"~"massage",i]']],
+  ["driving_school autoescuela auto_ecole autoescola fahrschule autoscuola", ['["amenity"="driving_school"]']],
+  ["language_school academia_de_idiomas academia_de_ingles escuela_de_idiomas ecole_de_langues escola_de_linguas sprachschule", ['["amenity"="language_school"]']],
+  ["jeweller jeweler jewellery jewelry joyeria joyero bijouterie bijoutier joalheria joalharia juwelier gioielleria", ['["shop"="jewelry"]', '["craft"="jeweller"]']],
+  ["bakery boulangerie padaria backerei panificio panetteria", ['["shop"="bakery"]']],
+  ["florist flower_shop fleuriste floreria florista floricultura blumenladen fiorista fioraio", ['["shop"="florist"]']],
+  ["opticien oculista! optiker ottico eye_clinic!", ['["shop"="optician"]']],
+  ["pharmacie apotheke chemist!", ['["amenity"="pharmacy"]']],
+  ["veterinario veterinaire tierarzt vet_clinic vet!", ['["amenity"="veterinary"]']],
+  ["takeaway takeout fast_food comida_rapida comida_para_llevar", ['["amenity"="fast_food"]']],
+  ["tattoo tattoo_studio estudio_de_tatuajes tatuador tatuajes tatoueur salon_de_tatouage", ['["shop"="tattoo"]']],
+  ["caterer catering traiteur", ['["craft"="caterer"]']],
+  ["furniture_store furniture_shop muebles! tienda_de_muebles mueblerias muebleria magasin_de_meubles", ['["shop"="furniture"]']],
+  ["pet_shop pet_store tienda_de_mascotas tienda_de_animales animalerie", ['["shop"="pet"]']],
+  ["clothing_store clothes_shop boutique! tienda_de_ropa magasin_de_vetements", ['["shop"="clothes"]']],
+];
+
+const TRADE_TAGS = new Map(
+  TRADES.flatMap(([names, osmTags]) =>
+    names.split(" ").map((n) => [n.replace("!", ""), { osmTags, wholeOnly: n.endsWith("!") }] as const)
+  )
+);
+/** Longest first, so that "peluquería canina" is not read as a hairdresser. */
+const TRADE_PHRASES = [...TRADE_TAGS.keys()]
+  .filter((name) => !TRADE_TAGS.get(name)!.wholeOnly)
+  .sort((a, b) => b.length - a.length);
+
+function tradeTags(key: string): string[] | undefined {
+  const singular = [key, key.replace(/s$/, ""), key.replace(/es$/, "")].find((k) => TRADE_TAGS.has(k));
+  const name = singular ?? TRADE_PHRASES.find((p) => new RegExp(`_${p}(?:e?s)?_`).test(`_${key}_`));
+  return name === undefined ? undefined : TRADE_TAGS.get(name)!.osmTags;
+}
 
 const COUNTRY_TO_LOCALE: Record<string, string> = {
   ES: "es-ES",
@@ -339,6 +426,21 @@ const WORKSHOP_KINDS: Array<[RegExp, string]> = [
 ];
 
 const OSM_TYPE_KEYS = ["shop", "craft", "office", "amenity", "leisure", "tourism", "healthcare"];
+/** Streets, squares and bus stops are often named after a trade ("Calle del Pintor"). */
+const HAS_BUSINESS_TYPE = `[~"^(${OSM_TYPE_KEYS.join("|")})$"~"."]`;
+/** Places with one of those keys that nobody sells to. */
+const NOT_A_BUSINESS: Record<string, RegExp> = {
+  amenity:
+    /^(?:place_of_worship|townhall|public_building|police|fire_station|courthouse|library|post_box|parking.*|bus_station|taxi|bicycle_parking|bench|fountain|toilets|shelter|recycling|drinking_water|grave_yard|charging_station|atm|vending_machine|clock)$/,
+  office: /^(?:government|diplomatic|political_party)$/,
+  tourism: /^(?:artwork|attraction|viewpoint|information|picnic_site)$/,
+  leisure: /^(?:park|garden|pitch|playground|nature_reserve|track|outdoor_seating)$/,
+};
+
+/** Whether something found by its name is a business at all. */
+function isBusinessElement(tags: Record<string, string>): boolean {
+  return OSM_TYPE_KEYS.some((k) => tags[k] && !NOT_A_BUSINESS[k]?.test(tags[k]));
+}
 const NAME_FILLERS = new Set(["de", "del", "la", "el", "los", "las", "y", "and", "of", "the", "shop", "store", "tienda"]);
 const ACCENTED: Record<string, string> = {
   a: "[aáàâäã]",
@@ -350,6 +452,15 @@ const ACCENTED: Record<string, string> = {
   c: "[cç]",
 };
 
+/** Overpass filter for names with every meaningful word of the category, or "" if it has none. */
+function nameFilterFor(key: string): string {
+  return key
+    .split("_")
+    .filter((w) => w.length >= 3 && !NAME_FILLERS.has(w))
+    .map((w) => `["name"~"${(w.length > 4 ? w.replace(/e?s$/, "") : w).replace(/[aeiounc]/g, (ch) => ACCENTED[ch])}",i]`)
+    .join("");
+}
+
 /**
  * Tags for a category we have no mapping for: OSM values with that exact word ("florist") and places
  * whose name contains it. Returning few results is better than listing every shop in the area.
@@ -358,14 +469,11 @@ function unknownCategoryTags(category: string, key: string): string[] {
   if (!key) {
     // No Latin letters: match the name as written. Anything but letters, digits and spaces is dropped.
     const raw = category.replace(/[^\p{L}\p{M}\p{N} ]/gu, "").trim();
-    return raw ? [`["name"~"${raw}",i]`] : [];
+    return raw ? [`["name"~"${raw}",i]${HAS_BUSINESS_TYPE}`] : [];
   }
   const singular = key.replace(/s$/, "");
-  const words = key.split("_").filter((w) => w.length >= 3 && !NAME_FILLERS.has(w));
-  const nameFilter = words
-    .map((w) => `["name"~"${(w.length > 4 ? w.replace(/e?s$/, "") : w).replace(/[aeiounc]/g, (ch) => ACCENTED[ch])}",i]`)
-    .join("");
-  return [...OSM_TYPE_KEYS.map((k) => `["${k}"~"^(${key}|${singular})$"]`), ...(nameFilter ? [nameFilter] : [])];
+  const nameFilter = nameFilterFor(key);
+  return [...OSM_TYPE_KEYS.map((k) => `["${k}"~"^(${key}|${singular})$"]`), ...(nameFilter ? [nameFilter + HAS_BUSINESS_TYPE] : [])];
 }
 
 /**
@@ -386,6 +494,13 @@ export function expandCategory(category: string): { terms: string[]; osmTags: st
       terms: Array.from(new Set([category, ...SYNONYM_MAP[key].terms])),
       osmTags: SYNONYM_MAP[key].osmTags,
     };
+  }
+  const trade = tradeTags(key);
+  if (trade) {
+    // Many offices are only tagged as a company: there the name tells the trade
+    const nameFilter = nameFilterFor(key);
+    const vagueOffice = nameFilter && `["office"~"^(yes|company|consulting|financial|lawyer)$"]${nameFilter}`;
+    return { terms: [category], osmTags: vagueOffice ? [...trade, vagueOffice] : trade };
   }
   const isWorkshop = /_taller(?:es)?_/.test(`_${key}_`);
   const workshopKind = isWorkshop ? WORKSHOP_KINDS.find(([kind]) => kind.test(`_${key}_`))?.[1] : undefined;
@@ -819,7 +934,19 @@ function orderByDetail(rows: Record<string, unknown>[]): Record<string, unknown>
   return sorted.map((_, i) => ((i % 4 === 3 ? without.shift() : withSite.shift()) ?? withSite.shift() ?? without.shift())!);
 }
 
-/** Keep categories balanced and, inside each one, the listings with most to work with. */
+const CONTACT_FIELDS = ["phone", "website_url", "public_email", "whatsapp_url", "social_links_raw"];
+
+function hasContact(row: Record<string, unknown>): boolean {
+  return CONTACT_FIELDS.some((key) => {
+    const value = row[key];
+    return Boolean(value) && (typeof value !== "object" || Object.keys(value as object).length > 0);
+  });
+}
+
+/**
+ * Keep categories balanced and, inside each one, the listings with most to work with. Every category
+ * keeps its best listing; beyond that, those with no way to contact them come last.
+ */
 export function roundRobinCap(rows: Record<string, unknown>[], maxResults: number): Record<string, unknown>[] {
   if (rows.length <= maxResults) return rows;
   const buckets = new Map<string, Record<string, unknown>[]>();
@@ -828,22 +955,29 @@ export function roundRobinCap(rows: Record<string, unknown>[], maxResults: numbe
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key)!.push(r);
   }
-  const result: Record<string, unknown>[] = [];
-  const lists = Array.from(buckets.values(), orderByDetail);
-  let idx = 0;
-  while (result.length < maxResults) {
-    let added = false;
-    for (const list of lists) {
-      if (idx < list.length) {
-        result.push(list[idx]);
-        added = true;
-        if (result.length >= maxResults) break;
-      }
-    }
-    if (!added) break;
-    idx++;
+  const lists: Record<string, unknown>[][] = [];
+  const uncontactable: Record<string, unknown>[][] = [];
+  for (const ordered of Array.from(buckets.values(), orderByDetail)) {
+    lists.push(ordered.filter((r, i) => i === 0 || hasContact(r)));
+    uncontactable.push(ordered.filter((r, i) => i > 0 && !hasContact(r)));
   }
-  return result;
+  const ranked = [...interleave(lists), ...interleave(uncontactable)];
+  const kept = ranked.slice(0, maxResults);
+  // Still one in four without a listed website, even if they can only be looked up by hand
+  const spare = ranked.slice(maxResults).filter((r) => !r.website_url);
+  let missing = Math.floor(maxResults / 4) - kept.filter((r) => !r.website_url).length;
+  for (let i = kept.length - 1; i >= buckets.size && missing > 0 && spare.length > 0; i--) {
+    if (!kept[i].website_url) continue;
+    kept[i] = spare.shift()!;
+    missing--;
+  }
+  return kept;
+}
+
+/** First of each list, then the second of each, and so on. */
+function interleave(lists: Record<string, unknown>[][]): Record<string, unknown>[] {
+  const longest = Math.max(0, ...lists.map((l) => l.length));
+  return Array.from({ length: longest }, (_, i) => lists.filter((l) => i < l.length).map((l) => l[i])).flat();
 }
 
 /**
@@ -961,17 +1095,33 @@ function extractOsmSocials(t: Record<string, string>): Record<string, string> {
   return socialRaw;
 }
 
+/**
+ * `disused:amenity=pub` on a place that is a restaurant today records what it used to be. It only
+ * means "closed" when nothing says what the place is now.
+ */
 export function inferOsmBusinessStatus(tags: Record<string, string>): "OPERATIONAL" | "CLOSED_PERMANENTLY" {
   if (
     tags.disused === "yes" ||
     tags.abandoned === "yes" ||
     tags.closed === "yes" ||
     tags.shop === "vacant" ||
-    Object.keys(tags).some((k) => k.startsWith("disused:") || k.startsWith("abandoned:"))
+    (!OSM_TYPE_KEYS.some((k) => tags[k]) &&
+      Object.keys(tags).some((k) => /^(?:disused|abandoned|was|demolished|removed):/.test(k)))
   ) {
     return "CLOSED_PERMANENTLY";
   }
   return "OPERATIONAL";
+}
+
+function osmPhone(t: Record<string, string>): string | null {
+  return t.phone ?? t["contact:phone"] ?? t.mobile ?? t["contact:mobile"] ?? t["phone:mobile"] ?? null;
+}
+
+/** Drops public places that an unmapped category matched only by name. */
+function isWanted(category: string, tags: Record<string, string>): boolean {
+  const key = normalizeKey(category);
+  const exactType = OSM_TYPE_KEYS.some((k) => tags[k] && (tags[k] === key || tags[k] === key.replace(/s$/, "")));
+  return exactType || isBusinessElement(tags);
 }
 
 function isLikelyMisTaggedOsmVenue(name: string, cat: string, tags: Record<string, string>): boolean {
@@ -1275,13 +1425,14 @@ async function discoverViaOverpass(
         for (const el of data.elements ?? []) {
           const t = el.tags ?? {};
           const name = t.name?.trim();
-          if (!name) continue;
+          if (!name || !isWanted(cat, t)) continue;
           if (isLikelyMisTaggedOsmVenue(name, cat, t)) {
             warnings.push(`Skipped likely mis-tagged OSM venue '${name}' for category '${cat}'.`);
             continue;
           }
-          const street = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
-          const addr = [street, t["addr:postcode"], t["addr:city"]].filter(Boolean).join(", ");
+          const at = (part: string) => t[`addr:${part}`] ?? t[`contact:${part}`];
+          const street = [at("street") ?? at("place"), at("housenumber")].filter(Boolean).join(" ");
+          const addr = [street, at("postcode"), at("city")].filter(Boolean).join(", ");
           const socialRaw = extractOsmSocials(t);
           const lat = el.lat ?? el.center?.lat ?? null;
           const lng = el.lon ?? el.center?.lon ?? null;
@@ -1293,7 +1444,7 @@ async function discoverViaOverpass(
             address: addr || null,
             lat,
             lng,
-            phone: t.phone ?? t["contact:phone"] ?? null,
+            phone: osmPhone(t),
             public_email: t.email ?? t["contact:email"] ?? null,
             website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
             whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp, plan.country_code),
@@ -1389,6 +1540,8 @@ async function discoverViaNominatimPoi(
         const t = el.extratags ?? {};
         // Nominatim reports the main tag as category/type, not among the extra tags
         const mainTag = el.category && el.type ? { [el.category]: el.type } : {};
+        // A free-text search also returns streets and squares that contain the word
+        if (el.category && !isBusinessElement({ ...t, ...mainTag })) continue;
         if (isLikelyMisTaggedOsmVenue(name, cat, { ...t, ...mainTag })) {
           warnings.push(`Skipped likely mis-tagged OSM venue '${name}' for category '${cat}'.`);
           continue;
@@ -1407,7 +1560,7 @@ async function discoverViaNominatimPoi(
           address: addr || null,
           lat: lat !== null && Number.isFinite(lat) ? lat : null,
           lng: lng !== null && Number.isFinite(lng) ? lng : null,
-          phone: t.phone ?? t["contact:phone"] ?? null,
+          phone: osmPhone(t),
           public_email: t.email ?? t["contact:email"] ?? null,
           website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
           whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp, plan.country_code),
@@ -1418,7 +1571,7 @@ async function discoverViaNominatimPoi(
               ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${lat},${lng}`)}`
               : null,
           maps_url_is_synthetic: true,
-          business_status: inferOsmBusinessStatus(t),
+          business_status: inferOsmBusinessStatus({ ...t, ...mainTag }),
           source: "tier3_osm_nominatim_poi",
           cell_id: `nom_${normalizeKey(cat)}`,
           fetched_at: isoNow(),

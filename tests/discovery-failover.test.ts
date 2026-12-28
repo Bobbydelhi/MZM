@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
-import { discoverBusinesses, expandCategory } from "../src/discovery.js";
+import { discoverBusinesses, expandCategory, inferOsmBusinessStatus } from "../src/discovery.js";
 import { readJsonlIfExists } from "../src/fs-bridge.js";
 import type { SearchPlan } from "../src/types.js";
 import { stubFetch, testConfig } from "./support.js";
@@ -165,6 +165,74 @@ describe("discovery failover", () => {
     await assert.rejects(() => discover(), /No discovery source answered[\s\S]*Next step:/);
   });
 
+  it("does not list streets and public places that carry the name of a trade", async () => {
+    const calls: string[] = [];
+    const unmapped = plan(["pintor muralista"]);
+    stubFetch((_url, init) => {
+      calls.push(decodeURIComponent(String(init?.body)));
+      return overpass(
+        { type: "way", id: 1, tags: { name: "Calle Pintor Muralista", highway: "residential" } },
+        { type: "node", id: 2, tags: { name: "Museo Pintor Muralista", office: "government" } },
+        { type: "node", id: 3, tags: { name: "Luz, pintor muralista", craft: "painter" } }
+      );
+    });
+    assert.deepEqual((await discover(unmapped)).rows.map((r) => r.name), ["Luz, pintor muralista"]);
+    assert.match(calls[0], /"name"~"[^"]+",i\]\[~"\^\(shop\|/, "streets do not use up the result limit");
+    mock.restoreAll();
+    stubFetch((url) =>
+      host(url) === "nominatim.openstreetmap.org"
+        ? Response.json([
+            { name: "Calle Pintor Muralista", category: "highway", type: "residential", lat: "40", lon: "-3" },
+            { name: "Luz, pintor muralista", category: "craft", type: "painter", lat: "40", lon: "-3" },
+          ])
+        : new Response("", { status: 503 })
+    );
+    assert.deepEqual((await discover(unmapped)).rows.map((r) => r.name), ["Luz, pintor muralista"]);
+  });
+
+  it("does not call a business closed for what its premises used to be", async () => {
+    const previous = { "disused:amenity": "pub", "was:shop": "books" };
+    stubFetch(() =>
+      overpass(
+        osmNode("Casa Luz", previous),
+        osmNode("Casa Sol", { disused: "yes" })
+      )
+    );
+    const { rows } = await discover();
+    assert.deepEqual(rows.map((r) => r.business_status), ["OPERATIONAL", "CLOSED_PERMANENTLY"]);
+    assert.equal(inferOsmBusinessStatus(previous), "CLOSED_PERMANENTLY");
+  });
+
+  it("reads mobile numbers and addresses from the contact tags", async () => {
+    stubFetch(() =>
+      overpass(
+        osmNode("Casa Luz", {
+          "contact:mobile": "+34 600 111 222",
+          "contact:street": "Calle Sol",
+          "contact:housenumber": "3",
+          "contact:city": "Villaluz",
+        }),
+        osmNode("Casa Sol", { phone: "+34 910 111 222", mobile: "+34 600 333 444", "addr:street": "Calle Luna" })
+      )
+    );
+    const { rows } = await discover();
+    assert.deepEqual(rows.map((r) => [r.phone, r.address]), [
+      ["+34 600 111 222", "Calle Sol 3, Villaluz"],
+      ["+34 910 111 222", "Calle Luna"],
+    ]);
+  });
+
+  it("fills a short list with businesses that can be contacted, but drops no category", async () => {
+    stubFetch((_url, init) =>
+      String(init?.body).includes("hotel")
+        ? overpass(osmNode("Hotel Mudo 1"), osmNode("Hotel Mudo 2"), osmNode("Hotel Mudo 3"))
+        : overpass(...[1, 2, 3, 4].map((n) => osmNode(`Casa ${n}`, { phone: `91011122${n}` })))
+    );
+    const { rows } = await discover(plan(["restaurante", "hotel"]), testConfig(), 5);
+    assert.equal(rows.filter((r) => r.phone).length, 4);
+    assert.equal(rows.filter((r) => r.primary_category === "hotel").length, 1);
+  });
+
   it("reports a genuinely empty category as covered and empty", async () => {
     stubFetch(() => overpass());
     const { result } = await discover();
@@ -203,7 +271,7 @@ describe("discovery failover", () => {
           "contact:whatsapp": "+34 600 111 222",
           "contact:instagram": "@casaluz",
           "contact:facebook": "https://evil.example/facebook.com",
-          "disused:shop": "yes",
+          disused: "yes",
         })
       )
     );
@@ -243,20 +311,47 @@ describe("category expansion", () => {
   }
 
   it("searches unknown categories by exact type and name instead of listing every shop", () => {
-    for (const category of ["taller de teatro", "librería esotérica", "sushi bar x", "florists", "寿司", "---", 'a"](1);out;//']) {
+    for (const category of ["taller de teatro", "librería esotérica", "sushi bar x", "cheesemongers", "寿司", "---", 'a"](1);out;//']) {
       const { osmTags } = expandCategory(category);
       assert.ok(!osmTags.includes('["shop"]'), category);
-      for (const tag of osmTags) assert.match(tag, /^(?:\["[a-z:]+"(?:=|~)"[^"]*"(?:,i)?\])+$/, category);
+      for (const tag of osmTags) assert.match(tag, /^(?:\["[a-z:]+"(?:=|~)"[^"]*"(?:,i)?\])+(?:\[~"\^\([a-z|]+\)\$"~"\."\])?$/, category);
     }
-    assert.ok(expandCategory("florists").osmTags.includes('["shop"~"^(florists|florist)$"]'));
+    assert.ok(expandCategory("cheesemongers").osmTags.includes('["shop"~"^(cheesemongers|cheesemonger)$"]'));
     const name = expandCategory("taller de teatro").osmTags.at(-1)!;
     const patterns = [...name.matchAll(/"name"~"([^"]+)"/g)].map((m) => new RegExp(m[1], "i"));
     assert.ok(patterns.every((p) => p.test("Taller de Teatro Luna")));
     assert.ok(!patterns.every((p) => p.test("Taller Mecánico Luna")));
-    assert.deepEqual(expandCategory("寿司").osmTags, ['["name"~"寿司",i]']);
+    assert.ok(expandCategory("寿司").osmTags[0].startsWith('["name"~"寿司",i]'));
   });
 
   it("maps common English trades", () => {
+    for (const [category, tag] of [
+      ["fotógrafo de bodas", '["craft"="photographer"]'],
+      ["asesoría", '["office"="tax_advisor"]'],
+      ["tintorería", '["shop"="dry_cleaning"]'],
+      ["solicitors", '["office"="solicitor"]'],
+      ["estate agents", '["office"="estate_agent"]'],
+      ["roofing contractor", '["craft"="roofer"]'],
+      ["B&B", '["tourism"="guest_house"]'],
+      ["avocat", '["office"="lawyer"]'],
+      ["garage automobile", '["shop"="car_repair"]'],
+      ["kinésithérapeute", '["healthcare"="physiotherapist"]'],
+      ["salão de beleza", '["shop"="beauty"]'],
+      ["Bäckerei", '["shop"="bakery"]'],
+      ["peluquería canina", '["shop"="pet_grooming"]'],
+    ]) {
+      assert.ok(expandCategory(category).osmTags.includes(tag), category);
+    }
+  });
+
+  it("does not stretch an ambiguous trade name to a longer category", () => {
+    assert.ok(!expandCategory("garage door installer").osmTags.includes('["shop"="car_repair"]'));
+    assert.ok(!expandCategory("nail bar").osmTags.includes('["amenity"="bar"]'));
+    assert.ok(!expandCategory("boutique hotel").osmTags.includes('["shop"="clothes"]'));
+    assert.ok(!expandCategory("ostéopathe").osmTags.includes('["healthcare"="physiotherapist"]'));
+  });
+
+  it("maps trades that already worked the same way", () => {
     assert.deepEqual(expandCategory("plumber").osmTags, ['["craft"="plumber"]']);
     assert.deepEqual(expandCategory("veterinary").osmTags, ['["amenity"="veterinary"]']);
   });
