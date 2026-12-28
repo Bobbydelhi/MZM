@@ -4,7 +4,7 @@ import { auditGbpBatch, auditPaidMediaBatch, auditReputationBatch } from "./audi
 import { auditWebsitesBatch } from "./auditors/website-auditor.js";
 import { describeConnectors, type MzmEnvConfig } from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
-import { doNotContact } from "./contact-log.js";
+import { contactable, doNotContact } from "./contact-log.js";
 import { addFreeApiData } from "./free-apis.js";
 import { readJsonIfExists, runPythonScript, writeJson, writeTextAtomic } from "./fs-bridge.js";
 import {
@@ -257,7 +257,7 @@ export async function executeMzmPipeline(
     csvPath,
   ]);
   const valRes = await runPythonScript("validate_run.py", ["--run-dir", runDir]);
-  const contactable = opportunities.records.filter((r) => !r.do_not_contact);
+  const suggested = contactable(opportunities);
 
   return {
     run_dir: runDir,
@@ -290,9 +290,9 @@ export async function executeMzmPipeline(
     csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
     validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
     validation_ok: valRes.ok,
-    top_tier_a: contactable.filter((r) => r.priority_tier === "A").slice(0, 5),
-    top_prospects: contactable
-      .filter((r) => r.priority_tier === (contactable.some((c) => c.priority_tier === "A") ? "A" : "B"))
+    top_tier_a: suggested.filter((r) => r.priority_tier === "A").slice(0, 5),
+    top_prospects: suggested
+      .filter((r) => r.priority_tier === (suggested.some((c) => c.priority_tier === "A") ? "A" : "B"))
       .slice(0, 5),
   };
 }

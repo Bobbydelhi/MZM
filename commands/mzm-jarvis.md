@@ -56,7 +56,7 @@ The log is the file in `contact_log_path`. Add one JSON object per line, at the 
 ```
 
 - `status` is `contacted`, `interested`, `meeting` (booked), `won`, `lost` or `do_not_contact`. Start the note of a follow-up with "Follow-up".
-- `date`, `status` and `business` are required. Copy the phone, website and email of the prospect, so that later runs recognize it.
+- `date`, `status` and `business` are required. Copy the phone, website and email of the prospect, one of each, so that later runs recognize it.
 - Log only what happened: after the tool confirms the email or meeting, or after the user tells you about the call or says they sent a draft. If a send or booking fails or you are not sure, say so, check the sent folder or the calendar, and do not repeat it without asking.
 - Keep notes short and about business. Leave out health, family or other private matters. If someone asks to have their data deleted, keep only what is needed to avoid contacting them again.
 

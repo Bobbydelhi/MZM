@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { SHARED_SOCIAL_HOSTS } from "./auditors/website-auditor.js";
-import type { AuditRecord, BusinessBase, OpportunitiesEnvelope } from "./types.js";
+import type { AuditRecord, BusinessBase, OpportunitiesEnvelope, OpportunityRecord } from "./types.js";
 import { readJsonIfExists } from "./fs-bridge.js";
 import { assertInsideOutputDirReal } from "./utils.js";
 
@@ -45,7 +45,10 @@ const SHARED_HOSTS = [
   "thefork.com", "thefork.es", "eltenedor.es", "opentable.com", "just-eat.es", "just-eat.co.uk", "glovoapp.com", "ubereats.com",
   "deliveroo.co.uk", "doordash.com", "booking.com", "tripadvisor.com", "tripadvisor.es", "tripadvisor.co.uk", "yelp.com", "yelp.es",
   "yelp.co.uk", "paginasamarillas.es", "yell.com", "yellowpages.com", "etsy.com", "amazon.com", "ebay.com",
+  "vk.com", "line.me", "idealista.com", "linkr.bio", "linkbio.co", "milkshake.app",
 ];
+/** Free sites where each business has its own subdomain. */
+const SUBDOMAIN_HOSTS = ["business.site", "carrd.co"];
 
 const plain = (v: unknown) =>
   typeof v === "string"
@@ -71,9 +74,13 @@ function websiteKey(v: unknown): string {
   if (typeof v !== "string" || !v.trim()) return "";
   try {
     const url = new URL(/^https?:\/\//i.test(v.trim()) ? v.trim() : `https://${v.trim()}`);
-    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    const host = url.hostname.toLowerCase().replace(/^(www|m)\./, "");
+    if (!host.includes(".")) return "";
+    if (SUBDOMAIN_HOSTS.some((s) => host.endsWith(`.${s}`))) return host;
     if (!SHARED_HOSTS.some((s) => host === s || host.endsWith(`.${s}`))) return host;
-    const page = `${url.pathname.replace(/\/+$/, "")}${url.search}`.toLowerCase();
+    // Only these keep the business in the query; elsewhere it is tracking, such as ?igsh=
+    const id = ["id", "cid", "query_place_id", "place_id"].map((k) => url.searchParams.get(k)).find(Boolean);
+    const page = `${url.pathname.replace(/\/+$/, "")}${id ? `?${id}` : ""}`.toLowerCase();
     return page ? host + page : "";
   } catch {
     return "";
@@ -99,7 +106,9 @@ function parseEntry(line: string): ContactEntry | null {
   }
   if (typeof raw.email_ok === "boolean") entry.email_ok = raw.email_ok;
   // A contact detail that says nothing would lose a "no" without a word
-  if (entry.phone && phoneKey(entry.phone).length < 8) return null;
+  // Two numbers in one field match neither
+  if (entry.phone && (phoneKey(entry.phone).length < 8 || phoneKey(entry.phone).length > 15)) return null;
+  if (entry.website && !websiteKey(entry.website)) return null;
   if (entry.email && !emailKey(entry.email)) return null;
   return plain(entry.business) ? (entry as unknown as ContactEntry) : null;
 }
@@ -114,14 +123,14 @@ export async function readContactLog(outputDir: string): Promise<ContactLog> {
   if (!link) return log;
   const real = await assertInsideOutputDirReal(outputDir, file);
   const stat = await fs.stat(real);
-  if (!stat.isFile()) throw new Error("it is not a file");
-  if (stat.size > MAX_LOG_BYTES) throw new Error("it is larger than 2 MB");
+  if (!stat.isFile()) throw new Error(`${file} is not a file`);
+  if (stat.size > MAX_LOG_BYTES) throw new Error(`${file} is larger than 2 MB`);
   const lines = (await fs.readFile(real, "utf-8")).replace(/^\uFEFF/, "").split(/\r?\n/);
   for (const [i, line] of lines.entries()) {
     if (!line.trim()) continue;
     const entry = parseEntry(line);
     if (entry) log.entries.push(entry);
-    else if (log.unreadable_lines.push(i + 1) > MAX_UNREADABLE_LINES) throw new Error("most of it is not a contact log");
+    else if (log.unreadable_lines.push(i + 1) > MAX_UNREADABLE_LINES) throw new Error(`most of ${file} is not a contact log`);
   }
   return log;
 }
@@ -131,7 +140,8 @@ export function contactsWith(biz: BusinessBase, web: AuditRecord | undefined, lo
   const s = web?.signals ?? {};
   const phones = [phoneKey(biz.phone_e164), whatsappKey(biz.whatsapp_url), whatsappKey(s.whatsapp_url_detected)].filter(Boolean);
   const emails = [emailKey(biz.public_email), emailKey(s.public_email_detected)].filter(Boolean);
-  const sites = [biz.website_url, ...Object.values(biz.social_links_raw ?? {})].map(websiteKey).filter(Boolean);
+  const detected = s.social_links_detected && typeof s.social_links_detected === "object" ? Object.values(s.social_links_detected) : [];
+  const sites = [biz.website_url, ...Object.values(biz.social_links_raw ?? {}), ...detected].map(websiteKey).filter(Boolean);
   const name = plain(biz.name);
   return log.entries.filter(
     (e) =>
@@ -145,6 +155,14 @@ export function contactsWith(biz: BusinessBase, web: AuditRecord | undefined, lo
 /** Once a business says no, a later entry does not undo it: the user has to delete the line. */
 export function saidNo(entries: ContactEntry[]): boolean {
   return entries.some((e) => e.status === "do_not_contact");
+}
+
+const NOT_OPENED = `${CONTACT_LOG_FILE} could not be read`;
+
+/** The businesses that a report or a tool may suggest contacting. */
+export function contactable(opportunities: OpportunitiesEnvelope): OpportunityRecord[] {
+  if (opportunities.summary.warnings.some((w) => w.startsWith(NOT_OPENED))) return [];
+  return opportunities.records.filter((r) => !r.do_not_contact);
 }
 
 export interface OptOuts {
@@ -173,7 +191,7 @@ export async function doNotContact(
   } catch (err) {
     result.unknown = true;
     result.warnings = [
-      `${CONTACT_LOG_FILE} could not be read (${(err as NodeJS.ErrnoException).code ?? (err as Error).message}). Someone in this run may have asked not to be contacted, so there are no Gold Mines or call sheets. Fix the file and score again.`,
+      `${NOT_OPENED} (${(err as NodeJS.ErrnoException).code ?? (err as Error).message}). Someone in this run may have asked not to be contacted, so there are no Gold Mines or call sheets. Fix the file and score again.`,
     ];
   }
   if (result.warnings.length > 0) {

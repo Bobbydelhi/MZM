@@ -13,7 +13,7 @@ import {
   type MzmEnvConfig,
 } from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
-import { contactsWith, doNotContact, readContactLog, saidNo, unreadableWarning } from "./contact-log.js";
+import { contactable, contactsWith, doNotContact, readContactLog, saidNo, unreadableWarning } from "./contact-log.js";
 import { addFreeApiData } from "./free-apis.js";
 import { writeGiftPages } from "./reporting/gift-page.js";
 import {
@@ -1076,7 +1076,7 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
           warnings: [...optedOut.warnings, ...staleWarnings],
           csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
           validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
-          top_tier_a: opportunities.records.filter((r) => r.priority_tier === "A" && !r.do_not_contact).slice(0, 5),
+          top_tier_a: contactable(opportunities).filter((r) => r.priority_tier === "A").slice(0, 5),
         });
       } catch (err) {
         return errorContent((err as Error).message);

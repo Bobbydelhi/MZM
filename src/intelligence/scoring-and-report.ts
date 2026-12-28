@@ -23,6 +23,7 @@ import type {
 import { isoNow } from "../utils.js";
 import { buildCallSheet } from "./call-sheet.js";
 import { observedFinding } from "./finding.js";
+import { contactable } from "../contact-log.js";
 import { GOLD_MINE_LABELS, evaluateGoldMine, goldMineSummary } from "./gold-mine.js";
 import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore, websiteLacksLeadCapture, type PitchModules } from "./pitch-basis.js";
 import { buildVerifyFirst, verifyFirstRank } from "./verify-first.js";
@@ -806,7 +807,7 @@ export function scoreAndPackageOffers(
 
   // Attach verified/heuristic contact_window + Mermaid attack diagram to top targets
   const bizById = new Map(businesses.map((b) => [b.business_id, b]));
-  for (const target of selectPlaybookTargets(records, 8)) {
+  for (const target of options?.optOuts?.unknown ? [] : selectPlaybookTargets(records, 8)) {
     const plan = buildAttackPlan(
       target,
       bizById.get(target.business_id),
@@ -1016,7 +1017,7 @@ function summarizeReportData(params: ReportBundleInput) {
 
   const repMap = mapById(modules.reputation);
 
-  const playbooks: ProspectAttackPlan[] = selectPlaybookTargets(opportunities.records, 6).map((r) =>
+  const playbooks: ProspectAttackPlan[] = selectPlaybookTargets(contactable(opportunities), 6).map((r) =>
     buildAttackPlan(
       r,
       bizById.get(r.business_id),
@@ -1153,8 +1154,8 @@ export function generateReports(params: ReportBundleInput): {
     })
     .join("\n");
 
-  const topTierA = opportunities.records.filter((r) => r.priority_tier === "A" && !r.do_not_contact).slice(0, 15);
-  const topTierB = opportunities.records.filter((r) => r.priority_tier === "B" && !r.do_not_contact).slice(0, 10);
+  const topTierA = contactable(opportunities).filter((r) => r.priority_tier === "A").slice(0, 15);
+  const topTierB = contactable(opportunities).filter((r) => r.priority_tier === "B").slice(0, 10);
 
   const tierATable =
     topTierA.length > 0
@@ -1164,6 +1165,10 @@ export function generateReports(params: ReportBundleInput): {
               `| ${i + 1} | ${escapeMdText(r.name)} | ${escapeMdText(capitalizeFirst(r.primary_category))} | ${r.opportunity_score ?? "—"} | ${escapeMdCell(r.primary_bottleneck)} | ${escapeMdCell(r.primary_service_name)} | ${escapeMdCell(r.quick_win)} | ${escapeMdText(r.outreach_angle)} |`
           )
           .join("\n")
+      : opportunities.summary.tier_a > 0
+        ? lang === "es"
+          ? "| — | Hay negocios Tier A, pero ninguno al que se pueda contactar según el registro de contactos | — | — | — | — | — | — |"
+          : "| — | There are Tier A businesses, but none to contact according to the contact log | — | — | — | — | — | — |"
       : lang === "es"
         ? "| — | Ningún prospecto alcanzó Tier A con la cobertura actual (revisa Tier B en `prospects.csv`) | — | — | — | — | — | — |"
         : "| — | No prospect reached Tier A with current coverage (see Tier B in `prospects.csv`) | — | — | — | — | — | — |";
@@ -1348,7 +1353,7 @@ ${leversList}
 
 ## 8. Siguientes pasos
 
-1. ${opportunities.summary.tier_a > 0 ? "Filtrar `prospects.csv` por `priority_tier = A` y ejecutar los playbooks de la sección 5." : "Ningún negocio alcanzó Tier A: revisar Tier B en `prospects.csv` y verificar GBP/reseñas antes de escalar contacto."}
+1. ${topTierA.length > 0 ? "Filtrar `prospects.csv` por `priority_tier = A` y ejecutar los playbooks de la sección 5." : "No hay ningún Tier A al que contactar: revisar Tier B en `prospects.csv` y verificar GBP/reseñas antes de escalar contacto."}
 2. Abrir \`report.html\` en navegador (o como Artifact en Claude) para filtrar y revisar las secuencias visuales.
 3. Opcional: configurar \`GOOGLE_PLACES_API_KEY\`, \`GOOGLE_PAGESPEED_API_KEY\`, \`META_AD_LIBRARY_TOKEN\` o \`SERPAPI_API_KEY\` para mayor cobertura.
 `
@@ -1405,7 +1410,7 @@ ${leversList}
 
 ## 8. Next Steps
 
-1. ${opportunities.summary.tier_a > 0 ? "Filter `prospects.csv` by `priority_tier = A` and run the Section 5 playbooks." : "No prospect reached Tier A: review Tier B in `prospects.csv` and verify GBP/reviews before outreach."}
+1. ${topTierA.length > 0 ? "Filter `prospects.csv` by `priority_tier = A` and run the Section 5 playbooks." : "No Tier A business to contact: review Tier B in `prospects.csv` and verify GBP/reviews before outreach."}
 2. Open \`report.html\` locally (or render it as an Artifact in Claude) to filter prospects and copy Mermaid blocks.
 3. Optional: configure \`GOOGLE_PLACES_API_KEY\`, \`GOOGLE_PAGESPEED_API_KEY\`, \`META_AD_LIBRARY_TOKEN\`, or \`SERPAPI_API_KEY\` for deeper coverage.
 `;

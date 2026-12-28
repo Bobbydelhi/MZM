@@ -570,6 +570,13 @@ describe("MZM MCP Server (full integration & security)", () => {
       for (const f of ["report.html", "mzm_report.md"]) {
         assert.match(await fs.readFile(path.join(runDir, f), "utf-8"), /Part of contact-log|No se pudo leer todo/, f);
       }
+      // One that cannot be opened: nobody is suggested, and the error names the file
+      await fs.writeFile(logPath, "x".repeat(3 * 1024 * 1024));
+      const closed = await client.callTool({ name: "mzm_score_and_export", arguments: { run_dir: runDir } });
+      assert.deepEqual(JSON.parse((closed.content as Array<{ text: string }>)[0].text).top_tier_a, []);
+      assert.ok(!(await fs.readFile(path.join(runDir, "mzm_report.md"), "utf-8")).includes("```mermaid"));
+      const refused = await client.callTool({ name: "mzm_query_prospects", arguments: { run_dir: runDir } });
+      assert.match((refused.content as Array<{ text: string }>)[0].text, /contact-log\.jsonl is larger/);
       // Undo it for the rest of the test: no log and no earlier marks
       await fs.rm(logPath);
 

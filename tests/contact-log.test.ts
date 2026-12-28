@@ -42,6 +42,9 @@ describe("contact log", () => {
     assert.equal(await matches({ website: "https://facebook.com/a" }, business({ website_url: "https://facebook.com/b" })), false);
     assert.equal(await matches({ website: "https://booksy.com/a" }, business({ website_url: "https://booksy.com/b" })), false);
     assert.equal(await matches({ website: "https://www.facebook.com/a/" }, business({ website_url: "https://facebook.com/a" })), true);
+    assert.equal(await matches({ website: "https://m.facebook.com/a" }, business({ website_url: "https://facebook.com/a?ref=x" })), true);
+    assert.equal(await matches({ website: "https://facebook.com/profile.php?id=1" }, business({ website_url: "https://facebook.com/profile.php?id=2" })), false);
+    assert.equal(await matches({ website: "https://foo.business.site" }, business({ website_url: "https://foo.business.site/" })), true);
     // The email and WhatsApp that the audit found on the website
     const web = auditRecord({ signals: { public_email_detected: "info@bar.example", whatsapp_url_detected: "https://wa.me/34600111222" } });
     assert.equal(await matches({ email: "Info@bar.example" }, business({}), web), true);
@@ -58,8 +61,8 @@ describe("contact log", () => {
   });
 
   it("reports entries that name nobody instead of losing them", async () => {
-    const lines = [no({ phone: "111222" }), no({ email: { a: 1 } }), no({ business: "" }), "null", "[]"];
-    await withLog(lines.join("\n"), async (dir) => assert.deepEqual((await readContactLog(dir)).unreadable_lines, [1, 2, 3, 4, 5]));
+    const lines = [no({ phone: "111222" }), no({ email: { a: 1 } }), no({ business: "" }), "null", "[]", no({ phone: "910 111 222 / 600 111 222" }), no({ website: "foo com" })];
+    await withLog(lines.join("\n"), async (dir) => assert.deepEqual((await readContactLog(dir)).unreadable_lines, [1, 2, 3, 4, 5, 6, 7]));
   });
 
   it("keeps earlier marks and suggests nobody when the log cannot be opened", async () => {

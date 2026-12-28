@@ -467,6 +467,6 @@ flowchart LR
 
 ## 8. Next Steps
 
-1. No prospect reached Tier A: review Tier B in `prospects.csv` and verify GBP/reviews before outreach.
+1. No Tier A business to contact: review Tier B in `prospects.csv` and verify GBP/reviews before outreach.
 2. Open `report.html` locally (or render it as an Artifact in Claude) to filter prospects and copy Mermaid blocks.
 3. Optional: configure `GOOGLE_PLACES_API_KEY`, `GOOGLE_PAGESPEED_API_KEY`, `META_AD_LIBRARY_TOKEN`, or `SERPAPI_API_KEY` for deeper coverage.
