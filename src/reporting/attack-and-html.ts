@@ -419,6 +419,7 @@ export function generateHtmlReport(params: {
     )
     .join("\n");
 
+  const keysUsed = new Map<string, number>();
   const tableRows = orderedRecords
     .map((r) => {
       const b = bizById.get(r.business_id);
@@ -466,7 +467,10 @@ export function generateHtmlReport(params: {
       const bid = escapeHtml(r.business_id);
       // business_id is only a position in this run, so notes are saved under something that names the business
       const place = typeof b?.lat === "number" && typeof b.lng === "number" ? `${b.lat.toFixed(3)},${b.lng.toFixed(3)}` : (b?.address ?? "");
-      const saveKey = escapeHtml(b?.place_id || `${r.name}|${place}`);
+      const named = b?.place_id || `${r.name}|${place}|${b?.phone_e164 ?? ""}`;
+      const repeats = keysUsed.get(named) ?? 0;
+      keysUsed.set(named, repeats + 1);
+      const saveKey = escapeHtml(repeats > 0 ? `${named}|${repeats + 1}` : named);
       const searchText = escapeHtml(
         `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}${r.gold_mine?.is_gold_mine ? " gold mine" : ""}${r.do_not_contact ? " do not contact no contactar" : ""}`.toLowerCase()
       );
@@ -908,9 +912,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     });
   });
   rows.forEach(function(r){
-    // Reports made before data-key saved under the row id
     var id=r.dataset.key;
-    var st=saved[id]||saved[r.dataset.id]||{};
+    var st=saved[id]||{};
     var pEl=r.querySelector('[data-field="priority"]');
     var sEl=r.querySelector('[data-field="status"]');
     var nEl=r.querySelector('[data-field="notes"]');

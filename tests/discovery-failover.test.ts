@@ -127,12 +127,22 @@ describe("discovery failover", () => {
     assert.ok(calls.every((u) => host(u) !== "nominatim.openstreetmap.org"));
   });
 
+  it("names the categories that Google Places could not search", async () => {
+    stubFetch((_url, init) =>
+      String(init?.body).includes("abogado") ? new Response("", { status: 500 }) : Response.json({ places: [] })
+    );
+    const base = plan(["dentista", "abogado"]);
+    const grid_queries = base.categories.map((category) => ({ cell_id: category, category, query: category, lat: 40, lng: -3, radius_m: 500 }));
+    const { result } = await discover({ ...base, grid_queries }, testConfig({ googlePlacesKey: "k" }));
+    assert.deepEqual([result.failed_categories, result.coverage_pct], [["abogado"], 50]);
+  });
+
   it("stops retrying when the servers are still down", async () => {
     const calls = stubFetch((url) =>
       host(url) === "nominatim.openstreetmap.org" ? Response.json([{ name: "Casa Luz", lat: "40", lon: "-3" }]) : new Response("", { status: 503 })
     );
     const { result } = await discover(plan(["restaurante", "hotel", "farmacia"]));
-    assert.equal(calls.filter((u) => host(u) !== "nominatim.openstreetmap.org").length, 4 * 3 + 4);
+    assert.equal(calls.filter((u) => host(u) !== "nominatim.openstreetmap.org").length, 4 * 2 + 4);
     assert.deepEqual(result.fallback_categories, ["restaurante", "hotel", "farmacia"]);
     assert.ok(result.warnings.some((w) => /restaurante, hotel, farmacia: these come from the .* fallback/.test(w)));
   });

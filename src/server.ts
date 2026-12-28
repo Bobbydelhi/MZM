@@ -15,6 +15,7 @@ import {
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
 import { contactable, contactsWith, doNotContact, readContactLog, saidNo, unreadableWarning } from "./contact-log.js";
 import { addFreeApiData } from "./free-apis.js";
+import { categoryNote } from "./reporting/attack-and-html.js";
 import { writeGiftPages } from "./reporting/gift-page.js";
 import {
   appendJsonl,
@@ -990,6 +991,8 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
           optOuts: optedOut,
         });
         opportunities.summary.warnings.push(...optedOut.warnings);
+        const searchNote = categoryNote(base.summary.failed_categories, base.summary.fallback_categories, reportLanguage);
+        if (searchNote) opportunities.summary.warnings.push(searchNote);
         if (staleWarnings.length > 0) {
           opportunities.summary.warnings.push(...staleWarnings);
         }
@@ -1075,7 +1078,7 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
           },
           artifact_hint:
             "In Claude (Desktop/Code/Web), emit report.html immediately as an interactive Artifact. Elsewhere, open report.html from the returned path. Links to gifts/ work only from the run folder: in an Artifact, offer to open those pages separately.",
-          warnings: [...optedOut.warnings, ...staleWarnings],
+          warnings: opportunities.summary.warnings,
           csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
           validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
           top_tier_a: contactable(opportunities).filter((r) => r.priority_tier === "A").slice(0, 5),

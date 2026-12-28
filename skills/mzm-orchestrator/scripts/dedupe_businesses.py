@@ -341,7 +341,12 @@ def _phone_parts(field: str) -> list[str]:
         for part in parts:
             pieces = re.split(separator, part, flags=re.IGNORECASE)
             complete = all(len(re.sub(r"\D", "", p)) >= 7 for p in pieces)
-            split.extend(pieces if complete or separator.startswith("[;") else [part])
+            if complete or separator.startswith("[;"):
+                split.extend(pieces)
+            elif len(re.sub(r"\D", "", pieces[0])) >= 9 and all(len(re.sub(r"\D", "", p)) <= 4 for p in pieces[1:]):
+                split.append(pieces[0])  # "910111222, 223": the rest are other endings
+            else:
+                split.append(part)
         parts = split
     return parts
 
@@ -349,6 +354,8 @@ def _phone_parts(field: str) -> list[str]:
 def normalize_phones(raw: Any, country_code: str = "") -> list[str]:
     """Every complete number in the field, or list of fields, as E.164 and without repeats."""
     fields = raw if isinstance(raw, list) else [raw]
+    # Arabic and other digits count as digits
+    fields = ["".join(str(unicodedata.digit(c, c)) for c in f) for f in fields if isinstance(f, str)]
     numbers = [_to_e164(part, country_code) for f in fields if isinstance(f, str) for part in _phone_parts(f)]
     return list(dict.fromkeys(n for n in numbers if n))
 
@@ -369,6 +376,9 @@ def _to_e164(part: str, country_code: str) -> str | None:
     if text.startswith(("+", "00")):
         text = text.replace("(0)", "")
     digits = re.sub(r"\D", "", text)
+    # Mexican mobiles were dialled with 044 or 045 until 2019
+    if country == "MX" and re.fullmatch(r"04[45]\d{10}", digits):
+        digits = digits[3:]
     if not 7 <= len(digits) <= 15:
         return None
 
@@ -768,6 +778,14 @@ def _separate_pages(a: dict[str, Any], b: dict[str, Any], sim: float) -> bool:
     return core_a not in core_b and core_b not in core_a
 
 
+def _same_proper_name(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Equal but for a typo or a venue word: "Dr Alami" and "Dr Alaoui", or "Clinic 1" and "Clinic 2", are not."""
+    core_a, core_b = (strip_venue_prefixes(_comparable_name(r.get("name", ""))) for r in (a, b))
+    if re.findall(r"\d+", core_a) != re.findall(r"\d+", core_b):
+        return False
+    return difflib.SequenceMatcher(None, core_a, core_b).ratio() >= 0.95
+
+
 def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
     if a.get("place_id") and b.get("place_id") and a["place_id"] == b["place_id"]:
         return True, "duplicate_place_id"
@@ -780,6 +798,10 @@ def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
     generic_names = [is_generic_name(r.get("name")) for r in (a, b)]
     # Three surgeries called just "Dentiste" can share a street, or even a building
     if all(generic_names) and (different_phones or (not share_phone and _different_street_address(a, b))):
+        return False, ""
+
+    # Two practices in one building: each has its own number, so only the same name joins them
+    if different_phones and not _same_proper_name(a, b):
         return False, ""
 
     # Require name similarity OR geographic proximity for shared phone numbers

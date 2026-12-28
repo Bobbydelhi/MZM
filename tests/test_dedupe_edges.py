@@ -47,6 +47,9 @@ class TestContactParsing(unittest.TestCase):
     def test_national_numbers_around_the_world(self) -> None:
         cases = [
             ("0512 34 56 78", "MA", "+212512345678"),
+            ("٠٥١٢ ٣٤ ٥٦ ٧٨", "MA", "+212512345678"),
+            ("044 55 1234 5678", "MX", "+525512345678"),
+            ("910111222, 223", "ES", "+34910111222"),
             ("+241 06 03 12 34", "GA", "+24106031234"),
             ("011 15-2345-6789", "AR", "+5491123456789"),
             ("011 2345-6789", "AR", "+541123456789"),
@@ -237,6 +240,18 @@ class TestDuplicateDecisions(unittest.TestCase):
         self.assertIsNone(kept[0]["review_count_raw"])
         self.assertIsNone(kept[0]["rating_raw"])
         self.assertEqual([d["reason"] for d in dropped], ["non_object_record", "missing_name"])
+
+    def test_professionals_in_one_building_stay_separate(self) -> None:
+        def pair(a: str, b: str) -> int:
+            rows = [
+                {"name": n, "category": "dentist", "lat": 32.0, "lng": -6.0, "phone": f"+21252300000{i}"} for i, n in enumerate((a, b))
+            ]
+            return len(run(*rows)[0])
+
+        for a, b in (("Dr. Ahmed Alami", "Dr. Ahmed Alaoui"), ("Clinica Dental Sol 1", "Clinica Dental Sol 2"), ("Dentiste", "Dentiste")):
+            self.assertEqual(pair(a, b), 2, (a, b))
+        for a, b in (("Dr. Ahmed Alami", "Dr Ahmed Alami"), ("Tornaviento", "Hotel Tornaviento")):
+            self.assertEqual(pair(a, b), 1, (a, b))
 
     def test_empty_input(self) -> None:
         self.assertEqual(run(), ([], []))

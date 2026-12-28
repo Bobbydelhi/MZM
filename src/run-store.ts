@@ -262,6 +262,8 @@ export async function keepPreviousRun(outputDir: string, runDir: string): Promis
     const existing = await fs.lstat(folder).catch(() => null);
     if (existing && !existing.isDirectory()) throw new Error(`${folder} is not a folder`);
   }
+  // Already copied: writing again could follow a link placed inside
+  if (await fileExists(dir)) return { dir, businesses: earlier.records.length };
   await assertInsideOutputDirReal(outputDir, dir);
   await fs.mkdir(dir, { recursive: true });
   for (const name of KEPT_FILES) {

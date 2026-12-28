@@ -135,6 +135,10 @@ describe("tracker first impression", () => {
     assert.equal(keyOf(second, "bzm_0001"), keyOf(first, "bzm_0002"));
     assert.notEqual(keyOf(second, "bzm_0001"), keyOf(first, "bzm_0001"));
     assert.doesNotMatch(second, /X"><script>/);
+    // Practices with the same name in one building
+    const same = [1, 2, 3, 4].map((n) => ({ ...biz(`bzm_000${n}`, "Dentiste", 40.1), phone_e164: n < 3 ? `+21252300000${n}` : null }));
+    const { html } = render({ leads: same });
+    assert.equal(new Set(same.map((b) => keyOf(html, b.business_id))).size, 4);
   });
 
   it("labels each field for the phone layout and warns when changes cannot be saved", () => {

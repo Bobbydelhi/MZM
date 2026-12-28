@@ -1236,11 +1236,12 @@ function zoomForRadius(radiusM: number): string {
 async function discoverViaGooglePlaces(
   plan: SearchPlan,
   config: MzmEnvConfig
-): Promise<{ rows: Record<string, unknown>[]; completed: number; warnings: string[] }> {
+): Promise<{ rows: Record<string, unknown>[]; completed: number; answered: Set<string>; warnings: string[] }> {
   const apiKey = config.connectors.googlePlacesKey!;
   const rows: Record<string, unknown>[] = [];
   const warnings: string[] = [];
   let completed = 0;
+  const answered = new Set<string>();
 
   for (const gq of plan.grid_queries) {
     let pageToken: string | undefined;
@@ -1326,22 +1327,26 @@ async function discoverViaGooglePlaces(
         pageToken = data.nextPageToken;
         pages++;
       } while (pageToken && pages < maxPages);
-      if (cellOk) completed++;
+      if (cellOk) {
+        completed++;
+        answered.add(gq.category);
+      }
     } catch (err) {
       warnings.push(`Places error on ${gq.cell_id}: ${sanitizeUrlForLog((err as Error).message)}`);
     }
   }
-  return { rows, completed, warnings };
+  return { rows, completed, answered, warnings };
 }
 
 async function discoverViaSerpApi(
   plan: SearchPlan,
   config: MzmEnvConfig
-): Promise<{ rows: Record<string, unknown>[]; completed: number; warnings: string[] }> {
+): Promise<{ rows: Record<string, unknown>[]; completed: number; answered: Set<string>; warnings: string[] }> {
   const apiKey = config.connectors.serpApiKey!;
   const rows: Record<string, unknown>[] = [];
   const warnings: string[] = [];
   let completed = 0;
+  const answered = new Set<string>();
 
   for (const gq of plan.grid_queries) {
     try {
@@ -1399,11 +1404,12 @@ async function discoverViaSerpApi(
         });
       }
       completed++;
+      answered.add(gq.category);
     } catch (err) {
       warnings.push(`SerpAPI error on ${gq.cell_id}: ${sanitizeUrlForLog((err as Error).message)}`);
     }
   }
-  return { rows, completed, warnings };
+  return { rows, completed, answered, warnings };
 }
 
 const DEFAULT_OVERPASS_ENDPOINTS = [
@@ -1458,8 +1464,8 @@ async function discoverViaOverpass(
   const endpoints = await getOverpassEndpoints(config, warnings);
 
   for (const cat of categories) {
-    // Still nobody answers: more requests would only add load
-    if (isRetry && failedCats.length > 0 && completed === 0) {
+    // Nobody answers: more requests would only add load, and minutes of waiting
+    if (completed === 0 && failedCats.length >= (isRetry ? 1 : 2)) {
       failedCats.push(cat);
       continue;
     }
@@ -1706,7 +1712,7 @@ export async function discoverBusinesses(
   const logFile = path.join(runDir, "extraction_log.json");
 
   let tier = "tier3_osm_overpass_public";
-  let result: { rows: Record<string, unknown>[]; completed: number; warnings: string[] } = {
+  let result: { rows: Record<string, unknown>[]; completed: number; answered?: Set<string>; warnings: string[] } = {
     rows: [],
     completed: 0,
     warnings: [],
@@ -1730,7 +1736,9 @@ export async function discoverBusinesses(
     result = await discoverViaSerpApi(plan, config);
     allWarnings.push(...result.warnings);
   }
-  if (result.completed === 0) {
+  if (result.completed > 0) {
+    failedCategories = plan.categories.filter((c) => !result.answered!.has(c));
+  } else {
     if (tier !== "tier3_osm_overpass_public") {
       allWarnings.push(`Fallback from ${tier} to tier3_osm_overpass_public after 0 completed cells.`);
     }
@@ -1779,7 +1787,7 @@ export async function discoverBusinesses(
   const seen = new Set<string>();
   const uniqueRows = result.rows.filter((r) => {
     if (r.lat == null || r.lng == null) return true;
-    const key = JSON.stringify([r.place_id, r.name, r.lat, r.lng]);
+    const key = JSON.stringify([r.place_id, r.name, r.lat, r.lng, r.phone]);
     return !seen.has(key) && seen.add(key);
   });
   const trimmedRows = roundRobinCap(uniqueRows, maxResults);
