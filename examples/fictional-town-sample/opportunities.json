@@ -90,9 +90,9 @@
           "channel": "visit",
           "note": "No phone in the data. Visit: Gannet Street 24, Quillmouth."
         },
-        "check_before": "Check that this is still true: \"the website you list opens a social or link page, not a site of your own\".",
+        "check_before": "Check that this is still true: \"the website listed for you is a social or link page\".",
         "gatekeeper": "Hi, I'm (your name). Who looks after the website at Quillmouth Nail Room? When is a good time to reach them?",
-        "opener": "Hi, I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own. Do you have a minute?",
+        "opener": "Hi, I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website listed for you is a social or link page. Do you have a minute?",
         "questions": [
           "How do new customers usually find you?",
           "What happens when someone wants to book or ask something while you are closed?",
@@ -120,7 +120,7 @@
         ],
         "email": {
           "subject": "Quillmouth Nail Room: an idea for the website",
-          "body": "Hello,\n\nI'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own.\n\nCan I make a short example and show you in 15 minutes? There is no obligation.\n\n(Your name, company and phone)\n\nIf you would rather not hear from me, reply \"no\" and I will not write again.",
+          "body": "Hello,\n\nI'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website listed for you is a social or link page.\n\nCan I make a short example and show you in 15 minutes? There is no obligation.\n\n(Your name, company and phone)\n\nIf you would rather not hear from me, reply \"no\" and I will not write again.",
           "before_sending": "Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business."
         },
         "avoid": [

@@ -42,21 +42,21 @@ export function observedFinding(input: FindingInput): Finding | null {
     case "lead_web_conversion": {
       if (absence === "social_page") {
         return pick(
-          ["Listed website is a social or link page", "the website you list opens a social or link page, not a site of your own"],
-          ["La web indicada es una red social o página de enlaces", "la web que indicáis lleva a una red social o página de enlaces, no a un sitio propio"]
+          ["Listed website is a social or link page", "the website listed for you is a social or link page"],
+          ["La web indicada es una red social o página de enlaces", "la web que figura para vosotros es una red social o página de enlaces"]
         );
       }
       if (absence !== null || !web) return null;
       if (s.is_parked_or_placeholder === true) {
         return pick(
-          ["Listed website shows a parked or unfinished page", "the website you list shows a parked or unfinished page"],
-          ["La web indicada muestra una página aparcada o sin terminar", "la web que indicáis muestra una página aparcada o sin terminar"]
+          ["Listed website shows a parked or unfinished page", "the website listed for you shows a parked or unfinished page"],
+          ["La web indicada muestra una página aparcada o sin terminar", "la web que figura para vosotros muestra una página aparcada o sin terminar"]
         );
       }
       if (s.http_status === 404 || s.http_status === 410) {
         return pick(
-          ["Listed web page was not found on its server", "the web page you list gives a \"not found\" error"],
-          ["El servidor no encontró la página web indicada", "la página web que indicáis no se encuentra al abrirla"]
+          ["Listed web page was not found on its server", "the web page listed for you gives a \"not found\" error"],
+          ["El servidor no encontró la página web indicada", "la página web que figura para vosotros no se encuentra al abrirla"]
         );
       }
       if (web.status !== "ok") return null;

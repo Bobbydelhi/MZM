@@ -534,6 +534,10 @@ def validate_run_dir(run_dir: Path) -> tuple[list[str], list[str]]:
             errors.append(opp_err)
         else:
             errors.extend(validate_opportunities(opp_data, zone_id, known_ids, run_mode))
+            for rec in opp_data.get("records") or []:
+                gift = rec.get("gift_page") if isinstance(rec, dict) else None
+                if isinstance(gift, str) and re.fullmatch(r"gifts/[a-z0-9_-]+\.html", gift) and not (run_dir / gift).is_file():
+                    warnings.append(f"{gift} is listed in opportunities.json but is not in the run folder")
             errors.extend(
                 validate_paid_ads_guard(
                     opp_data,

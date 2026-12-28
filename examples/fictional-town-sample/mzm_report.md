@@ -169,9 +169,9 @@ flowchart LR
 - **Page to give them:** [gifts/bzm_0029-quillmouth-nail-room.html](gifts/bzm_0029-quillmouth-nail-room.html)
 - **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
 - **First contact:** No phone in the data. Visit: Gannet Street 24, Quillmouth.
-- **Before you call:** Check that this is still true: "the website you list opens a social or link page, not a site of your own".
+- **Before you call:** Check that this is still true: "the website listed for you is a social or link page".
 - **If someone else answers:** Hi, I'm (your name). Who looks after the website at Quillmouth Nail Room? When is a good time to reach them?
-- **Say:** Hi, I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own. Do you have a minute?
+- **Say:** Hi, I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website listed for you is a social or link page. Do you have a minute?
 - **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
 - **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
 - **Next step:** Can I make a short example for Quillmouth Nail Room and show you on (day)? It takes 15 minutes.
@@ -187,7 +187,7 @@ flowchart LR
 
 Hello,
 
-I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own.
+I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website listed for you is a social or link page.
 
 Can I make a short example and show you in 15 minutes? There is no obligation.
 

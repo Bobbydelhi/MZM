@@ -68,6 +68,24 @@ function detectCms(html: string): string | null {
   return null;
 }
 
+const BOOKING_LINK_RE = /\b(book|booking|bookings|reserve|reservations?|reservar?|reservas?|appointments?|cita|citas|turnos?)\b/;
+const CONTACT_LINK_RE = /\b(contact|contact us|contacto|contactar|contactanos|enquire|enquir(?:y|ies)|inquir(?:e|y))\b/;
+
+/**
+ * Links and buttons that offer booking or a contact page, with any provider. They do not change the
+ * score, but nobody should be told that something is missing when the page links to it.
+ */
+function detectContactLinks($: cheerio.CheerioAPI): { booking: boolean; contact: boolean } {
+  const texts = $("a[href], button")
+    .toArray()
+    .filter((el) => !/^\s*(tel|mailto|sms):/i.test($(el).attr("href") ?? ""))
+    .map((el) => {
+      const href = ($(el).attr("href") ?? "").replace(/^[a-z]+:\/\/[^/]+/i, "");
+      return `${$(el).text()} ${href}`.slice(0, 300).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/_/g, " ");
+    });
+  return { booking: texts.some((t) => BOOKING_LINK_RE.test(t)), contact: texts.some((t) => CONTACT_LINK_RE.test(t)) };
+}
+
 function detectBookingTools(html: string): string[] {
   const lower = html.toLowerCase();
   const hits: string[] = [];
@@ -617,7 +635,8 @@ export async function auditSingleWebsite(
   const mobileViewportOk = /width\s*=\s*device-width/i.test(viewport);
   const hasLocalSchema = hasLocalBusinessSchema($);
 
-  const hasTelLink = $('a[href^="tel:"]').length > 0;
+  const hasTelLink = $('a[href^="tel:" i]').length > 0;
+  const contactLinks = detectContactLinks($);
   const whatsappHref = $("a[href]")
     .toArray()
     .map((el) => $(el).attr("href"))
@@ -809,6 +828,8 @@ export async function auditSingleWebsite(
       first_form_fields: firstFormFields,
       has_legal_links: hasLegalLinks,
       booking_tools_detected: bookingTools,
+      booking_link_seen: contactLinks.booking,
+      contact_page_link_seen: contactLinks.contact,
       crm_or_chat_detected: crmTools,
       analytics_detected: analytics,
       ad_tags_detected: adTags,

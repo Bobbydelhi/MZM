@@ -141,10 +141,10 @@ function missingContactList(biz: BusinessBase, web: AuditRecord | undefined, lan
   const s = web.signals ?? {};
   const es = lang === "es";
   const missing: string[] = [];
-  if (Array.isArray(s.booking_tools_detected) && s.booking_tools_detected.length === 0) {
+  if (Array.isArray(s.booking_tools_detected) && s.booking_tools_detected.length === 0 && s.booking_link_seen !== true) {
     missing.push(es ? "reserva online" : "online booking");
   }
-  if (s.form_count === 0) missing.push(es ? "formulario de contacto" : "contact form");
+  if (s.form_count === 0 && s.contact_page_link_seen !== true) missing.push(es ? "formulario de contacto" : "contact form");
   if (s.has_whatsapp === false && !biz.whatsapp_url) missing.push("WhatsApp");
   if (missing.length === 0) return null;
   const last = missing.pop()!;

@@ -5,7 +5,7 @@ argument-hint: <zone_id> <YYYY-MM-DD> [business name]
 
 If `$ARGUMENTS` lacks `<zone_id>` and `<YYYY-MM-DD>`, call `mzm_list_runs`. With one run, use it; with several, ask which one.
 
-Call `mzm_query_prospects` and pick the named business. If none is named, take the first record with `gold_mine.is_gold_mine: true`, or else the best one that has a `call_sheet`. If no record has a `call_sheet`, say so and stop.
+Call `mzm_query_prospects` and pick the named business. If none is named, take the first record with `gold_mine.is_gold_mine: true`, or else the best one that has a `call_sheet`. If the named business has no `call_sheet`, say so and offer the leads that have one. If no record has one, say so and stop. Never make up a call sheet.
 
 **Before the call.** In a few lines, show the goal, the opener and what to avoid. Ask how hard the owner should be: easy, normal or tough (normal by default). Say that writing "stop" ends the call.
 

@@ -237,9 +237,9 @@ The data is in `gold_mine` in `opportunities.json` and in the `gold_mine` column
 
 ### Gift page
 
-The best leads also get a page in `gifts/` with up to three things the owner can improve, each one seen by the audit, and a sample of how a home page could look on a phone. If the audit saw nothing to improve, there is no page. The path is in `gift_page` in `opportunities.json`.
+The best leads with a problem confirmed by the audit also get a page in `gifts/` with up to three things the owner can improve, each one seen by the audit, and a sample of how a home page could look on a phone. The path is in `gift_page` in `opportunities.json`.
 
-Open the page and check that each point is still true. MZM reads the page as it is sent, before scripts run, so it can miss a form or button that appears later. Then fill in the yellow text and save it as a PDF. MZM never sends it.
+Open the page and check that each point is still true. MZM reads only the home page, before scripts run, and recognizes the most common booking services and link texts, so it can miss a form or button. Then fill in the yellow text and save it as a PDF. MZM never sends it.
 
 ### Rehearse the call
 

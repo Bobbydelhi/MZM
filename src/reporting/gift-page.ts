@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { MzmEnvConfig } from "../config.js";
-import { writeTextAtomic } from "../fs-bridge.js";
+import { readJsonIfExists, writeTextAtomic } from "../fs-bridge.js";
 import { missingContactPhrase } from "../intelligence/pitch-basis.js";
 import { googleProfileRead, listingSourceRead, websiteAbsence } from "../intelligence/website-absence.js";
-import type { AuditRecord, BusinessBase, OpportunitiesEnvelope, ReportLanguage, ServiceId } from "../types.js";
+import type { AuditRecord, BusinessBase, OpportunitiesEnvelope, OpportunityRecord, ReportLanguage, ServiceId } from "../types.js";
 import { assertInsideOutputDirReal } from "../utils.js";
-import { escapeHtml, sanitizeHref } from "./attack-and-html.js";
+import { escapeHtml, sanitizeHref, selectPlaybookTargets } from "./attack-and-html.js";
 
 /**
  * A one-page gift for the owner of a business: up to three things to improve and a sample home page.
@@ -33,6 +33,8 @@ export interface GiftInput {
 }
 
 const MAX_IDEAS = 3;
+/** Free page builders and chat links: grouped with social pages for scoring, but wrong to call one to its owner. */
+const OWN_PAGE_HOSTS = /\b(sites\.google\.com|carrd\.co|business\.site|wa\.me|whatsapp\.com|t\.me)\b/i;
 
 /** Only facts the audit observed. Can be empty: then there is no page. */
 export function giftIdeas({ biz, web, gbp, rep, service, lang }: GiftInput): GiftIdea[] {
@@ -44,23 +46,24 @@ export function giftIdeas({ biz, web, gbp, rep, service, lang }: GiftInput): Gif
   };
   const s = web?.signals ?? {};
 
-  if (websiteAbsence(biz, web) === "social_page") {
+  const listed = biz.website_url ?? "";
+  if (websiteAbsence(biz, web) === "social_page" && !OWN_PAGE_HOSTS.test(listed)) {
     add(
       "lead_web_conversion",
-      ["The website you list opens a social or link page.", "On a page of your own you decide what people see first.", "Make one simple page with your services, prices, address and a button to call or book."],
-      ["La web que indicáis lleva a una red social o a una página de enlaces.", "En una página propia decidís vosotros qué se ve primero.", "Haced una página sencilla con servicios, precios, dirección y un botón para llamar o reservar."]
+      ["The website listed for your business is a social or link page.", "On a page of your own you decide what people see first.", "Make one simple page with your services, prices, address and a button to call or book."],
+      ["La web que figura para vuestro negocio es una red social o una página de enlaces.", "En una página propia decidís vosotros qué se ve primero.", "Haced una página sencilla con servicios, precios, dirección y un botón para llamar o reservar."]
     );
   } else if (s.is_parked_or_placeholder === true) {
     add(
       "lead_web_conversion",
-      ["The website you list shows a parked or unfinished page.", "People who open it cannot find out what you offer.", "Publish one simple page with your services, address and phone number."],
-      ["La web que indicáis muestra una página aparcada o sin terminar.", "Quien la abre no puede saber qué ofrecéis.", "Publicad una página sencilla con servicios, dirección y teléfono."]
+      ["The website listed for your business shows a parked or unfinished page.", "People who open it cannot find out what you offer.", "Publish one simple page with your services, address and phone number."],
+      ["La web que figura para vuestro negocio muestra una página aparcada o sin terminar.", "Quien la abre no puede saber qué ofrecéis.", "Publicad una página sencilla con servicios, dirección y teléfono."]
     );
   } else if (s.http_status === 404 || s.http_status === 410) {
     add(
       "lead_web_conversion",
-      ["The web page you list is not found when you open it.", "People who follow that link reach an error.", "Fix the link wherever it appears, or redirect it to a page that works."],
-      ["La página web que indicáis no se encuentra al abrirla.", "Quien sigue ese enlace llega a un error.", "Corregid el enlace donde aparezca o redirigidlo a una página que funcione."]
+      ["The web page listed for your business is not found when you open it.", "People who follow that link reach an error.", "Fix the link wherever it appears, or redirect it to a page that works."],
+      ["La página web que figura para vuestro negocio no se encuentra al abrirla.", "Quien sigue ese enlace llega a un error.", "Corregid el enlace donde aparezca o redirigidlo a una página que funcione."]
     );
   } else if (web?.status === "ok") {
     if (s.mobile_viewport_ok === false) {
@@ -70,7 +73,13 @@ export function giftIdeas({ biz, web, gbp, rep, service, lang }: GiftInput): Gif
         ["Vuestra web no está adaptada al móvil.", "En un móvil el texto puede verse muy pequeño y hay que ampliar para leerlo.", "Adaptad la página a pantallas pequeñas, empezando por el menú, la dirección y el teléfono."]
       );
     }
-    const contact = missingContactPhrase(biz, web, lang);
+    // Only when there is no other way: one that works is enough
+    const noWayIn =
+      Array.isArray(s.booking_tools_detected) && s.booking_tools_detected.length === 0 && s.booking_link_seen !== true &&
+      s.form_count === 0 && s.contact_page_link_seen !== true &&
+      s.has_whatsapp === false && !biz.whatsapp_url &&
+      !(Array.isArray(s.crm_or_chat_detected) && s.crm_or_chat_detected.length > 0);
+    const contact = noWayIn ? missingContactPhrase(biz, web, lang) : null;
     if (contact) {
       add(
         "ai_whatsapp_automation",
@@ -81,15 +90,15 @@ export function giftIdeas({ biz, web, gbp, rep, service, lang }: GiftInput): Gif
     if (s.has_tel_link === false && biz.phone_e164) {
       add(
         "lead_web_conversion",
-        ["Your home page has no phone link that calls you with one tap.", "On a phone, people have to copy the number or remember it.", "Turn the number into a link and put it at the top."],
-        ["Vuestra página de inicio no tiene un enlace para llamaros con un toque.", "Desde el móvil hay que copiar el número o recordarlo.", "Convertid el número en un enlace y ponedlo arriba del todo."]
+        ["Your home page has no link that calls you with one tap.", "On a phone, that link saves people from copying the number.", "Put a button with your phone number at the top that starts the call."],
+        ["Vuestra página de inicio no tiene un enlace para llamaros con un toque.", "Desde el móvil, ese enlace evita tener que copiar el número.", "Poned arriba del todo un botón con vuestro teléfono que inicie la llamada."]
       );
     }
     if (s.https_valid === false) {
       add(
         "lead_web_conversion",
-        ["The web address you list opens without a secure connection (https).", "Many browsers mark such pages as \"not secure\".", "Ask your hosting company to turn on the certificate. It is often free."],
-        ["La dirección web que indicáis se abre sin conexión segura (https).", "Muchos navegadores marcan esas páginas como «no seguras».", "Pedid a vuestro alojamiento web que active el certificado. A menudo es gratis."]
+        ["The web address listed for your business opens without a secure connection (https).", "Many browsers mark such pages as \"not secure\".", "Ask whoever runs your website to send every visit to the https address. If it has no certificate yet, there are free ones."],
+        ["La dirección web que figura para vuestro negocio se abre sin conexión segura (https).", "Muchos navegadores marcan esas páginas como «no seguras».", "Pedid a quien lleve vuestra web que envíe todas las visitas a la dirección https. Si aún no tiene certificado, los hay gratuitos."]
       );
     }
     if (s.meta_description_present === false) {
@@ -146,6 +155,14 @@ export function giftIdeas({ biz, web, gbp, rep, service, lang }: GiftInput): Gif
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
+/** Google gives English type names, such as "beauty_salon", and some sources give none. */
+function readableCategory(biz: BusinessBase, lang: ReportLanguage): string {
+  const category = oneLine(biz.primary_category.replace(/_/g, " "));
+  if (!category || /^(unknown|general)$/i.test(category)) return "";
+  if (lang === "es" && (biz.sources ?? []).includes("tier1_google_places_api")) return "";
+  return capitalize(category);
+}
+
 export function renderGiftPage(input: GiftInput & { ideas: GiftIdea[]; date: string }): string {
   const { biz, ideas, date, lang } = input;
   const es = lang === "es";
@@ -179,7 +196,7 @@ export function renderGiftPage(input: GiftInput & { ideas: GiftIdea[]; date: str
     ? `<figure>
     <div class="phone" aria-hidden="true">
       <div class="screen">
-        <div class="hero"><b>${name}</b><span>${escapeHtml(capitalize(oneLine(biz.primary_category)))}</span></div>
+        <div class="hero"><b>${name}</b><span>${escapeHtml(readableCategory(biz, lang))}</span></div>
         <div class="btn">${t("Book now", "Reservar")}</div>
         <div class="btn alt">${t("Call", "Llamar")}${biz.phone_e164 ? ` ${escapeHtml(biz.phone_e164)}` : ""}</div>
         <div class="row"><b>${t("Services and prices", "Servicios y precios")}</b><i></i><i></i><i></i></div>
@@ -263,40 +280,79 @@ function giftFileName(biz: BusinessBase): string {
   return [clean(biz.business_id), clean(biz.name)].filter(Boolean).join("-") + ".html";
 }
 
-/** Write a page for each lead that has a call sheet and something to show. Sets `gift_page` in place. */
+interface GiftContext {
+  runDir: string;
+  date: string;
+  lang: ReportLanguage;
+}
+
+/**
+ * Write a page for each lead shown in the report whose call sheet states a problem and that has
+ * something to improve. Sets `gift_page` in place. The pages are an extra: if they cannot be
+ * written, the run goes on without them and says so.
+ */
 export async function writeGiftPages(
   opportunities: OpportunitiesEnvelope,
   businesses: BusinessBase[],
   mods: { gbp?: AuditRecord[]; web?: AuditRecord[]; reputation?: AuditRecord[] },
-  context: { runDir: string; date: string; lang: ReportLanguage },
+  context: GiftContext,
   config: MzmEnvConfig
 ): Promise<void> {
-  const dir = await assertInsideOutputDirReal(config.outputDir, path.join(context.runDir, "gifts"));
-  // Pages of an earlier run on the same day. A PDF saved next to them is the user's: leave it
-  for (const file of await fs.readdir(dir).catch(() => [] as string[])) {
-    if (file.endsWith(".html")) await fs.rm(path.join(dir, file), { force: true });
+  for (const rec of opportunities.records) delete rec.gift_page;
+  try {
+    const pages = await writePages(opportunities, businesses, mods, context, config);
+    for (const [rec, file] of pages) rec.gift_page = `gifts/${file}`;
+  } catch (err) {
+    const reason = (err as NodeJS.ErrnoException).code ?? "unexpected error";
+    opportunities.summary.warnings.push(
+      context.lang === "es"
+        ? `No se pudieron crear las páginas de gifts/ (${reason}). El resto de los resultados está completo.`
+        : `The pages in gifts/ could not be written (${reason}). The rest of the results are complete.`
+    );
   }
+}
+
+async function writePages(
+  opportunities: OpportunitiesEnvelope,
+  businesses: BusinessBase[],
+  mods: { gbp?: AuditRecord[]; web?: AuditRecord[]; reputation?: AuditRecord[] },
+  { runDir, date, lang }: GiftContext,
+  config: MzmEnvConfig
+): Promise<Array<[OpportunityRecord, string]>> {
+  const run = await assertInsideOutputDirReal(config.outputDir, runDir);
+  const dir = path.join(run, "gifts");
+  // A link could lead to another run, whose files are not ours to replace
+  const existing = await fs.lstat(dir).catch(() => null);
+  if (existing && !existing.isDirectory()) throw Object.assign(new Error("gifts is not a folder"), { code: "ENOTDIR" });
+
+  const previous = await readJsonIfExists<OpportunitiesEnvelope>(path.join(run, "opportunities.json")).catch(() => null);
   const byId = new Map(businesses.map((b) => [b.business_id, b]));
   const find = (records: AuditRecord[] | undefined, id: string) => records?.find((r) => r.business_id === id);
-  for (const rec of opportunities.records) {
-    delete rec.gift_page;
+  const pages: Array<[OpportunityRecord, string]> = [];
+  for (const rec of selectPlaybookTargets(opportunities.records)) {
     const biz = byId.get(rec.business_id);
-    if (!biz || !rec.call_sheet) continue;
+    // Without a confirmed problem the call sheet says not to name one, so there is no page either
+    if (!biz || !rec.call_sheet?.based_on_finding) continue;
     const input: GiftInput = {
       biz,
       web: find(mods.web, rec.business_id),
       gbp: find(mods.gbp, rec.business_id),
       rep: find(mods.reputation, rec.business_id),
       service: rec.primary_service_id,
-      lang: context.lang,
+      lang,
     };
     const ideas = giftIdeas(input);
     if (ideas.length === 0) continue;
     const file = giftFileName(biz);
-    await writeTextAtomic(
-      await assertInsideOutputDirReal(config.outputDir, path.join(dir, file)),
-      renderGiftPage({ ...input, ideas, date: context.date })
-    );
-    rec.gift_page = `gifts/${file}`;
+    await writeTextAtomic(path.join(dir, file), renderGiftPage({ ...input, ideas, date }));
+    pages.push([rec, file]);
   }
+
+  // Remove only pages MZM wrote before and no longer lists. Anything else there belongs to the user
+  const current = new Set(pages.map(([, file]) => file));
+  for (const rec of Array.isArray(previous?.records) ? previous.records : []) {
+    const old = /^gifts\/([a-z0-9_-]+\.html)$/.exec(String(rec?.gift_page ?? ""))?.[1];
+    if (old && !current.has(old)) await fs.rm(path.join(dir, old), { force: true }).catch(() => undefined);
+  }
+  return pages;
 }
