@@ -23,6 +23,7 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - Google profile checks count as complete when a Google Places key is used, so contact times can be verified.
 - Live sites that mention an unfinished page or a domain sale are less often taken for parked ones.
 - Hostile links and markup, such as thousands of slashes in a WhatsApp link, no longer freeze an audit.
+- Pages in windows-1252 keep their quotes and euro signs on every supported Node version.
 - Long runs of spaces in a page title, broken JSON-LD or very long words no longer freeze a run.
 - Business names can no longer add HTML or links to `mzm_report.md`.
 - Skill examples use invented business names.

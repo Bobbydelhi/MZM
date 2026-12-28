@@ -287,6 +287,16 @@ function textDecoderFor(label: string | undefined): TextDecoder | null {
 /** Browsers scan the first 1024 bytes; allow for pages that declare the charset a little later. */
 const CHARSET_SCAN_BYTES = 4096;
 
+/** What bytes 0x80-0x9F mean in windows-1252; the five unassigned ones stay as they are. */
+const WINDOWS_1252_C1 =
+  "\u20ac\x81\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\x8d\u017d\x8f" +
+  "\x90\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\x9d\u017e\u0178";
+
+/** Some Node versions (20.20.0 for one) decode windows-1252 as plain Latin-1, which breaks quotes and the euro sign. */
+function decodeWindows1252(body: Buffer): string {
+  return body.toString("latin1").replace(/[\x80-\x9f]/g, (ch) => WINDOWS_1252_C1[ch.charCodeAt(0) - 0x80]);
+}
+
 /**
  * Decode a body like a browser does: byte order mark, Content-Type charset, then (HTML only)
  * the charset declared in the first bytes. Anything unknown falls back to UTF-8.
@@ -306,6 +316,7 @@ function decodeBody(body: Buffer, contentType: string): string {
     // The declaration was readable as ASCII, so the page cannot be UTF-16
     if (decoder?.encoding.startsWith("utf-16")) decoder = null;
   }
+  if (decoder?.encoding === "windows-1252") return decodeWindows1252(body);
   return (decoder ?? new TextDecoder("utf-8")).decode(body);
 }
 
