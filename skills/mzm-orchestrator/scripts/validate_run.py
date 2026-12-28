@@ -230,15 +230,22 @@ def validate_gold_mine(bid: str, rec: dict[str, Any]) -> list[str]:
     if rec.get("priority_tier") == "unscorable":
         errors.append(f"{prefix} is not valid when priority_tier='unscorable'")
     checks = [c for c in gm["checks"] if isinstance(c, dict)]
-    if len(checks) != len(gm["checks"]) or {c.get("id") for c in checks} != GOLD_MINE_CHECKS:
+    if len(gm["checks"]) != 6 or sorted(str(c.get("id")) for c in checks) != sorted(GOLD_MINE_CHECKS):
         errors.append(f"{prefix}.checks must contain each of: {', '.join(sorted(GOLD_MINE_CHECKS))}")
     for c in checks:
-        if c.get("result") not in {"yes", "no", "unknown"}:
+        if c.get("result") not in ("yes", "no", "unknown"):
             errors.append(f"{prefix}.{c.get('id')} result is invalid: {c.get('result')!r}")
         if not isinstance(c.get("evidence"), str) or not c["evidence"].strip():
             errors.append(f"{prefix}.{c.get('id')} needs evidence")
     if gm.get("is_gold_mine") is not (bool(checks) and all(c.get("result") == "yes" for c in checks)):
         errors.append(f"{prefix}.is_gold_mine must be true only when every check is 'yes'")
+    sheet = rec.get("call_sheet")
+    if isinstance(sheet, dict):
+        confirmed = any(c.get("id") == "confirmed_problem" and c.get("result") == "yes" for c in checks)
+        if sheet.get("based_on_finding") is not confirmed:
+            errors.append(f"opportunities.json {bid} call_sheet.based_on_finding must match the confirmed_problem check")
+    elif sheet is not None:
+        errors.append(f"opportunities.json {bid} call_sheet must be an object")
     return errors
 
 

@@ -4,6 +4,7 @@ import { auditGbpBatch, auditPaidMediaBatch, auditReputationBatch } from "./audi
 import { auditWebsitesBatch } from "./auditors/website-auditor.js";
 import { describeConnectors, type MzmEnvConfig } from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
+import { addFreeApiData } from "./free-apis.js";
 import { readJsonIfExists, runPythonScript, writeJson, writeTextAtomic } from "./fs-bridge.js";
 import {
   analyzeAutomationBatch,
@@ -204,6 +205,7 @@ export async function executeMzmPipeline(
     niche: nicheProfile.niche,
     reportLanguage,
   });
+  await addFreeApiData(opportunities, base.businesses, { countryCode: plan.country_code, date: date }, config);
   const oppPath = path.join(runDir, "opportunities.json");
   await writeJson(oppPath, opportunities);
 

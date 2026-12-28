@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo-light.svg" alt="MZM logo" width="220">
+</picture>
+
 # MZM: find local businesses that need what you sell
 
 [![CI](https://github.com/Bobbydelhi/MZM/actions/workflows/ci.yml/badge.svg)](https://github.com/Bobbydelhi/MZM/actions/workflows/ci.yml)
@@ -59,6 +64,8 @@ MZM works with public data only, so it cannot see everything:
 - **No Google ratings, reviews or verified opening hours.** Contact times are general advice, marked "Heuristic".
 - **No business reaches tier A.** That needs more evidence than a run without keys can collect, so start with tier B.
 - **Only the home page is checked**, and its speed is estimated.
+
+MZM also uses three free APIs that need no key: Photon finds the place when the main map search is down, Nager.Date tells you about public holidays, and the Internet Archive shows the last saved copy of a website that no longer works. See [what each one receives](USAGE.md#free-apis).
 
 Optional keys fill some of these gaps. The provider may charge you.
 

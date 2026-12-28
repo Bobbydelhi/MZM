@@ -49,7 +49,7 @@
           {
             "id": "confirmed_problem",
             "result": "yes",
-            "evidence": "Listed website is a social or link page, not an own site"
+            "evidence": "Listed website is a social or link page"
           },
           {
             "id": "fits_offer",
@@ -69,7 +69,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -92,7 +92,7 @@
         },
         "check_before": "Check that this is still true: \"the website you list opens a social or link page, not a site of your own\".",
         "gatekeeper": "Hi, I'm (your name). Who looks after the website at Quillmouth Nail Room? When is a good time to reach them?",
-        "opener": "Hi, I'm (your name). I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own. Do you have a minute?",
+        "opener": "Hi, I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own. Do you have a minute?",
         "questions": [
           "How do new customers usually find you?",
           "What happens when someone wants to book or ask something while you are closed?",
@@ -171,7 +171,7 @@
           {
             "id": "confirmed_problem",
             "result": "yes",
-            "evidence": "Non-mobile or low-converting website without clear lead capture"
+            "evidence": "Website is not set up for phones"
           },
           {
             "id": "fits_offer",
@@ -191,7 +191,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -214,7 +214,7 @@
         },
         "check_before": "Check that this is still true: \"your website is not set up for phones\".",
         "gatekeeper": "Hi, I'm (your name). Who looks after the website at Marrowfen Kitchen? When is a good time to reach them?",
-        "opener": "Hi, I'm (your name). I help local businesses with web development. I looked at Marrowfen Kitchen and noticed that your website is not set up for phones. Do you have a minute?",
+        "opener": "Hi, I'm (your name) and I help local businesses with web development. I looked at Marrowfen Kitchen and noticed that your website is not set up for phones. Do you have a minute?",
         "questions": [
           "How do new customers usually find you?",
           "What happens when someone wants to book or ask something while you are closed?",
@@ -293,7 +293,7 @@
           {
             "id": "confirmed_problem",
             "result": "yes",
-            "evidence": "Non-mobile or low-converting website without clear lead capture"
+            "evidence": "Website is not set up for phones"
           },
           {
             "id": "fits_offer",
@@ -313,7 +313,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -336,7 +336,7 @@
         },
         "check_before": "Check that this is still true: \"your website is not set up for phones\".",
         "gatekeeper": "Hi, I'm (your name). Who looks after the website at Pennthorne Dask? When is a good time to reach them?",
-        "opener": "Hi, I'm (your name). I help local businesses with web development. I looked at Pennthorne Dask and noticed that your website is not set up for phones. Do you have a minute?",
+        "opener": "Hi, I'm (your name) and I help local businesses with web development. I looked at Pennthorne Dask and noticed that your website is not set up for phones. Do you have a minute?",
         "questions": [
           "How do new customers usually find you?",
           "What happens when someone wants to book or ask something while you are closed?",
@@ -435,7 +435,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -458,7 +458,7 @@
         },
         "check_before": "Check that this is still true: \"your home page shows no online booking, contact form or WhatsApp\".",
         "gatekeeper": "Hi, I'm (your name). Who looks after the website at Ferrowe Skin Studio? When is a good time to reach them?",
-        "opener": "Hi, I'm (your name). I help local businesses with web development. I looked at Ferrowe Skin Studio and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?",
+        "opener": "Hi, I'm (your name) and I help local businesses with web development. I looked at Ferrowe Skin Studio and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?",
         "questions": [
           "How do new customers usually find you?",
           "What happens when someone wants to book or ask something while you are closed?",
@@ -556,7 +556,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -579,7 +579,7 @@
         },
         "check_before": "Check that this is still true: \"your home page shows no online booking, contact form or WhatsApp\".",
         "gatekeeper": "Hi, I'm (your name). Who looks after the website at Velvet Gannet Hair? When is a good time to reach them?",
-        "opener": "Hi, I'm (your name). I help local businesses with web development. I looked at Velvet Gannet Hair and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?",
+        "opener": "Hi, I'm (your name) and I help local businesses with web development. I looked at Velvet Gannet Hair and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?",
         "questions": [
           "How do new customers usually find you?",
           "What happens when someone wants to book or ask something while you are closed?",
@@ -657,7 +657,7 @@
           {
             "id": "confirmed_problem",
             "result": "yes",
-            "evidence": "Non-mobile or low-converting website without clear lead capture"
+            "evidence": "Website is not set up for phones"
           },
           {
             "id": "fits_offer",
@@ -677,7 +677,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -700,7 +700,7 @@
         },
         "check_before": "Check that this is still true: \"your website is not set up for phones\".",
         "gatekeeper": "Hi, I'm (your name). Who looks after the website at Grindlewick Garage? When is a good time to reach them?",
-        "opener": "Hi, I'm (your name). I help local businesses with web development. I looked at Grindlewick Garage and noticed that your website is not set up for phones. Do you have a minute?",
+        "opener": "Hi, I'm (your name) and I help local businesses with web development. I looked at Grindlewick Garage and noticed that your website is not set up for phones. Do you have a minute?",
         "questions": [
           "How do new customers usually find you?",
           "What happens when someone wants to book or ask something while you are closed?",
@@ -798,7 +798,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -849,8 +849,8 @@
           },
           {
             "id": "fits_offer",
-            "result": "yes",
-            "evidence": "\"web development\" can solve the problem"
+            "result": "no",
+            "evidence": "Its main problem is not one \"web development\" solves"
           },
           {
             "id": "invests",
@@ -933,7 +933,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -1001,7 +1001,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -1067,7 +1067,7 @@
           {
             "id": "independent",
             "result": "yes",
-            "evidence": "No sign of being a chain"
+            "evidence": "No sign of a chain in the data"
           }
         ],
         "risks": [
@@ -1164,7 +1164,11 @@
         "reason": "domain_not_found",
         "source": "dns_lookup",
         "next_step": "Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for \"web development\".",
-        "check_url": "https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081"
+        "check_url": "https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081",
+        "archived_copy": {
+          "date": "2024-06-11",
+          "url": "https://web.archive.org/web/20240611090000/https://thesnippetyard.example/"
+        }
       }
     },
     {
@@ -1804,5 +1808,19 @@
       "ai_whatsapp_automation": 1
     },
     "warnings": []
-  }
+  },
+  "upcoming_holidays": [
+    {
+      "date": "2026-12-25",
+      "name": "Christmas Day",
+      "local_name": "Christmas Day",
+      "nationwide": true
+    },
+    {
+      "date": "2026-12-28",
+      "name": "St. Stephen's Day",
+      "local_name": "Boxing Day",
+      "nationwide": true
+    }
+  ]
 }

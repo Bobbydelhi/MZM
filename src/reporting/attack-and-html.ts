@@ -10,9 +10,14 @@ import type {
   OpportunityRecord,
   ReportLanguage,
   RunMode,
+  UpcomingHoliday,
 } from "../types.js";
 import { SERVICE_NAMES_BY_LANG } from "../types.js";
 import { contactSlotLabel, parseOpeningHours } from "./opening-hours.js";
+
+/** Same drawing as docs/icon.svg, inlined because the report is a single file. */
+const LOGO_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f172a"/><path d="M32 57 19.2 38.2a17 17 0 1 1 25.6 0Z" fill="#fbbf24"/><path d="M23.5 34.5v-13L32 30l8.5-8.5v13" fill="none" stroke="#0f172a" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 export interface ProspectAttackPlan {
   business_id: string;
@@ -266,6 +271,18 @@ export function buildAttackPlan(
   };
 }
 
+/** "Public holidays in the next 30 days", or null when there is none or it was not checked. */
+export function holidayNote(holidays: UpcomingHoliday[] | undefined, lang: ReportLanguage): string | null {
+  if (!holidays || holidays.length === 0) return null;
+  const es = lang === "es";
+  const day = new Intl.DateTimeFormat(es ? "es-ES" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const list = holidays.slice(0, 6).map((h) => {
+    const label = `${day.format(new Date(`${h.date}T00:00:00Z`))} (${es ? h.local_name : h.name})`;
+    return h.nationwide ? label : `${label}, ${es ? "varía según la región" : "depends on the region"}`;
+  });
+  return `${es ? "Festivos en los próximos 30 días, mejor no llamar" : "Public holidays in the next 30 days, better not to call"}: ${list.join("; ")}.`;
+}
+
 export function selectPlaybookTargets(records: OpportunityRecord[], max = 6): OpportunityRecord[] {
   const gold = records.filter((r) => r.gold_mine?.is_gold_mine);
   const tierA = records.filter((r) => r.priority_tier === "A");
@@ -404,9 +421,10 @@ export function generateHtmlReport(params: {
         ? `<div>${escapeHtml(cw.label)}</div><div class="${cw.verified ? "cw-ok" : "cw-heur"}">${escapeHtml(cwStatus)}</div>`
         : `<span class="muted">—</span>`;
 
+      const copyHref = sanitizeHref(r.verify_first?.archived_copy?.url);
       const vfHref = sanitizeHref(r.verify_first?.check_url);
       const vfHtml = r.verify_first
-        ? `<div class="vf"><span class="pill pill-v">${verifyFirstLabel}</span>${vfHref ? ` <a class="vf-link" href="${escapeHtml(vfHref)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(`${t("Check on Google", "Comprobar en Google")}: ${r.name}`)}">${escapeHtml(t("Check on Google", "Comprobar en Google"))}</a>` : ""}</div>`
+        ? `<div class="vf"><span class="pill pill-v">${verifyFirstLabel}</span>${vfHref ? ` <a class="vf-link" href="${escapeHtml(vfHref)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(`${t("Check on Google", "Comprobar en Google")}: ${r.name}`)}">${escapeHtml(t("Check on Google", "Comprobar en Google"))}</a>` : ""}${copyHref ? ` <a class="vf-link" href="${escapeHtml(copyHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(`${t("Saved copy", "Copia guardada")} ${r.verify_first.archived_copy!.date}`)}</a>` : ""}</div>`
         : "";
 
       const bid = escapeHtml(r.business_id);
@@ -466,6 +484,7 @@ export function generateHtmlReport(params: {
     ].join("")}</dl>
         <details class="mm-wrap"><summary>${escapeHtml(t("Email", "Correo"))}</summary><div class="cs"><strong>${escapeHtml(sheet.email.subject)}</strong><div class="mail">${escapeHtml(sheet.email.body)}</div><p class="muted">${escapeHtml(sheet.email.before_sending)}</p></div></details>`;
   };
+  const holidays = holidayNote(params.opportunities.upcoming_holidays, lang);
   const recordById = new Map(params.opportunities.records.map((r) => [r.business_id, r]));
 
   const playbookRows = params.playbooks
@@ -629,6 +648,7 @@ table.grid tbody tr:hover{background:#eff6ff}
 .cw-ok{font-size:10.5px;font-weight:700;color:#166534}.cw-heur{font-size:10.5px;font-weight:700;color:#9a3412}
 .note-in{width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:2px;font:inherit;font-size:12px;background:#ffffff;color:var(--ink)}
 .note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.logo{flex:none;width:40px;height:40px;border:1px solid #334155;border-radius:9px}.tb-text{flex:1;min-width:0}
 .pill-g{background:#fde68a;color:#713f12;border-color:#d97706}
 .gm{margin-bottom:12px;padding:12px 14px;background:#fffbeb;border:1px solid #d97706}
 .gm-none{background:#fff;border-color:var(--grid)}
@@ -670,7 +690,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
 </head>
 <body>
 <header class="titlebar">
-  <div>
+  ${LOGO_SVG}
+  <div class="tb-text">
     <h1>MZM Client Tracker — ${escapeHtml(params.zoneQuery)}</h1>
     <div class="meta">${escapeHtml(params.zoneId)} · ${escapeHtml(params.countryCode)}/${escapeHtml(params.locale)} · ${escapeHtml(params.date)} · ${escapeHtml(params.runMode)} · ${escapeHtml(t("Sources:", "Fuentes:"))} ${escapeHtml(params.sources.join(", ") || "tier3")}</div>
   </div>
@@ -751,6 +772,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
 
   <section class="panel">
     <div class="panel-head"><h2>${escapeHtml(t("Outreach Playbooks & Mermaid Diagrams", "Playbooks y Diagramas Mermaid"))}</h2></div>
+    ${holidays ? `<div class="pb-card">${escapeHtml(holidays)}</div>` : ""}
     ${playbookRows || `<div class="pb-card muted">${escapeHtml(t("No scorable leads available for playbooks.", "No hay prospectos evaluables."))}</div>`}
   </section>
 

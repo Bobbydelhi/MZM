@@ -25,7 +25,7 @@ Call these first: they pass every check. This is a good start, not a guaranteed 
 | Fits what you sell | Yes | "web development" can solve the problem |
 | Spends on growing | Yes | Its website uses Meta Pixel |
 | Can be contacted | Yes | Phone listed |
-| Decides locally | Yes | No sign of being a chain |
+| Does not look like a chain | Yes | No sign of a chain in the data |
 
 What could go wrong:
 
@@ -88,7 +88,7 @@ What could go wrong:
 |---|---|---|---|---|
 | 1 | Bistro Umberleaf | Restaurant | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=Bistro+Umberleaf+55.4956%2C2.4937) |
 | 2 | Brackenfold Smiles | Dental clinic | Listed website shows a parked or unfinished page | [Check on Google](https://google.com/maps/search?api=1&query=Brackenfold+Smiles+55.4935%2C2.4937) |
-| 3 | The Snippet Yard | Beauty salon | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081) |
+| 3 | The Snippet Yard | Beauty salon | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081) · [Saved copy 2024-06-11](https://web.archive.org/web/20240611090000/https://thesnippetyard.example/) |
 | 4 | Bramblecut | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Bramblecut+55.504%2C2.4937) |
 | 5 | Comb & Lather | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Comb+%26+Lather+55.504%2C2.4865) |
 | 6 | Dentry Moss Dental | Dental clinic | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Dentry+Moss+Dental+55.4935%2C2.4973) |
@@ -103,6 +103,8 @@ What could go wrong:
 
 ## 5. Call sheets and diagrams
 
+Public holidays in the next 30 days, better not to call: Fri 25 Dec (Christmas Day); Mon 28 Dec (St. Stephen's Day).
+
 ### Velvet Gannet Hair (Tier B · 56/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
@@ -110,7 +112,7 @@ What could go wrong:
 - **First contact:** Call.
 - **Before you call:** Check that this is still true: "your home page shows no online booking, contact form or WhatsApp".
 - **If someone else answers:** Hi, I'm (your name). Who looks after the website at Velvet Gannet Hair? When is a good time to reach them?
-- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Velvet Gannet Hair and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?
+- **Say:** Hi, I'm (your name) and I help local businesses with web development. I looked at Velvet Gannet Hair and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?
 - **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
 - **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
 - **Next step:** Can I make a short example for Velvet Gannet Hair and show you on (day)? It takes 15 minutes.
@@ -167,7 +169,7 @@ flowchart LR
 - **First contact:** No phone in the data. Visit: Gannet Street 24, Quillmouth.
 - **Before you call:** Check that this is still true: "the website you list opens a social or link page, not a site of your own".
 - **If someone else answers:** Hi, I'm (your name). Who looks after the website at Quillmouth Nail Room? When is a good time to reach them?
-- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own. Do you have a minute?
+- **Say:** Hi, I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own. Do you have a minute?
 - **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
 - **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
 - **Next step:** Can I make a short example for Quillmouth Nail Room and show you on (day)? It takes 15 minutes.
@@ -224,7 +226,7 @@ flowchart LR
 - **First contact:** No phone in the data. Visit: Gannet Street 14, Quillmouth.
 - **Before you call:** Check that this is still true: "your website is not set up for phones".
 - **If someone else answers:** Hi, I'm (your name). Who looks after the website at Marrowfen Kitchen? When is a good time to reach them?
-- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Marrowfen Kitchen and noticed that your website is not set up for phones. Do you have a minute?
+- **Say:** Hi, I'm (your name) and I help local businesses with web development. I looked at Marrowfen Kitchen and noticed that your website is not set up for phones. Do you have a minute?
 - **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
 - **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
 - **Next step:** Can I make a short example for Marrowfen Kitchen and show you on (day)? It takes 15 minutes.
@@ -281,7 +283,7 @@ flowchart LR
 - **First contact:** No phone in the data. Visit: Exchange Court 12, Quillmouth.
 - **Before you call:** Check that this is still true: "your website is not set up for phones".
 - **If someone else answers:** Hi, I'm (your name). Who looks after the website at Pennthorne Dask? When is a good time to reach them?
-- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Pennthorne Dask and noticed that your website is not set up for phones. Do you have a minute?
+- **Say:** Hi, I'm (your name) and I help local businesses with web development. I looked at Pennthorne Dask and noticed that your website is not set up for phones. Do you have a minute?
 - **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
 - **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
 - **Next step:** Can I make a short example for Pennthorne Dask and show you on (day)? It takes 15 minutes.
@@ -338,7 +340,7 @@ flowchart LR
 - **First contact:** No phone in the data. Visit: Lantern Yard 16, Quillmouth.
 - **Before you call:** Check that this is still true: "your home page shows no online booking, contact form or WhatsApp".
 - **If someone else answers:** Hi, I'm (your name). Who looks after the website at Ferrowe Skin Studio? When is a good time to reach them?
-- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Ferrowe Skin Studio and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?
+- **Say:** Hi, I'm (your name) and I help local businesses with web development. I looked at Ferrowe Skin Studio and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?
 - **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
 - **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
 - **Next step:** Can I make a short example for Ferrowe Skin Studio and show you on (day)? It takes 15 minutes.
@@ -395,7 +397,7 @@ flowchart LR
 - **First contact:** Call.
 - **Before you call:** Check that this is still true: "your website is not set up for phones".
 - **If someone else answers:** Hi, I'm (your name). Who looks after the website at Grindlewick Garage? When is a good time to reach them?
-- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Grindlewick Garage and noticed that your website is not set up for phones. Do you have a minute?
+- **Say:** Hi, I'm (your name) and I help local businesses with web development. I looked at Grindlewick Garage and noticed that your website is not set up for phones. Do you have a minute?
 - **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
 - **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
 - **Next step:** Can I make a short example for Grindlewick Garage and show you on (day)? It takes 15 minutes.

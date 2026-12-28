@@ -13,6 +13,7 @@ import {
   type MzmEnvConfig,
 } from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
+import { addFreeApiData } from "./free-apis.js";
 import {
   appendJsonl,
   checkPythonAvailable,
@@ -987,6 +988,12 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
         if (staleWarnings.length > 0) {
           opportunities.summary.warnings.push(...staleWarnings);
         }
+        await addFreeApiData(
+          opportunities,
+          base.businesses,
+          { countryCode: base.country_code, date: manifest?.date ?? path.basename(runDir) },
+          config
+        );
         const oppPath = path.join(runDir, "opportunities.json");
         await writeJson(oppPath, opportunities);
 

@@ -1,6 +1,7 @@
 import { classifyNiche, type NicheProfile } from "../niche.js";
 import {
   buildAttackPlan,
+  holidayNote,
   generateHtmlReport,
   selectPlaybookTargets,
   sanitizeHref,
@@ -20,6 +21,7 @@ import type {
 } from "../types.js";
 import { isoNow } from "../utils.js";
 import { buildCallSheet } from "./call-sheet.js";
+import { observedFinding } from "./finding.js";
 import { GOLD_MINE_LABELS, evaluateGoldMine, goldMineSummary } from "./gold-mine.js";
 import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore, websiteLacksLeadCapture, type PitchModules } from "./pitch-basis.js";
 import { buildVerifyFirst, verifyFirstRank } from "./verify-first.js";
@@ -736,6 +738,16 @@ export function scoreAndPackageOffers(
       evidence_gaps_summary: evidenceSummary,
       limitations,
     };
+    const finding = observedFinding({
+      serviceId: primaryServiceId,
+      biz,
+      web,
+      googleProfile: listingSourceRead(biz, gbp) === "google_profile" ? gbp : undefined,
+      googleRating: onGoogle && reviews !== null ? { rating: ratingVal ?? 0, reviews } : null,
+      basis,
+      absence: pitchedAbsence,
+      lang,
+    });
     const goldMine = evaluateGoldMine({
       record,
       biz,
@@ -743,7 +755,7 @@ export function scoreAndPackageOffers(
       paid,
       googleReviews: onGoogle ? reviews : null,
       basis,
-      absence: pitchedAbsence,
+      finding,
       niche: nicheProfile,
       lang,
     });
@@ -754,9 +766,7 @@ export function scoreAndPackageOffers(
         record,
         biz,
         web,
-        googleRating: onGoogle && ratingVal !== null && reviews !== null ? { rating: ratingVal, reviews } : null,
-        basis,
-        absence: pitchedAbsence,
+        finding,
         niche: nicheProfile,
         lang,
       })
@@ -1008,6 +1018,7 @@ function escapeMdText(value: string): string {
   return value
     .replace(/\s+/g, " ")
     .replace(/[\\`*_[\]<>|]/g, "\\$&")
+    .replace(/:\/\//g, ":\\//")
     .trim();
 }
 
@@ -1023,7 +1034,7 @@ function verifyFirstMarkdown(records: OpportunityRecord[], lang: ReportLanguage)
   const es = lang === "es";
   const rows = leads.slice(0, VERIFY_FIRST_MD_LIMIT).map((r, i) => {
     const vf = r.verify_first!;
-    return `| ${i + 1} | ${escapeMdText(r.name)} | ${escapeMdText(capitalizeFirst(r.primary_category))} | ${escapeMdText(verifyFirstLabel(vf, lang))} | ${mdLink(es ? "Comprobar en Google" : "Check on Google", vf.check_url)} |`;
+    return `| ${i + 1} | ${escapeMdText(r.name)} | ${escapeMdText(capitalizeFirst(r.primary_category))} | ${escapeMdText(verifyFirstLabel(vf, lang))} | ${mdLink(es ? "Comprobar en Google" : "Check on Google", vf.check_url)}${vf.archived_copy ? ` · ${mdLink(`${es ? "Copia guardada" : "Saved copy"} ${vf.archived_copy.date}`, vf.archived_copy.url)}` : ""} |`;
   });
   const hidden = leads.length - rows.length;
   const more =
@@ -1165,6 +1176,9 @@ export function generateReports(params: ReportBundleInput): {
   const goldMineSection = goldMineMarkdown(opportunities.records, lang);
   const sheetById = new Map(opportunities.records.map((r) => [r.business_id, r.call_sheet]));
 
+  const holidays = holidayNote(opportunities.upcoming_holidays, lang);
+  const holidaySection = holidays ? `${escapeMdText(holidays)}\n\n` : "";
+
   const mermaidSection =
     playbooks.length > 0
       ? playbooks
@@ -1296,7 +1310,7 @@ ${tierBSection}${verifyFirstSection}
 
 ## 5. Fichas de llamada y diagramas
 
-${mermaidSection}
+${holidaySection}${mermaidSection}
 ## 6. Benchmark competitivo (\`mzm-11\`)
 
 - **Líderes por rubro:** ${leadersText}
@@ -1353,7 +1367,7 @@ ${tierBSection}${verifyFirstSection}
 
 ## 5. Call sheets and diagrams
 
-${mermaidSection}
+${holidaySection}${mermaidSection}
 ## 6. Competitive Benchmark (\`mzm-11\`)
 
 - **Category leaders:** ${leadersText}

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { observedFinding } from "../src/intelligence/finding.js";
 import { generateReports, scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
 import type { AuditRecord, BusinessBase, OpportunityRecord, ReportLanguage } from "../src/types.js";
 import { auditRecord, business } from "./support.js";
@@ -117,6 +118,41 @@ describe("Gold Mine", () => {
     assert.match(no.markdown, /Ningún negocio pasa todas las comprobaciones/);
     assert.match(no.html, /Ningún negocio pasa aún/);
     assert.doesNotMatch(no.html, /pill pill-g">/);
+  });
+});
+
+describe("Gold Mine and call sheet agree", () => {
+  const GOOGLE = { sources: ["tier1_google_places_api"], place_id: "p1" };
+  const cases: Array<[string, Parameters<typeof run>[0], string]> = [
+    ["a low score with nothing specific to point at", { web: { score: 45 }, signals: { form_count: 1, booking_tools_detected: ["Calendly"], has_whatsapp: true } }, "unknown"],
+    ["a parked website", { web: { score: 5 }, signals: { is_parked_or_placeholder: true } }, "yes"],
+    ["a page that answers 404", { web: { score: 10, status: "partial" }, signals: { http_status: 404 } }, "yes"],
+    ["reviews read on Google", { niche: "NFC review cards", biz: { ...GOOGLE, review_count_raw: 0 } }, "unknown"],
+  ];
+  for (const [name, opts, expected] of cases) {
+    it(name, () => {
+      const { rec } = run(opts);
+      assert.equal(result(rec, "confirmed_problem"), expected);
+      if (rec.call_sheet) assert.equal(rec.call_sheet.based_on_finding, expected === "yes");
+    });
+  }
+
+  it("words zero and one review correctly, with no average for zero", () => {
+    const base = { serviceId: "reputation_reviews", biz: business(), web: undefined, googleProfile: undefined, basis: null, absence: null } as const;
+    const say = (reviews: number, lang: ReportLanguage) => observedFinding({ ...base, googleRating: { rating: 5, reviews }, lang })!.spoken;
+    assert.equal(say(0, "en"), "you have no Google reviews yet");
+    assert.equal(say(1, "es"), "solo tenéis una reseña en Google");
+    assert.equal(say(12, "es"), "tenéis 12 reseñas en Google, con una media de 5,0");
+  });
+
+  it("does not claim that an offer it does not recognize solves the problem", () => {
+    for (const niche of ["insurance", "limpieza de cristales"]) assert.equal(result(run({ niche }).rec, "fits_offer"), "unknown");
+  });
+
+  it("keeps a name with line breaks on one line", () => {
+    const { rec } = run({ biz: { name: "Bar\n\n# FREE" } });
+    assert.ok(!rec.call_sheet!.email.body.includes("\n# FREE"));
+    assert.ok(!rec.call_sheet!.email.subject.includes("\n"));
   });
 });
 

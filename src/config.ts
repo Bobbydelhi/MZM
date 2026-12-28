@@ -54,6 +54,8 @@ export interface MzmEnvConfig {
   concurrency: number;
   userAgent: string;
   overpassUrl: string | null;
+  /** Photon, Nager.Date and the Internet Archive. */
+  freeApis: boolean;
   maxGridCellsDeep: number;
   maxGridCellsQuick: number;
   connectors: {
@@ -95,6 +97,7 @@ export function loadConfig(): MzmEnvConfig {
       nonEmpty(process.env.MZM_USER_AGENT) ??
       `MZM-Auditor/${PACKAGE_VERSION} (+https://github.com/Bobbydelhi/MZM; public business audit)`,
     overpassUrl: nonEmpty(process.env.MZM_OVERPASS_URL),
+    freeApis: !/^(off|false|0|no)$/i.test(process.env.MZM_FREE_APIS?.trim() ?? ""),
     maxGridCellsDeep: clampInt(process.env.MZM_MAX_CELLS_DEEP, 1, 64, 16),
     maxGridCellsQuick: clampInt(process.env.MZM_MAX_CELLS_QUICK, 1, 10, 3),
     connectors: {
@@ -141,6 +144,9 @@ export function describeConnectors(config: MzmEnvConfig): ConnectorSummary {
     overpass_custom_url_configured: Boolean(config.overpassUrl),
     public_http_html_auditor: true,
     ad_pixel_scanner: true,
+    photon_geocoder_fallback: config.freeApis,
+    nager_date_public_holidays: config.freeApis,
+    internet_archive_saved_copies: config.freeApis,
   };
 
   // Report ONLY tiers actually wired into runtime discovery/audit code

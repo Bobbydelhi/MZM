@@ -15,6 +15,7 @@ export function testConfig(connectors: Partial<MzmEnvConfig["connectors"]> = {})
     concurrency: 2,
     userAgent: "mzm-tests",
     overpassUrl: null,
+    freeApis: false,
     maxGridCellsDeep: 4,
     maxGridCellsQuick: 1,
     connectors: {

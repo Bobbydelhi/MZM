@@ -164,6 +164,7 @@ All settings are environment variables, and all are optional.
 | `MZM_HTTP_TIMEOUT_MS` | `12000` | Request timeout, from 2000 to 120000. Websites get at most 7000 |
 | `MZM_CONCURRENCY` | `8` | Websites checked at once, from 1 to 16 |
 | `MZM_OVERPASS_URL` | 4 public servers | Overpass server to try first (business search only) |
+| `MZM_FREE_APIS` | on | `off` stops requests to the [free APIs](#free-apis) |
 | `MZM_USER_AGENT` | MZM name and link | How MZM identifies itself in web requests |
 | `MZM_MAX_CELLS_DEEP`, `MZM_MAX_CELLS_QUICK` | `16`, `3` | Limits for the search grid used with API keys |
 | `MZM_PYTHON` | automatic | Path to Python 3 |
@@ -222,8 +223,8 @@ A Gold Mine is a scored business that passes six checks. Call it first.
 | Check | Passes when |
 |---|---|
 | `strong_score` | It is in tier A or B |
-| `confirmed_problem` | The audit saw the problem. "No website listed in OpenStreetMap" is not enough |
-| `fits_offer` | What you sell solves that problem |
+| `confirmed_problem` | The audit saw one specific problem. A low score, or no website listed in OpenStreetMap, is not enough |
+| `fits_offer` | What you sell solves that problem. It is `unknown` for services MZM does not recognize |
 | `invests` | It has active ads, an ad tag, a booking, CRM or chat tool, or 100 Google reviews or more |
 | `reachable` | A phone number, WhatsApp or email is public |
 | `independent` | It does not look like part of a chain |
@@ -237,6 +238,18 @@ The data is in `gold_mine` in `opportunities.json` and in the `gold_mine` column
 The best leads, up to eight, come with a call sheet: how to open, what to ask, how to present yourself, answers to four common objections, an email draft and what to avoid. The first six are in `report.html` and `mzm_report.md`; all of them are in `call_sheet` in `opportunities.json`.
 
 The opener only cites something the audit saw. If it saw no problem, the opener asks a question instead. Fill in the parts in brackets, such as (your name). MZM does not send anything.
+
+### Free APIs
+
+These need no key. If one fails, the run continues without it. Set `MZM_FREE_APIS=off` to turn them all off.
+
+| API | What it adds | What it receives |
+|---|---|---|
+| [Photon](https://photon.komoot.io) | Finds the place when OpenStreetMap Nominatim does not answer | The place you typed |
+| [Nager.Date](https://date.nager.at) | Public holidays in the next 30 days, so you do not call on one | The country and year |
+| [Internet Archive](https://archive.org/help/wayback_api.php) | A link to the last saved copy of a website that is down, parked or gone, for up to 10 businesses | The address of that website |
+
+The holidays are in `upcoming_holidays`, and the saved copy is in `verify_first.archived_copy`, both in `opportunities.json`. A saved copy shows what the page looked like that day. It does not prove that the business is still open.
 
 ### Contact times
 

@@ -15,7 +15,7 @@ import os from "node:os";
 import path from "node:path";
 import { mock } from "node:test";
 import { fileURLToPath } from "node:url";
-import { NICHE, NOW, OSM_ELEMENTS, PLACE, SITES, TOWN, ZONE_QUERY } from "./fictional-town.mjs";
+import { ARCHIVED, HOLIDAYS, NICHE, NOW, OSM_ELEMENTS, PLACE, SITES, TOWN, ZONE_QUERY } from "./fictional-town.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const EXAMPLE = path.join(ROOT, "examples", "fictional-town-sample");
@@ -66,6 +66,14 @@ mock.method(globalThis, "fetch", async (input, init) => {
     const query = new URLSearchParams(init.body).get("data");
     const wanted = [...query.matchAll(/\["([^"]+)"="([^"]+)"\]/g)];
     return json({ elements: OSM_ELEMENTS.filter((el) => wanted.some(([, key, value]) => el.tags[key] === value)) });
+  }
+  if (url.hostname === "date.nager.at") {
+    return json(url.pathname.endsWith("/2026/GB") ? HOLIDAYS : []);
+  }
+  if (url.hostname === "archive.org") {
+    const timestamp = ARCHIVED[url.searchParams.get("url")];
+    const closest = { status: "200", available: true, url: `http://web.archive.org/web/${timestamp}/https://${url.searchParams.get("url")}`, timestamp };
+    return json({ archived_snapshots: timestamp ? { closest } : {} });
   }
   const site = SITES[url.hostname];
   if (!site) throw new Error(`The offline demo has no answer for ${url.hostname}`);

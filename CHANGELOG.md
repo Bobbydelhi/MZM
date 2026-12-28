@@ -12,6 +12,8 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
+- **Three free APIs, no keys needed.** Photon stands in when the main place search is down, Nager.Date lists public holidays in the next 30 days, and the Internet Archive links the last saved copy of a website that is down, parked or gone. `MZM_FREE_APIS=off` turns them off.
+- A logo, also used in `report.html`.
 - **Gold Mine.** Marks scored businesses that pass six checks backed by evidence, or says that none did and shows which came closest. Scores and tiers do not change. See `gold_mine` in `opportunities.json`, the panel at the top of `report.html`, and the `gold_mine` filter in `mzm_query_prospects`.
 - **Call sheets** for the best leads: opener, questions, answers to objections, an email draft and what to avoid. The opener only cites what the audit saw.
 - Two new columns at the end of `prospects.csv`: `gold_mine` and `call_opener`.
@@ -20,6 +22,7 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - A script that rebuilds the sample run offline (`tests/demo/generate.mjs`).
 
 ### Fixed
+- When there are more businesses than the limit, MZM keeps the ones that list a website, a phone or an address, instead of the first ones on the map.
 - Unknown categories search OpenStreetMap by type and name instead of listing every shop in the area. Common English trades such as "plumber" are recognized.
 - If you sell websites, a readable site with no form and no online booking is now offered website work first.
 - Listed pages that answer 404 or 410 are marked "Verify first".

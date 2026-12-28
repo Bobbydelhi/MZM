@@ -18,8 +18,11 @@ All JSON files use UTF-8, `schema_version: "1.0"`, and UTC ISO-8601 `captured_at
     - `website_error` with `website_audit`: the listed address answered HTTP 404 or 410 (`signals.http_status` in `web_audit.json`).
     - `domain_not_found` with `dns_lookup`: DNS answered that the listed domain does not exist (`signals.domain_not_found` in `web_audit.json`). Timeouts, blocks and other DNS failures never set it.
 
+    Optional `archived_copy` (`{ date, url }`): last copy of the listed website in the Internet Archive.
+
     `summary.verify_first` counts them; both fields are absent in older runs.
 
+  - **`upcoming_holidays[]`** (`{ date, name, local_name, nationwide }`, next to `records`): next 30 days. Absent when not checked or the country is not covered.
   - **`gold_mine`** (`{ is_gold_mine, checks[6]{ id, result: "yes"|"no"|"unknown", evidence }, risks[] }`): only on scored records. `is_gold_mine` is true only when every check is `yes`. `unknown` means there is no evidence either way: never present it as a fact. `summary.gold_mines` counts them.
   - **`call_sheet`**: only on the leads that get a playbook. `based_on_finding: false` means no problem was observed, so the opener asks a question. All three fields are absent in older runs.
 

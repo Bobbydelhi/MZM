@@ -1,7 +1,6 @@
 import type { NicheProfile } from "../niche.js";
 import type { AuditRecord, BusinessBase, CallSheet, OpportunityRecord, ReportLanguage, ServiceId } from "../types.js";
-import { missingContactPhrase, type MissingBasis } from "./pitch-basis.js";
-import type { WebsiteAbsence } from "./website-absence.js";
+import type { Finding } from "./finding.js";
 
 const TOPIC: Record<ReportLanguage, Record<ServiceId, string>> = {
   en: {
@@ -93,46 +92,13 @@ export interface CallSheetInput {
   record: Pick<OpportunityRecord, "name" | "primary_service_id" | "primary_service_name">;
   biz: BusinessBase;
   web: AuditRecord | undefined;
-  /** Rating and count read on Google; null when Google was not read. */
-  googleRating: { rating: number; reviews: number } | null;
-  basis: MissingBasis | null;
-  absence: WebsiteAbsence | null;
+  finding: Finding | null;
   niche: NicheProfile;
   lang: ReportLanguage;
 }
 
-/** One thing the audit saw, as you would say it to the owner. Null when nothing was observed. */
-function spokenFinding(input: CallSheetInput): string | null {
-  const { record, biz, web, googleRating, basis, absence, lang } = input;
-  const es = lang === "es";
-  if (basis !== null) return null;
-  const s = web?.signals ?? {};
-  switch (record.primary_service_id) {
-    case "lead_web_conversion": {
-      if (absence === "social_page") {
-        return es
-          ? "la web que indicáis lleva a una red social o página de enlaces, no a un sitio propio"
-          : "the website you list opens a social or link page, not a site of your own";
-      }
-      if (absence !== null || web?.status !== "ok") return null;
-      if (s.mobile_viewport_ok === false) {
-        return es ? "vuestra web no está adaptada al móvil" : "your website is not set up for phones";
-      }
-      return missingContactPhrase(biz, web, lang);
-    }
-    case "ai_whatsapp_automation":
-      return missingContactPhrase(biz, web, lang);
-    case "reputation_reviews": {
-      if (!googleRating) return null;
-      const { rating, reviews } = googleRating;
-      return es
-        ? `tenéis ${reviews} reseñas en Google, con una media de ${rating.toFixed(1).replace(".", ",")}`
-        : `you have ${reviews} Google reviews, with an average of ${rating.toFixed(1)}`;
-    }
-    default:
-      return null;
-  }
-}
+/** Names and offers come from outside: one line each, so they cannot start a new block in the report. */
+const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
 
 function firstChannel(biz: BusinessBase, web: AuditRecord | undefined, es: boolean): CallSheet["first_contact"] {
   const s = web?.signals ?? {};
@@ -140,8 +106,14 @@ function firstChannel(biz: BusinessBase, web: AuditRecord | undefined, es: boole
   if (s.has_tel_link === true) {
     return { channel: "phone", note: es ? "Llama: el teléfono está en su web." : "Call: the number is on its website." };
   }
+  if (biz.whatsapp_url || s.whatsapp_url_detected) {
+    return {
+      channel: "whatsapp",
+      note: es ? "Solo hay WhatsApp. Revisa antes las normas." : "WhatsApp only. Check the rules first.",
+    };
+  }
   if (biz.address) {
-    return { channel: "visit", note: es ? `Sin teléfono en los datos. Visita: ${biz.address}.` : `No phone in the data. Visit: ${biz.address}.` };
+    return { channel: "visit", note: es ? `Sin teléfono en los datos. Visita: ${oneLine(biz.address)}.` : `No phone in the data. Visit: ${oneLine(biz.address)}.` };
   }
   if (biz.public_email || s.public_email_detected) {
     return { channel: "email", note: es ? "Solo hay correo. Revisa antes las normas." : "Email only. Check the rules first." };
@@ -151,17 +123,24 @@ function firstChannel(biz: BusinessBase, web: AuditRecord | undefined, es: boole
 
 /** What to say, ask and avoid with one business. It states only what the audit observed. */
 export function buildCallSheet(input: CallSheetInput): CallSheet | null {
-  const { record, biz, web, basis, niche, lang } = input;
+  const { biz, web, niche, lang } = input;
+  const record = { ...input.record, name: oneLine(input.record.name) };
   const service = record.primary_service_id;
   if (!service) return null;
   const es = lang === "es";
   const topic = TOPIC[lang][service];
-  const offer = niche.niche ?? topic;
-  const finding = spokenFinding(input);
+  const help = niche.niche
+    ? es
+      ? `ayudo a negocios de la zona con ${oneLine(niche.niche)}`
+      : `help local businesses with ${oneLine(niche.niche)}`
+    : es
+      ? `ayudo a negocios de la zona a mejorar ${topic}`
+      : `help local businesses improve ${topic}`;
+  const finding = input.finding?.spoken ?? null;
 
   const intro = es
-    ? `Hola, soy (tu nombre). Ayudo a negocios de la zona con ${offer}.`
-    : `Hi, I'm (your name). I help local businesses with ${offer}.`;
+    ? `Hola, soy (tu nombre) y ${help}.`
+    : `Hi, I'm (your name) and I ${help}.`;
   const avoid = [
     es
       ? "No digas que pierden clientes o dinero: MZM no lo ha medido."
@@ -195,24 +174,24 @@ export function buildCallSheet(input: CallSheetInput): CallSheet | null {
       : `Hi, I'm (your name). Who looks after ${topic} at ${record.name}? When is a good time to reach them?`,
     opener: finding
       ? es
-        ? `${intro} He mirado ${record.name} y he visto que ${finding}. ¿Tienes un minuto?`
+        ? `${intro} He mirado ${record.name} y he visto que ${finding}. ¿Tenéis un minuto?`
         : `${intro} I looked at ${record.name} and noticed that ${finding}. Do you have a minute?`
       : es
-        ? `${intro} ¿Puedo hacerte una pregunta rápida sobre ${topic}?`
+        ? `${intro} ¿Puedo haceros una pregunta rápida sobre ${topic}?`
         : `${intro} Can I ask you one quick question about ${topic}?`,
     questions: QUESTIONS[lang][service],
     sell_yourself: es
       ? "Cuenta un resultado real: «Con (cliente) conseguimos (resultado) en (tiempo)». Si aún no tienes clientes, dilo y ofrece un ejemplo gratis. No te lo inventes."
       : 'Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.',
     ask: es
-      ? `¿Te preparo un ejemplo corto para ${record.name} y lo vemos el (día) en 15 minutos?`
+      ? `¿Os preparo un ejemplo corto para ${record.name} y lo vemos el (día) en 15 minutos?`
       : `Can I make a short example for ${record.name} and show you on (day)? It takes 15 minutes.`,
     objections: es
       ? [
-          { they_say: "Es caro.", you_say: "Lo entiendo. ¿Comparado con qué? Podemos empezar por una parte pequeña y decides cuando la veas." },
-          { they_say: "Ya tenemos a alguien.", you_say: `Perfecto, no te pido que cambies. ¿También se ocupa de ${topic}? Si estáis contentos, no te molesto más.` },
-          { they_say: "Mándame un correo.", you_say: "Claro. Para que te sirva, ¿qué te interesa más: un ejemplo o el precio? ¿Te llamo el (día) para ver qué te parece?" },
-          { they_say: "No tengo tiempo.", you_say: "Por eso el trabajo lo haría yo. De ti necesito 15 minutos. ¿Mejor el (día) o el (día)?" },
+          { they_say: "Es caro.", you_say: "Lo entiendo. ¿Comparado con qué? Podemos empezar por una parte pequeña y decidís cuando la veáis." },
+          { they_say: "Ya tenemos a alguien.", you_say: `Perfecto, no os pido que cambiéis. ¿También se ocupa de ${topic}? Si estáis contentos, no os molesto más.` },
+          { they_say: "Mándanos un correo.", you_say: "Claro. Para que os sirva, ¿qué os interesa más: un ejemplo o el precio? ¿Os llamo el (día) para ver qué os parece?" },
+          { they_say: "No tenemos tiempo.", you_say: "Por eso el trabajo lo haría yo. De vosotros necesito 15 minutos. ¿Mejor el (día) o el (día)?" },
         ]
       : [
           { they_say: "It's too expensive.", you_say: "I understand. Compared with what? We can start with one small part, and you decide once you see it." },
@@ -223,13 +202,13 @@ export function buildCallSheet(input: CallSheetInput): CallSheet | null {
     email: {
       subject: es ? `${record.name}: una idea para ${topic}` : `${record.name}: an idea for ${topic}`,
       body: es
-        ? `Hola:\n\nSoy (tu nombre) y ayudo a negocios de la zona con ${offer}. ${finding ? `He mirado ${record.name} y he visto que ${finding}.` : `Me gustaría hacerte una pregunta sobre ${topic}.`}\n\n¿Te preparo un ejemplo corto y lo vemos en 15 minutos? No te compromete a nada.\n\n(Tu nombre, empresa y teléfono)\n\nSi prefieres que no te escriba, responde «no» y no volveré a hacerlo.`
-        : `Hello,\n\nI'm (your name) and I help local businesses with ${offer}. ${finding ? `I looked at ${record.name} and noticed that ${finding}.` : `I would like to ask you a question about ${topic}.`}\n\nCan I make a short example and show you in 15 minutes? There is no obligation.\n\n(Your name, company and phone)\n\nIf you would rather not hear from me, reply "no" and I will not write again.`,
+        ? `Hola:\n\nSoy (tu nombre) y ${help}. ${finding ? `He mirado ${record.name} y he visto que ${finding}.` : `Me gustaría haceros una pregunta sobre ${topic}.`}\n\n¿Os preparo un ejemplo corto y lo vemos en 15 minutos? Sin compromiso.\n\n(Tu nombre, empresa y teléfono)\n\nSi preferís que no os escriba, responded «no» y no volveré a hacerlo.`
+        : `Hello,\n\nI'm (your name) and I ${help}. ${finding ? `I looked at ${record.name} and noticed that ${finding}.` : `I would like to ask you a question about ${topic}.`}\n\nCan I make a short example and show you in 15 minutes? There is no obligation.\n\n(Your name, company and phone)\n\nIf you would rather not hear from me, reply "no" and I will not write again.`,
       before_sending: es
         ? "Comprueba las normas de tu país: en algunos, como España, el correo comercial suele exigir permiso previo, también a empresas."
         : "Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.",
     },
     avoid,
-    based_on_finding: finding !== null && basis === null,
+    based_on_finding: finding !== null,
   };
 }

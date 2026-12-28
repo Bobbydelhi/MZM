@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import type { MzmEnvConfig } from "./config.js";
+import { geocodeWithPhoton } from "./free-apis.js";
 import { writeJson, writeJsonl } from "./fs-bridge.js";
 import { classifyNiche } from "./niche.js";
 import type { GridQuery, NicheType, RunMode, SearchPlan } from "./types.js";
@@ -466,7 +467,7 @@ function validateManualBbox(bbox: { ne: [number, number]; sw: [number, number] }
   }
 }
 
-async function geocodeZone(
+export async function geocodeZone(
   zoneQuery: string,
   countryCodeHint: string | undefined,
   config: MzmEnvConfig,
@@ -545,6 +546,19 @@ async function geocodeZone(
     new Error(`${[what, ...warnings].join(" ")}\nNext step: ${nextStep}`);
   const bboxHint = "MCP clients can also pass bounding_box to skip geocoding.";
 
+  // Only when Nominatim itself fails. If it answers that the place does not exist, that answer stands.
+  const viaPhoton = async (reason: string): Promise<GeocodeResult | null> => {
+    const place = await geocodeWithPhoton(zoneQuery, countryCodeHint, config);
+    if (!place) return null;
+    return {
+      countryCode: (countryCodeHint ?? place.countryCode ?? "XX").toUpperCase(),
+      center: place.center,
+      boundingBox: place.boundingBox,
+      source: "tier3_osm_photon",
+      warnings: [...warnings, `${reason} Used Photon to find '${zoneQuery}' instead.`],
+    };
+  };
+
   let res: Response;
   try {
     res = await fetchWithTimeout(nomUrl.toString(), {
@@ -552,6 +566,8 @@ async function geocodeZone(
       headers: { "User-Agent": config.userAgent, Accept: "application/json" },
     });
   } catch (err) {
+    const place = await viaPhoton(`OpenStreetMap Nominatim did not answer: ${(err as Error).message}.`);
+    if (place) return place;
     throw fail(
       `Could not look up '${zoneQuery}' in OpenStreetMap Nominatim. ${(err as Error).message}.`,
       `${connectionHint()} ${bboxHint}`
@@ -559,6 +575,8 @@ async function geocodeZone(
   }
   if (!res.ok) {
     await res.body?.cancel().catch(() => undefined);
+    const place = await viaPhoton(`OpenStreetMap Nominatim answered HTTP ${res.status}.`);
+    if (place) return place;
     throw fail(
       `OpenStreetMap Nominatim (${nomUrl.host}) answered HTTP ${res.status} for '${zoneQuery}'.`,
       res.status === 429 || res.status >= 500
@@ -575,6 +593,8 @@ async function geocodeZone(
   try {
     items = (await res.json()) as typeof items;
   } catch {
+    const place = await viaPhoton("The answer from OpenStreetMap Nominatim was not valid JSON.");
+    if (place) return place;
     throw fail(
       `The answer from OpenStreetMap Nominatim (${nomUrl.host}) for '${zoneQuery}' was not valid JSON.`,
       "A proxy or network sign-in page may be intercepting requests: open the host in a browser, then retry."
@@ -779,7 +799,14 @@ export interface DiscoveryResult {
   log_file: string;
 }
 
-function roundRobinCap(rows: Record<string, unknown>[], maxResults: number): Record<string, unknown>[] {
+/** How much a listing gives you to check or contact. */
+function listingDetail(row: Record<string, unknown>): number {
+  const has = (key: string) => (row[key] ? 1 : 0);
+  return 2 * has("website_url") + 2 * has("phone_e164") + has("address") + has("opening_hours");
+}
+
+/** Keep categories balanced and, inside each one, the listings with most to work with. */
+export function roundRobinCap(rows: Record<string, unknown>[], maxResults: number): Record<string, unknown>[] {
   if (rows.length <= maxResults) return rows;
   const buckets = new Map<string, Record<string, unknown>[]>();
   for (const r of rows) {
@@ -788,7 +815,9 @@ function roundRobinCap(rows: Record<string, unknown>[], maxResults: number): Rec
     buckets.get(key)!.push(r);
   }
   const result: Record<string, unknown>[] = [];
-  const lists = Array.from(buckets.values());
+  const lists = Array.from(buckets.values(), (list) =>
+    [...list].sort((a, b) => listingDetail(b) - listingDetail(a))
+  );
   let idx = 0;
   while (result.length < maxResults) {
     let added = false;
@@ -1180,7 +1209,7 @@ async function discoverViaOverpass(
     const clauses = osmTags
       .map((tag) => `node${tag}(${bbox});way${tag}(${bbox});relation${tag}(${bbox});`)
       .join("\n  ");
-    const limit = Math.min(500, Math.max(50, maxResults));
+    const limit = Math.min(500, Math.max(200, maxResults));
     const overpassQuery = `[out:json][timeout:15];(\n  ${clauses}\n);out center tags ${limit};`;
 
     const ordered: string[] = preferredEndpoint

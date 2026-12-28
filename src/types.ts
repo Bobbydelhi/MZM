@@ -171,6 +171,8 @@ export interface VerifyFirst {
   source: WebsiteListingSource | "website_audit" | "dns_lookup";
   next_step: string;
   check_url: string;
+  /** Latest copy of the listed website in the Internet Archive, when there is one. */
+  archived_copy?: { date: string; url: string };
 }
 
 export type GoldMineCheckId =
@@ -198,7 +200,7 @@ export interface GoldMine {
 /** What to say, ask and avoid. Set on the leads that get a playbook. */
 export interface CallSheet {
   goal: string;
-  first_contact: { channel: "phone" | "visit" | "email" | "find"; note: string };
+  first_contact: { channel: "phone" | "whatsapp" | "visit" | "email" | "find"; note: string };
   check_before: string;
   gatekeeper: string;
   opener: string;
@@ -238,6 +240,14 @@ export interface OpportunityRecord {
   call_sheet?: CallSheet;
 }
 
+export interface UpcomingHoliday {
+  date: string;
+  name: string;
+  local_name: string;
+  /** False when the source lists it by region: it may apply in some or in all. */
+  nationwide: boolean;
+}
+
 export interface OpportunitiesEnvelope {
   module_id: "mzm-12-diagnosis-offer-scoring";
   schema_version: string;
@@ -248,6 +258,8 @@ export interface OpportunitiesEnvelope {
   niche_type?: NicheType;
   captured_at: string;
   records: OpportunityRecord[];
+  /** Next 30 days. Absent when it was not checked or the country is not covered. */
+  upcoming_holidays?: UpcomingHoliday[];
   summary: {
     total_businesses: number;
     tier_a: number;

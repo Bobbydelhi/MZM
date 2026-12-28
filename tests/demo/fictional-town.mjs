@@ -271,3 +271,10 @@ export const SITES = {
   ),
   // bistroumberleaf.example and thesnippetyard.example are left out on purpose: expired domains
 };
+
+/** Answers from the free APIs. */
+export const HOLIDAYS = [
+  { date: "2026-12-25", localName: "Christmas Day", name: "Christmas Day", global: true, types: ["Public"] },
+  { date: "2026-12-28", localName: "Boxing Day", name: "St. Stephen's Day", global: true, types: ["Public"] },
+];
+export const ARCHIVED = { "thesnippetyard.example/": "20240611090000" };
