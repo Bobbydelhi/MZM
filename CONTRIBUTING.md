@@ -2,7 +2,7 @@
 
 ## Architecture Map
 
-- `src/` — TypeScript MCP server (20 tools, 8 resources, 3 prompts), CLI (`mzm` / `mzm-mcp`), discovery, auditors (`mzm-02`..`10`), scoring (`mzm-12`), and self-contained HTML tracker (`src/reporting/attack-and-html.ts`).
+- `src/` — TypeScript MCP server (20 tools, 8 resources, 3 prompts), CLI (`mzm` / `mzm-mcp`), discovery (`mzm-01`), automatic auditors (`mzm-02`, `03`, `05` and `08`, in `src/auditors/`), funnel, automation, benchmark, scoring and call sheets (`mzm-09`..`12`, in `src/intelligence/`), and the HTML tracker and gift pages (`src/reporting/`). `mzm-04`, `06` and `07` have no automatic auditor: an assistant with web access fills them in.
 - `skills/` — 13 Agent Skills (`mzm-orchestrator` + `mzm-01`..`mzm-12`), 36 sub-subagent prompts (`references/subagent-prompts.md`), schemas, evals, and stdlib-only Python 3 utilities (`skills/mzm-orchestrator/scripts/`).
 - `.claude-plugin/` & `commands/` — Claude Code plugin/marketplace manifests and 6 slash commands.
 - `tests/` — Node suites (`*.test.ts`), Python unit suites (`test_*.py`), the npm package check (`check-package.mjs`), and the sample generator (`demo/`).
@@ -10,7 +10,7 @@
 
 ## Non-Negotiable Invariants
 
-1. **English-first repository:** Keep all code, comments, `SKILL.md` files, schemas, docs, and tests in English. Runtime output defaults to English and switches to Spanish only when the user writes in Spanish or passes `--lang es` / `report_language: "es"`.
+1. **English-first repository:** Keep all code, comments, `SKILL.md` files, schemas, docs, and tests in English. Runtime output defaults to English and switches to Spanish only when the user writes in Spanish, passes `--lang es` / `report_language: "es"`, or sets `MZM_REPORT_LANGUAGE=es`.
 2. **Honest degradation:** Never fabricate scores. `blocked`, `unavailable`, or `error` records must carry `score: null`. Fewer than 3 usable primary modules must resolve to `priority_tier: "unscorable"` with `opportunity_score: null`.
 3. **Anti-`paid_ads` #1 rule:** `paid_ads` must never be recommended as `#1` without both a verified healthy website (`score >= 55`) and verified healthy reputation.
 4. **Security guards:** Preserve SSRF validation, `MZM_OUTPUT_DIR` symlink containment, XSS/Mermaid escaping, and CWE-1236 CSV neutralization.
@@ -30,7 +30,7 @@ python3 skills/mzm-orchestrator/scripts/validate_run.py --run-dir examples/ficti
 
 Run `npm run build` after the tests, not at the same time: it deletes `dist/`, where the compiled tests live.
 
-All pull requests must pass `.github/workflows/ci.yml`: the Node and Python suites on Linux, macOS and Windows, `tests/check-package.mjs`, and `validate_run.py` on the sample. Tests must not use the network or API keys.
+All pull requests must pass `.github/workflows/ci.yml`: the Node suite on Linux, macOS and Windows, the Python suite on Linux and Windows, `tests/check-package.mjs`, `validate_run.py` on the sample, and a check that the committed sample matches what the code generates. Tests must not use the network or API keys.
 
 ## Working on the Repository in Claude Code
 

@@ -12,13 +12,13 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
-- **Jarvis mode, `/mzm:mzm-jarvis`.** Plans your sales day and prepares calls, emails and meetings with your own mail and calendar connectors. You approve each one.
+- **Jarvis mode, `/mzm:mzm-jarvis`.** Plans your sales day and prepares calls, emails and meetings with your own mail and calendar connectors. Claude asks for your approval before each one goes out.
 - **Contact log.** `contact-log.jsonl` keeps who you contacted across runs. Businesses that said no get no call sheet in later runs, and `mzm_query_prospects` leaves them out. New last column in `prospects.csv`: `do_not_contact`.
-- **Gift pages.** The best leads get a page to show the owner, with up to three things to improve and a sample phone page. Only what the audit saw is included.
+- **Gift pages.** The best leads with a confirmed problem get a page to show the owner, with up to three things to improve. If one is about the website, there is also a sample phone page. Only what the audit saw is listed.
 - **`/mzm:mzm-rehearse`.** Claude plays the owner so you can practise the call, then tells you what to improve.
-- **Three free APIs, no keys needed.** Photon stands in when the main place search is down, Nager.Date lists public holidays in the next 30 days, and the Internet Archive links the last saved copy of a website that is down, parked or gone. `MZM_FREE_APIS=off` turns them off.
+- **Three free APIs, no keys needed.** Photon stands in when the main place search is down, Nager.Date lists public holidays in the next 30 days, and the Internet Archive links the last saved copy of a "Verify first" website that is parked, not found or on a domain that no longer exists. `MZM_FREE_APIS=off` turns them off.
 - A logo, also used in `report.html`.
-- **Gold Mine.** Marks scored businesses that pass six checks backed by evidence, or says that none did and shows which came closest. Scores and tiers do not change. See `gold_mine` in `opportunities.json`, the panel at the top of `report.html`, and the `gold_mine` filter in `mzm_query_prospects`.
+- **Gold Mine.** Marks scored businesses that pass six checks backed by evidence. If none does, the report says so and shows which came closest. Scores and tiers do not change. See `gold_mine` in `opportunities.json`, the panel at the top of `report.html`, and the `gold_mine` filter in `mzm_query_prospects`.
 - **Call sheets** for the best leads: opener, questions, answers to objections, an email draft and what to avoid. The opener only cites what the audit saw.
 - Two new columns at the end of `prospects.csv`: `gold_mine` and `call_opener`.
 - **"Verify first" leads.** Businesses with no website listed in the source, a parked or unfinished website, or a domain that does not exist used to be a dead end. They now come with a reason, a next step and a link to check them. They still have no score. See `verify_first` in `opportunities.json`, the filter in `report.html`, the section in `mzm_report.md`, and three new columns in `prospects.csv`: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`.
