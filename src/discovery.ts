@@ -1574,7 +1574,7 @@ async function discoverViaOverpass(
     }
     if (!catSucceeded) {
       failedCats.push(cat);
-      warnings.push(oneServer ? `Overpass did not answer for '${cat}'.` : `All Overpass mirrors failed for '${cat}'.`);
+      warnings.push(oneServer ? `No reply from Overpass for '${cat}'.` : `All Overpass mirrors failed for '${cat}'.`);
     }
   }
   return { rows, completed, failedCats, emptyCats, warnings, usedEndpoint: preferredEndpoint };

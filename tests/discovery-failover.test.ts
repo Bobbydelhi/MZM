@@ -147,6 +147,15 @@ describe("discovery failover", () => {
     assert.deepEqual([rows.length, result.failed_categories], [1, ["hotel", "farmacia"]]);
   });
 
+  it("does not repeat the search when every server timed out", async () => {
+    const calls = stubFetch((url) => {
+      if (host(url) === "nominatim.openstreetmap.org") return Response.json([{ name: "Casa Luz", lat: "40", lon: "-3" }]);
+      throw new Error("The operation timed out");
+    });
+    await discover(plan(["restaurante", "hotel", "farmacia"]));
+    assert.equal(calls.filter((u) => host(u) !== "nominatim.openstreetmap.org").length, 4 * 2 + 1);
+  });
+
   it("stops retrying when the servers are still down", async () => {
     const calls = stubFetch((url) =>
       host(url) === "nominatim.openstreetmap.org" ? Response.json([{ name: "Casa Luz", lat: "40", lon: "-3" }]) : new Response("", { status: 503 })
