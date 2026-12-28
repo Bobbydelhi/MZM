@@ -14,10 +14,10 @@ export interface FindingInput {
   serviceId: ServiceId | null;
   biz: BusinessBase;
   web: AuditRecord | undefined;
-  /** Only when the profile was read on Google. */
+  /** Only when these fields were read on the Google profile itself, see `googleProfileRead`. */
   googleProfile: AuditRecord | undefined;
   /** Rating and count read on Google; null when Google was not read. */
-  googleRating: { rating: number; reviews: number } | null;
+  googleRating: { rating: number | null; reviews: number } | null;
   basis: MissingBasis | null;
   absence: WebsiteAbsence | null;
   lang: ReportLanguage;
@@ -56,7 +56,7 @@ export function observedFinding(input: FindingInput): Finding | null {
       if (s.http_status === 404 || s.http_status === 410) {
         return pick(
           ["Listed web page was not found on its server", "the web page you list gives a \"not found\" error"],
-          ["El servidor no encontró la página web indicada", "la página web que indicáis da un error de «no encontrada»"]
+          ["El servidor no encontró la página web indicada", "la página web que indicáis no se encuentra al abrirla"]
         );
       }
       if (web.status !== "ok") return null;
@@ -81,6 +81,9 @@ export function observedFinding(input: FindingInput): Finding | null {
       }
       if (reviews === 1) {
         return pick(["1 Google review", "you have only one Google review"], ["1 reseña en Google", "solo tenéis una reseña en Google"]);
+      }
+      if (rating === null) {
+        return pick([`${reviews} Google reviews`, `you have ${reviews} Google reviews`], [`${reviews} reseñas en Google`, `tenéis ${reviews} reseñas en Google`]);
       }
       const average = rating.toFixed(1);
       const media = average.replace(".", ",");

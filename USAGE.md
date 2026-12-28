@@ -247,7 +247,7 @@ These need no key. If one fails, the run continues without it. Set `MZM_FREE_API
 |---|---|---|
 | [Photon](https://photon.komoot.io) | Finds the place when OpenStreetMap Nominatim does not answer | The place you typed |
 | [Nager.Date](https://date.nager.at) | Public holidays in the next 30 days, so you do not call on one | The country and year |
-| [Internet Archive](https://archive.org/help/wayback_api.php) | A link to the last saved copy of a website that is down, parked or gone, for up to 10 businesses | The address of that website |
+| [Internet Archive](https://archive.org/help/wayback_api.php) | A link to the last saved copy of a website that is down, parked or gone, for up to 10 businesses | The address of that website, without its parameters |
 
 The holidays are in `upcoming_holidays`, and the saved copy is in `verify_first.archived_copy`, both in `opportunities.json`. A saved copy shows what the page looked like that day. It does not prove that the business is still open.
 

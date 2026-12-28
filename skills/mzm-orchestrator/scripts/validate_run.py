@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -186,6 +187,8 @@ def validate_audit_module(
                 elif ev_ref not in ev_ids:
                     errors.append(f"{filename} {bid} gap '{gap.get('gap_id')}' references unknown evidence_id '{ev_ref}'")
 
+    errors.extend(validate_holidays(data.get("upcoming_holidays")))
+
     summary = data.get("summary")
     if isinstance(summary, dict):
         if "total_businesses" in summary and summary["total_businesses"] != len(records):
@@ -194,6 +197,31 @@ def validate_audit_module(
             if st_key in summary and summary[st_key] != status_counts[st_key]:
                 errors.append(f"{filename} summary.{st_key} ({summary[st_key]}) != counted ({status_counts[st_key]})")
     return errors
+
+
+def is_iso_date(value: Any) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def validate_holidays(holidays: Any) -> list[str]:
+    """Check the optional upcoming_holidays list; older runs simply do not carry it."""
+    if holidays is None:
+        return []
+    ok = isinstance(holidays, list) and all(
+        isinstance(h, dict)
+        and is_iso_date(h.get("date"))
+        and isinstance(h.get("name"), str)
+        and isinstance(h.get("local_name"), str)
+        and isinstance(h.get("nationwide"), bool)
+        for h in holidays
+    )
+    return [] if ok else ["opportunities.json upcoming_holidays must list objects with date, name, local_name and nationwide"]
 
 
 def validate_verify_first(bid: str, rec: dict[str, Any]) -> list[str]:
@@ -215,6 +243,10 @@ def validate_verify_first(bid: str, rec: dict[str, Any]) -> list[str]:
     url = vf.get("check_url")
     if not isinstance(url, str) or not re.match(r"^https?://[^\s/]+", url, flags=re.IGNORECASE):
         errors.append(f"{prefix}.check_url must be an http(s) URL, got {url!r}")
+    copy = vf.get("archived_copy")
+    if copy is not None:
+        if not isinstance(copy, dict) or not str(copy.get("url")).startswith("https://web.archive.org/") or not is_iso_date(copy.get("date")):
+            errors.append(f"{prefix}.archived_copy must have a date and an https://web.archive.org/ url")
     return errors
 
 

@@ -29,6 +29,7 @@ import {
   LISTED_IN,
   WEBSITE_ABSENCE_LABELS,
   isWebsiteUnobserved,
+  googleProfileRead,
   listingSourceRead,
   verifyFirstGroups,
   verifyFirstLabel,
@@ -742,8 +743,8 @@ export function scoreAndPackageOffers(
       serviceId: primaryServiceId,
       biz,
       web,
-      googleProfile: listingSourceRead(biz, gbp) === "google_profile" ? gbp : undefined,
-      googleRating: onGoogle && reviews !== null ? { rating: ratingVal ?? 0, reviews } : null,
+      googleProfile: googleProfileRead(biz, gbp) ? gbp : undefined,
+      googleRating: onGoogle && reviews !== null ? { rating: ratingVal, reviews } : null,
       basis,
       absence: pitchedAbsence,
       lang,
@@ -1019,6 +1020,7 @@ function escapeMdText(value: string): string {
     .replace(/\s+/g, " ")
     .replace(/[\\`*_[\]<>|]/g, "\\$&")
     .replace(/:\/\//g, ":\\//")
+    .replace(/\bwww\./gi, "www\\.")
     .trim();
 }
 

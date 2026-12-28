@@ -1,6 +1,6 @@
 import type { MzmEnvConfig } from "./config.js";
 import type { BusinessBase, OpportunitiesEnvelope, UpcomingHoliday } from "./types.js";
-import { fetchWithTimeout, mapWithConcurrency, readBodyWithLimit } from "./utils.js";
+import { mapWithConcurrency, readBodyWithLimit } from "./utils.js";
 
 /**
  * Free public APIs that need no key. Each one only adds information: when it fails or is turned off
@@ -11,10 +11,21 @@ const DAY_MS = 86_400_000;
 const HOLIDAY_WINDOW_DAYS = 30;
 const MAX_ARCHIVE_LOOKUPS = 10;
 const MAX_BYTES = 512 * 1024;
+/** Limit for the holidays and saved copies of one run, however many requests that takes. */
+const EXTRAS_TIMEOUT_MS = 15_000;
 
-async function getJson(url: URL, config: MzmEnvConfig): Promise<unknown> {
-  const res = await fetchWithTimeout(url.toString(), {
-    timeoutMs: config.httpTimeoutMs,
+/** Larger than any region; a whole continent means the search went wrong. */
+const MAX_ZONE_DEGREES = 15;
+
+const isRealDate = (date: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+  Number.isFinite(Date.parse(`${date}T00:00:00Z`)) &&
+  new Date(`${date}T00:00:00Z`).toISOString().startsWith(date);
+
+/** The signal has to cover the body too: a server can answer at once and then send it very slowly. */
+async function getJson(url: URL, config: MzmEnvConfig, signal: AbortSignal): Promise<unknown> {
+  const res = await fetch(url.toString(), {
+    signal,
     headers: { "User-Agent": config.userAgent, Accept: "application/json" },
   });
   if (res.status !== 200) {
@@ -26,6 +37,8 @@ async function getJson(url: URL, config: MzmEnvConfig): Promise<unknown> {
 }
 
 export interface PhotonPlace {
+  /** What was found, so the user can tell whether it is the right place. */
+  name: string;
   countryCode: string | null;
   center: [number, number];
   boundingBox: { ne: [number, number]; sw: [number, number] };
@@ -43,23 +56,34 @@ export async function geocodeWithPhoton(
   url.searchParams.set("limit", "1");
   if (countryCode && /^[a-z]{2}$/i.test(countryCode)) url.searchParams.set("countrycode", countryCode.toUpperCase());
   try {
-    const data = (await getJson(url, config)) as {
+    const data = (await getJson(url, config, AbortSignal.timeout(config.httpTimeoutMs))) as {
       features?: Array<{
-        properties?: { extent?: unknown; countrycode?: unknown };
+        properties?: { extent?: unknown; countrycode?: unknown; osm_key?: unknown; name?: unknown; state?: unknown; country?: unknown };
         geometry?: { coordinates?: unknown };
       }>;
     } | null;
     const place = data?.features?.[0];
     const extent = place?.properties?.extent;
     const point = place?.geometry?.coordinates;
+    // A town, district or region, not a shop or street that happens to share the name
+    if (place?.properties?.osm_key !== "place" && place?.properties?.osm_key !== "boundary") return null;
     // Without an extent there is no area to search
     if (!Array.isArray(extent) || extent.length !== 4 || !Array.isArray(point)) return null;
     // Order used by Photon: west, north, east, south
-    const [west, north, east, south, lon, lat] = [...extent, point[0], point[1]].map(Number);
-    if (![west, north, east, south, lon, lat].every(Number.isFinite) || north <= south || east <= west) return null;
-    const cc = place?.properties?.countrycode;
+    const numbers = [...extent, point[0], point[1]];
+    if (!numbers.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
+    const [west, north, east, south, lon, lat] = numbers as number[];
+    if (west < -180 || east > 180 || south < -90 || north > 90) return null;
+    if (lat <= south || lat >= north || lon <= west || lon >= east) return null;
+    if (north - south > MAX_ZONE_DEGREES || east - west > MAX_ZONE_DEGREES) return null;
+    const cc = place.properties.countrycode;
+    const found = typeof cc === "string" && /^[a-z]{2}$/i.test(cc) ? cc.toUpperCase() : null;
+    if (countryCode && found !== countryCode.toUpperCase()) return null;
+    const { name, state, country } = place.properties;
+    const label = [name, state, country].filter((v): v is string => typeof v === "string" && v.trim() !== "");
     return {
-      countryCode: typeof cc === "string" && /^[a-z]{2}$/i.test(cc) ? cc.toUpperCase() : null,
+      name: label.join(", ").replace(/\s+/g, " ").slice(0, 120) || `${lat}, ${lon}`,
+      countryCode: found,
       center: [lat, lon],
       boundingBox: { ne: [north, east], sw: [south, west] },
     };
@@ -72,7 +96,8 @@ export async function geocodeWithPhoton(
 export async function fetchUpcomingHolidays(
   countryCode: string,
   today: string,
-  config: MzmEnvConfig
+  config: MzmEnvConfig,
+  signal: AbortSignal = AbortSignal.timeout(EXTRAS_TIMEOUT_MS)
 ): Promise<UpcomingHoliday[] | null> {
   if (!config.freeApis || !/^[A-Z]{2}$/.test(countryCode) || countryCode === "XX") return null;
   const start = Date.parse(`${today}T00:00:00Z`);
@@ -81,13 +106,13 @@ export async function fetchUpcomingHolidays(
   const years = [...new Set([today.slice(0, 4), last.slice(0, 4)])];
   try {
     const lists = await Promise.all(
-      years.map((year) => getJson(new URL(`https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`), config))
+      years.map((year) => getJson(new URL(`https://date.nager.at/api/v3/PublicHolidays/${year}/${countryCode}`), config, signal))
     );
     if (lists.some((l) => l === null)) return null; // 204: country not covered
     const byKey = new Map<string, UpcomingHoliday>();
     for (const h of lists.flat() as Array<Record<string, unknown>>) {
       const date = h?.date;
-      if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today || date > last) continue;
+      if (typeof date !== "string" || !isRealDate(date) || date < today || date > last) continue;
       if (Array.isArray(h.types) && !h.types.includes("Public")) continue;
       const text = (v: unknown) => (typeof v === "string" ? v.slice(0, 80) : "");
       const name = text(h.name);
@@ -101,7 +126,11 @@ export async function fetchUpcomingHolidays(
 }
 
 /** Latest saved copy of a website in the Internet Archive. */
-async function fetchLastArchivedCopy(website: string, config: MzmEnvConfig): Promise<{ date: string; url: string } | null> {
+async function fetchLastArchivedCopy(
+  website: string,
+  config: MzmEnvConfig,
+  signal: AbortSignal
+): Promise<{ date: string; url: string } | null> {
   let target: URL;
   try {
     target = new URL(/^https?:\/\//i.test(website) ? website : `https://${website}`);
@@ -110,18 +139,20 @@ async function fetchLastArchivedCopy(website: string, config: MzmEnvConfig): Pro
   }
   const api = new URL("https://archive.org/wayback/available");
   // Host and path only: a listed address can carry tracking or personal parameters
+  if (/@|%40/.test(target.pathname)) return null;
   api.searchParams.set("url", `${target.hostname}${target.pathname}`);
   try {
-    const data = (await getJson(api, config)) as {
+    const data = (await getJson(api, config, signal)) as {
       archived_snapshots?: { closest?: { available?: unknown; status?: unknown; timestamp?: unknown; url?: unknown } };
     } | null;
     const copy = data?.archived_snapshots?.closest;
     const stamp = /^(\d{4})(\d{2})(\d{2})\d{6}$/.exec(String(copy?.timestamp ?? ""));
     if (!copy || copy.available !== true || String(copy.status) !== "200" || !stamp || typeof copy.url !== "string") return null;
     const link = new URL(copy.url);
-    if (link.hostname !== "web.archive.org") return null;
+    const date = `${stamp[1]}-${stamp[2]}-${stamp[3]}`;
+    if (link.host !== "web.archive.org" || link.username || link.password || !isRealDate(date)) return null;
     link.protocol = "https:";
-    return { date: `${stamp[1]}-${stamp[2]}-${stamp[3]}`, url: link.toString() };
+    return { date, url: link.toString() };
   } catch {
     return null;
   }
@@ -139,10 +170,11 @@ export async function addFreeApiData(
   const broken = opportunities.records
     .filter((r) => r.verify_first && r.verify_first.reason !== "no_website_listed" && websites.get(r.business_id))
     .slice(0, MAX_ARCHIVE_LOOKUPS);
+  const signal = AbortSignal.timeout(EXTRAS_TIMEOUT_MS);
   const [holidays] = await Promise.all([
-    fetchUpcomingHolidays(context.countryCode, context.date, config),
+    fetchUpcomingHolidays(context.countryCode, context.date, config, signal),
     mapWithConcurrency(broken, 5, async (rec) => {
-      const copy = await fetchLastArchivedCopy(websites.get(rec.business_id)!, config);
+      const copy = await fetchLastArchivedCopy(websites.get(rec.business_id)!, config, signal);
       if (copy) rec.verify_first!.archived_copy = copy;
     }),
   ]);

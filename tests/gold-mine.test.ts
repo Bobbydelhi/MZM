@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { googleProfileRead } from "../src/intelligence/website-absence.js";
 import { observedFinding } from "../src/intelligence/finding.js";
 import { generateReports, scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
 import type { AuditRecord, BusinessBase, OpportunityRecord, ReportLanguage } from "../src/types.js";
@@ -143,6 +144,17 @@ describe("Gold Mine and call sheet agree", () => {
     assert.equal(say(0, "en"), "you have no Google reviews yet");
     assert.equal(say(1, "es"), "solo tenéis una reseña en Google");
     assert.equal(say(12, "es"), "tenéis 12 reseñas en Google, con una media de 5,0");
+  });
+
+  it("does not make up an average when Google gives none", () => {
+    const { rec } = run({ niche: "NFC review cards", biz: { ...GOOGLE, review_count_raw: 20, rating_raw: undefined } });
+    assert.ok(!JSON.stringify(rec).includes("0.0"));
+  });
+
+  it("does not read a field missing from another source as missing on the Google profile", () => {
+    const gbp = { status: "partial", gaps: [{ gap_id: "missing_opening_hours" }], evidence: [{ source: "mzm_01_businesses_base" }] } as unknown as AuditRecord;
+    assert.equal(googleProfileRead(business({ sources: ["tier2_serpapi_google_maps"] }), gbp), false);
+    assert.equal(googleProfileRead(business({ sources: ["tier1_google_places_api"] }), gbp), true);
   });
 
   it("does not claim that an offer it does not recognize solves the problem", () => {

@@ -52,6 +52,15 @@ export function listingSourceRead(
   return readOnGoogle ? "google_profile" : websiteListingSource(biz?.sources);
 }
 
+/**
+ * Whether the fields of the Google profile were read with Google Places or on Google itself. A field
+ * missing from a SerpAPI result or an imported list does not show that the profile lacks it.
+ */
+export function googleProfileRead(biz: BusinessBase, audit: AuditRecord | undefined): boolean {
+  if ((biz.sources ?? []).includes("tier1_google_places_api")) return true;
+  return listingSourceRead({ ...biz, sources: [] }, audit) === "google_profile";
+}
+
 export function websiteAbsence(
   biz: BusinessBase | undefined,
   web: AuditRecord | undefined

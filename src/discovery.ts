@@ -555,7 +555,7 @@ export async function geocodeZone(
       center: place.center,
       boundingBox: place.boundingBox,
       source: "tier3_osm_photon",
-      warnings: [...warnings, `${reason} Used Photon to find '${zoneQuery}' instead.`],
+      warnings: [...warnings, `${reason} Used Photon instead, which found '${place.name}' for '${zoneQuery}'. Check that it is the right place.`],
     };
   };
 
@@ -801,8 +801,22 @@ export interface DiscoveryResult {
 
 /** How much a listing gives you to check or contact. */
 function listingDetail(row: Record<string, unknown>): number {
-  const has = (key: string) => (row[key] ? 1 : 0);
-  return 2 * has("website_url") + 2 * has("phone_e164") + has("address") + has("opening_hours");
+  const has = (key: string) => {
+    const value = row[key];
+    return value && (typeof value !== "object" || Object.keys(value).length > 0) ? 1 : 0;
+  };
+  return 2 * has("website_url") + 2 * has("phone") + has("address") + has("opening_hours");
+}
+
+/**
+ * Best listings first, with one in four kept for a business without a listed website: those are
+ * worth checking by hand for anyone who sells websites.
+ */
+function orderByDetail(rows: Record<string, unknown>[]): Record<string, unknown>[] {
+  const sorted = [...rows].sort((a, b) => listingDetail(b) - listingDetail(a));
+  const withSite = sorted.filter((r) => r.website_url);
+  const without = sorted.filter((r) => !r.website_url);
+  return sorted.map((_, i) => ((i % 4 === 3 ? without.shift() : withSite.shift()) ?? withSite.shift() ?? without.shift())!);
 }
 
 /** Keep categories balanced and, inside each one, the listings with most to work with. */
@@ -815,9 +829,7 @@ export function roundRobinCap(rows: Record<string, unknown>[], maxResults: numbe
     buckets.get(key)!.push(r);
   }
   const result: Record<string, unknown>[] = [];
-  const lists = Array.from(buckets.values(), (list) =>
-    [...list].sort((a, b) => listingDetail(b) - listingDetail(a))
-  );
+  const lists = Array.from(buckets.values(), orderByDetail);
   let idx = 0;
   while (result.length < maxResults) {
     let added = false;

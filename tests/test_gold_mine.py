@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "mzm-orchestrator" / "scripts"))
 
 from export_csv import build_rows  # noqa: E402
-from validate_run import GOLD_MINE_CHECKS, validate_gold_mine  # noqa: E402
+from validate_run import GOLD_MINE_CHECKS, validate_gold_mine, validate_holidays, validate_verify_first  # noqa: E402
 
 
 def record(results="yes", flag=True, tier="B"):
@@ -28,6 +28,16 @@ class GoldMineTests(unittest.TestCase):
         missing["gold_mine"]["checks"].pop()
         self.assertTrue(validate_gold_mine("b1", missing))
         self.assertTrue(validate_gold_mine("b1", {"gold_mine": "yes"}))
+
+    def test_holidays_and_saved_copies(self):
+        holiday = {"date": "2027-01-06", "name": "Epiphany", "local_name": "Reyes", "nationwide": True}
+        self.assertEqual(validate_holidays(None) + validate_holidays([]) + validate_holidays([holiday]), [])
+        for bad in ("nope", [1], [{**holiday, "date": "2026-12-99"}], [{**holiday, "nationwide": "yes"}]):
+            self.assertTrue(validate_holidays(bad))
+        vf = {"reason": "domain_not_found", "source": "dns", "next_step": "x", "check_url": "https://a.example"}
+        rec = lambda copy: {"priority_tier": "unscorable", "verify_first": {**vf, "archived_copy": copy}}
+        self.assertEqual(validate_verify_first("b1", rec({"date": "2024-06-11", "url": "https://web.archive.org/web/1/x"})), [])
+        self.assertTrue(validate_verify_first("b1", rec({"date": "2024-06-11", "url": "javascript:alert(1)"})))
 
     def test_csv_columns(self):
         rec = {**record(), "call_sheet": {"opener": "=cmd()"}}

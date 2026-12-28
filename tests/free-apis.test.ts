@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterEach, describe, it, mock } from "node:test";
 import { geocodeZone, roundRobinCap } from "../src/discovery.js";
 import { addFreeApiData, fetchUpcomingHolidays, geocodeWithPhoton } from "../src/free-apis.js";
@@ -12,7 +14,7 @@ const on = () => ({ ...testConfig(), freeApis: true });
 const PAMPLONA = {
   features: [
     {
-      properties: { countrycode: "ES", extent: [-1.695, 42.842, -1.604, 42.788] },
+      properties: { osm_key: "boundary", name: "Pamplona / Iruña", country: "España", countrycode: "ES", extent: [-1.695, 42.842, -1.604, 42.788] },
       geometry: { coordinates: [-1.652, 42.815] },
     },
   ],
@@ -25,7 +27,25 @@ describe("Photon fallback", () => {
     assert.equal(geo.source, "tier3_osm_photon");
     assert.equal(geo.countryCode, "ES");
     assert.deepEqual(geo.boundingBox, { ne: [42.842, -1.604], sw: [42.788, -1.695] });
-    assert.match(geo.warnings.join(), /HTTP 503.*Photon/);
+    assert.match(geo.warnings.join(), /HTTP 503.*Photon.*Pamplona \/ Iruña, España/);
+  });
+
+  it("rejects an area that cannot be the place", async () => {
+    const answer = (properties: object, coordinates: unknown = [-1.652, 42.815]) => ({
+      features: [{ properties: { ...PAMPLONA.features[0].properties, ...properties }, geometry: { coordinates } }],
+    });
+    const bad = [
+      answer({ extent: [null, 1, 2, null] }, [null, null]),
+      answer({ extent: [-180, 90, 180, -90] }),
+      answer({}, [10, 10]),
+      answer({ osm_key: "shop" }),
+      answer({ countrycode: "FR" }),
+    ];
+    for (const body of bad) {
+      stubFetch(() => Response.json(body));
+      assert.equal(await geocodeWithPhoton("Pamplona", "ES", on()), null);
+      mock.restoreAll();
+    }
   });
 
   it("does not guess when Nominatim says the place does not exist", async () => {
@@ -67,6 +87,34 @@ describe("public holidays", () => {
   });
 });
 
+describe("slow or invalid answers", () => {
+  it("drops dates that do not exist", async () => {
+    stubFetch(() => Response.json([{ date: "2026-12-99", name: "X", global: true }]));
+    assert.deepEqual(await fetchUpcomingHolidays("ES", "2026-12-28", on()), []);
+    assert.equal(holidayNote([{ date: "2026-12-99", name: "X", local_name: "X", nationwide: true }], "en"), null);
+  });
+
+  it("gives up on a server that starts to answer and never finishes", async () => {
+    const server = createServer((_req, res) => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.write("[");
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as AddressInfo;
+    const realFetch = globalThis.fetch;
+    mock.method(globalThis, "fetch", (_url: string, init: RequestInit) => realFetch(`http://127.0.0.1:${port}/`, init));
+    try {
+      const started = Date.now();
+      assert.equal(await fetchUpcomingHolidays("ES", "2026-12-01", on(), AbortSignal.timeout(300)), null);
+      assert.equal(await geocodeWithPhoton("Pamplona", "ES", { ...on(), httpTimeoutMs: 300 }), null);
+      assert.ok(Date.now() - started < 5_000);
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+});
+
 describe("saved copies of broken websites", () => {
   const envelope = () =>
     ({
@@ -96,7 +144,7 @@ describe("saved copies of broken websites", () => {
   });
 
   it("ignores missing, failed or foreign copies", async () => {
-    for (const answer of [{ archived_snapshots: {} }, copy({ status: "404" }), copy({ url: "https://evil.example/" }), copy({ timestamp: "x" }), []]) {
+    for (const answer of [{ archived_snapshots: {} }, copy({ status: "404" }), copy({ url: "https://evil.example/" }), copy({ timestamp: "x" }), copy({ timestamp: "20249999000000" }), copy({ url: "https://u:p@web.archive.org:99/x" }), []]) {
       assert.equal((await add(answer)).copy, undefined);
     }
   });
@@ -110,9 +158,13 @@ describe("choosing which listings to keep", () => {
   it("prefers the ones with contact details, in every category", () => {
     const row = (name: string, primary_category: string, extra = {}) => ({ name, primary_category, ...extra });
     const kept = roundRobinCap(
-      [row("a", "bar"), row("b", "bar", { website_url: "https://b.example" }), row("c", "spa"), row("d", "spa", { phone_e164: "+34910111222" })],
+      [row("a", "bar"), row("b", "bar", { website_url: "https://b.example" }), row("c", "spa", { address: "Calle Mayor 3", opening_hours: {} }), row("d", "spa", { phone: "+34 910 111 222" })],
       2
     );
     assert.deepEqual(kept.map((r) => r.name), ["b", "d"]);
+  });
+  it("keeps one in four places for businesses without a listed website", () => {
+    const rows = Array.from({ length: 40 }, (_, i) => ({ primary_category: "bar", website_url: i % 2 ? "https://x.example" : null }));
+    assert.equal(roundRobinCap(rows, 16).filter((r) => !r.website_url).length, 4);
   });
 });

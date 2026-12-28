@@ -276,7 +276,9 @@ export function holidayNote(holidays: UpcomingHoliday[] | undefined, lang: Repor
   if (!holidays || holidays.length === 0) return null;
   const es = lang === "es";
   const day = new Intl.DateTimeFormat(es ? "es-ES" : "en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  const list = holidays.slice(0, 6).map((h) => {
+  const known = holidays.filter((h) => Number.isFinite(Date.parse(`${h.date}T00:00:00Z`)));
+  if (known.length === 0) return null;
+  const list = known.slice(0, 6).map((h) => {
     const label = `${day.format(new Date(`${h.date}T00:00:00Z`))} (${es ? h.local_name : h.name})`;
     return h.nationwide ? label : `${label}, ${es ? "varía según la región" : "depends on the region"}`;
   });

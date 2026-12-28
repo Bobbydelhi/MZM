@@ -22,7 +22,7 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - A script that rebuilds the sample run offline (`tests/demo/generate.mjs`).
 
 ### Fixed
-- When there are more businesses than the limit, MZM keeps the ones that list a website, a phone or an address, instead of the first ones on the map.
+- When there are more businesses than the limit, MZM keeps the ones that list more contact details, instead of the first ones on the map. One in four places is kept for businesses without a listed website.
 - Unknown categories search OpenStreetMap by type and name instead of listing every shop in the area. Common English trades such as "plumber" are recognized.
 - If you sell websites, a readable site with no form and no online booking is now offered website work first.
 - Listed pages that answer 404 or 410 are marked "Verify first".
