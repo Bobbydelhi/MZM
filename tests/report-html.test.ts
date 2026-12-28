@@ -117,4 +117,22 @@ describe("tracker first impression", () => {
     assert.doesNotMatch(html, /Objeción:<\/strong> Objeción:/);
     assert.doesNotMatch(render({ scoredList: [scored("s", 5)] }).html, /Objection:<\/strong> Objection:/);
   });
+
+  it("saves notes under the business, not under its position in the run", () => {
+    const keyOf = (html: string, id: string) => new RegExp(`data-id="${id}"[^>]* data-key="([^"]*)"`).exec(html)?.[1];
+    const biz = (business_id: string, name: string, lat: number) =>
+      business({ business_id, name, lat, lng: -3.7, website_url: null, sources: [OSM] });
+    const first = render({ leads: [biz("bzm_0001", "Uno", 40.1), biz("bzm_0002", "Dos", 40.2)] }).html;
+    const second = render({ leads: [biz("bzm_0001", "Dos", 40.2), biz("bzm_0002", 'X"><script>', 40.3)] }).html;
+    assert.ok(keyOf(first, "bzm_0002"));
+    assert.equal(keyOf(second, "bzm_0001"), keyOf(first, "bzm_0002"));
+    assert.notEqual(keyOf(second, "bzm_0001"), keyOf(first, "bzm_0001"));
+    assert.doesNotMatch(second, /X"><script>/);
+  });
+
+  it("labels each field for the phone layout and warns when changes cannot be saved", () => {
+    const { html } = render({ lang: "es", leads: [lead("v1")] });
+    assert.match(html, /class="col-status" data-label="Estado"/);
+    assert.match(html, /id="save-warn" role="alert" hidden>Este navegador no guarda tus cambios/);
+  });
 });

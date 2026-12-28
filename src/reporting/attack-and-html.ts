@@ -441,27 +441,30 @@ export function generateHtmlReport(params: {
         : "";
 
       const bid = escapeHtml(r.business_id);
+      // business_id is only a position in this run, so notes are saved under something that names the business
+      const place = typeof b?.lat === "number" && typeof b.lng === "number" ? `${b.lat.toFixed(3)},${b.lng.toFixed(3)}` : (b?.address ?? "");
+      const saveKey = escapeHtml(b?.place_id || `${r.name}|${place}`);
       const searchText = escapeHtml(
         `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}${r.gold_mine?.is_gold_mine ? " gold mine" : ""}${r.do_not_contact ? " do not contact no contactar" : ""}`.toLowerCase()
       );
 
-      return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started"${r.verify_first ? ' data-verify="1"' : ""}${r.do_not_contact ? ' data-optout="1"' : ""} data-search="${searchText}">
+      return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started" data-key="${saveKey}"${r.verify_first ? ' data-verify="1"' : ""}${r.do_not_contact ? ' data-optout="1"' : ""} data-search="${searchText}">
         <td class="col-biz">
           <div class="biz-name">${escapeHtml(r.name)}</div>
-          <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>${r.gold_mine?.is_gold_mine ? '<div class="vf"><span class="pill pill-g">Gold Mine</span></div>' : ""}${r.do_not_contact ? `<div class="vf"><span class="pill pill-n">${escapeHtml(t("Do not contact", "No contactar"))}</span></div>` : ""}${vfHtml}
+          <div class="biz-meta">${r.priority_tier === "unscorable" ? "" : `<span class="card-tier">Tier ${escapeHtml(r.priority_tier)} · </span>`}${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>${r.gold_mine?.is_gold_mine ? '<div class="vf"><span class="pill pill-g">Gold Mine</span></div>' : ""}${r.do_not_contact ? `<div class="vf"><span class="pill pill-n">${escapeHtml(t("Do not contact", "No contactar"))}</span></div>` : ""}${vfHtml}
         </td>
         <td class="col-tier"><span class="pill ${tierClass}">${escapeHtml(r.priority_tier === "unscorable" ? "—" : r.priority_tier)}</span></td>
-        <td class="col-niche">${escapeHtml(r.primary_service_name ?? "—")}</td>
-        <td class="col-gap">${escapeHtml(r.primary_bottleneck)}</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="${escapeHtml(t("Niche Fit", "Encaje de Nicho"))}">${escapeHtml(r.primary_service_name ?? "—")}</td>
+        <td class="col-gap" data-label="${escapeHtml(t("Top Bottleneck", "Cuello de Botella"))}">${escapeHtml(r.primary_bottleneck)}</td>
+        <td class="col-prio" data-label="${escapeHtml(t("Priority", "Prioridad"))}">
           <select class="pill-sel ${prioClass}" data-field="priority" aria-label="${escapeHtml(`${t("Priority for", "Prioridad de")} ${r.name}`)}">
             <option value="High"${prio === "High" ? " selected" : ""}>${escapeHtml(t("High", "Alta"))}</option>
             <option value="Medium"${prio === "Medium" ? " selected" : ""}>${escapeHtml(t("Medium", "Media"))}</option>
             <option value="Low"${prio === "Low" ? " selected" : ""}>${escapeHtml(t("Low", "Baja"))}</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win="${escapeHtml(cwCsv)}">${cwHtml}</td>
-        <td class="col-status">
+        <td class="col-win" data-label="${escapeHtml(t("Best Contact Window", "Mejor Ventana"))}" data-csv-win="${escapeHtml(cwCsv)}">${cwHtml}</td>
+        <td class="col-status" data-label="${escapeHtml(t("Status", "Estado"))}">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="${escapeHtml(`${t("Status for", "Estado de")} ${r.name}`)}">
             <option value="Not Started" selected>${escapeHtml(t("Not Started", "Sin iniciar"))}</option>
             <option value="Ongoing">${escapeHtml(t("Ongoing", "En curso"))}</option>
@@ -469,7 +472,7 @@ export function generateHtmlReport(params: {
             <option value="Closed">${escapeHtml(t("Closed", "Cerrado"))}</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="${escapeHtml(t("Notes", "Notas"))}">
           <input type="text" class="note-in" data-field="notes" aria-label="${escapeHtml(`${t("Notes for", "Notas de")} ${r.name}`)}" placeholder="${escapeHtml(t("Add note...", "Añadir nota..."))}" value="">
         </td>
       </tr>`;
@@ -645,18 +648,19 @@ table.grid tbody tr:hover{background:#eff6ff}
 .empty-row td{text-align:center;padding:18px;color:var(--muted);font-style:italic;background:#ffffff}
 .empty-row span{position:sticky;left:12px;display:inline-block;max-width:calc(100vw - 48px)}
 .num,table.grid thead th.num{text-align:right;font-variant-numeric:tabular-nums}
-.biz-name{font-weight:700;color:var(--ink)}.biz-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.card-tier{display:none}.biz-name{font-weight:700;color:var(--ink)}.biz-meta{font-size:11px;color:var(--muted);margin-top:2px}
 .links a{color:var(--accent);text-decoration:none;font-weight:600}.links a:hover{text-decoration:underline}
 .muted{color:var(--muted);font-size:11px}
-.col-biz{min-width:190px}.col-tier{text-align:center;width:54px}.col-prio{width:108px}.col-status{width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
+.col-biz{min-width:190px}.col-tier{text-align:center;width:54px}.col-prio{min-width:108px}.col-status{min-width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
 .pill{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;border:1px solid transparent}
 .pill-a{background:#dcfce7;color:#14532d;border-color:#86efac}
 .pill-b{background:#fef3c7;color:#78350f;border-color:#fcd34d}
 .pill-c{background:#e2e8f0;color:#334155;border-color:#cbd5e1}
 .pill-u{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
 .pill-v{background:#e0e7ff;color:#312e81;border-color:#a5b4fc}
-.vf{margin-top:4px;white-space:nowrap}.vf-link{color:var(--accent);font-size:11.5px;font-weight:600}
+.vf{margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.vf-link{color:var(--accent);font-size:11.5px;font-weight:600}
 .vf-note{padding:8px 10px;border-bottom:1px solid var(--grid);background:#eef2ff;color:#312e81}
+.save-warn{padding:8px 10px;border-bottom:1px solid var(--grid);background:#fee2e2;color:#991b1b;font-weight:600}
 .pill-sel{width:100%;padding:3px 6px;border-radius:3px;font:inherit;font-size:11.5px;font-weight:700;border:1px solid;cursor:pointer}
 .sel-high{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
 .sel-med{background:#fef3c7;color:#92400e;border-color:#fcd34d}
@@ -694,7 +698,22 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   .toolbar input,.toolbar select,.btn,.btn-sec{flex:1 1 130px;height:36px}
   .toolbar input,.toolbar select,.note-in,.pill-sel{font-size:16px}
   .empty-row td{text-align:left}
-  .col-prio{min-width:124px}.col-status{min-width:158px}
+  .btn-sm,.vf-link,.links a{padding-top:4px;padding-bottom:4px}
+}
+/* On a phone each business is a card: a wide table hid the problem, the status and the notes */
+@media screen and (max-width:640px){
+  .tbl-tall{max-height:80vh}
+  #tracker,#tracker thead,#tracker tbody{display:block}
+  #tracker thead tr{display:flex;flex-wrap:wrap}
+  #tracker thead th{position:static;flex:1 1 auto;padding:10px 8px}
+  #tracker thead th:not(.sortable){display:none}
+  #tracker tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px 10px;border-bottom:2px solid var(--grid)}
+  #tracker tbody td{display:block;min-width:0;width:auto;padding:0;border:0;text-align:left}
+  #tracker tbody td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted)}
+  #tracker .col-biz,#tracker .col-gap,#tracker .col-notes,#tracker .empty-row td{grid-column:1/-1}
+  #tracker .col-tier{display:none}.card-tier{display:inline;font-weight:700}
+  #tracker .col-niche,#tracker .col-win{order:1}#tracker .col-prio{order:2}#tracker .col-status{order:3}#tracker .col-notes{order:4}
+  #tracker tr[data-tier="unscorable"] .col-niche,#tracker tr[data-tier="unscorable"] .col-win{display:none}
 }
 @media print{
   body{background:#ffffff;font-size:10.5px}
@@ -762,6 +781,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     ${verifyFirst.length > 0 ? `<div class="vf-note" id="vf-note" data-always="${showVerifyNote ? "1" : ""}"${showVerifyNote ? "" : ' style="display:none"'}><strong>${verifyFirstLabel}:</strong> ${verifyFirstGroups(verifyFirst, lang)
       .map((g) => `<div>${escapeHtml(`${g.label} (${g.count}). ${g.next_step}`)}</div>`)
       .join("")}</div>` : ""}
+    <div class="save-warn" id="save-warn" role="alert" hidden>${escapeHtml(t("This browser is not saving your changes. Export the CSV before you close this page.", "Este navegador no guarda tus cambios. Exporta el CSV antes de cerrar la página."))}</div>
     <div class="tbl-scroll tbl-tall">
       <table class="grid" id="tracker">
         <thead>
@@ -819,7 +839,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   var KEY=${JSON.stringify(storageKey)};
   var saved={};
   try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){document.getElementById('save-warn').hidden=false;}}
   function stylePrio(el){
     el.className='pill-sel '+(el.value==='High'?'sel-high':el.value==='Medium'?'sel-med':'sel-low');
   }
@@ -836,6 +856,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   var tbody=document.querySelector('#tracker tbody');
   var rows=Array.from(document.querySelectorAll('#tracker tbody tr[data-id]'));
   var emptyRow=document.getElementById('empty-row');
+  var exportBtn=document.getElementById('btn-export'),EXPORT=exportBtn.textContent;
   var countEl=document.getElementById('row-count');
   var kpiBtns=Array.from(document.querySelectorAll('.kpi-btn'));
   var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
@@ -853,6 +874,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       if(ok)vis++;
     });
     if(vfNote)vfNote.style.display=tr==='verify_first'||(!tr&&vfNote.dataset.always)?'':'none';
+    exportBtn.textContent=EXPORT+(vis<rows.length?' ('+vis+')':'');
     if(countEl)countEl.textContent=vis+' / '+rows.length;
     if(emptyRow)emptyRow.style.display=vis===0?'':'none';
   }
@@ -864,17 +886,18 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     });
   });
   rows.forEach(function(r){
-    var id=r.dataset.id||'';
-    var st=saved[id]||{};
+    // Reports made before data-key saved under the row id
+    var id=r.dataset.key;
+    var st=saved[id]||saved[r.dataset.id]||{};
     var pEl=r.querySelector('[data-field="priority"]');
     var sEl=r.querySelector('[data-field="status"]');
     var nEl=r.querySelector('[data-field="notes"]');
     if(st.priority&&pEl){pEl.value=st.priority;r.dataset.priority=st.priority;}
     if(st.status&&sEl){sEl.value=st.status;r.dataset.status=st.status;}
     if(typeof st.notes==='string'&&nEl){nEl.value=st.notes;}
-    if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=saved[id]||{};saved[id].priority=pEl.value;persist();applyFilters();});}
-    if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=saved[id]||{};saved[id].status=sEl.value;persist();applyFilters();});}
-    if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();if((q.value||'').trim())applyFilters();});}
+    if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=st;saved[id].priority=pEl.value;persist();applyFilters();});}
+    if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=st;saved[id].status=sEl.value;persist();applyFilters();});}
+    if(nEl){nEl.addEventListener('input',function(){saved[id]=st;saved[id].notes=nEl.value;persist();if((q.value||'').trim())applyFilters();});}
   });
   var rankTier={A:1,B:2,C:3,unscorable:5};
   function tierRank(r){return r.dataset.verify==='1'?4:(rankTier[r.dataset.tier]||9);}
@@ -919,7 +942,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       navigator.clipboard.writeText(el.textContent||'').then(function(){btn.textContent=${JSON.stringify(t("Copied", "Copiado"))};setTimeout(function(){btn.textContent=orig;},1200);}).catch(function(){});
     });
   });
-  document.getElementById('btn-export').addEventListener('click',function(){
+  exportBtn.addEventListener('click',function(){
     var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes','Verify First','Check URL','Do Not Contact'].map(csvCell).join(',')];
     rows.forEach(function(r){
       if(r.style.display==='none')return;
