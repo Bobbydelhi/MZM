@@ -44,6 +44,41 @@ class TestContactParsing(unittest.TestCase):
             with self.subTest(raw=raw):
                 self.assertIsNone(dedupe.normalize_phone(raw, "ES"))
 
+    def test_numbers_with_missing_or_extra_digits_are_dropped(self) -> None:
+        cases = [
+            ("511 1222", "MX", None),
+            ("951 511 122 233", "MX", None),
+            ("+52 951 511 12", "MX", None),
+            ("951 511 1222", "MX", "+529515111222"),
+            ("+52 1 951 511 1222", "MX", "+5219515111222"),
+            ("91 011 122", "ES", None),
+            ("555-1234", "US", None),
+            ("+44 20 7946 0958", "ES", "+442079460958"),
+        ]
+        for raw, country, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(dedupe.normalize_phone(raw, country), expected)
+
+    def test_mistyped_url_scheme_is_repaired(self) -> None:
+        for raw in ("htttps://a.es", "https://https;//a.es", "https://://www.a.es", "https//a.es"):
+            with self.subTest(raw=raw):
+                self.assertEqual(dedupe.normalize_url(raw)[0], "https://a.es")
+        self.assertEqual(dedupe.normalize_url("https-store.es")[0], "https://https-store.es")
+        self.assertIsNone(dedupe.normalize_url("javascript:alert(1)")[0])
+
+    def test_only_well_formed_emails_are_kept(self) -> None:
+        cases = [
+            ("Hola@A.es", "hola@a.es"),
+            ("a@a.es; b@a.es", "a@a.es"),
+            ("hola@a.es.", "hola@a.es"),
+            ("+34910111222", None),
+            ("hola at a.es", None),
+            ("casa luz@a.es", None),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertEqual(dedupe.normalize_email(raw), expected)
+
     def test_multi_value_website_keeps_first_url(self) -> None:
         for raw in ("https://a.es;https://b.es", "https://a.es ; www.b.es"):
             with self.subTest(raw=raw):
@@ -70,6 +105,26 @@ class TestDuplicateDecisions(unittest.TestCase):
         )
         self.assertEqual(len(kept), 1)
         self.assertEqual(dropped[0]["reason"], "duplicate_domain_location")
+
+    def test_hotels_of_one_group_with_their_own_page_stay_separate(self) -> None:
+        items, _ = run(
+            {"name": "Luz Suites", "website": "https://grupoluz.es/hoteles/suites", "lat": 40.0, "lng": -3.0},
+            {"name": "Mar Plaza", "website": "https://grupoluz.es/hoteles/plaza", "lat": 40.0005, "lng": -3.0},
+            {"name": "Mar Plaza Centro", "website": "https://grupoluz.es/es/plaza", "lat": 40.0005, "lng": -3.0},
+        )
+        self.assertEqual(sorted(b["name"] for b in items)[0], "Luz Suites")
+        self.assertEqual(len(items), 2)
+
+    def test_same_generic_name_with_different_phones_stays_separate(self) -> None:
+        def pair(lat: float, phone: str | None) -> int:
+            return len(run(
+                {"name": "Consultorio Dental", "category": "dentist", "phone": "910111222", "lat": 40.0, "lng": -3.0},
+                {"name": "Consultorio Dental", "category": "dentist", "phone": phone, "lat": lat, "lng": -3.0},
+            )[0])
+
+        self.assertEqual(pair(40.0004, "910333444"), 2)  # 44 m
+        self.assertEqual(pair(40.0004, None), 1)
+        self.assertEqual(pair(40.0001, "910333444"), 1)  # 11 m: one place with two numbers
 
     def test_ampersand_and_its_word_are_the_same_name(self) -> None:
         for a, b in (("The Gannet & Ladle", "Gannet and Ladle"), ("Sol & Sal", "Sol y Sal")):

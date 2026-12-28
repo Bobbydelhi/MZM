@@ -45,6 +45,17 @@ DEFAULT_CALLING_CODES = {
     "JP": "81",
 }
 
+# Digits after the calling code, for countries where every full number has the same length. A listed
+# number of any other length cannot be dialled: it lacks the area code or has a typo.
+NATIONAL_LENGTHS = {
+    "34": 9,
+    "52": 10,
+    "57": 10,
+    "1": 10,
+    "33": 9,
+    "351": 9,
+}
+
 TRACKING_PARAMS = {
     "utm_source",
     "utm_medium",
@@ -124,6 +135,18 @@ def normalize_text(value: str | None) -> str:
 
 
 def normalize_phone(raw_phone: Any, country_code: str = "") -> str | None:
+    """E.164 number, or None when the listed value is not a complete phone number."""
+    phone = _to_e164(raw_phone, country_code)
+    cc = DEFAULT_CALLING_CODES.get(country_code.upper())
+    if phone and cc in NATIONAL_LENGTHS and phone.startswith(f"+{cc}"):
+        national = phone[1 + len(cc) :]
+        old_mexican_mobile = cc == "52" and len(national) == 11 and national.startswith("1")
+        if len(national) != NATIONAL_LENGTHS[cc] and not old_mexican_mobile:
+            return None
+    return phone
+
+
+def _to_e164(raw_phone: Any, country_code: str) -> str | None:
     if raw_phone is None or not isinstance(raw_phone, str):
         return None
     # OSM separates multiple values with ";"; directories also use "," or " / " (only split on
@@ -161,6 +184,10 @@ def normalize_url(raw_url: Any) -> tuple[str | None, str, bool]:
         return None, "", False
     # OSM separates multiple values with ";": keep the first URL
     url = re.split(r"\s*;\s*(?=https?://|www\.)", raw_url.strip(), maxsplit=1, flags=re.IGNORECASE)[0].strip()
+    # "htttps://", "http://https;//", "http://://": a mistyped scheme must not read as "no website"
+    typo = re.match(r"^(?:h+t+p+(s?)[:;/]\W*/\W*){1,2}(?=\w)", url, flags=re.IGNORECASE)
+    if typo and not re.match(r"^https?://(?!h+t+p+s?[:;])\w", url, flags=re.IGNORECASE):
+        url = f"http{typo.group(1).lower()}://{url[typo.end():]}"
     if not url:
         return None, "", False
     scheme_match = re.match(r"^([a-zA-Z][a-zA-Z0-9+.-]*):", url)
@@ -199,6 +226,17 @@ def normalize_url(raw_url: Any) -> tuple[str | None, str, bool]:
     )
     domain_key = "" if is_shared_host(host) else host
     return clean, domain_key, had_utm
+
+
+def normalize_email(raw_email: Any) -> str | None:
+    """First well-formed address in the field, or None."""
+    if not isinstance(raw_email, str):
+        return None
+    for part in re.split(r"[;,]", raw_email.lower()):
+        email = part.strip().removeprefix("mailto:").rstrip(".")
+        if re.fullmatch(r"[^@\s<>\"]+@[^@\s<>\"]+\.[^\W\d]{2,}", email):
+            return email
+    return None
 
 
 def haversine_m(
@@ -383,7 +421,6 @@ def normalize_raw_record(raw: dict[str, Any], country_code: str) -> dict[str, An
     def clean_str(v: Any) -> str:
         return v.strip() if isinstance(v, str) else ""
 
-    email_raw = clean_str(raw.get("public_email") or raw.get("email")).lower()
     raw_has_utm = raw.get("website_has_utm_raw")
     website_has_utm_raw: bool | None = (
         bool(raw_has_utm) if isinstance(raw_has_utm, bool) else (had_utm if website_url else None)
@@ -398,7 +435,7 @@ def normalize_raw_record(raw: dict[str, Any], country_code: str) -> dict[str, An
         "lat": safe_float(raw.get("lat")),
         "lng": safe_float(raw.get("lng")),
         "phone_e164": normalize_phone(raw.get("phone_e164") or raw.get("phone"), country_code),
-        "public_email": email_raw or None,
+        "public_email": normalize_email(raw.get("public_email") or raw.get("email")),
         "website_url": website_url,
         "website_has_utm_raw": website_has_utm_raw,
         "domain_key": domain_key,
@@ -437,6 +474,15 @@ def strip_venue_prefixes(name: str) -> str:
     return core
 
 
+def _separate_pages(a: dict[str, Any], b: dict[str, Any], sim: float) -> bool:
+    """Two names with a page each on one domain: hotels of a group, or shops of a mall's website."""
+    path_a, path_b = (urlparse(r.get("website_url") or "").path for r in (a, b))
+    if not path_a or not path_b or path_a == path_b or sim >= 0.88:
+        return False
+    core_a, core_b = (f" {strip_venue_prefixes(r.get('name', ''))} " for r in (a, b))
+    return core_a not in core_b and core_b not in core_a
+
+
 def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
     if a.get("place_id") and b.get("place_id") and a["place_id"] == b["place_id"]:
         return True, "duplicate_place_id"
@@ -450,16 +496,19 @@ def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
             return True, "duplicate_phone"
 
     if a.get("domain_key") and b.get("domain_key") and a["domain_key"] == b["domain_key"]:
-        if (dist is not None and dist <= 200) or (dist is None and sim >= 0.92):
+        if (dist is not None and dist <= 200 and not _separate_pages(a, b, sim)) or (dist is None and sim >= 0.92):
             return True, "duplicate_domain_location"
 
-    if sim >= 0.88 and dist is not None and dist <= 120:
+    # Two practices called just "Dental Clinic" on the same street: each has its own number
+    both_phones = bool(a.get("phone_e164") and b.get("phone_e164"))
+    max_dist = 25 if both_phones and a["phone_e164"] != b["phone_e164"] else 120
+    if sim >= 0.88 and dist is not None and dist <= max_dist:
         return True, "duplicate_name_geo"
 
     # Merge typos/prefix variants within 60m in the same (or missing) category
     # e.g. "Tornaviento" vs "Hotel Tornavinto" (0.97 core sim, 34m)
     # without merging distinct nearby venues like "Mirlo Boutique Urban" vs "Mirlo Boutique Puerto" (0.77).
-    if dist is not None and dist <= 60:
+    if dist is not None and dist <= min(60, max_dist):
         cat_a = normalize_text(a.get("primary_category", ""))
         cat_b = normalize_text(b.get("primary_category", ""))
         same_or_empty_cat = not cat_a or not cat_b or cat_a == "unknown" or cat_b == "unknown" or cat_a == cat_b
