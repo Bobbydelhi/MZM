@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
-import { discoverBusinesses, expandCategory, inferOsmBusinessStatus } from "../src/discovery.js";
+import { discoverBusinesses, expandCategory, inferOsmBusinessStatus, overpassRetry } from "../src/discovery.js";
 import { readJsonlIfExists } from "../src/fs-bridge.js";
 import type { SearchPlan } from "../src/types.js";
 import { stubFetch, testConfig } from "./support.js";
@@ -47,6 +47,7 @@ const overpass = (...elements: unknown[]) => Response.json({ elements });
 const host = (url: string) => new URL(url).hostname;
 
 describe("discovery failover", () => {
+  overpassRetry.delayMs = 0;
   let dir: string;
   beforeEach(async () => {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-disc-"));
@@ -102,6 +103,58 @@ describe("discovery failover", () => {
     assert.equal(log.source_tier, "tier3_osm_nominatim_poi");
   });
 
+  it("reports a category nobody could check as failed, not as empty", async () => {
+    stubFetch((url, init) => {
+      if (host(url) === "nominatim.openstreetmap.org") return Response.json([]);
+      return String(init?.body).includes("lawyer") ? new Response("", { status: 504 }) : overpass(osmNode("Casa Luz"));
+    });
+    const { result } = await discover(plan(["restaurante", "abogado"]));
+    assert.deepEqual(result.failed_categories, ["abogado"]);
+    assert.deepEqual(result.empty_categories, []);
+    assert.equal(result.coverage_pct, 50);
+    assert.ok(result.warnings.some((w) => /Could not check abogado: .*does not mean there are none/.test(w)));
+    const log = JSON.parse(await fs.readFile(result.log_file, "utf-8")) as { failed_categories: string[] };
+    assert.deepEqual(log.failed_categories, ["abogado"]);
+  });
+
+  it("asks Overpass once more about the categories that failed", async () => {
+    let busy = 4; // every mirror, once
+    const calls = stubFetch((_url, init) =>
+      String(init?.body).includes("hotel") && busy-- > 0 ? new Response("", { status: 429 }) : overpass(osmNode("Casa Luz"))
+    );
+    const { result } = await discover(plan(["restaurante", "hotel"]));
+    assert.deepEqual([result.failed_categories, result.empty_categories, result.coverage_pct], [[], [], 100]);
+    assert.ok(calls.every((u) => host(u) !== "nominatim.openstreetmap.org"));
+  });
+
+  it("stops retrying when the servers are still down", async () => {
+    const calls = stubFetch((url) =>
+      host(url) === "nominatim.openstreetmap.org" ? Response.json([{ name: "Casa Luz", lat: "40", lon: "-3" }]) : new Response("", { status: 503 })
+    );
+    const { result } = await discover(plan(["restaurante", "hotel", "farmacia"]));
+    assert.equal(calls.filter((u) => host(u) !== "nominatim.openstreetmap.org").length, 4 * 3 + 4);
+    assert.deepEqual(result.fallback_categories, ["restaurante", "hotel", "farmacia"]);
+    assert.ok(result.warnings.some((w) => /restaurante, hotel, farmacia: these come from the .* fallback/.test(w)));
+  });
+
+  it("asks the fallback search by type first and then by the words as typed", async () => {
+    const asked: string[] = [];
+    stubFetch((url) => {
+      if (host(url) !== "nominatim.openstreetmap.org") return new Response("", { status: 503 });
+      const q = new URL(url).searchParams.get("q")!;
+      asked.push(q);
+      return Response.json(q === "clínica dental" ? [{ name: "Dental Luz", category: "amenity", type: "dentist", lat: "40", lon: "-3" }] : []);
+    });
+    const { rows } = await discover(plan(["clínica dental"]));
+    assert.deepEqual(asked, ["dentist", "clínica dental"]);
+    assert.deepEqual(rows.map((r) => r.name), ["Dental Luz"]);
+  });
+
+  it("lists a place that matches two categories once", async () => {
+    stubFetch(() => overpass(osmNode("Casa Luz")));
+    assert.equal((await discover(plan(["estética", "peluquería"]))).rows.length, 1);
+  });
+
   it("keeps Overpass as the tier when Nominatim only fills in one failed category", async () => {
     stubFetch((url, init) => {
       if (host(url) === "nominatim.openstreetmap.org") return Response.json([{ name: "Hotel Sol", lat: "40", lon: "-3" }]);
@@ -146,6 +199,7 @@ describe("discovery failover", () => {
     ["MX", "55 1234 5678", "https://wa.me/525512345678"],
     ["BR", "(11) 91234-5678", "https://wa.me/5511912345678"],
     ["JP", "090-1234-5678", "https://wa.me/819012345678"],
+    ["MA", "0612 34 56 78", "https://wa.me/212612345678"],
     ["AR", "011 15 1234 5678", null],
     ["XX", "600 111 222", null],
     ["XX", "+34 600 111 222", "https://wa.me/34600111222"],
@@ -216,9 +270,9 @@ describe("discovery failover", () => {
       )
     );
     const { rows } = await discover();
-    assert.deepEqual(rows.map((r) => [r.phone, r.address]), [
-      ["+34 600 111 222", "Calle Sol 3, Villaluz"],
-      ["+34 910 111 222", "Calle Luna"],
+    assert.deepEqual(rows.map((r) => [r.phone, r.other_phones, r.address]), [
+      ["+34 600 111 222", [], "Calle Sol 3, Villaluz"],
+      ["+34 910 111 222", ["+34 600 333 444"], "Calle Luna"],
     ]);
   });
 
@@ -333,6 +387,13 @@ describe("category expansion", () => {
       ["estate agents", '["office"="estate_agent"]'],
       ["roofing contractor", '["craft"="roofer"]'],
       ["B&B", '["tourism"="guest_house"]'],
+      ["medical clinic", '["amenity"="clinic"]'],
+      ["doctor's office", '["amenity"="doctors"]'],
+      ["cabinet médical", '["amenity"="doctors"]'],
+      ["cabinet dentaire", '["amenity"="dentist"]'],
+      ["clinique vétérinaire", '["amenity"="veterinary"]'],
+      ["pharmacie", '["amenity"="pharmacy"]'],
+      ["salon de thé", '["amenity"="cafe"]'],
       ["avocat", '["office"="lawyer"]'],
       ["garage automobile", '["shop"="car_repair"]'],
       ["kinésithérapeute", '["healthcare"="physiotherapist"]'],

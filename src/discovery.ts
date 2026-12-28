@@ -306,8 +306,12 @@ const TRADES: Array<[names: string, osmTags: string[]]> = [
   ["kinesitherapeute kinesitherapie kine physiotherapeute physiotherapist physical_therapist physical_therapy fisioterapista physiotherapie", PHYSIO_TAGS],
   ["solicitor attorney law_firm avocat advogado rechtsanwalt avvocato", LAWYER_TAGS],
   ["psychologue psicologa psicologia psicoterapeuta psychotherapist psychotherapeut psychologe psicologo therapist! counselor! counsellor!", PSYCHOLOGY_TAGS],
+  [
+    "medical_clinic medical_center medical_centre medical_practice medical_office health_clinic health_centre health_center walk_in_clinic doctor! doctor_s_office physician general_practitioner family_doctor medico! medica! clinica_medica centro_medico consultorio_medico consulta_medica medecin medecin_generaliste cabinet_medical centre_medical clinique! clinique_medicale docteur arzt arztpraxis hausarzt clinica_geral",
+    ['["amenity"="doctors"]', '["amenity"="clinic"]', '["healthcare"~"^(doctor|clinic)$"]', '["office"="physician"]'],
+  ],
   ["osteopath osteopathe osteopata osteopatia osteopathy osteopathie", ['["healthcare:speciality"~"osteopath",i]', '["healthcare"]["name"~"oste[oó]pat",i]']],
-  ["dentista_infantil zahnarzt", ['["amenity"="dentist"]']],
+  ["dentista_infantil dentiste chirurgien_dentiste cabinet_dentaire clinique_dentaire zahnarzt", ['["amenity"="dentist"]']],
   ["garage! garage_automobile garagiste mechanic! mecanicien oficina_mecanica autowerkstatt autofficina car_repair mot_garage", ['["shop"="car_repair"]']],
   ["institut_de_beaute salao_de_beleza kosmetikstudio centro_estetico beautician", ['["shop"="beauty"]']],
   ["nail_salon nail_bar manicura unas! salon_de_unas onglerie nagelstudio", ['["shop"="beauty"]["beauty"~"nails"]', '["shop"="beauty"]["name"~"nail|uñas|ongle|nägel",i]']],
@@ -343,8 +347,16 @@ const TRADES: Array<[names: string, osmTags: string[]]> = [
   ["bakery boulangerie padaria backerei panificio panetteria", ['["shop"="bakery"]']],
   ["florist flower_shop fleuriste floreria florista floricultura blumenladen fiorista fioraio", ['["shop"="florist"]']],
   ["opticien oculista! optiker ottico eye_clinic!", ['["shop"="optician"]']],
-  ["pharmacie apotheke chemist!", ['["amenity"="pharmacy"]']],
+  ["pharmacie pharmacies farmacie parapharmacie drugstore apotheke chemist!", ['["amenity"="pharmacy"]']],
   ["veterinario veterinaire tierarzt vet_clinic vet!", ['["amenity"="veterinary"]']],
+  ["coffee_house coffeehouse salon_de_the tea_room cafes", ['["amenity"="cafe"]']],
+  ["gite! chambres_d_hotes maison_d_hotes riad!", ['["tourism"="guest_house"]']],
+  ["restaurante_familiar brasserie bistro bistrot trattoria ristorante pizzeria", ['["amenity"="restaurant"]']],
+  ["salle_de_sport fitness_center fitness_centre fitness_studio academia_de_ginastica ginasio palestra", ['["leisure"="fitness_centre"]']],
+  ["librairie bookstore livraria buchhandlung libreria!", ['["shop"="books"]']],
+  ["boucherie carniceria butcher acougue metzgerei macelleria", ['["shop"="butcher"]']],
+  ["supermarket supermercado supermarche supermarkt", ['["shop"="supermarket"]']],
+  ["quincaillerie ferreteria hardware_store ferragens", ['["shop"="hardware"]', '["shop"="doityourself"]']],
   ["takeaway takeout fast_food comida_rapida comida_para_llevar", ['["amenity"="fast_food"]']],
   ["tattoo tattoo_studio estudio_de_tatuajes tatuador tatuajes tatoueur salon_de_tatouage", ['["shop"="tattoo"]']],
   ["caterer catering traiteur", ['["craft"="caterer"]']],
@@ -393,6 +405,38 @@ const COUNTRY_TO_LOCALE: Record<string, string> = {
   BR: "pt-BR",
   NL: "nl-NL",
   JP: "ja-JP",
+  MA: "fr-MA",
+  DZ: "fr-DZ",
+  TN: "fr-TN",
+  SN: "fr-SN",
+  CI: "fr-CI",
+  LU: "fr-LU",
+  VE: "es-VE",
+  BO: "es-BO",
+  PY: "es-PY",
+  CR: "es-CR",
+  PA: "es-PA",
+  GT: "es-GT",
+  HN: "es-HN",
+  SV: "es-SV",
+  NI: "es-NI",
+  DO: "es-DO",
+  PR: "es-PR",
+  CU: "es-CU",
+  AO: "pt-AO",
+  MZ: "pt-MZ",
+  NZ: "en-NZ",
+  ZA: "en-ZA",
+  IN: "en-IN",
+  GR: "el-GR",
+  PL: "pl-PL",
+  SE: "sv-SE",
+  DK: "da-DK",
+  FI: "fi-FI",
+  CZ: "cs-CZ",
+  RO: "ro-RO",
+  HU: "hu-HU",
+  TR: "tr-TR",
 };
 
 function normalizeKey(value: string): string {
@@ -908,7 +952,12 @@ export interface DiscoveryResult {
   cells_planned: number;
   cells_completed: number;
   coverage_pct: number;
+  /** The source answered and has nothing. */
   empty_categories: string[];
+  /** No source could be asked reliably: there may well be businesses. */
+  failed_categories: string[];
+  /** Listed only by the fallback search, which finds fewer. */
+  fallback_categories: string[];
   warnings: string[];
   raw_file: string;
   log_file: string;
@@ -1002,6 +1051,8 @@ const MOBILE_NUMBERS: Record<string, { cc: string; national: RegExp; trunkZero?:
   IE: { cc: "353", national: /^8[3-9]\d{7}$/, trunkZero: true },
   IT: { cc: "39", national: /^3\d{8,9}$/ },
   JP: { cc: "81", national: /^[789]0\d{8}$/, trunkZero: true },
+  DZ: { cc: "213", national: /^[567]\d{8}$/, trunkZero: true },
+  MA: { cc: "212", national: /^[67]\d{8}$/, trunkZero: true },
   MX: { cc: "52", national: /^[2-9]\d{9}$/ },
   NL: { cc: "31", national: /^6\d{8}$/, trunkZero: true },
   PE: { cc: "51", national: /^9\d{8}$/ },
@@ -1113,8 +1164,22 @@ export function inferOsmBusinessStatus(tags: Record<string, string>): "OPERATION
   return "OPERATIONAL";
 }
 
-function osmPhone(t: Record<string, string>): string | null {
-  return t.phone ?? t["contact:phone"] ?? t.mobile ?? t["contact:mobile"] ?? t["phone:mobile"] ?? null;
+const PHONE_KEYS = [
+  "phone",
+  "contact:phone",
+  "mobile",
+  "contact:mobile",
+  "phone:mobile",
+  "phone_1",
+  "phone_2",
+  "contact:phone2",
+  "contact:phone3",
+];
+
+/** The main number as listed, and those under other tags. Deduplication splits and checks them. */
+function osmPhones(t: Record<string, string>): { phone: string | null; other_phones: string[] } {
+  const [phone = null, ...others] = PHONE_KEYS.map((k) => t[k]).filter(Boolean);
+  return { phone, other_phones: others };
 }
 
 /** Drops public places that an unmapped category matched only by name. */
@@ -1347,7 +1412,9 @@ async function getOverpassEndpoints(
 async function discoverViaOverpass(
   plan: SearchPlan,
   config: MzmEnvConfig,
-  maxResults: number
+  maxResults: number,
+  categories = plan.categories,
+  isRetry = false
 ): Promise<{
   rows: Record<string, unknown>[];
   completed: number;
@@ -1366,7 +1433,12 @@ async function discoverViaOverpass(
   let preferredEndpoint: string | null = null;
   const endpoints = await getOverpassEndpoints(config, warnings);
 
-  for (const cat of plan.categories) {
+  for (const cat of categories) {
+    // Still nobody answers: more requests would only add load
+    if (isRetry && failedCats.length > 0 && completed === 0) {
+      failedCats.push(cat);
+      continue;
+    }
     const { osmTags } = expandCategory(cat);
     const clauses = osmTags
       .map((tag) => `node${tag}(${bbox});way${tag}(${bbox});relation${tag}(${bbox});`)
@@ -1382,7 +1454,7 @@ async function discoverViaOverpass(
     for (const endpoint of ordered) {
       const hostLabel = safeHost(endpoint);
       const isPreferred = endpoint === preferredEndpoint;
-      const attemptTimeout = isPreferred
+      const attemptTimeout = isPreferred || isRetry
         ? Math.max(config.httpTimeoutMs, 20_000)
         : 7_500;
       try {
@@ -1444,7 +1516,7 @@ async function discoverViaOverpass(
             address: addr || null,
             lat,
             lng,
-            phone: osmPhone(t),
+            ...osmPhones(t),
             public_email: t.email ?? t["contact:email"] ?? null,
             website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
             whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp, plan.country_code),
@@ -1479,6 +1551,15 @@ async function discoverViaOverpass(
   return { rows, completed, failedCats, emptyCats, warnings, usedEndpoint: preferredEndpoint };
 }
 
+/** How long to wait before asking Overpass again. Tests set it to zero. */
+export const overpassRetry = { delayMs: 10_000 };
+
+/** "dentist" for clínica dental: Nominatim knows the usual types by their English name. */
+function nominatimPhrase(category: string): string | undefined {
+  const tag = /^\["(?:amenity|shop|tourism)"="([a-z_]+)"\]$/.exec(expandCategory(category).osmTags[0] ?? "");
+  return tag?.[1].replace(/_/g, " ");
+}
+
 async function discoverViaNominatimPoi(
   plan: SearchPlan,
   categories: string[],
@@ -1486,8 +1567,7 @@ async function discoverViaNominatimPoi(
   maxResults: number
 ): Promise<{
   rows: Record<string, unknown>[];
-  completed: number;
-  emptyCats: string[];
+  foundCats: string[];
   warnings: string[];
 }> {
   const { ne, sw } = plan.bounding_box;
@@ -1495,14 +1575,20 @@ async function discoverViaNominatimPoi(
   const viewbox = `${sw[1]},${ne[0]},${ne[1]},${sw[0]}`;
   const warnings: string[] = [];
   const rows: Record<string, unknown>[] = [];
-  const emptyCats: string[] = [];
-  let completed = 0;
+  const foundCats: string[] = [];
 
-  for (let i = 0; i < categories.length; i++) {
-    const cat = categories[i];
+  // The plain English name of the tag finds places by type; the words as typed are the second try
+  const searches = categories.flatMap((cat) =>
+    Array.from(new Set([nominatimPhrase(cat), cat].filter(Boolean) as string[]), (phrase) => ({ cat, phrase }))
+  );
+  let asked = 0;
+  for (const { cat, phrase } of searches) {
+    if (foundCats.includes(cat)) continue;
+    // Respect Nominatim 1 req/sec public usage policy
+    if (asked++ > 0) await new Promise((r) => setTimeout(r, 1050));
     try {
       const url = new URL("https://nominatim.openstreetmap.org/search");
-      url.searchParams.set("q", cat);
+      url.searchParams.set("q", phrase);
       url.searchParams.set("format", "jsonv2");
       url.searchParams.set("extratags", "1");
       url.searchParams.set("addressdetails", "1");
@@ -1560,7 +1646,7 @@ async function discoverViaNominatimPoi(
           address: addr || null,
           lat: lat !== null && Number.isFinite(lat) ? lat : null,
           lng: lng !== null && Number.isFinite(lng) ? lng : null,
-          phone: osmPhone(t),
+          ...osmPhones(t),
           public_email: t.email ?? t["contact:email"] ?? null,
           website_url: t.website ?? t["contact:website"] ?? t.url ?? t["contact:url"] ?? null,
           whatsapp_url: normalizeWhatsappTag(t["contact:whatsapp"] ?? t.whatsapp, plan.country_code),
@@ -1578,18 +1664,12 @@ async function discoverViaNominatimPoi(
         });
         addedForCat++;
       }
-      if (addedForCat === 0) emptyCats.push(cat);
-      completed++;
+      if (addedForCat > 0) foundCats.push(cat);
     } catch (err) {
       warnings.push(`Nominatim POI error for '${cat}': ${sanitizeUrlForLog((err as Error).message)}`);
-    } finally {
-      // Respect Nominatim 1 req/sec public usage policy between requests (skip trailing sleep)
-      if (i < categories.length - 1) {
-        await new Promise((r) => setTimeout(r, 1050));
-      }
     }
   }
-  return { rows, completed, emptyCats, warnings };
+  return { rows, foundCats, warnings };
 }
 
 export async function discoverBusinesses(
@@ -1608,6 +1688,8 @@ export async function discoverBusinesses(
     warnings: [],
   };
   let emptyCategories: string[] = [];
+  let failedCategories: string[] = [];
+  let fallbackCategories: string[] = [];
   let planned = plan.grid_queries.length;
   const allWarnings: string[] = [];
 
@@ -1631,27 +1713,52 @@ export async function discoverBusinesses(
     tier = "tier3_osm_overpass_public";
     planned = plan.categories.length;
     const ov = await discoverViaOverpass(plan, config, maxResults);
+    allWarnings.push(...ov.warnings);
+    // Busy public servers often recover in seconds. With no answer of any kind, there is no point.
+    if (ov.failedCats.length > 0 && (ov.completed > 0 || ov.warnings.some((w) => /\bHTTP \d{3}\b|error remark|did not answer|ECONNRESET/.test(w)))) {
+      await new Promise((r) => setTimeout(r, overpassRetry.delayMs));
+      const again = await discoverViaOverpass(plan, config, maxResults, ov.failedCats, true);
+      allWarnings.push(...again.warnings);
+      ov.rows.push(...again.rows);
+      ov.completed += again.completed;
+      ov.emptyCats.push(...again.emptyCats);
+      ov.failedCats = again.failedCats;
+    }
     result = { rows: ov.rows, completed: ov.completed, warnings: ov.warnings };
     emptyCategories = [...ov.emptyCats];
-    allWarnings.push(...ov.warnings);
 
-    // Retry only failed categories (or all if 0 succeeded) via Nominatim bounded POI search
+    // Last resort: a bounded Nominatim search, which finds some businesses but never proves there are none
     if (ov.failedCats.length > 0) {
-      allWarnings.push(
-        `Fallback to tier3_osm_nominatim_poi for ${ov.failedCats.length} failed Overpass categor${ov.failedCats.length === 1 ? "y" : "ies"}: ${ov.failedCats.join(", ")}.`
-      );
       const nom = await discoverViaNominatimPoi(plan, ov.failedCats, config, maxResults);
       allWarnings.push(...nom.warnings);
       result.rows.push(...nom.rows);
-      result.completed += nom.completed;
-      emptyCategories.push(...nom.emptyCats);
-      if (ov.completed === 0 && nom.completed > 0) {
+      result.completed += nom.foundCats.length;
+      fallbackCategories = nom.foundCats;
+      failedCategories = ov.failedCats.filter((c) => !nom.foundCats.includes(c));
+      if (fallbackCategories.length > 0) {
+        allWarnings.push(
+          `Overpass did not answer for ${fallbackCategories.join(", ")}: these come from the tier3_osm_nominatim_poi fallback, which lists fewer businesses. Run again later for the full list.`
+        );
+      }
+      if (failedCategories.length > 0) {
+        allWarnings.push(
+          `Could not check ${failedCategories.join(", ")}: the map servers did not answer. This does not mean there are none. Run again later.`
+        );
+      }
+      if (ov.completed === 0 && nom.foundCats.length > 0) {
         tier = "tier3_osm_nominatim_poi";
       }
     }
   }
 
-  const trimmedRows = roundRobinCap(result.rows, maxResults);
+  // One place can match two categories: list it once, so that it does not use up two results
+  const seen = new Set<string>();
+  const uniqueRows = result.rows.filter((r) => {
+    if (r.lat == null || r.lng == null) return true;
+    const key = JSON.stringify([r.place_id, r.name, r.lat, r.lng]);
+    return !seen.has(key) && seen.add(key);
+  });
+  const trimmedRows = roundRobinCap(uniqueRows, maxResults);
   await writeJsonl(rawFile, trimmedRows);
 
   const coveragePct = planned > 0 ? Number(((result.completed / planned) * 100).toFixed(1)) : 0;
@@ -1663,6 +1770,8 @@ export async function discoverBusinesses(
     cells_completed: result.completed,
     coverage_pct: coveragePct,
     empty_categories: emptyCategories,
+    failed_categories: failedCategories,
+    fallback_categories: fallbackCategories,
     raw_count: trimmedRows.length,
     warnings: allWarnings,
     captured_at: isoNow(),
@@ -1690,6 +1799,8 @@ export async function discoverBusinesses(
     cells_completed: result.completed,
     coverage_pct: coveragePct,
     empty_categories: emptyCategories,
+    failed_categories: failedCategories,
+    fallback_categories: fallbackCategories,
     warnings: allWarnings,
     raw_file: rawFile,
     log_file: logFile,
