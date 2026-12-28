@@ -48,9 +48,9 @@ mzm "local SEO" "Austin, Texas" --categories "dental clinic,lawyer"
 
 MZM picks suitable types of business for your service, for example restaurants, salons and clinics for review cards.
 
-Reports are in English unless you pass `--lang es` or describe the service in Spanish. A Spanish city name alone does not change the language.
+Reports are in English unless you pass `--lang es`, set `MZM_REPORT_LANGUAGE=es` or describe the service in Spanish. A Spanish city name alone does not change the language.
 
-Other commands: `mzm runs` lists saved runs, `mzm doctor` checks your setup, `mzm --help` shows everything.
+Other commands: `mzm runs` lists saved runs as JSON, `mzm doctor` checks your setup, `mzm --help` shows everything.
 
 ---
 
@@ -161,7 +161,7 @@ All settings are environment variables, and all are optional.
 |---|---|---|
 | `MZM_OUTPUT_DIR` | `./runs` | Where runs are saved |
 | `MZM_DEFAULT_MODE` | `deep` | `deep` or `quick` |
-| `MZM_REPORT_LANGUAGE` | `en` | `en` or `es` |
+| `MZM_REPORT_LANGUAGE` | `en` | `es` makes every report Spanish. With `en`, a service described in Spanish still gives a Spanish report; use `--lang en` to avoid it |
 | `MZM_INCLUDE_CLOSED` | `false` | `true` keeps permanently closed businesses |
 | `MZM_HTTP_TIMEOUT_MS` | `12000` | Request timeout, from 2000 to 120000. Websites get at most 7000 |
 | `MZM_CONCURRENCY` | `8` | Websites checked at once, from 1 to 16 |
@@ -200,11 +200,24 @@ export NODE_USE_ENV_PROXY=1
 Runs are saved in `MZM_OUTPUT_DIR/<zone_id>/<YYYY-MM-DD>/`. Running the same place again on the same day replaces the earlier files. For examples, see the [sample run](examples/fictional-town-sample/).
 
 - **`report.html`**: interactive tracker in one file, with no external requests. Priority, status and notes are saved in your browser, not in the file. Use **Export CSV** to keep a copy.
-- **`gifts/`**: one page for each of the best leads, to [show the owner](#gift-page).
-- **`mzm_report.md`**: written report with outreach diagrams for the best leads.
+- **`gifts/`**: pages to [show the owner](#gift-page) of a lead. Only when the audit confirmed a problem.
+- **`mzm_report.md`**: written report with [call sheets](#call-sheet) and outreach diagrams for the best leads.
 - **`prospects.csv`**: one row per business. It opens in Excel with accents intact, and risky cells are neutralized.
 - **`opportunities.json`**: scores, reasons and suggested offers.
 - **Other JSON files**: businesses found (`businesses_base.json`), the result of each check (`web_audit.json`, `gbp_audit.json` and others), what was removed (`discarded.json`) and the search log (`extraction_log.json`).
+
+### Scores
+
+MZM looks at up to seven areas: the map listing, the website, local SEO, reviews, social media, photos and ads. A normal run covers the listing, website, reviews and ads. An assistant with web access [can add the other three](#5-mcp-reference). The score, from 0 to 100, goes up when a business has more to improve, shows signs of being active and fits what you sell.
+
+| Tier | Meaning |
+|---|---|
+| **A** | Score of 70 or more, with enough evidence |
+| **B** | Score of 50 or more: worth a look |
+| **C** | Less to improve, or a weaker fit |
+| **Unscorable** | Fewer than three areas had data, so there is no score |
+
+Without API keys, a normal run cannot collect enough evidence for tier A, so start with tier B. A blocked or failed check leaves that area without a score. It never counts against the business.
 
 ### Verify first
 
@@ -232,15 +245,15 @@ A Gold Mine is a scored business that passes six checks. Call it first.
 | `reachable` | A phone number, WhatsApp or email is public |
 | `independent` | It does not look like part of a chain |
 
-Each check is `yes`, `no` or `unknown`, with its evidence. `unknown` never counts as a yes, so without API keys many runs have no Gold Mine. The report then shows the business that came closest and what is missing. A Gold Mine is a good place to start, not a promise of a sale, and it does not change the score or the tier.
+Each check is `yes`, `no` or `unknown`, with its evidence. `unknown` never counts as a yes, so without API keys many runs have no Gold Mine. The report then shows the business that came closest and what is missing. If no business has a score, there is no Gold Mine section. A Gold Mine is a good place to start, not a promise of a sale, and it does not change the score or the tier.
 
 The data is in `gold_mine` in `opportunities.json` and in the `gold_mine` column of `prospects.csv`. The MCP tool `mzm_query_prospects` accepts `gold_mine: true`.
 
 ### Gift page
 
-The best leads with a problem confirmed by the audit also get a page in `gifts/` with up to three things the owner can improve, each one seen by the audit, and a sample of how a home page could look on a phone. The path is in `gift_page` in `opportunities.json`.
+The best leads with a problem confirmed by the audit, up to six, also get a page in `gifts/`. It has up to three things the owner can improve, each one seen by the audit. If any of them is about the website, it also shows a sample of how a home page could look on a phone. The path is in `gift_page` in `opportunities.json`.
 
-Open the page and check that each point is still true. MZM reads only the home page, before scripts run, and recognizes the most common booking services and link texts, so it can miss a form or button. Then fill in the yellow text and save it as a PDF. MZM never sends it.
+Open the page and check that each point is still true. MZM reads only the listed page, normally the home page, and does not run its scripts. It recognizes the most common booking services and link texts, so it can miss a form or button. Then fill in the yellow text and save it as a PDF. MZM never sends it.
 
 ### Rehearse the call
 
@@ -248,21 +261,21 @@ In Claude Code, run `/mzm:mzm-rehearse`. In any other client connected to MZM, a
 
 ### Jarvis mode
 
-In Claude Code, `/mzm:mzm-jarvis` works through your leads with you: who to call today, who to follow up, and which emails and meetings to prepare. It uses the mail and calendar connectors of your own Claude account. MZM does not see your password or your mailbox.
+In Claude Code, `/mzm:mzm-jarvis` works through the leads of a saved run with you: who to call today, who to follow up, and which emails and meetings to prepare. It uses the mail and calendar connectors of your own Claude account. MZM does not see your password or your mailbox.
 
-1. Connect Gmail, Google Calendar or Microsoft 365 in the connector settings of claude.ai. This step is optional: without them you get text to copy.
-2. In Claude Code, log in with that same claude.ai account and check with `/mcp` that they appear.
+1. Connect Gmail, Google Calendar or Microsoft 365 in the [connector settings](https://claude.ai/customize/connectors) of claude.ai. This step is optional: without them you get text to copy.
+2. In Claude Code, log in with that same claude.ai account and check with `/mcp` that they appear. They do not load if you use Claude Code with an API key.
 3. Run `/mzm:mzm-jarvis`.
 
-Claude is told to show you each email and meeting and to wait for your yes. As a second safeguard, keep the connector's own approval on: it is the default, and automatic modes can skip it.
+Claude is told to show you each email and meeting and to wait for your yes. These are instructions, not a lock. As a second safeguard, use Claude Code's default permission mode, which asks before a connector acts. Auto and bypass modes can skip that question.
 
 What it does not do: make calls, send in bulk, or work while you are away. Some connectors cannot attach files or add a Teams or Meet link, so you may have to add those yourself.
 
-**Contact log.** `contact-log.jsonl`, in your output folder, keeps who you contacted, across all runs. A business marked `do_not_contact` stays in later reports with that mark, but gets no Gold Mine, call sheet or gift page, and `mzm_query_prospects` leaves it out. MZM recognizes it by phone, website, email, or name in the same zone. Log as many of them as you can: with only a name, it is not recognized in another zone. Branches that share a website count as one business. If the file cannot be read, the report says so and has no call sheets. Reports you already have do not change. The file has personal data: do not share it, and delete what you no longer need.
+**Contact log.** `contact-log.jsonl`, in your output folder, keeps who you contacted, across all runs. Claude adds the lines in Jarvis mode, and MZM only reads them. A business marked `do_not_contact` stays in later reports with that mark, but gets no Gold Mine, call sheet or gift page, and `mzm_query_prospects` leaves it out. MZM recognizes it by phone, website, email, or name in the same zone. Log as many of them as you can: with only a name, it is not recognized in another zone. Branches that share a website count as one business. If the file cannot be read, the report says so and has no call sheets. To undo a mark, delete its line. Reports you already have do not change. The file has personal data: do not share it, and delete what you no longer need.
 
 ### Call sheet
 
-The best leads, up to eight, come with a call sheet: how to open, what to ask, how to present yourself, answers to four common objections, an email draft and what to avoid. The first six are in `report.html` and `mzm_report.md`; all of them are in `call_sheet` in `opportunities.json`.
+The best scored leads, up to eight, come with a call sheet: how to open, what to ask, how to present yourself, answers to four common objections, an email draft and what to avoid. The first six are in `report.html` and `mzm_report.md`; all of them are in `call_sheet` in `opportunities.json`.
 
 The opener only cites something the audit saw. If it saw no problem, the opener asks a question instead. Fill in the parts in brackets, such as (your name). MZM does not send anything by itself.
 
@@ -274,13 +287,13 @@ These need no key. If one fails, the run continues without it. Set `MZM_FREE_API
 |---|---|---|
 | [Photon](https://photon.komoot.io) | Finds the place when OpenStreetMap Nominatim does not answer | The place you typed |
 | [Nager.Date](https://date.nager.at) | Public holidays in the next 30 days, so you do not call on one | The country and year |
-| [Internet Archive](https://archive.org/help/wayback_api.php) | A link to the last saved copy of a website that is down, parked or gone, for up to 10 businesses | The address of that website, without its parameters |
+| [Internet Archive](https://archive.org/help/wayback_api.php) | A link to the last saved copy, for up to 10 "Verify first" businesses whose website is parked, not found or on a domain that no longer exists | The address of that website, without its parameters |
 
 The holidays are in `upcoming_holidays`, and the saved copy is in `verify_first.archived_copy`, both in `opportunities.json`. A saved copy shows what the page looked like that day. It does not prove that the business is still open.
 
 ### Contact times
 
-A contact time is verified only when it is based on opening hours from Google. Otherwise it is general advice, marked "Heuristic (unverified)".
+A contact time is verified only when it is based on opening hours read with a Google Places key. Otherwise it is marked "Heuristic": it comes from the hours on the map, if there are any, or is general advice.
 
 ---
 
@@ -303,7 +316,7 @@ Most clients only need `mzm_run_pipeline`:
 }
 ```
 
-An assistant with web access can go further than the automatic run: it can check local SEO, social profiles and photos, save the results with `mzm_save_module_audit`, and score again with `mzm_score_and_export`.
+An assistant with web access can go further than the normal run: it can check local SEO, social profiles and photos, save the results with `mzm_save_module_audit`, and score again with `mzm_score_and_export`.
 
 ---
 
@@ -314,7 +327,7 @@ Start with `mzm doctor` (or `/mzm:mzm-doctor`). It checks Node, Python, the skil
 | Message or problem | What to do |
 |---|---|
 | `npm error 404` with `npx @bobbydelhi/mzm` | The package is not on npm yet. Use another [installation](#2-installation) |
-| `Could not look up '...' in OpenStreetMap Nominatim` | MZM could not find the place on the map because the service did not answer. Check your connection and [proxy](#proxy), then retry. `MZM_OVERPASS_URL` does not help here: it only affects the later business search. MCP clients can pass `bounding_box` to skip this step |
+| `Could not look up '...' in OpenStreetMap Nominatim` | The place search did not answer, and Photon could not replace it. Check your connection and [proxy](#proxy), then retry. `MZM_OVERPASS_URL` does not help here: it only affects the later business search. MCP clients can pass `bounding_box` to skip this step |
 | `No place found for '...'` | Check the spelling, or add the city and country |
 | `HTTP 429` or `HTTP 5xx` | The public service is busy. Wait a minute and retry |
 | `No discovery source answered for '...'` | The place was found, but every business source failed, so MZM stops instead of saving an empty report. Check your connection and retry. If only Overpass is blocked, set `MZM_OVERPASS_URL` to another public HTTPS server |
