@@ -54,6 +54,8 @@ Each run saves a folder, `runs/<zone>/<date>/`, with:
 
 **Call sheets** tell you what to say, what to ask, how to answer "it's too expensive", and what not to promise. MZM never sends messages for you.
 
+**Gift pages** give you something useful to show: up to three things the owner can improve, seen by the audit, and a sample phone page. Check it, add your name and save it as a PDF. Before you call, practise with `/mzm:mzm-rehearse`: Claude plays the owner and then tells you what to improve.
+
 ![Filtering the best leads, adding a note, and opening the leads to verify first](docs/tracker-demo.gif)
 
 ## What to expect without API keys

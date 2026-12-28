@@ -98,6 +98,7 @@ try {
     }
     await fs.writeFile(path.join(EXAMPLE, file), text);
   }
+  await fs.cp(path.join(run.run_dir, "gifts"), path.join(EXAMPLE, "gifts"), { recursive: true });
   await fs.writeFile(path.join(EXAMPLE, "README.md"), readme(run));
 
   const validator = path.join(ROOT, "skills/mzm-orchestrator/scripts/validate_run.py");
@@ -136,6 +137,7 @@ This sample shows how each case is reported. It is not a benchmark and says noth
 ## Files
 
 - [\`report.html\`](report.html): interactive tracker. Download it and open it in a browser.
+- [\`gifts/\`](gifts): pages to show the owners of the best leads.
 - [\`mzm_report.md\`](mzm_report.md): the same results as a written report, with outreach diagrams.
 - [\`prospects.csv\`](prospects.csv): one row per business, for a spreadsheet or CRM.
 - [\`opportunities.json\`](opportunities.json): scores, reasons and suggested service.

@@ -15,7 +15,7 @@ New here? Start with the [README](README.md). This guide covers every way to ins
 
 | Way | What you get | Best for |
 |---|---|---|
-| **Claude Code plugin** | MCP server, 13 skills and 4 slash commands | Claude Code |
+| **Claude Code plugin** | MCP server, 13 skills and 5 slash commands | Claude Code |
 | **Command line** | A complete run from the terminal | Quick runs without an AI assistant |
 | **MCP server** | 20 tools, 8 resources and 3 prompts | Cursor, Claude Desktop and other MCP clients |
 | **Agent Skills** | 13 `SKILL.md` files with instructions | Agents that cannot start an MCP server |
@@ -77,6 +77,7 @@ The first start installs dependencies and builds the server, which can take a mi
 | `/mzm:mzm "<service>" <place>` | Full run |
 | `/mzm:mzm-quick "<service>" <place>` | Fast sample of up to 25 businesses |
 | `/mzm:mzm-outreach <zone_id> <YYYY-MM-DD> [A\|B\|C]` | Drafts messages for the best leads of a saved run |
+| `/mzm:mzm-rehearse <zone_id> <YYYY-MM-DD> [business]` | Practises the sales call: Claude plays the owner, then tells you what to improve |
 | `/mzm:mzm-doctor` | Checks your setup |
 
 You can also ask in your own words, for example "find businesses in Pamplona that need a website".
@@ -198,6 +199,7 @@ export NODE_USE_ENV_PROXY=1
 Runs are saved in `MZM_OUTPUT_DIR/<zone_id>/<YYYY-MM-DD>/`. Running the same place again on the same day replaces the earlier files. For examples, see the [sample run](examples/fictional-town-sample/).
 
 - **`report.html`**: interactive tracker in one file, with no external requests. Priority, status and notes are saved in your browser, not in the file. Use **Export CSV** to keep a copy.
+- **`gifts/`**: one page for each of the best leads, to [show the owner](#gift-page).
 - **`mzm_report.md`**: written report with outreach diagrams for the best leads.
 - **`prospects.csv`**: one row per business. It opens in Excel with accents intact, and risky cells are neutralized.
 - **`opportunities.json`**: scores, reasons and suggested offers.
@@ -232,6 +234,16 @@ A Gold Mine is a scored business that passes six checks. Call it first.
 Each check is `yes`, `no` or `unknown`, with its evidence. `unknown` never counts as a yes, so without API keys many runs have no Gold Mine. The report then shows the business that came closest and what is missing. A Gold Mine is a good place to start, not a promise of a sale, and it does not change the score or the tier.
 
 The data is in `gold_mine` in `opportunities.json` and in the `gold_mine` column of `prospects.csv`. The MCP tool `mzm_query_prospects` accepts `gold_mine: true`.
+
+### Gift page
+
+The best leads also get a page in `gifts/` with up to three things the owner can improve, each one seen by the audit, and a sample of how a home page could look on a phone. If the audit saw nothing to improve, there is no page. The path is in `gift_page` in `opportunities.json`.
+
+Open the page and check that each point is still true. MZM reads the page as it is sent, before scripts run, so it can miss a form or button that appears later. Then fill in the yellow text and save it as a PDF. MZM never sends it.
+
+### Rehearse the call
+
+In Claude Code, run `/mzm:mzm-rehearse`. In any other client connected to MZM, ask: "Use my last MZM run. Play the owner of the best lead so I can practise the call, then tell me what to improve."
 
 ### Call sheet
 

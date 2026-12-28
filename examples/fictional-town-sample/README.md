@@ -25,6 +25,7 @@ This sample shows how each case is reported. It is not a benchmark and says noth
 ## Files
 
 - [`report.html`](report.html): interactive tracker. Download it and open it in a browser.
+- [`gifts/`](gifts): pages to show the owners of the best leads.
 - [`mzm_report.md`](mzm_report.md): the same results as a written report, with outreach diagrams.
 - [`prospects.csv`](prospects.csv): one row per business, for a spreadsheet or CRM.
 - [`opportunities.json`](opportunities.json): scores, reasons and suggested service.

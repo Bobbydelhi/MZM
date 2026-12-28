@@ -20,6 +20,7 @@ compatibility: Node.js 20.18.1+, Python 3.10+ stdlib (export_csv.py, validate_ru
 - **Contact window honesty:** mark `verified: true` ONLY when `mzm-02` status is `ok` AND `opening_hours` parsed. When `mzm-02` is `partial`/`unavailable`/`error`, label explicitly as **Heuristic (unverified)**.
 - **Gold Mine honesty:** `is_gold_mine` is true only when all six checks are `yes`. Report `unknown` as unknown, name the closest lead when none passes, and never call it a sure sale.
 - **Holidays and saved copies:** do not suggest a call on an `upcoming_holidays` date. An `archived_copy` shows the past, not that the business is open.
+- **Gift pages:** `gift_page` is for the owner. Ask the user to check each point and add their name before giving it. Never send it for them.
 - **Call sheet honesty:** state a problem only when `based_on_finding` is true. Never invent client results, prices or lost revenue; leave the bracketed parts for the user.
 - **Language rule:** default **English**; override to **Spanish** only when the user explicitly writes in Spanish or passes `report_language="es"`.
 - **HTML delivery & security:** emit `report.html` immediately as an interactive **Artifact** in Claude (Desktop/Code/Web); in Antigravity/other hosts save under `MZM_OUTPUT_DIR` (`assertInsideOutputDirReal`). Escape all scraped strings (`escapeHtml`), allow only `http:/https:/tel:/mailto:` links, sanitize Mermaid labels.

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Three ideas for Pennthorne Dask</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;color:#0f172a;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.bar{background:#0f172a;color:#f8fafc;padding:12px 20px;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px}
+.bar p{margin:0;max-width:620px}.bar a{color:#fbbf24}
+.bar button{font:inherit;font-weight:600;background:#fbbf24;color:#0f172a;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+main{max-width:820px;margin:24px auto;background:#fff;padding:44px 48px;border-radius:10px;overflow-wrap:anywhere}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+.sub{color:#475569;margin:0 0 28px}
+.cols{display:flex;gap:40px;align-items:flex-start}
+ol{list-style:none;margin:0;padding:0;flex:1;counter-reset:n}
+li{counter-increment:n;padding:0 0 22px 46px;position:relative;break-inside:avoid}
+li::before{content:counter(n);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:#0f172a;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+h2{font-size:18px;line-height:1.35;margin:2px 0 4px}li p{margin:0 0 6px}
+figure{margin:0;width:230px;flex:none;break-inside:avoid}
+.phone{border:8px solid #0f172a;border-radius:28px;overflow:hidden}
+.screen{padding:0 0 12px;font-size:13px}
+.hero{background:#e2e8f0;padding:26px 14px;text-align:center}.hero b{display:block;font-size:17px;line-height:1.25}.hero span{color:#475569}
+.btn{margin:10px 14px 0;padding:9px 6px;border-radius:7px;background:#0f172a;color:#fff;text-align:center;font-weight:600}
+.btn.alt{background:#fff;color:#0f172a;border:1px solid #0f172a}
+.row{margin:14px 14px 0}.row b,.row span{display:block}.row i{display:block;height:7px;border-radius:4px;background:#e2e8f0;margin-top:6px}.row i:last-child{width:65%}
+figcaption{color:#475569;font-size:13px;margin-top:10px}
+footer{border-top:1px solid #cbd5e1;margin-top:10px;padding-top:18px}footer p{margin:0 0 6px}
+.edit{background:#fef3c7;border-bottom:1px dashed #b45309;padding:0 3px}
+.note{color:#475569;font-size:13px}
+@media(max-width:700px){main{margin:0;border-radius:0;padding:28px 20px}.cols{flex-direction:column}figure{margin:0 auto}}
+@media print{body{background:#fff}.bar{display:none}main{margin:0;padding:0;max-width:none}.edit{background:none;border:0;padding:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:16mm}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <p>Only you see this bar. Check that each point is still true <a href="https://pennthornedask.example/" target="_blank" rel="noopener noreferrer">on their website</a>, fill in the yellow text at the end, then save the page as a PDF.</p>
+  <button type="button" onclick="var e=[].find.call(document.querySelectorAll('.edit'),function(x){var v=x.textContent.trim();return !v||v===x.dataset.empty});if(e){e.focus();e.scrollIntoView({block:'center'});this.textContent='Fill in the yellow text first'}else{this.textContent='Save as PDF';window.print()}">Save as PDF</button>
+</div>
+<main>
+  <h1>Three ideas for Pennthorne Dask</h1>
+  <p class="sub">Things you can improve, with or without help.</p>
+  <div class="cols">
+  <ol>
+    <li>
+      <h2>Your website is not set up for phones.</h2>
+      <p>On a phone the text can look tiny, and people have to zoom in to read it.</p>
+      <p class="fix"><strong>What to do:</strong> Adapt the page to small screens, starting with the menu, the address and the phone number.</p>
+    </li>
+    <li>
+      <h2>Your home page shows no online booking, contact form or WhatsApp.</h2>
+      <p>People who visit while you are closed may want to book or ask without calling.</p>
+      <p class="fix"><strong>What to do:</strong> Put one option at the top of the page: a booking button, a short form or WhatsApp. One that you answer every day is enough.</p>
+    </li>
+    <li>
+      <h2>Your home page has no description for search engines.</h2>
+      <p>Google then picks a piece of text from the page by itself.</p>
+      <p class="fix"><strong>What to do:</strong> Write one or two sentences: what you do, where you are and why people choose you.</p>
+    </li>
+  </ol>
+  <figure>
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div class="hero"><b>Pennthorne Dask</b><span>Lawyer</span></div>
+        <div class="btn">Book now</div>
+        <div class="btn alt">Call</div>
+        <div class="row"><b>Services and prices</b><i></i><i></i><i></i></div>
+        <div class="row"><b>Opening hours</b><i></i></div>
+        <div class="row"><b>Where we are</b><span>Exchange Court 12, Quillmouth</span></div>
+      </div>
+    </div>
+    <figcaption>An example of how it could look on a phone. This is not your current website.</figcaption>
+  </figure>
+  </div>
+  <footer>
+    <p>Prepared by <span class="edit" data-empty="your name and company" contenteditable="true" spellcheck="false" role="textbox" aria-label="your name and company">your name and company</span> · <span class="edit" data-empty="your phone or email" contenteditable="true" spellcheck="false" role="textbox" aria-label="your phone or email">your phone or email</span></p>
+    <p>If you want, we can look at it together in 15 minutes. There is no obligation.</p>
+    <p class="note">Based on public information seen on 15 December 2026. Something may have changed since then.</p>
+  </footer>
+</main>
+</body>
+</html>

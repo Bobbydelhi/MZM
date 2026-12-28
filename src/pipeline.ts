@@ -17,6 +17,7 @@ import {
   type RunModulesBundle,
 } from "./intelligence/scoring-and-report.js";
 import { classifyNiche, detectReportLanguage } from "./niche.js";
+import { writeGiftPages } from "./reporting/gift-page.js";
 import { saveAuditModule } from "./run-store.js";
 import {
   MODULE_FILENAMES,
@@ -206,6 +207,7 @@ export async function executeMzmPipeline(
     reportLanguage,
   });
   await addFreeApiData(opportunities, base.businesses, { countryCode: plan.country_code, date: date }, config);
+  await writeGiftPages(opportunities, base.businesses, mods, { runDir, date, lang: reportLanguage }, config);
   const oppPath = path.join(runDir, "opportunities.json");
   await writeJson(oppPath, opportunities);
 
@@ -274,9 +276,10 @@ export async function executeMzmPipeline(
       report_md: reportMdPath,
       report_html: reportHtmlPath,
       prospects_csv: csvPath,
+      gift_pages: opportunities.records.flatMap((r) => (r.gift_page ? [path.join(runDir, r.gift_page)] : [])),
     },
     artifact_hint:
-      "In Claude (Desktop/Code/Web), emit report.html immediately as an interactive Artifact. In Antigravity/local environments, open report.html from the returned run path.",
+      "In Claude (Desktop/Code/Web), emit report.html immediately as an interactive Artifact. In Antigravity/local environments, open report.html from the returned run path. Links to gifts/ work only from the run folder: in an Artifact, offer to open those pages separately.",
     enrichment_hint:
       "For maximum depth, enrich mzm-04 (local SEO/NAP), mzm-06 (social presence), and mzm-07 (visual content) via browser/web inspection and save with mzm_save_module_audit.",
     csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },

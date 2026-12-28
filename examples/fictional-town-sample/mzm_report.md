@@ -108,6 +108,7 @@ Public holidays in the next 30 days, better not to call: Fri 25 Dec (Christmas D
 ### Velvet Gannet Hair (Tier B · 56/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Page to give them:** [gifts/bzm_0032-velvet-gannet-hair.html](gifts/bzm_0032-velvet-gannet-hair.html)
 - **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
 - **First contact:** Call.
 - **Before you call:** Check that this is still true: "your home page shows no online booking, contact form or WhatsApp".
@@ -165,6 +166,7 @@ flowchart LR
 ### Quillmouth Nail Room (Tier B · 74/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Page to give them:** [gifts/bzm_0029-quillmouth-nail-room.html](gifts/bzm_0029-quillmouth-nail-room.html)
 - **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
 - **First contact:** No phone in the data. Visit: Gannet Street 24, Quillmouth.
 - **Before you call:** Check that this is still true: "the website you list opens a social or link page, not a site of your own".
@@ -222,6 +224,7 @@ flowchart LR
 ### Marrowfen Kitchen (Tier B · 69/100)
 
 - **Contact window:** Tue-Thu 10:30-12:00 or 16:30-18:00 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Page to give them:** [gifts/bzm_0009-marrowfen-kitchen.html](gifts/bzm_0009-marrowfen-kitchen.html)
 - **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
 - **First contact:** No phone in the data. Visit: Gannet Street 14, Quillmouth.
 - **Before you call:** Check that this is still true: "your website is not set up for phones".
@@ -279,6 +282,7 @@ flowchart LR
 ### Pennthorne Dask (Tier B · 62/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Page to give them:** [gifts/bzm_0021-pennthorne-dask.html](gifts/bzm_0021-pennthorne-dask.html)
 - **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
 - **First contact:** No phone in the data. Visit: Exchange Court 12, Quillmouth.
 - **Before you call:** Check that this is still true: "your website is not set up for phones".
@@ -336,6 +340,7 @@ flowchart LR
 ### Ferrowe Skin Studio (Tier B · 56/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Page to give them:** [gifts/bzm_0028-ferrowe-skin-studio.html](gifts/bzm_0028-ferrowe-skin-studio.html)
 - **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
 - **First contact:** No phone in the data. Visit: Lantern Yard 16, Quillmouth.
 - **Before you call:** Check that this is still true: "your home page shows no online booking, contact form or WhatsApp".
@@ -393,6 +398,7 @@ flowchart LR
 ### Grindlewick Garage (Tier B · 55/100)
 
 - **Contact window:** Tue-Thu 10:00-11:30 or 16:00-17:00 — *Heuristic from listed hours (unverified in GBP — mzm-02 partial): Mo-Fr 08:00-17:30; Sa 08:30-12:30*
+- **Page to give them:** [gifts/bzm_0023-grindlewick-garage.html](gifts/bzm_0023-grindlewick-garage.html)
 - **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
 - **First contact:** Call.
 - **Before you call:** Check that this is still true: "your website is not set up for phones".

@@ -492,6 +492,7 @@ export function generateHtmlReport(params: {
   const playbookRows = params.playbooks
     .map((p, idx) => {
       const sheet = recordById.get(p.business_id)?.call_sheet;
+      const gift = recordById.get(p.business_id)?.gift_page;
       const winClass = p.contact_window.verified ? "cw-ok" : "cw-heur";
       const winText = p.contact_window.verified
         ? t("Verified mzm-02", "Verificado mzm-02")
@@ -501,6 +502,11 @@ export function generateHtmlReport(params: {
           <div><span class="pill ${p.tier === "A" ? "pill-a" : "pill-b"}">Tier ${escapeHtml(p.tier)}</span> <strong>${escapeHtml(p.name)}</strong> <span class="muted">(${escapeHtml(p.category)} · ${p.score ?? "—"}/100)</span></div>
           <span class="${winClass}">${escapeHtml(winText)}</span>
         </div>
+        ${
+          gift
+            ? `<div class="gift"><a href="${escapeHtml(gift)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("Open the page to give them", "Abrir la página para regalarles"))}</a> <span class="muted">${escapeHtml(t("Check it, add your name and save it as a PDF.", "Revísala, pon tu nombre y guárdala como PDF."))}</span></div>`
+            : ""
+        }
         ${
           sheet
             ? `<details class="mm-wrap"${idx === 0 ? " open" : ""}><summary>${escapeHtml(t("Call sheet", "Ficha de llamada"))}</summary>${callSheetHtml(sheet)}</details>
@@ -651,6 +657,7 @@ table.grid tbody tr:hover{background:#eff6ff}
 .note-in{width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:2px;font:inherit;font-size:12px;background:#ffffff;color:var(--ink)}
 .note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .logo{flex:none;width:40px;height:40px;border:1px solid #334155;border-radius:9px}.tb-text{flex:1;min-width:0}
+.gift{margin:0 0 8px}
 .pill-g{background:#fde68a;color:#713f12;border-color:#d97706}
 .gm{margin-bottom:12px;padding:12px 14px;background:#fffbeb;border:1px solid #d97706}
 .gm-none{background:#fff;border-color:var(--grid)}

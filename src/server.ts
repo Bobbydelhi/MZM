@@ -14,6 +14,7 @@ import {
 } from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
 import { addFreeApiData } from "./free-apis.js";
+import { writeGiftPages } from "./reporting/gift-page.js";
 import {
   appendJsonl,
   checkPythonAvailable,
@@ -994,6 +995,13 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
           { countryCode: base.country_code, date: manifest?.date ?? path.basename(runDir) },
           config
         );
+        await writeGiftPages(
+          opportunities,
+          base.businesses,
+          mods,
+          { runDir, date: manifest?.date ?? path.basename(runDir), lang: reportLanguage },
+          config
+        );
         const oppPath = path.join(runDir, "opportunities.json");
         await writeJson(oppPath, opportunities);
 
@@ -1057,9 +1065,10 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
             report_md: reportMdPath,
             report_html: reportHtmlPath,
             prospects_csv: csvPath,
+            gift_pages: opportunities.records.flatMap((r) => (r.gift_page ? [path.join(runDir, r.gift_page)] : [])),
           },
           artifact_hint:
-            "In Claude (Desktop/Code/Web), emit report.html immediately as an interactive Artifact. Elsewhere, open report.html from the returned path.",
+            "In Claude (Desktop/Code/Web), emit report.html immediately as an interactive Artifact. Elsewhere, open report.html from the returned path. Links to gifts/ work only from the run folder: in an Artifact, offer to open those pages separately.",
           warnings: staleWarnings,
           csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
           validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },

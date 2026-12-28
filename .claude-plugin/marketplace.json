@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "bobbydelhi-mzm",
-  "description": "Official marketplace for MZM (Money Zone Maker) — MCP server (20 tools), 4 slash commands, and 13 Agent Skills (48 roles) for local business discovery, digital-presence auditing, and opportunity prioritization.",
+  "description": "Official marketplace for MZM (Money Zone Maker) — MCP server (20 tools), 5 slash commands, and 13 Agent Skills (48 roles) for local business discovery, digital-presence auditing, and opportunity prioritization.",
   "owner": {
     "name": "Bobbydelhi",
     "url": "https://github.com/Bobbydelhi"

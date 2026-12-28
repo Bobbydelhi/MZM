@@ -272,6 +272,9 @@ def validate_gold_mine(bid: str, rec: dict[str, Any]) -> list[str]:
     if gm.get("is_gold_mine") is not (bool(checks) and all(c.get("result") == "yes" for c in checks)):
         errors.append(f"{prefix}.is_gold_mine must be true only when every check is 'yes'")
     sheet = rec.get("call_sheet")
+    gift = rec.get("gift_page")
+    if gift is not None and not (isinstance(gift, str) and re.fullmatch(r"gifts/[a-z0-9_-]+\.html", gift)):
+        errors.append(f"opportunities.json {bid} gift_page must be a gifts/<name>.html path, got {gift!r}")
     if isinstance(sheet, dict):
         confirmed = any(c.get("id") == "confirmed_problem" and c.get("result") == "yes" for c in checks)
         if sheet.get("based_on_finding") is not confirmed:

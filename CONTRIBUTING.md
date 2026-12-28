@@ -4,7 +4,7 @@
 
 - `src/` — TypeScript MCP server (20 tools, 8 resources, 3 prompts), CLI (`mzm` / `mzm-mcp`), discovery, auditors (`mzm-02`..`10`), scoring (`mzm-12`), and self-contained HTML tracker (`src/reporting/attack-and-html.ts`).
 - `skills/` — 13 Agent Skills (`mzm-orchestrator` + `mzm-01`..`mzm-12`), 36 sub-subagent prompts (`references/subagent-prompts.md`), schemas, evals, and stdlib-only Python 3 utilities (`skills/mzm-orchestrator/scripts/`).
-- `.claude-plugin/` & `commands/` — Claude Code plugin/marketplace manifests and 4 slash commands.
+- `.claude-plugin/` & `commands/` — Claude Code plugin/marketplace manifests and 5 slash commands.
 - `tests/` — Node suites (`*.test.ts`), Python unit suites (`test_*.py`), the npm package check (`check-package.mjs`), and the sample generator (`demo/`).
 - `examples/fictional-town-sample/` — generated sample run. Do not edit it by hand.
 

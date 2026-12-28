@@ -238,6 +238,8 @@ export interface OpportunityRecord {
   verify_first?: VerifyFirst;
   gold_mine?: GoldMine;
   call_sheet?: CallSheet;
+  /** Page to show the owner, relative to the run folder. Only when the audit saw something to improve. */
+  gift_page?: string;
 }
 
 export interface UpcomingHoliday {

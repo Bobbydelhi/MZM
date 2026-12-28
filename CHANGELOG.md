@@ -12,6 +12,8 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
+- **Gift pages.** The best leads get a page to show the owner, with up to three things to improve and a sample phone page. Only what the audit saw is included.
+- **`/mzm:mzm-rehearse`.** Claude plays the owner so you can practise the call, then tells you what to improve.
 - **Three free APIs, no keys needed.** Photon stands in when the main place search is down, Nager.Date lists public holidays in the next 30 days, and the Internet Archive links the last saved copy of a website that is down, parked or gone. `MZM_FREE_APIS=off` turns them off.
 - A logo, also used in `report.html`.
 - **Gold Mine.** Marks scored businesses that pass six checks backed by evidence, or says that none did and shows which came closest. Scores and tiers do not change. See `gold_mine` in `opportunities.json`, the panel at the top of `report.html`, and the `gold_mine` filter in `mzm_query_prospects`.

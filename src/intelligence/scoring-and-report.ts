@@ -1177,6 +1177,7 @@ export function generateReports(params: ReportBundleInput): {
 
   const goldMineSection = goldMineMarkdown(opportunities.records, lang);
   const sheetById = new Map(opportunities.records.map((r) => [r.business_id, r.call_sheet]));
+  const giftById = new Map(opportunities.records.map((r) => [r.business_id, r.gift_page]));
 
   const holidays = holidayNote(opportunities.upcoming_holidays, lang);
   const holidaySection = holidays ? `${escapeMdText(holidays)}\n\n` : "";
@@ -1186,7 +1187,7 @@ export function generateReports(params: ReportBundleInput): {
       ? playbooks
           .map(
             (p) =>
-              `### ${escapeMdText(p.name)} (Tier ${p.tier} · ${p.score ?? "—"}/100)\n\n- **${lang === "es" ? "Ventana de contacto" : "Contact window"}:** ${escapeMdCell(p.contact_window.label)} — *${escapeMdCell(p.contact_window.source_note)}*\n${callSheetMarkdown(sheetById.get(p.business_id), lang)}\n\`\`\`mermaid\n${p.mermaid}\n\`\`\`\n`
+              `### ${escapeMdText(p.name)} (Tier ${p.tier} · ${p.score ?? "—"}/100)\n\n- **${lang === "es" ? "Ventana de contacto" : "Contact window"}:** ${escapeMdCell(p.contact_window.label)} — *${escapeMdCell(p.contact_window.source_note)}*\n${giftById.get(p.business_id) ? `- **${lang === "es" ? "Página para regalarles" : "Page to give them"}:** [${giftById.get(p.business_id)}](${giftById.get(p.business_id)})\n` : ""}${callSheetMarkdown(sheetById.get(p.business_id), lang)}\n\`\`\`mermaid\n${p.mermaid}\n\`\`\`\n`
           )
           .join("\n")
       : lang === "es"

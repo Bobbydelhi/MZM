@@ -24,7 +24,8 @@ All JSON files use UTF-8, `schema_version: "1.0"`, and UTC ISO-8601 `captured_at
 
   - **`upcoming_holidays[]`** (`{ date, name, local_name, nationwide }`, next to `records`): next 30 days. Absent when not checked or the country is not covered.
   - **`gold_mine`** (`{ is_gold_mine, checks[6]{ id, result: "yes"|"no"|"unknown", evidence }, risks[] }`): only on scored records. `is_gold_mine` is true only when every check is `yes`. `unknown` means there is no evidence either way: never present it as a fact. `summary.gold_mines` counts them.
-  - **`call_sheet`**: only on the leads that get a playbook. `based_on_finding: false` means no problem was observed, so the opener asks a question. All three fields are absent in older runs.
+  - **`call_sheet`**: only on the leads that get a playbook. `based_on_finding: false` means no problem was observed, so the opener asks a question. Fields added later are absent in older runs.
+  - **`gift_page`**: `gifts/<name>.html`, a page to show the owner. Only on leads with a call sheet and at least one observed thing to improve.
 
 ## Reference Snapshots (Fictional Businesses)
 Illustrative values that show the shape of Tier 3 (OSM-only) records:
