@@ -173,6 +173,45 @@ export interface VerifyFirst {
   check_url: string;
 }
 
+export type GoldMineCheckId =
+  | "strong_score"
+  | "confirmed_problem"
+  | "fits_offer"
+  | "invests"
+  | "reachable"
+  | "independent";
+
+export interface GoldMineCheck {
+  id: GoldMineCheckId;
+  /** "unknown" means the run has no evidence either way. It never counts as a yes. */
+  result: "yes" | "no" | "unknown";
+  evidence: string;
+}
+
+/** Set on scored records. A Gold Mine passes every check; it is a reason to call first, not a promise of a sale. */
+export interface GoldMine {
+  is_gold_mine: boolean;
+  checks: GoldMineCheck[];
+  risks: string[];
+}
+
+/** What to say, ask and avoid. Set on the leads that get a playbook. */
+export interface CallSheet {
+  goal: string;
+  first_contact: { channel: "phone" | "visit" | "email" | "find"; note: string };
+  check_before: string;
+  gatekeeper: string;
+  opener: string;
+  questions: string[];
+  sell_yourself: string;
+  ask: string;
+  objections: Array<{ they_say: string; you_say: string }>;
+  email: { subject: string; body: string; before_sending: string };
+  avoid: string[];
+  /** False when no problem was observed, so the opener asks instead of stating one. */
+  based_on_finding: boolean;
+}
+
 export interface OpportunityRecord {
   business_id: string;
   name: string;
@@ -195,6 +234,8 @@ export interface OpportunityRecord {
   evidence_gaps_summary: string[];
   limitations: string[];
   verify_first?: VerifyFirst;
+  gold_mine?: GoldMine;
+  call_sheet?: CallSheet;
 }
 
 export interface OpportunitiesEnvelope {
@@ -215,6 +256,8 @@ export interface OpportunitiesEnvelope {
     unscorable: number;
     /** Subset of unscorable that carries verify_first. Absent in older runs. */
     verify_first?: number;
+    /** Absent in older runs. */
+    gold_mines?: number;
     top_service_demands: Record<string, number>;
     warnings: string[];
   };

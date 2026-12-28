@@ -168,6 +168,70 @@
               "next_step": { "type": "string", "minLength": 1 },
               "check_url": { "type": "string", "pattern": "^https?://" }
             }
+          },
+          "gold_mine": {
+            "description": "Only on scored records. is_gold_mine is true only when every check is yes; unknown means there is no evidence either way.",
+            "type": "object",
+            "required": ["is_gold_mine", "checks", "risks"],
+            "properties": {
+              "is_gold_mine": { "type": "boolean" },
+              "checks": {
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 6,
+                "items": {
+                  "type": "object",
+                  "required": ["id", "result", "evidence"],
+                  "properties": {
+                    "id": { "enum": ["strong_score", "confirmed_problem", "fits_offer", "invests", "reachable", "independent"] },
+                    "result": { "enum": ["yes", "no", "unknown"] },
+                    "evidence": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "risks": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "call_sheet": {
+            "description": "Only on the leads that get a playbook. It states a problem only when based_on_finding is true.",
+            "type": "object",
+            "required": ["goal", "first_contact", "check_before", "gatekeeper", "opener", "questions", "sell_yourself", "ask", "objections", "email", "avoid", "based_on_finding"],
+            "properties": {
+              "goal": { "type": "string" },
+              "first_contact": {
+                "type": "object",
+                "required": ["channel", "note"],
+                "properties": {
+                  "channel": { "enum": ["phone", "visit", "email", "find"] },
+                  "note": { "type": "string" }
+                }
+              },
+              "check_before": { "type": "string" },
+              "gatekeeper": { "type": "string" },
+              "opener": { "type": "string" },
+              "questions": { "type": "array", "items": { "type": "string" } },
+              "sell_yourself": { "type": "string" },
+              "ask": { "type": "string" },
+              "objections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["they_say", "you_say"],
+                  "properties": { "they_say": { "type": "string" }, "you_say": { "type": "string" } }
+                }
+              },
+              "email": {
+                "type": "object",
+                "required": ["subject", "body", "before_sending"],
+                "properties": {
+                  "subject": { "type": "string" },
+                  "body": { "type": "string" },
+                  "before_sending": { "type": "string" }
+                }
+              },
+              "avoid": { "type": "array", "items": { "type": "string" } },
+              "based_on_finding": { "type": "boolean" }
+            }
           }
         }
       }
@@ -175,7 +239,8 @@
     "summary": {
       "type": "object",
       "properties": {
-        "verify_first": { "type": "integer", "minimum": 0 }
+        "verify_first": { "type": "integer", "minimum": 0 },
+        "gold_mines": { "type": "integer", "minimum": 0 }
       }
     }
   }

@@ -20,6 +20,9 @@ All JSON files use UTF-8, `schema_version: "1.0"`, and UTC ISO-8601 `captured_at
 
     `summary.verify_first` counts them; both fields are absent in older runs.
 
+  - **`gold_mine`** (`{ is_gold_mine, checks[6]{ id, result: "yes"|"no"|"unknown", evidence }, risks[] }`): only on scored records. `is_gold_mine` is true only when every check is `yes`. `unknown` means there is no evidence either way: never present it as a fact. `summary.gold_mines` counts them.
+  - **`call_sheet`**: only on the leads that get a playbook. `based_on_finding: false` means no problem was observed, so the opener asks a question. All three fields are absent in older runs.
+
 ## Reference Snapshots (Fictional Businesses)
 Illustrative values that show the shape of Tier 3 (OSM-only) records:
 

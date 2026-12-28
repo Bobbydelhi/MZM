@@ -12,6 +12,26 @@
 
 Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A**, **6 Tier B**, **5 Tier C**, and **25 unscorable** (21 to verify first). Dominant bottleneck: **Lead-Capture Website Build or Upgrade**.
 
+## Gold Mine
+
+Call these first: they pass every check. This is a good start, not a guaranteed sale.
+
+### Velvet Gannet Hair
+
+| Check | Result | Why |
+|---|---|---|
+| Good score | Yes | 56/100, tier B |
+| Problem seen by the audit | Yes | No online booking, contact form or WhatsApp found on the website |
+| Fits what you sell | Yes | "web development" can solve the problem |
+| Spends on growing | Yes | Its website uses Meta Pixel |
+| Can be contacted | Yes | Phone listed |
+| Decides locally | Yes | No sign of being a chain |
+
+What could go wrong:
+
+- There is little data: check the problem yourself before you call.
+- MZM cannot see whether they already have a supplier or a budget. Ask early.
+
 ## 2. Digital Health Overview
 
 | Dimension | Evaluated | Avg maturity (0–100) | Top gap |
@@ -22,7 +42,7 @@ Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A*
 | Reputation & Reviews (05) | 0 | — | No verified data in this run |
 | Social Presence (06) | 0 | — | No verified data in this run |
 | Visual Content (07) | 0 | — | No verified data in this run |
-| Paid Media (08) | 11 | 2 | Missing conversion pixel (9) |
+| Paid Media (08) | 11 | 4 | Missing conversion pixel (8) |
 | Lead Capture & Journey (09) | 36 | 12 | No online booking system, partly unverified (28) |
 | Ops Leverage & Automation (10) | 36 | 4 | No automated WhatsApp/FAQ assistant, partly unverified (31) |
 
@@ -52,9 +72,9 @@ Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A*
 | 1 | Quillmouth Nail Room | Beauty salon | 74 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
 | 2 | Marrowfen Kitchen | Restaurant | 69 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
 | 3 | Pennthorne Dask | Lawyer | 62 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
-| 4 | Grindlewick Garage | Auto repair | 55 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
-| 5 | Ferrowe Skin Studio | Beauty salon | 54 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
-| 6 | Velvet Gannet Hair | Beauty salon | 53 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
+| 4 | Ferrowe Skin Studio | Beauty salon | 56 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
+| 5 | Velvet Gannet Hair | Beauty salon | 56 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
+| 6 | Grindlewick Garage | Auto repair | 55 | Lead-Capture Website Build or Upgrade | Pitch a mobile prototype for "web development" focused on call, WhatsApp, and booking within 7 days |
 
 ### Verify first
 
@@ -81,11 +101,99 @@ Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A*
 
 *(Full evidence in `opportunities.json`, filterable table in `prospects.csv`, self-contained interactive report in `report.html`.)*
 
-## 5. Commercial Attack Diagrams (Mermaid)
+## 5. Call sheets and diagrams
+
+### Velvet Gannet Hair (Tier B · 56/100)
+
+- **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
+- **First contact:** Call.
+- **Before you call:** Check that this is still true: "your home page shows no online booking, contact form or WhatsApp".
+- **If someone else answers:** Hi, I'm (your name). Who looks after the website at Velvet Gannet Hair? When is a good time to reach them?
+- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Velvet Gannet Hair and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?
+- **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
+- **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
+- **Next step:** Can I make a short example for Velvet Gannet Hair and show you on (day)? It takes 15 minutes.
+- **If they say "It's too expensive."** I understand. Compared with what? We can start with one small part, and you decide once you see it.
+- **If they say "We already have someone."** Good, I'm not asking you to change. Do they also look after the website? If you are happy with it, I'll leave you to it.
+- **If they say "Send me an email."** Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?
+- **If they say "I don't have time."** That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?
+- **Avoid:** Do not say they are losing customers or money: MZM did not measure it. Do not promise results, a Google position or a deadline you cannot keep.
+
+<details><summary>Email</summary>
+
+**Velvet Gannet Hair: an idea for the website**
+
+Hello,
+
+I'm (your name) and I help local businesses with web development. I looked at Velvet Gannet Hair and noticed that your home page shows no online booking, contact form or WhatsApp.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply "no" and I will not write again.
+
+*Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.*
+
+</details>
+
+```mermaid
+flowchart LR
+  subgraph D["1. Diagnosis"]
+    D1["Velvet Gannet Hair (beauty salon)"]
+    D2["No online booking, contact form or WhatsApp found on the website"]
+    D3["Offer: web development"]
+    D1 --> D2 --> D3
+  end
+  subgraph A["2. Attack sequence"]
+    A1["Opener: Hi, this is (Your name). I saw Velvet Gannet Hair while reviewing local beauty salon businesses — got 30 seconds?"]
+    A2["Real hook: Website is live (score 56), yet shows no direct WhatsApp contact button."]
+    A3["Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations."]
+    A4["CTA: Can I send a 2-minute sample of web development tailored to Velvet Gannet Hair?"]
+    A1 --> A2 --> A3 --> A4
+  end
+  subgraph W["3. Contact window"]
+    W1["HEURISTIC UNVERIFIED: Tue-Thu 10:00-12:00 or 16:00-17:30"]
+  end
+  D3 --> A1
+  A4 --> W1
+```
 
 ### Quillmouth Nail Room (Tier B · 74/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
+- **First contact:** No phone in the data. Visit: Gannet Street 24, Quillmouth.
+- **Before you call:** Check that this is still true: "the website you list opens a social or link page, not a site of your own".
+- **If someone else answers:** Hi, I'm (your name). Who looks after the website at Quillmouth Nail Room? When is a good time to reach them?
+- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own. Do you have a minute?
+- **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
+- **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
+- **Next step:** Can I make a short example for Quillmouth Nail Room and show you on (day)? It takes 15 minutes.
+- **If they say "It's too expensive."** I understand. Compared with what? We can start with one small part, and you decide once you see it.
+- **If they say "We already have someone."** Good, I'm not asking you to change. Do they also look after the website? If you are happy with it, I'll leave you to it.
+- **If they say "Send me an email."** Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?
+- **If they say "I don't have time."** That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?
+- **Avoid:** Do not say they are losing customers or money: MZM did not measure it. Do not promise results, a Google position or a deadline you cannot keep.
+
+<details><summary>Email</summary>
+
+**Quillmouth Nail Room: an idea for the website**
+
+Hello,
+
+I'm (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply "no" and I will not write again.
+
+*Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.*
+
+</details>
 
 ```mermaid
 flowchart LR
@@ -112,6 +220,37 @@ flowchart LR
 ### Marrowfen Kitchen (Tier B · 69/100)
 
 - **Contact window:** Tue-Thu 10:30-12:00 or 16:30-18:00 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
+- **First contact:** No phone in the data. Visit: Gannet Street 14, Quillmouth.
+- **Before you call:** Check that this is still true: "your website is not set up for phones".
+- **If someone else answers:** Hi, I'm (your name). Who looks after the website at Marrowfen Kitchen? When is a good time to reach them?
+- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Marrowfen Kitchen and noticed that your website is not set up for phones. Do you have a minute?
+- **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
+- **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
+- **Next step:** Can I make a short example for Marrowfen Kitchen and show you on (day)? It takes 15 minutes.
+- **If they say "It's too expensive."** I understand. Compared with what? We can start with one small part, and you decide once you see it.
+- **If they say "We already have someone."** Good, I'm not asking you to change. Do they also look after the website? If you are happy with it, I'll leave you to it.
+- **If they say "Send me an email."** Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?
+- **If they say "I don't have time."** That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?
+- **Avoid:** Do not say they are losing customers or money: MZM did not measure it. Do not promise results, a Google position or a deadline you cannot keep.
+
+<details><summary>Email</summary>
+
+**Marrowfen Kitchen: an idea for the website**
+
+Hello,
+
+I'm (your name) and I help local businesses with web development. I looked at Marrowfen Kitchen and noticed that your website is not set up for phones.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply "no" and I will not write again.
+
+*Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.*
+
+</details>
 
 ```mermaid
 flowchart LR
@@ -138,6 +277,37 @@ flowchart LR
 ### Pennthorne Dask (Tier B · 62/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
+- **First contact:** No phone in the data. Visit: Exchange Court 12, Quillmouth.
+- **Before you call:** Check that this is still true: "your website is not set up for phones".
+- **If someone else answers:** Hi, I'm (your name). Who looks after the website at Pennthorne Dask? When is a good time to reach them?
+- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Pennthorne Dask and noticed that your website is not set up for phones. Do you have a minute?
+- **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
+- **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
+- **Next step:** Can I make a short example for Pennthorne Dask and show you on (day)? It takes 15 minutes.
+- **If they say "It's too expensive."** I understand. Compared with what? We can start with one small part, and you decide once you see it.
+- **If they say "We already have someone."** Good, I'm not asking you to change. Do they also look after the website? If you are happy with it, I'll leave you to it.
+- **If they say "Send me an email."** Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?
+- **If they say "I don't have time."** That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?
+- **Avoid:** Do not say they are losing customers or money: MZM did not measure it. Do not promise results, a Google position or a deadline you cannot keep.
+
+<details><summary>Email</summary>
+
+**Pennthorne Dask: an idea for the website**
+
+Hello,
+
+I'm (your name) and I help local businesses with web development. I looked at Pennthorne Dask and noticed that your website is not set up for phones.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply "no" and I will not write again.
+
+*Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.*
+
+</details>
 
 ```mermaid
 flowchart LR
@@ -161,35 +331,40 @@ flowchart LR
   A4 --> W1
 ```
 
-### Grindlewick Garage (Tier B · 55/100)
-
-- **Contact window:** Tue-Thu 10:00-11:30 or 16:00-17:00 — *Heuristic from listed hours (unverified in GBP — mzm-02 partial): Mo-Fr 08:00-17:30; Sa 08:30-12:30*
-
-```mermaid
-flowchart LR
-  subgraph D["1. Diagnosis"]
-    D1["Grindlewick Garage (auto repair)"]
-    D2["Non-mobile or low-converting website without clear lead capture"]
-    D3["Offer: web development"]
-    D1 --> D2 --> D3
-  end
-  subgraph A["2. Attack sequence"]
-    A1["Opener: Hi, this is (Your name). I saw Grindlewick Garage while reviewing local auto repair businesses — got 30 seconds?"]
-    A2["Real hook: Website is live (score 22), yet shows no direct WhatsApp contact button."]
-    A3["Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations."]
-    A4["CTA: Can I send a 2-minute sample of web development tailored to Grindlewick Garage?"]
-    A1 --> A2 --> A3 --> A4
-  end
-  subgraph W["3. Contact window"]
-    W1["HEURISTIC UNVERIFIED: Tue-Thu 10:00-11:30 or 16:00-17:00"]
-  end
-  D3 --> A1
-  A4 --> W1
-```
-
-### Ferrowe Skin Studio (Tier B · 54/100)
+### Ferrowe Skin Studio (Tier B · 56/100)
 
 - **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
+- **First contact:** No phone in the data. Visit: Lantern Yard 16, Quillmouth.
+- **Before you call:** Check that this is still true: "your home page shows no online booking, contact form or WhatsApp".
+- **If someone else answers:** Hi, I'm (your name). Who looks after the website at Ferrowe Skin Studio? When is a good time to reach them?
+- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Ferrowe Skin Studio and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?
+- **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
+- **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
+- **Next step:** Can I make a short example for Ferrowe Skin Studio and show you on (day)? It takes 15 minutes.
+- **If they say "It's too expensive."** I understand. Compared with what? We can start with one small part, and you decide once you see it.
+- **If they say "We already have someone."** Good, I'm not asking you to change. Do they also look after the website? If you are happy with it, I'll leave you to it.
+- **If they say "Send me an email."** Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?
+- **If they say "I don't have time."** That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?
+- **Avoid:** Do not say they are losing customers or money: MZM did not measure it. Do not promise results, a Google position or a deadline you cannot keep.
+
+<details><summary>Email</summary>
+
+**Ferrowe Skin Studio: an idea for the website**
+
+Hello,
+
+I'm (your name) and I help local businesses with web development. I looked at Ferrowe Skin Studio and noticed that your home page shows no online booking, contact form or WhatsApp.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply "no" and I will not write again.
+
+*Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.*
+
+</details>
 
 ```mermaid
 flowchart LR
@@ -213,27 +388,58 @@ flowchart LR
   A4 --> W1
 ```
 
-### Velvet Gannet Hair (Tier B · 53/100)
+### Grindlewick Garage (Tier B · 55/100)
 
-- **Contact window:** Tue-Thu 10:00-12:00 or 16:00-17:30 — *General heuristic (unverified — mzm-02 partial without opening hours)*
+- **Contact window:** Tue-Thu 10:00-11:30 or 16:00-17:00 — *Heuristic from listed hours (unverified in GBP — mzm-02 partial): Mo-Fr 08:00-17:30; Sa 08:30-12:30*
+- **Goal:** Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.
+- **First contact:** Call.
+- **Before you call:** Check that this is still true: "your website is not set up for phones".
+- **If someone else answers:** Hi, I'm (your name). Who looks after the website at Grindlewick Garage? When is a good time to reach them?
+- **Say:** Hi, I'm (your name). I help local businesses with web development. I looked at Grindlewick Garage and noticed that your website is not set up for phones. Do you have a minute?
+- **Ask:** How do new customers usually find you? What happens when someone wants to book or ask something while you are closed? If the website brought you one more customer a week, what would that be worth?
+- **Sell yourself:** Give one real result: "For (client) we got (result) in (time)." If you have no clients yet, say so and offer a free example. Never make one up.
+- **Next step:** Can I make a short example for Grindlewick Garage and show you on (day)? It takes 15 minutes.
+- **If they say "It's too expensive."** I understand. Compared with what? We can start with one small part, and you decide once you see it.
+- **If they say "We already have someone."** Good, I'm not asking you to change. Do they also look after the website? If you are happy with it, I'll leave you to it.
+- **If they say "Send me an email."** Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?
+- **If they say "I don't have time."** That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?
+- **Avoid:** Do not say they are losing customers or money: MZM did not measure it. Do not promise results, a Google position or a deadline you cannot keep.
+
+<details><summary>Email</summary>
+
+**Grindlewick Garage: an idea for the website**
+
+Hello,
+
+I'm (your name) and I help local businesses with web development. I looked at Grindlewick Garage and noticed that your website is not set up for phones.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply "no" and I will not write again.
+
+*Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.*
+
+</details>
 
 ```mermaid
 flowchart LR
   subgraph D["1. Diagnosis"]
-    D1["Velvet Gannet Hair (beauty salon)"]
-    D2["No online booking, contact form or WhatsApp found on the website"]
+    D1["Grindlewick Garage (auto repair)"]
+    D2["Non-mobile or low-converting website without clear lead capture"]
     D3["Offer: web development"]
     D1 --> D2 --> D3
   end
   subgraph A["2. Attack sequence"]
-    A1["Opener: Hi, this is (Your name). I saw Velvet Gannet Hair while reviewing local beauty salon businesses — got 30 seconds?"]
-    A2["Real hook: Website is live (score 56), yet shows no direct WhatsApp contact button."]
+    A1["Opener: Hi, this is (Your name). I saw Grindlewick Garage while reviewing local auto repair businesses — got 30 seconds?"]
+    A2["Real hook: Website is live (score 22), yet shows no direct WhatsApp contact button."]
     A3["Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations."]
-    A4["CTA: Can I send a 2-minute sample of web development tailored to Velvet Gannet Hair?"]
+    A4["CTA: Can I send a 2-minute sample of web development tailored to Grindlewick Garage?"]
     A1 --> A2 --> A3 --> A4
   end
   subgraph W["3. Contact window"]
-    W1["HEURISTIC UNVERIFIED: Tue-Thu 10:00-12:00 or 16:00-17:30"]
+    W1["HEURISTIC UNVERIFIED: Tue-Thu 10:00-11:30 or 16:00-17:00"]
   end
   D3 --> A1
   A4 --> W1

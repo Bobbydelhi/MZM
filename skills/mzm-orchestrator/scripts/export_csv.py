@@ -46,6 +46,8 @@ CSV_COLUMNS = [
     "verify_first_reason",
     "verify_first_source",
     "verify_first_check_url",
+    "gold_mine",
+    "call_opener",
 ]
 
 TIER_ORDER = {"A": 0, "B": 1, "C": 2, "unscorable": 3}
@@ -129,6 +131,9 @@ def build_rows(
         check_url = str(vf.get("check_url") or "")
         if not check_url.lower().startswith(("https://", "http://")):
             check_url = ""
+        gm = rec.get("gold_mine") if isinstance(rec.get("gold_mine"), dict) else {}
+        gold_mine = "true" if gm.get("is_gold_mine") is True else ("false" if gm else "")
+        sheet = rec.get("call_sheet") if isinstance(rec.get("call_sheet"), dict) else {}
         raw_row = {
             "priority_tier": rec.get("priority_tier", ""),
             "opportunity_score": "" if rec.get("opportunity_score") is None else rec.get("opportunity_score"),
@@ -162,6 +167,8 @@ def build_rows(
             "verify_first_reason": vf.get("reason") or "",
             "verify_first_source": vf.get("source") or "",
             "verify_first_check_url": check_url,
+            "gold_mine": gold_mine,
+            "call_opener": sheet.get("opener") or "",
         }
         rows.append({k: sanitize_csv_cell(v) for k, v in raw_row.items()})
 

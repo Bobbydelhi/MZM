@@ -205,7 +205,7 @@ export const SITES = {
       title: "Velvet Gannet Hair",
       h1: "Cuts, colour and good coffee",
       text: "Drop in or phone for an appointment. Student discount from Tuesday to Thursday, before four in the afternoon.",
-      head: WORDPRESS,
+      head: `${WORDPRESS}<script>fbq("init","0000000000")</script>`,
       contact: '<a href="tel:+441632960151">01632 960151</a>',
       legal: false,
       cssKb: 33,

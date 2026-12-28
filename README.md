@@ -42,8 +42,12 @@ Each run saves a folder, `runs/<zone>/<date>/`, with:
 
 - **`report.html`**: the tracker above, in one file that works offline. Filter it, set a status, write notes and export a CSV. Notes stay in your browser.
 - **`prospects.csv`**: one row per business, for a spreadsheet or CRM.
-- **`mzm_report.md`**: a written report, with a suggested opener for the best leads.
+- **`mzm_report.md`**: a written report, with a call sheet for the best leads.
 - **`opportunities.json`**: every score and its reasons.
+
+**Gold Mine** marks the business to call first: a problem the audit saw, a match with what you sell, signs that it spends on growing, and a way to reach it. If no business passes, the report says so and shows which came closest.
+
+**Call sheets** tell you what to say, what to ask, how to answer "it's too expensive", and what not to promise. MZM never sends messages for you.
 
 ![Filtering the best leads, adding a note, and opening the leads to verify first](docs/tracker-demo.gif)
 

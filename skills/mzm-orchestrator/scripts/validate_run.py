@@ -24,6 +24,7 @@ ALLOWED_SERVICES = {
     "social_content",
     "ai_whatsapp_automation",
 }
+GOLD_MINE_CHECKS = {"strong_score", "confirmed_problem", "fits_offer", "invests", "reachable", "independent"}
 ALLOWED_VERIFY_REASONS = {"no_website_listed", "placeholder_website", "domain_not_found", "website_error"}
 
 AUDIT_FILENAMES = {
@@ -217,6 +218,30 @@ def validate_verify_first(bid: str, rec: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_gold_mine(bid: str, rec: dict[str, Any]) -> list[str]:
+    """A Gold Mine needs a score and six checks answered yes; older runs do not carry the field."""
+    gm = rec.get("gold_mine")
+    if gm is None:
+        return []
+    prefix = f"opportunities.json {bid} gold_mine"
+    if not isinstance(gm, dict) or not isinstance(gm.get("checks"), list):
+        return [f"{prefix} must be an object with a checks list"]
+    errors: list[str] = []
+    if rec.get("priority_tier") == "unscorable":
+        errors.append(f"{prefix} is not valid when priority_tier='unscorable'")
+    checks = [c for c in gm["checks"] if isinstance(c, dict)]
+    if len(checks) != len(gm["checks"]) or {c.get("id") for c in checks} != GOLD_MINE_CHECKS:
+        errors.append(f"{prefix}.checks must contain each of: {', '.join(sorted(GOLD_MINE_CHECKS))}")
+    for c in checks:
+        if c.get("result") not in {"yes", "no", "unknown"}:
+            errors.append(f"{prefix}.{c.get('id')} result is invalid: {c.get('result')!r}")
+        if not isinstance(c.get("evidence"), str) or not c["evidence"].strip():
+            errors.append(f"{prefix}.{c.get('id')} needs evidence")
+    if gm.get("is_gold_mine") is not (bool(checks) and all(c.get("result") == "yes" for c in checks)):
+        errors.append(f"{prefix}.is_gold_mine must be true only when every check is 'yes'")
+    return errors
+
+
 def validate_opportunities(
     data: Any,
     expected_zone_id: str,
@@ -319,6 +344,7 @@ def validate_opportunities(
                     errors.append(f"opportunities.json {bid} contact_window.hours_raw must be a string or null")
 
         errors.extend(validate_verify_first(bid, rec))
+        errors.extend(validate_gold_mine(bid, rec))
 
         psid = rec.get("primary_service_id")
         if psid is not None and psid not in ALLOWED_SERVICES:
@@ -347,6 +373,11 @@ def validate_opportunities(
         vf_count = sum(1 for r in records if isinstance(r, dict) and r.get("verify_first") is not None)
         if summary.get("verify_first") is not None and summary["verify_first"] != vf_count:
             errors.append(f"opportunities.json summary.verify_first ({summary['verify_first']}) != counted ({vf_count})")
+        gm_count = sum(
+            1 for r in records if isinstance(r, dict) and isinstance(r.get("gold_mine"), dict) and r["gold_mine"].get("is_gold_mine") is True
+        )
+        if summary.get("gold_mines") is not None and summary["gold_mines"] != gm_count:
+            errors.append(f"opportunities.json summary.gold_mines ({summary['gold_mines']}) != counted ({gm_count})")
     return errors
 
 

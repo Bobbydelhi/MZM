@@ -1,8 +1,10 @@
+import { GOLD_MINE_LABELS, goldMineSummary } from "../intelligence/gold-mine.js";
 import { WEBSITE_ABSENCE_HOOKS, verifyFirstGroups, websiteAbsence } from "../intelligence/website-absence.js";
 import type { NicheProfile } from "../niche.js";
 import type {
   AuditRecord,
   BusinessBase,
+  CallSheet,
   ContactWindow,
   OpportunitiesEnvelope,
   OpportunityRecord,
@@ -265,11 +267,12 @@ export function buildAttackPlan(
 }
 
 export function selectPlaybookTargets(records: OpportunityRecord[], max = 6): OpportunityRecord[] {
+  const gold = records.filter((r) => r.gold_mine?.is_gold_mine);
   const tierA = records.filter((r) => r.priority_tier === "A");
-  if (tierA.length > 0) return tierA.slice(0, max);
   const tierB = records.filter((r) => r.priority_tier === "B");
-  if (tierB.length > 0) return tierB.slice(0, max);
-  return records.filter((r) => r.priority_tier !== "unscorable").slice(0, max);
+  const best =
+    tierA.length > 0 ? tierA : tierB.length > 0 ? tierB : records.filter((r) => r.priority_tier !== "unscorable");
+  return [...new Set([...gold, ...best])].slice(0, max);
 }
 
 export function generateHtmlReport(params: {
@@ -308,8 +311,40 @@ export function generateHtmlReport(params: {
   const verifyFirst = params.opportunities.records.filter((r) => r.verify_first);
   const verifyFirstLabel = escapeHtml(t("Verify first", "Verificar primero"));
 
+  const gold = goldMineSummary(params.opportunities.records);
+  const goldCards = (gold.found.length > 0 ? gold.found.slice(0, 3) : gold.closest ? [gold.closest] : [])
+    .map((r) => {
+      const marks = {
+        yes: ["gm-yes", "✓", t("Yes", "Sí")],
+        no: ["gm-no", "✕", t("No", "No")],
+        unknown: ["gm-unk", "?", t("Unknown", "No se sabe")],
+      } as const;
+      const checks = r
+        .gold_mine!.checks.map((c) => {
+          const [cls, icon, word] = marks[c.result];
+          return `<li><span class="gm-mark ${cls}" role="img" aria-label="${escapeHtml(word)}">${icon}</span><span><strong>${escapeHtml(GOLD_MINE_LABELS[lang][c.id])}</strong><br>${escapeHtml(c.evidence)}</span></li>`;
+        })
+        .join("");
+      return `<div class="gm-card"><h3>${escapeHtml(r.name)} <span class="muted">${escapeHtml(r.primary_category)} · ${r.opportunity_score}/100</span></h3><ul>${checks}</ul><p class="muted">${r.gold_mine!.risks.map((x) => escapeHtml(x)).join(" ")}</p></div>`;
+    })
+    .join("\n");
+  const goldHtml = goldCards
+    ? `<section class="gm${gold.found.length > 0 ? "" : " gm-none"}"><h2>Gold Mine</h2><p>${escapeHtml(
+        gold.found.length > 0
+          ? t(
+              "Call first: it passes every check. A good start, not a guaranteed sale.",
+              "Llama primero aquí: pasa todas las comprobaciones. Es un buen punto de partida, no una venta segura."
+            )
+          : t(
+              "No business passes every check yet. This one comes closest.",
+              "Ningún negocio pasa aún todas las comprobaciones. Este es el que más se acerca."
+            )
+      )}</p>${goldCards}</section>`
+    : "";
+
   type Priority = "High" | "Medium" | "Low";
   const defaultPriority = (r: OpportunityRecord): Priority => {
+    if (r.gold_mine?.is_gold_mine) return "High";
     if (r.priority_tier === "A") return "High";
     if (r.priority_tier === "B") return "Medium";
     // A missing or broken website is exactly what a website or app seller looks for, even before it is checked.
@@ -376,13 +411,13 @@ export function generateHtmlReport(params: {
 
       const bid = escapeHtml(r.business_id);
       const searchText = escapeHtml(
-        `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}`.toLowerCase()
+        `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}${r.gold_mine?.is_gold_mine ? " gold mine" : ""}`.toLowerCase()
       );
 
       return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started"${r.verify_first ? ' data-verify="1"' : ""} data-search="${searchText}">
         <td class="col-biz">
           <div class="biz-name">${escapeHtml(r.name)}</div>
-          <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>${vfHtml}
+          <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>${r.gold_mine?.is_gold_mine ? '<div class="vf"><span class="pill pill-g">Gold Mine</span></div>' : ""}${vfHtml}
         </td>
         <td class="col-tier"><span class="pill ${tierClass}">${escapeHtml(r.priority_tier === "unscorable" ? "—" : r.priority_tier)}</span></td>
         <td class="col-niche">${escapeHtml(r.primary_service_name ?? "—")}</td>
@@ -410,8 +445,32 @@ export function generateHtmlReport(params: {
     })
     .join("\n");
 
+  const callSheetHtml = (sheet: CallSheet): string => {
+    const item = (en: string, es: string, body: string) => `<dt>${escapeHtml(t(en, es))}</dt><dd>${body}</dd>`;
+    const list = (values: string[]) => `<ul>${values.map((v) => `<li>${v}</li>`).join("")}</ul>`;
+    return `<dl class="cs">${[
+      item("Goal", "Objetivo", escapeHtml(sheet.goal)),
+      item("First contact", "Primer contacto", escapeHtml(sheet.first_contact.note)),
+      item("Before you call", "Antes de llamar", escapeHtml(sheet.check_before)),
+      item("If someone else answers", "Si contesta otra persona", escapeHtml(sheet.gatekeeper)),
+      item("Say", "Di", escapeHtml(sheet.opener)),
+      item("Ask", "Pregunta", list(sheet.questions.map((q) => escapeHtml(q)))),
+      item("Sell yourself", "Véndete", escapeHtml(sheet.sell_yourself)),
+      item("Next step", "Siguiente paso", escapeHtml(sheet.ask)),
+      item(
+        "If they say no",
+        "Si te dice que no",
+        list(sheet.objections.map((o) => `<strong>${escapeHtml(o.they_say)}</strong> ${escapeHtml(o.you_say)}`))
+      ),
+      item("Avoid", "Evita", list(sheet.avoid.map((a) => escapeHtml(a)))),
+    ].join("")}</dl>
+        <details class="mm-wrap"><summary>${escapeHtml(t("Email", "Correo"))}</summary><div class="cs"><strong>${escapeHtml(sheet.email.subject)}</strong><div class="mail">${escapeHtml(sheet.email.body)}</div><p class="muted">${escapeHtml(sheet.email.before_sending)}</p></div></details>`;
+  };
+  const recordById = new Map(params.opportunities.records.map((r) => [r.business_id, r]));
+
   const playbookRows = params.playbooks
     .map((p, idx) => {
+      const sheet = recordById.get(p.business_id)?.call_sheet;
       const winClass = p.contact_window.verified ? "cw-ok" : "cw-heur";
       const winText = p.contact_window.verified
         ? t("Verified mzm-02", "Verificado mzm-02")
@@ -421,12 +480,17 @@ export function generateHtmlReport(params: {
           <div><span class="pill ${p.tier === "A" ? "pill-a" : "pill-b"}">Tier ${escapeHtml(p.tier)}</span> <strong>${escapeHtml(p.name)}</strong> <span class="muted">(${escapeHtml(p.category)} · ${p.score ?? "—"}/100)</span></div>
           <span class="${winClass}">${escapeHtml(winText)}</span>
         </div>
-        <div class="pb-grid">
+        ${
+          sheet
+            ? `<details class="mm-wrap"${idx === 0 ? " open" : ""}><summary>${escapeHtml(t("Call sheet", "Ficha de llamada"))}</summary>${callSheetHtml(sheet)}</details>
+        <div class="pb-grid"><div><strong>${escapeHtml(t("Window:", "Ventana:"))}</strong> ${escapeHtml(p.contact_window.label)} <span class="muted">— ${escapeHtml(p.contact_window.source_note)}</span></div></div>`
+            : `<div class="pb-grid">
           <div><strong>${escapeHtml(t("Opener:", "Apertura:"))}</strong> ${escapeHtml(p.opener)}</div>
           <div><strong>${escapeHtml(t("Hook:", "Gancho:"))}</strong> ${escapeHtml(p.hook)}</div>
           <div><strong>${escapeHtml(t("Objection:", "Objeción:"))}</strong> ${escapeHtml(p.objection.replace(/^(Objection|Objeción): /, ""))}</div>
           <div><strong>${escapeHtml(t("Window:", "Ventana:"))}</strong> ${escapeHtml(p.contact_window.label)} <span class="muted">— ${escapeHtml(p.contact_window.source_note)}</span></div>
-        </div>
+        </div>`
+        }
         <details class="mm-wrap">
           <summary>${escapeHtml(t("Mermaid outreach diagram", "Diagrama Mermaid"))} <button type="button" class="btn-sm btn-copy-mm" data-target="mm-${idx}">${escapeHtml(t("Copy Mermaid", "Copiar Mermaid"))}</button></summary>
           <pre class="mermaid" id="mm-${idx}">${escapeHtml(p.mermaid)}</pre>
@@ -565,6 +629,17 @@ table.grid tbody tr:hover{background:#eff6ff}
 .cw-ok{font-size:10.5px;font-weight:700;color:#166534}.cw-heur{font-size:10.5px;font-weight:700;color:#9a3412}
 .note-in{width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:2px;font:inherit;font-size:12px;background:#ffffff;color:var(--ink)}
 .note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.pill-g{background:#fde68a;color:#713f12;border-color:#d97706}
+.gm{margin-bottom:12px;padding:12px 14px;background:#fffbeb;border:1px solid #d97706}
+.gm-none{background:#fff;border-color:var(--grid)}
+.gm h2{margin:0;font-size:15px}.gm>p{margin:2px 0 8px}
+.gm h3{margin:0 0 6px;font-size:14px}.gm-card+.gm-card{margin-top:12px;padding-top:12px;border-top:1px solid var(--grid)}
+.gm ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+.gm li{display:flex;gap:8px}.gm-card p{margin:8px 0 0}
+.gm-mark{flex:none;width:18px;height:18px;border-radius:50%;font-weight:700;font-size:12px;line-height:18px;text-align:center}
+.gm-yes{background:#166534;color:#fff}.gm-no{background:#991b1b;color:#fff}.gm-unk{background:#475569;color:#fff}
+.cs{margin:0}.cs dt{font-weight:700;margin-top:8px}.cs dd{margin:2px 0 0}.cs ul{margin:2px 0 0;padding-left:18px}.cs .mail{white-space:pre-line}
+@media (max-width:760px){.gm ul{grid-template-columns:1fr}}
 .pb-card{padding:10px;border-bottom:1px solid var(--grid)}.pb-card:last-child{border-bottom:0}
 .pb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center}
 .pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 12px;font-size:12px}
@@ -606,6 +681,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   <section class="kpi-strip">
     ${kpis}
   </section>
+
+  ${goldHtml}
 
   <section class="panel">
     <div class="panel-head">

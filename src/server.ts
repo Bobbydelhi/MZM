@@ -357,6 +357,7 @@ Emit report.html as an interactive Artifact in Claude (or return its file path e
             type: "text",
             text: `Call mzm_query_prospects for zone_id="${zone_id}", date="${date}", tier="${tier ?? "A"}", limit=10 (if returned === 0 and tier was omitted, retry with tier="B").
 Language rule: Default drafts to English; override to Spanish ONLY if the user wrote in Spanish (or report_language="es").${report_language ? ` Requested report_language="${report_language}".` : ""}
+Start with any record where gold_mine.is_gold_mine is true. When a record has call_sheet, build on it: keep its finding, its questions and its avoid list, and never turn a check marked "unknown" into a fact.
 For each prospect, write a respectful, non-spammy outreach message (short call opener + WhatsApp + email subject/body) grounded strictly in its verified strength, primary_bottleneck, evidence_gaps_summary, quick_win, and contact_window (mark heuristic windows explicitly as unverified). Never invent facts absent from tool output.`,
           },
         },
@@ -1215,6 +1216,7 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
           ])
           .optional(),
         category: z.string().optional(),
+        gold_mine: z.boolean().optional().describe("true returns only Gold Mines: scored leads that pass every check"),
         min_score: z.number().min(0).max(100).optional(),
         search: z.string().optional(),
         limit: z.number().int().min(1).max(200).optional(),
@@ -1239,6 +1241,9 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
         if (args.tier) rows = rows.filter((r) => r.priority_tier === args.tier);
         if (args.primary_service_id)
           rows = rows.filter((r) => r.primary_service_id === args.primary_service_id);
+        if (args.gold_mine !== undefined) {
+          rows = rows.filter((r) => (r.gold_mine?.is_gold_mine === true) === args.gold_mine);
+        }
         if (args.category) {
           const catNeedle = norm(args.category);
           rows = rows.filter((r) => norm(r.primary_category).includes(catNeedle));

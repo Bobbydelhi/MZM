@@ -74,6 +74,17 @@ table.grid tbody tr:hover{background:#eff6ff}
 .cw-ok{font-size:10.5px;font-weight:700;color:#166534}.cw-heur{font-size:10.5px;font-weight:700;color:#9a3412}
 .note-in{width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:2px;font:inherit;font-size:12px;background:#ffffff;color:var(--ink)}
 .note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.pill-g{background:#fde68a;color:#713f12;border-color:#d97706}
+.gm{margin-bottom:12px;padding:12px 14px;background:#fffbeb;border:1px solid #d97706}
+.gm-none{background:#fff;border-color:var(--grid)}
+.gm h2{margin:0;font-size:15px}.gm>p{margin:2px 0 8px}
+.gm h3{margin:0 0 6px;font-size:14px}.gm-card+.gm-card{margin-top:12px;padding-top:12px;border-top:1px solid var(--grid)}
+.gm ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+.gm li{display:flex;gap:8px}.gm-card p{margin:8px 0 0}
+.gm-mark{flex:none;width:18px;height:18px;border-radius:50%;font-weight:700;font-size:12px;line-height:18px;text-align:center}
+.gm-yes{background:#166534;color:#fff}.gm-no{background:#991b1b;color:#fff}.gm-unk{background:#475569;color:#fff}
+.cs{margin:0}.cs dt{font-weight:700;margin-top:8px}.cs dd{margin:2px 0 0}.cs ul{margin:2px 0 0;padding-left:18px}.cs .mail{white-space:pre-line}
+@media (max-width:760px){.gm ul{grid-template-columns:1fr}}
 .pb-card{padding:10px;border-bottom:1px solid var(--grid)}.pb-card:last-child{border-bottom:0}
 .pb-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;align-items:center}
 .pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 12px;font-size:12px}
@@ -121,6 +132,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     <button type="button" class="kpi kpi-btn" data-kpi-tier="unscorable" aria-pressed="false"><div class="v">25</div><div class="k">Unscorable</div><div class="s">Includes 21 to verify first</div></button>
     <div class="kpi"><div class="v">100%</div><div class="k">Search coverage</div><div class="s">6 of 6 searches answered</div></div>
   </section>
+
+  <section class="gm"><h2>Gold Mine</h2><p>Call first: it passes every check. A good start, not a guaranteed sale.</p><div class="gm-card"><h3>Velvet Gannet Hair <span class="muted">beauty salon · 56/100</span></h3><ul><li><span class="gm-mark gm-yes" role="img" aria-label="Yes">✓</span><span><strong>Good score</strong><br>56/100, tier B</span></li><li><span class="gm-mark gm-yes" role="img" aria-label="Yes">✓</span><span><strong>Problem seen by the audit</strong><br>No online booking, contact form or WhatsApp found on the website</span></li><li><span class="gm-mark gm-yes" role="img" aria-label="Yes">✓</span><span><strong>Fits what you sell</strong><br>&quot;web development&quot; can solve the problem</span></li><li><span class="gm-mark gm-yes" role="img" aria-label="Yes">✓</span><span><strong>Spends on growing</strong><br>Its website uses Meta Pixel</span></li><li><span class="gm-mark gm-yes" role="img" aria-label="Yes">✓</span><span><strong>Can be contacted</strong><br>Phone listed</span></li><li><span class="gm-mark gm-yes" role="img" aria-label="Yes">✓</span><span><strong>Decides locally</strong><br>No sign of being a chain</span></li></ul><p class="muted">There is little data: check the problem yourself before you call. MZM cannot see whether they already have a supplier or a budget. Ask early.</p></div></section>
 
   <section class="panel">
     <div class="panel-head">
@@ -171,7 +184,35 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           </tr>
         </thead>
         <tbody>
-          <tr data-id="bzm_0029" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="quillmouth nail room beauty salon lead-capture website build or upgrade listed website is a social or link page, not an own site pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). listed website is a social or link page, not an own site: check this before contact and, if confirmed, offer a lead-capture website. direct fit for &quot;web development&quot;.">
+          <tr data-id="bzm_0032" data-tier="B" data-priority="High" data-status="Not Started" data-search="velvet gannet hair beauty salon lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;. gold mine">
+        <td class="col-biz">
+          <div class="biz-name">Velvet Gannet Hair</div>
+          <div class="biz-meta">beauty salon · 56/100 · <span class="links"><a href="https://velvetgannet.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960151">Call</a></span></div><div class="vf"><span class="pill pill-g">Gold Mine</span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-b">B</span></td>
+        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap">No online booking, contact form or WhatsApp found on the website</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-high" data-field="priority" aria-label="Priority for Velvet Gannet Hair">
+            <option value="High" selected>High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </td>
+        <td class="col-win" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Velvet Gannet Hair">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" aria-label="Notes for Velvet Gannet Hair" placeholder="Add note..." value="">
+        </td>
+      </tr>
+<tr data-id="bzm_0029" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="quillmouth nail room beauty salon lead-capture website build or upgrade listed website is a social or link page, not an own site pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). listed website is a social or link page, not an own site: check this before contact and, if confirmed, offer a lead-capture website. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">Quillmouth Nail Room</div>
           <div class="biz-meta">beauty salon · 74/100 · <span class="links"><a href="https://facebook.com/quillmouthnailroom.fictional" target="_blank" rel="noopener noreferrer">Web</a></span></div>
@@ -255,6 +296,34 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Pennthorne Dask" placeholder="Add note..." value="">
         </td>
       </tr>
+<tr data-id="bzm_0028" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="ferrowe skin studio beauty salon lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;.">
+        <td class="col-biz">
+          <div class="biz-name">Ferrowe Skin Studio</div>
+          <div class="biz-meta">beauty salon · 56/100 · <span class="links"><a href="https://ferroweskin.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+        </td>
+        <td class="col-tier"><span class="pill pill-b">B</span></td>
+        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap">No online booking, contact form or WhatsApp found on the website</td>
+        <td class="col-prio">
+          <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Ferrowe Skin Studio">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </td>
+        <td class="col-win" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status">
+          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Ferrowe Skin Studio">
+            <option value="Not Started" selected>Not Started</option>
+            <option value="Ongoing">Ongoing</option>
+            <option value="Completed">Completed</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </td>
+        <td class="col-notes">
+          <input type="text" class="note-in" data-field="notes" aria-label="Notes for Ferrowe Skin Studio" placeholder="Add note..." value="">
+        </td>
+      </tr>
 <tr data-id="bzm_0023" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="grindlewick garage auto repair lead-capture website build or upgrade non-mobile or low-converting website without clear lead capture pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (auto repair), with immediate upside addressing non-mobile or low-converting website without clear lead capture. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">Grindlewick Garage</div>
@@ -281,62 +350,6 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
         </td>
         <td class="col-notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Grindlewick Garage" placeholder="Add note..." value="">
-        </td>
-      </tr>
-<tr data-id="bzm_0028" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="ferrowe skin studio beauty salon lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;.">
-        <td class="col-biz">
-          <div class="biz-name">Ferrowe Skin Studio</div>
-          <div class="biz-meta">beauty salon · 54/100 · <span class="links"><a href="https://ferroweskin.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
-        </td>
-        <td class="col-tier"><span class="pill pill-b">B</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">No online booking, contact form or WhatsApp found on the website</td>
-        <td class="col-prio">
-          <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Ferrowe Skin Studio">
-            <option value="High">High</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </td>
-        <td class="col-win" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
-        <td class="col-status">
-          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Ferrowe Skin Studio">
-            <option value="Not Started" selected>Not Started</option>
-            <option value="Ongoing">Ongoing</option>
-            <option value="Completed">Completed</option>
-            <option value="Closed">Closed</option>
-          </select>
-        </td>
-        <td class="col-notes">
-          <input type="text" class="note-in" data-field="notes" aria-label="Notes for Ferrowe Skin Studio" placeholder="Add note..." value="">
-        </td>
-      </tr>
-<tr data-id="bzm_0032" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="velvet gannet hair beauty salon lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;.">
-        <td class="col-biz">
-          <div class="biz-name">Velvet Gannet Hair</div>
-          <div class="biz-meta">beauty salon · 53/100 · <span class="links"><a href="https://velvetgannet.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960151">Call</a></span></div>
-        </td>
-        <td class="col-tier"><span class="pill pill-b">B</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">No online booking, contact form or WhatsApp found on the website</td>
-        <td class="col-prio">
-          <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Velvet Gannet Hair">
-            <option value="High">High</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </td>
-        <td class="col-win" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
-        <td class="col-status">
-          <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Velvet Gannet Hair">
-            <option value="Not Started" selected>Not Started</option>
-            <option value="Ongoing">Ongoing</option>
-            <option value="Completed">Completed</option>
-            <option value="Closed">Closed</option>
-          </select>
-        </td>
-        <td class="col-notes">
-          <input type="text" class="note-in" data-field="notes" aria-label="Notes for Velvet Gannet Hair" placeholder="Add note..." value="">
         </td>
       </tr>
 <tr data-id="bzm_0010" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="bistro umberleaf restaurant  listed web address was not found in dns; not scored yet use the check link to see if the business is open and has another site: the address may have expired or be misspelled. if it has none, it is a good fit for &quot;web development&quot;. no pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.">
@@ -1189,18 +1202,62 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     <div class="panel-head"><h2>Outreach Playbooks &amp; Mermaid Diagrams</h2></div>
     <div class="pb-card">
         <div class="pb-head">
-          <div><span class="pill pill-b">Tier B</span> <strong>Quillmouth Nail Room</strong> <span class="muted">(beauty salon · 74/100)</span></div>
+          <div><span class="pill pill-b">Tier B</span> <strong>Velvet Gannet Hair</strong> <span class="muted">(beauty salon · 56/100)</span></div>
           <span class="cw-heur">Heuristic (unverified)</span>
         </div>
-        <div class="pb-grid">
-          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Quillmouth Nail Room while reviewing local beauty salon businesses — got 30 seconds?</div>
-          <div><strong>Hook:</strong> The website they list is a social or link page, not a site of their own.</div>
-          <div><strong>Objection:</strong> No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
-          <div><strong>Window:</strong> Tue-Thu 10:00-12:00 or 16:00-17:30 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div>
-        </div>
+        <details class="mm-wrap" open><summary>Call sheet</summary><dl class="cs"><dt>Goal</dt><dd>Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.</dd><dt>First contact</dt><dd>Call.</dd><dt>Before you call</dt><dd>Check that this is still true: &quot;your home page shows no online booking, contact form or WhatsApp&quot;.</dd><dt>If someone else answers</dt><dd>Hi, I&#39;m (your name). Who looks after the website at Velvet Gannet Hair? When is a good time to reach them?</dd><dt>Say</dt><dd>Hi, I&#39;m (your name). I help local businesses with web development. I looked at Velvet Gannet Hair and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?</dd><dt>Ask</dt><dd><ul><li>How do new customers usually find you?</li><li>What happens when someone wants to book or ask something while you are closed?</li><li>If the website brought you one more customer a week, what would that be worth?</li></ul></dd><dt>Sell yourself</dt><dd>Give one real result: &quot;For (client) we got (result) in (time).&quot; If you have no clients yet, say so and offer a free example. Never make one up.</dd><dt>Next step</dt><dd>Can I make a short example for Velvet Gannet Hair and show you on (day)? It takes 15 minutes.</dd><dt>If they say no</dt><dd><ul><li><strong>It&#39;s too expensive.</strong> I understand. Compared with what? We can start with one small part, and you decide once you see it.</li><li><strong>We already have someone.</strong> Good, I&#39;m not asking you to change. Do they also look after the website? If you are happy with it, I&#39;ll leave you to it.</li><li><strong>Send me an email.</strong> Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?</li><li><strong>I don&#39;t have time.</strong> That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?</li></ul></dd><dt>Avoid</dt><dd><ul><li>Do not say they are losing customers or money: MZM did not measure it.</li><li>Do not promise results, a Google position or a deadline you cannot keep.</li></ul></dd></dl>
+        <details class="mm-wrap"><summary>Email</summary><div class="cs"><strong>Velvet Gannet Hair: an idea for the website</strong><div class="mail">Hello,
+
+I&#39;m (your name) and I help local businesses with web development. I looked at Velvet Gannet Hair and noticed that your home page shows no online booking, contact form or WhatsApp.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply &quot;no&quot; and I will not write again.</div><p class="muted">Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.</p></div></details></details>
+        <div class="pb-grid"><div><strong>Window:</strong> Tue-Thu 10:00-12:00 or 16:00-17:30 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div></div>
         <details class="mm-wrap">
           <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-0">Copy Mermaid</button></summary>
           <pre class="mermaid" id="mm-0">flowchart LR
+  subgraph D[&quot;1. Diagnosis&quot;]
+    D1[&quot;Velvet Gannet Hair (beauty salon)&quot;]
+    D2[&quot;No online booking, contact form or WhatsApp found on the website&quot;]
+    D3[&quot;Offer: web development&quot;]
+    D1 --&gt; D2 --&gt; D3
+  end
+  subgraph A[&quot;2. Attack sequence&quot;]
+    A1[&quot;Opener: Hi, this is (Your name). I saw Velvet Gannet Hair while reviewing local beauty salon businesses — got 30 seconds?&quot;]
+    A2[&quot;Real hook: Website is live (score 56), yet shows no direct WhatsApp contact button.&quot;]
+    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
+    A4[&quot;CTA: Can I send a 2-minute sample of web development tailored to Velvet Gannet Hair?&quot;]
+    A1 --&gt; A2 --&gt; A3 --&gt; A4
+  end
+  subgraph W[&quot;3. Contact window&quot;]
+    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:00-12:00 or 16:00-17:30&quot;]
+  end
+  D3 --&gt; A1
+  A4 --&gt; W1</pre>
+        </details>
+      </div>
+<div class="pb-card">
+        <div class="pb-head">
+          <div><span class="pill pill-b">Tier B</span> <strong>Quillmouth Nail Room</strong> <span class="muted">(beauty salon · 74/100)</span></div>
+          <span class="cw-heur">Heuristic (unverified)</span>
+        </div>
+        <details class="mm-wrap"><summary>Call sheet</summary><dl class="cs"><dt>Goal</dt><dd>Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.</dd><dt>First contact</dt><dd>No phone in the data. Visit: Gannet Street 24, Quillmouth.</dd><dt>Before you call</dt><dd>Check that this is still true: &quot;the website you list opens a social or link page, not a site of your own&quot;.</dd><dt>If someone else answers</dt><dd>Hi, I&#39;m (your name). Who looks after the website at Quillmouth Nail Room? When is a good time to reach them?</dd><dt>Say</dt><dd>Hi, I&#39;m (your name). I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own. Do you have a minute?</dd><dt>Ask</dt><dd><ul><li>How do new customers usually find you?</li><li>What happens when someone wants to book or ask something while you are closed?</li><li>If the website brought you one more customer a week, what would that be worth?</li></ul></dd><dt>Sell yourself</dt><dd>Give one real result: &quot;For (client) we got (result) in (time).&quot; If you have no clients yet, say so and offer a free example. Never make one up.</dd><dt>Next step</dt><dd>Can I make a short example for Quillmouth Nail Room and show you on (day)? It takes 15 minutes.</dd><dt>If they say no</dt><dd><ul><li><strong>It&#39;s too expensive.</strong> I understand. Compared with what? We can start with one small part, and you decide once you see it.</li><li><strong>We already have someone.</strong> Good, I&#39;m not asking you to change. Do they also look after the website? If you are happy with it, I&#39;ll leave you to it.</li><li><strong>Send me an email.</strong> Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?</li><li><strong>I don&#39;t have time.</strong> That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?</li></ul></dd><dt>Avoid</dt><dd><ul><li>Do not say they are losing customers or money: MZM did not measure it.</li><li>Do not promise results, a Google position or a deadline you cannot keep.</li></ul></dd></dl>
+        <details class="mm-wrap"><summary>Email</summary><div class="cs"><strong>Quillmouth Nail Room: an idea for the website</strong><div class="mail">Hello,
+
+I&#39;m (your name) and I help local businesses with web development. I looked at Quillmouth Nail Room and noticed that the website you list opens a social or link page, not a site of your own.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply &quot;no&quot; and I will not write again.</div><p class="muted">Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.</p></div></details></details>
+        <div class="pb-grid"><div><strong>Window:</strong> Tue-Thu 10:00-12:00 or 16:00-17:30 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div></div>
+        <details class="mm-wrap">
+          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-1">Copy Mermaid</button></summary>
+          <pre class="mermaid" id="mm-1">flowchart LR
   subgraph D[&quot;1. Diagnosis&quot;]
     D1[&quot;Quillmouth Nail Room (beauty salon)&quot;]
     D2[&quot;Listed website is a social or link page, not an own site&quot;]
@@ -1226,15 +1283,20 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           <div><span class="pill pill-b">Tier B</span> <strong>Marrowfen Kitchen</strong> <span class="muted">(restaurant · 69/100)</span></div>
           <span class="cw-heur">Heuristic (unverified)</span>
         </div>
-        <div class="pb-grid">
-          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Marrowfen Kitchen while reviewing local restaurant businesses — got 30 seconds?</div>
-          <div><strong>Hook:</strong> Website is live (score 28), yet shows no direct WhatsApp contact button.</div>
-          <div><strong>Objection:</strong> No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
-          <div><strong>Window:</strong> Tue-Thu 10:30-12:00 or 16:30-18:00 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div>
-        </div>
+        <details class="mm-wrap"><summary>Call sheet</summary><dl class="cs"><dt>Goal</dt><dd>Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.</dd><dt>First contact</dt><dd>No phone in the data. Visit: Gannet Street 14, Quillmouth.</dd><dt>Before you call</dt><dd>Check that this is still true: &quot;your website is not set up for phones&quot;.</dd><dt>If someone else answers</dt><dd>Hi, I&#39;m (your name). Who looks after the website at Marrowfen Kitchen? When is a good time to reach them?</dd><dt>Say</dt><dd>Hi, I&#39;m (your name). I help local businesses with web development. I looked at Marrowfen Kitchen and noticed that your website is not set up for phones. Do you have a minute?</dd><dt>Ask</dt><dd><ul><li>How do new customers usually find you?</li><li>What happens when someone wants to book or ask something while you are closed?</li><li>If the website brought you one more customer a week, what would that be worth?</li></ul></dd><dt>Sell yourself</dt><dd>Give one real result: &quot;For (client) we got (result) in (time).&quot; If you have no clients yet, say so and offer a free example. Never make one up.</dd><dt>Next step</dt><dd>Can I make a short example for Marrowfen Kitchen and show you on (day)? It takes 15 minutes.</dd><dt>If they say no</dt><dd><ul><li><strong>It&#39;s too expensive.</strong> I understand. Compared with what? We can start with one small part, and you decide once you see it.</li><li><strong>We already have someone.</strong> Good, I&#39;m not asking you to change. Do they also look after the website? If you are happy with it, I&#39;ll leave you to it.</li><li><strong>Send me an email.</strong> Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?</li><li><strong>I don&#39;t have time.</strong> That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?</li></ul></dd><dt>Avoid</dt><dd><ul><li>Do not say they are losing customers or money: MZM did not measure it.</li><li>Do not promise results, a Google position or a deadline you cannot keep.</li></ul></dd></dl>
+        <details class="mm-wrap"><summary>Email</summary><div class="cs"><strong>Marrowfen Kitchen: an idea for the website</strong><div class="mail">Hello,
+
+I&#39;m (your name) and I help local businesses with web development. I looked at Marrowfen Kitchen and noticed that your website is not set up for phones.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply &quot;no&quot; and I will not write again.</div><p class="muted">Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.</p></div></details></details>
+        <div class="pb-grid"><div><strong>Window:</strong> Tue-Thu 10:30-12:00 or 16:30-18:00 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div></div>
         <details class="mm-wrap">
-          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-1">Copy Mermaid</button></summary>
-          <pre class="mermaid" id="mm-1">flowchart LR
+          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-2">Copy Mermaid</button></summary>
+          <pre class="mermaid" id="mm-2">flowchart LR
   subgraph D[&quot;1. Diagnosis&quot;]
     D1[&quot;Marrowfen Kitchen (restaurant)&quot;]
     D2[&quot;Non-mobile or low-converting website without clear lead capture&quot;]
@@ -1260,15 +1322,20 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           <div><span class="pill pill-b">Tier B</span> <strong>Pennthorne Dask</strong> <span class="muted">(lawyer · 62/100)</span></div>
           <span class="cw-heur">Heuristic (unverified)</span>
         </div>
-        <div class="pb-grid">
-          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Pennthorne Dask while reviewing local lawyer businesses — got 30 seconds?</div>
-          <div><strong>Hook:</strong> Website is live (score 49), yet shows no direct WhatsApp contact button.</div>
-          <div><strong>Objection:</strong> No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
-          <div><strong>Window:</strong> Tue-Thu 10:00-12:00 or 16:00-17:30 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div>
-        </div>
+        <details class="mm-wrap"><summary>Call sheet</summary><dl class="cs"><dt>Goal</dt><dd>Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.</dd><dt>First contact</dt><dd>No phone in the data. Visit: Exchange Court 12, Quillmouth.</dd><dt>Before you call</dt><dd>Check that this is still true: &quot;your website is not set up for phones&quot;.</dd><dt>If someone else answers</dt><dd>Hi, I&#39;m (your name). Who looks after the website at Pennthorne Dask? When is a good time to reach them?</dd><dt>Say</dt><dd>Hi, I&#39;m (your name). I help local businesses with web development. I looked at Pennthorne Dask and noticed that your website is not set up for phones. Do you have a minute?</dd><dt>Ask</dt><dd><ul><li>How do new customers usually find you?</li><li>What happens when someone wants to book or ask something while you are closed?</li><li>If the website brought you one more customer a week, what would that be worth?</li></ul></dd><dt>Sell yourself</dt><dd>Give one real result: &quot;For (client) we got (result) in (time).&quot; If you have no clients yet, say so and offer a free example. Never make one up.</dd><dt>Next step</dt><dd>Can I make a short example for Pennthorne Dask and show you on (day)? It takes 15 minutes.</dd><dt>If they say no</dt><dd><ul><li><strong>It&#39;s too expensive.</strong> I understand. Compared with what? We can start with one small part, and you decide once you see it.</li><li><strong>We already have someone.</strong> Good, I&#39;m not asking you to change. Do they also look after the website? If you are happy with it, I&#39;ll leave you to it.</li><li><strong>Send me an email.</strong> Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?</li><li><strong>I don&#39;t have time.</strong> That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?</li></ul></dd><dt>Avoid</dt><dd><ul><li>Do not say they are losing customers or money: MZM did not measure it.</li><li>Do not promise results, a Google position or a deadline you cannot keep.</li></ul></dd></dl>
+        <details class="mm-wrap"><summary>Email</summary><div class="cs"><strong>Pennthorne Dask: an idea for the website</strong><div class="mail">Hello,
+
+I&#39;m (your name) and I help local businesses with web development. I looked at Pennthorne Dask and noticed that your website is not set up for phones.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply &quot;no&quot; and I will not write again.</div><p class="muted">Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.</p></div></details></details>
+        <div class="pb-grid"><div><strong>Window:</strong> Tue-Thu 10:00-12:00 or 16:00-17:30 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div></div>
         <details class="mm-wrap">
-          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-2">Copy Mermaid</button></summary>
-          <pre class="mermaid" id="mm-2">flowchart LR
+          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-3">Copy Mermaid</button></summary>
+          <pre class="mermaid" id="mm-3">flowchart LR
   subgraph D[&quot;1. Diagnosis&quot;]
     D1[&quot;Pennthorne Dask (lawyer)&quot;]
     D2[&quot;Non-mobile or low-converting website without clear lead capture&quot;]
@@ -1291,49 +1358,20 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       </div>
 <div class="pb-card">
         <div class="pb-head">
-          <div><span class="pill pill-b">Tier B</span> <strong>Grindlewick Garage</strong> <span class="muted">(auto repair · 55/100)</span></div>
+          <div><span class="pill pill-b">Tier B</span> <strong>Ferrowe Skin Studio</strong> <span class="muted">(beauty salon · 56/100)</span></div>
           <span class="cw-heur">Heuristic (unverified)</span>
         </div>
-        <div class="pb-grid">
-          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Grindlewick Garage while reviewing local auto repair businesses — got 30 seconds?</div>
-          <div><strong>Hook:</strong> Website is live (score 22), yet shows no direct WhatsApp contact button.</div>
-          <div><strong>Objection:</strong> No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
-          <div><strong>Window:</strong> Tue-Thu 10:00-11:30 or 16:00-17:00 <span class="muted">— Heuristic from listed hours (unverified in GBP — mzm-02 partial): Mo-Fr 08:00-17:30; Sa 08:30-12:30</span></div>
-        </div>
-        <details class="mm-wrap">
-          <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-3">Copy Mermaid</button></summary>
-          <pre class="mermaid" id="mm-3">flowchart LR
-  subgraph D[&quot;1. Diagnosis&quot;]
-    D1[&quot;Grindlewick Garage (auto repair)&quot;]
-    D2[&quot;Non-mobile or low-converting website without clear lead capture&quot;]
-    D3[&quot;Offer: web development&quot;]
-    D1 --&gt; D2 --&gt; D3
-  end
-  subgraph A[&quot;2. Attack sequence&quot;]
-    A1[&quot;Opener: Hi, this is (Your name). I saw Grindlewick Garage while reviewing local auto repair businesses — got 30 seconds?&quot;]
-    A2[&quot;Real hook: Website is live (score 22), yet shows no direct WhatsApp contact button.&quot;]
-    A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
-    A4[&quot;CTA: Can I send a 2-minute sample of web development tailored to Grindlewick Garage?&quot;]
-    A1 --&gt; A2 --&gt; A3 --&gt; A4
-  end
-  subgraph W[&quot;3. Contact window&quot;]
-    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:00-11:30 or 16:00-17:00&quot;]
-  end
-  D3 --&gt; A1
-  A4 --&gt; W1</pre>
-        </details>
-      </div>
-<div class="pb-card">
-        <div class="pb-head">
-          <div><span class="pill pill-b">Tier B</span> <strong>Ferrowe Skin Studio</strong> <span class="muted">(beauty salon · 54/100)</span></div>
-          <span class="cw-heur">Heuristic (unverified)</span>
-        </div>
-        <div class="pb-grid">
-          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Ferrowe Skin Studio while reviewing local beauty salon businesses — got 30 seconds?</div>
-          <div><strong>Hook:</strong> Website is live (score 64), yet shows no direct WhatsApp contact button.</div>
-          <div><strong>Objection:</strong> No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
-          <div><strong>Window:</strong> Tue-Thu 10:00-12:00 or 16:00-17:30 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div>
-        </div>
+        <details class="mm-wrap"><summary>Call sheet</summary><dl class="cs"><dt>Goal</dt><dd>Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.</dd><dt>First contact</dt><dd>No phone in the data. Visit: Lantern Yard 16, Quillmouth.</dd><dt>Before you call</dt><dd>Check that this is still true: &quot;your home page shows no online booking, contact form or WhatsApp&quot;.</dd><dt>If someone else answers</dt><dd>Hi, I&#39;m (your name). Who looks after the website at Ferrowe Skin Studio? When is a good time to reach them?</dd><dt>Say</dt><dd>Hi, I&#39;m (your name). I help local businesses with web development. I looked at Ferrowe Skin Studio and noticed that your home page shows no online booking, contact form or WhatsApp. Do you have a minute?</dd><dt>Ask</dt><dd><ul><li>How do new customers usually find you?</li><li>What happens when someone wants to book or ask something while you are closed?</li><li>If the website brought you one more customer a week, what would that be worth?</li></ul></dd><dt>Sell yourself</dt><dd>Give one real result: &quot;For (client) we got (result) in (time).&quot; If you have no clients yet, say so and offer a free example. Never make one up.</dd><dt>Next step</dt><dd>Can I make a short example for Ferrowe Skin Studio and show you on (day)? It takes 15 minutes.</dd><dt>If they say no</dt><dd><ul><li><strong>It&#39;s too expensive.</strong> I understand. Compared with what? We can start with one small part, and you decide once you see it.</li><li><strong>We already have someone.</strong> Good, I&#39;m not asking you to change. Do they also look after the website? If you are happy with it, I&#39;ll leave you to it.</li><li><strong>Send me an email.</strong> Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?</li><li><strong>I don&#39;t have time.</strong> That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?</li></ul></dd><dt>Avoid</dt><dd><ul><li>Do not say they are losing customers or money: MZM did not measure it.</li><li>Do not promise results, a Google position or a deadline you cannot keep.</li></ul></dd></dl>
+        <details class="mm-wrap"><summary>Email</summary><div class="cs"><strong>Ferrowe Skin Studio: an idea for the website</strong><div class="mail">Hello,
+
+I&#39;m (your name) and I help local businesses with web development. I looked at Ferrowe Skin Studio and noticed that your home page shows no online booking, contact form or WhatsApp.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply &quot;no&quot; and I will not write again.</div><p class="muted">Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.</p></div></details></details>
+        <div class="pb-grid"><div><strong>Window:</strong> Tue-Thu 10:00-12:00 or 16:00-17:30 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div></div>
         <details class="mm-wrap">
           <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-4">Copy Mermaid</button></summary>
           <pre class="mermaid" id="mm-4">flowchart LR
@@ -1359,33 +1397,38 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       </div>
 <div class="pb-card">
         <div class="pb-head">
-          <div><span class="pill pill-b">Tier B</span> <strong>Velvet Gannet Hair</strong> <span class="muted">(beauty salon · 53/100)</span></div>
+          <div><span class="pill pill-b">Tier B</span> <strong>Grindlewick Garage</strong> <span class="muted">(auto repair · 55/100)</span></div>
           <span class="cw-heur">Heuristic (unverified)</span>
         </div>
-        <div class="pb-grid">
-          <div><strong>Opener:</strong> Hi, this is (Your name). I saw Velvet Gannet Hair while reviewing local beauty salon businesses — got 30 seconds?</div>
-          <div><strong>Hook:</strong> Website is live (score 56), yet shows no direct WhatsApp contact button.</div>
-          <div><strong>Objection:</strong> No time or budget right now -&gt; Reply: Start with a 7-day quick win without disrupting daily operations.</div>
-          <div><strong>Window:</strong> Tue-Thu 10:00-12:00 or 16:00-17:30 <span class="muted">— General heuristic (unverified — mzm-02 partial without opening hours)</span></div>
-        </div>
+        <details class="mm-wrap"><summary>Call sheet</summary><dl class="cs"><dt>Goal</dt><dd>Get a 15-minute meeting or permission to send an example. Do not try to close the sale on this call.</dd><dt>First contact</dt><dd>Call.</dd><dt>Before you call</dt><dd>Check that this is still true: &quot;your website is not set up for phones&quot;.</dd><dt>If someone else answers</dt><dd>Hi, I&#39;m (your name). Who looks after the website at Grindlewick Garage? When is a good time to reach them?</dd><dt>Say</dt><dd>Hi, I&#39;m (your name). I help local businesses with web development. I looked at Grindlewick Garage and noticed that your website is not set up for phones. Do you have a minute?</dd><dt>Ask</dt><dd><ul><li>How do new customers usually find you?</li><li>What happens when someone wants to book or ask something while you are closed?</li><li>If the website brought you one more customer a week, what would that be worth?</li></ul></dd><dt>Sell yourself</dt><dd>Give one real result: &quot;For (client) we got (result) in (time).&quot; If you have no clients yet, say so and offer a free example. Never make one up.</dd><dt>Next step</dt><dd>Can I make a short example for Grindlewick Garage and show you on (day)? It takes 15 minutes.</dd><dt>If they say no</dt><dd><ul><li><strong>It&#39;s too expensive.</strong> I understand. Compared with what? We can start with one small part, and you decide once you see it.</li><li><strong>We already have someone.</strong> Good, I&#39;m not asking you to change. Do they also look after the website? If you are happy with it, I&#39;ll leave you to it.</li><li><strong>Send me an email.</strong> Sure. To make it useful, what matters more to you: an example or the price? Can I call you on (day) to hear what you think?</li><li><strong>I don&#39;t have time.</strong> That is why I would do the work. I need 15 minutes from you. Is (day) or (day) better?</li></ul></dd><dt>Avoid</dt><dd><ul><li>Do not say they are losing customers or money: MZM did not measure it.</li><li>Do not promise results, a Google position or a deadline you cannot keep.</li></ul></dd></dl>
+        <details class="mm-wrap"><summary>Email</summary><div class="cs"><strong>Grindlewick Garage: an idea for the website</strong><div class="mail">Hello,
+
+I&#39;m (your name) and I help local businesses with web development. I looked at Grindlewick Garage and noticed that your website is not set up for phones.
+
+Can I make a short example and show you in 15 minutes? There is no obligation.
+
+(Your name, company and phone)
+
+If you would rather not hear from me, reply &quot;no&quot; and I will not write again.</div><p class="muted">Check the rules in your country: some, such as Spain, usually require consent before a commercial email, even to a business.</p></div></details></details>
+        <div class="pb-grid"><div><strong>Window:</strong> Tue-Thu 10:00-11:30 or 16:00-17:00 <span class="muted">— Heuristic from listed hours (unverified in GBP — mzm-02 partial): Mo-Fr 08:00-17:30; Sa 08:30-12:30</span></div></div>
         <details class="mm-wrap">
           <summary>Mermaid outreach diagram <button type="button" class="btn-sm btn-copy-mm" data-target="mm-5">Copy Mermaid</button></summary>
           <pre class="mermaid" id="mm-5">flowchart LR
   subgraph D[&quot;1. Diagnosis&quot;]
-    D1[&quot;Velvet Gannet Hair (beauty salon)&quot;]
-    D2[&quot;No online booking, contact form or WhatsApp found on the website&quot;]
+    D1[&quot;Grindlewick Garage (auto repair)&quot;]
+    D2[&quot;Non-mobile or low-converting website without clear lead capture&quot;]
     D3[&quot;Offer: web development&quot;]
     D1 --&gt; D2 --&gt; D3
   end
   subgraph A[&quot;2. Attack sequence&quot;]
-    A1[&quot;Opener: Hi, this is (Your name). I saw Velvet Gannet Hair while reviewing local beauty salon businesses — got 30 seconds?&quot;]
-    A2[&quot;Real hook: Website is live (score 56), yet shows no direct WhatsApp contact button.&quot;]
+    A1[&quot;Opener: Hi, this is (Your name). I saw Grindlewick Garage while reviewing local auto repair businesses — got 30 seconds?&quot;]
+    A2[&quot;Real hook: Website is live (score 22), yet shows no direct WhatsApp contact button.&quot;]
     A3[&quot;Objection: No time or budget right now - Reply: Start with a 7-day quick win without disrupting daily operations.&quot;]
-    A4[&quot;CTA: Can I send a 2-minute sample of web development tailored to Velvet Gannet Hair?&quot;]
+    A4[&quot;CTA: Can I send a 2-minute sample of web development tailored to Grindlewick Garage?&quot;]
     A1 --&gt; A2 --&gt; A3 --&gt; A4
   end
   subgraph W[&quot;3. Contact window&quot;]
-    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:00-12:00 or 16:00-17:30&quot;]
+    W1[&quot;HEURISTIC UNVERIFIED: Tue-Thu 10:00-11:30 or 16:00-17:00&quot;]
   end
   D3 --&gt; A1
   A4 --&gt; W1</pre>
@@ -1437,8 +1480,8 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
 <tr>
         <td>Paid Media (08)</td>
         <td class="num">11 <span class="muted">(25 n/a)</span></td>
-        <td class="num"><strong>2</strong></td>
-        <td class="muted">Missing conversion pixel (9)</td>
+        <td class="num"><strong>4</strong></td>
+        <td class="muted">Missing conversion pixel (8)</td>
       </tr>
 <tr>
         <td>Lead Capture &amp; Journey (09)</td>

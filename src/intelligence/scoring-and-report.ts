@@ -10,6 +10,7 @@ import { SERVICE_NAMES_BY_LANG } from "../types.js";
 import type {
   AuditRecord,
   BusinessBase,
+  CallSheet,
   OpportunitiesEnvelope,
   OpportunityRecord,
   PriorityTier,
@@ -18,6 +19,8 @@ import type {
   ServiceId,
 } from "../types.js";
 import { isoNow } from "../utils.js";
+import { buildCallSheet } from "./call-sheet.js";
+import { GOLD_MINE_LABELS, evaluateGoldMine, goldMineSummary } from "./gold-mine.js";
 import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore, websiteLacksLeadCapture, type PitchModules } from "./pitch-basis.js";
 import { buildVerifyFirst, verifyFirstRank } from "./verify-first.js";
 import {
@@ -366,6 +369,8 @@ export function scoreAndPackageOffers(
   const benchMap = mapById(modules.benchmark);
 
   const records: OpportunityRecord[] = [];
+  const callSheets = new Map<string, () => CallSheet | null>();
+  let goldMines = 0;
   const demandCount: Record<string, number> = {};
   let tierA = 0;
   let tierB = 0;
@@ -699,18 +704,19 @@ export function scoreAndPackageOffers(
       : basis
         ? { bottleneck: CHECK_FIRST[lang][basis].bottleneck, standalone: true, step: CHECK_FIRST[lang][basis].step }
         : { bottleneck: observed ?? bottleneckLabels[primaryServiceId], standalone: observed !== null };
+    const onGoogle = listingSourceRead(biz, rep) === "google_profile";
     const angle = buildOutreachAngle(
       biz,
       ratingVal,
       reviews,
-      listingSourceRead(biz, rep) === "google_profile",
+      onGoogle,
       pitch,
       nicheProfile,
       lang,
       pitchedAbsence
     );
 
-    records.push({
+    const record: OpportunityRecord = {
       business_id: biz.business_id,
       name: biz.name,
       primary_category: biz.primary_category,
@@ -729,7 +735,33 @@ export function scoreAndPackageOffers(
       outreach_angle: angle,
       evidence_gaps_summary: evidenceSummary,
       limitations,
+    };
+    const goldMine = evaluateGoldMine({
+      record,
+      biz,
+      web,
+      paid,
+      googleReviews: onGoogle ? reviews : null,
+      basis,
+      absence: pitchedAbsence,
+      niche: nicheProfile,
+      lang,
     });
+    record.gold_mine = goldMine;
+    if (goldMine.is_gold_mine) goldMines++;
+    callSheets.set(biz.business_id, () =>
+      buildCallSheet({
+        record,
+        biz,
+        web,
+        googleRating: onGoogle && ratingVal !== null && reviews !== null ? { rating: ratingVal, reviews } : null,
+        basis,
+        absence: pitchedAbsence,
+        niche: nicheProfile,
+        lang,
+      })
+    );
+    records.push(record);
   }
 
   const tierOrder: Record<PriorityTier, number> = { A: 0, B: 1, C: 2, unscorable: 3 };
@@ -756,6 +788,8 @@ export function scoreAndPackageOffers(
     );
     target.contact_window = plan.contact_window;
     target.attack_diagram_mermaid = plan.mermaid;
+    const sheet = callSheets.get(target.business_id)?.();
+    if (sheet) target.call_sheet = sheet;
   }
 
   return {
@@ -775,6 +809,7 @@ export function scoreAndPackageOffers(
       tier_c: tierC,
       unscorable,
       verify_first: verifyFirst,
+      gold_mines: goldMines,
       top_service_demands: demandCount,
       warnings: [],
     },
@@ -1009,6 +1044,52 @@ function verifyFirstMarkdown(records: OpportunityRecord[], lang: ReportLanguage)
   return `\n### ${es ? "Verificar primero" : "Verify first"}\n\n${intro}\n\n${steps}\n\n${header}\n${rows.join("\n")}\n${more}`;
 }
 
+function goldMineMarkdown(records: OpportunityRecord[], lang: ReportLanguage): string {
+  const { found, closest } = goldMineSummary(records);
+  const shown = found.length > 0 ? found.slice(0, 3) : closest ? [closest] : [];
+  if (shown.length === 0) return "";
+  const es = lang === "es";
+  const mark = es ? { yes: "Sí", no: "No", unknown: "No se sabe" } : { yes: "Yes", no: "No", unknown: "Unknown" };
+  const intro =
+    found.length > 0
+      ? es
+        ? "Llama primero a estos negocios: pasan todas las comprobaciones. Es un buen punto de partida, no una venta segura."
+        : "Call these first: they pass every check. This is a good start, not a guaranteed sale."
+      : es
+        ? "Ningún negocio pasa todas las comprobaciones. Este es el que más se acerca:"
+        : "No business passes every check. This one comes closest:";
+  const cards = shown.map((r) => {
+    const rows = r.gold_mine!.checks
+      .map((c) => `| ${GOLD_MINE_LABELS[lang][c.id]} | ${mark[c.result]} | ${escapeMdText(c.evidence)} |`)
+      .join("\n");
+    const risks = r.gold_mine!.risks.map((risk) => `- ${risk}`).join("\n");
+    return `### ${escapeMdText(r.name)}\n\n| ${es ? "Comprobación" : "Check"} | ${es ? "Resultado" : "Result"} | ${es ? "Por qué" : "Why"} |\n|---|---|---|\n${rows}\n\n${es ? "Qué puede fallar:" : "What could go wrong:"}\n\n${risks}\n`;
+  });
+  return `\n## Gold Mine\n\n${intro}\n\n${cards.join("\n")}`;
+}
+
+function callSheetMarkdown(sheet: CallSheet | undefined, lang: ReportLanguage): string {
+  if (!sheet) return "";
+  const es = lang === "es";
+  const e = escapeMdText;
+  const line = (en: string, esText: string, value: string) => `- **${es ? esText : en}:** ${e(value)}`;
+  return [
+    line("Goal", "Objetivo", sheet.goal),
+    line("First contact", "Primer contacto", sheet.first_contact.note),
+    line("Before you call", "Antes de llamar", sheet.check_before),
+    line("If someone else answers", "Si contesta otra persona", sheet.gatekeeper),
+    line("Say", "Di", sheet.opener),
+    `- **${es ? "Pregunta" : "Ask"}:** ${sheet.questions.map(e).join(" ")}`,
+    line("Sell yourself", "Véndete", sheet.sell_yourself),
+    line("Next step", "Siguiente paso", sheet.ask),
+    ...sheet.objections.map((o) => `- **${es ? "Si dice" : "If they say"} "${e(o.they_say)}"** ${e(o.you_say)}`),
+    `- **${es ? "Evita" : "Avoid"}:** ${sheet.avoid.map(e).join(" ")}`,
+    "",
+    `<details><summary>${es ? "Correo" : "Email"}</summary>\n\n**${e(sheet.email.subject)}**\n\n${sheet.email.body.split("\n\n").map(e).join("\n\n")}\n\n*${e(sheet.email.before_sending)}*\n\n</details>`,
+    "",
+  ].join("\n");
+}
+
 export function generateReports(params: ReportBundleInput): {
   language: ReportLanguage;
   markdown: string;
@@ -1081,12 +1162,15 @@ export function generateReports(params: ReportBundleInput): {
         : ` (${verifyFirstCount} to verify first)`
       : "";
 
+  const goldMineSection = goldMineMarkdown(opportunities.records, lang);
+  const sheetById = new Map(opportunities.records.map((r) => [r.business_id, r.call_sheet]));
+
   const mermaidSection =
     playbooks.length > 0
       ? playbooks
           .map(
             (p) =>
-              `### ${escapeMdText(p.name)} (Tier ${p.tier} · ${p.score ?? "—"}/100)\n\n- **${lang === "es" ? "Ventana de contacto" : "Contact window"}:** ${escapeMdCell(p.contact_window.label)} — *${escapeMdCell(p.contact_window.source_note)}*\n\n\`\`\`mermaid\n${p.mermaid}\n\`\`\`\n`
+              `### ${escapeMdText(p.name)} (Tier ${p.tier} · ${p.score ?? "—"}/100)\n\n- **${lang === "es" ? "Ventana de contacto" : "Contact window"}:** ${escapeMdCell(p.contact_window.label)} — *${escapeMdCell(p.contact_window.source_note)}*\n${callSheetMarkdown(sheetById.get(p.business_id), lang)}\n\`\`\`mermaid\n${p.mermaid}\n\`\`\`\n`
           )
           .join("\n")
       : lang === "es"
@@ -1187,7 +1271,7 @@ export function generateReports(params: ReportBundleInput): {
 ## 1. Resumen ejecutivo
 
 Se analizaron **${params.dedupedCount} negocios únicos** en **${escapeMdCell(params.zoneQuery)}**. Resultado: **${opportunities.summary.tier_a} Tier A**, **${opportunities.summary.tier_b} Tier B**, **${opportunities.summary.tier_c} Tier C** y **${opportunities.summary.unscorable} sin score**${verifyFirstNote}. Cuello de botella dominante: **${topServiceLabel}**.
-
+${goldMineSection}
 ## 2. Panorama digital de la zona
 
 | Dimensión | Negocios evaluados | Madurez media (0–100) | Brecha más frecuente |
@@ -1210,7 +1294,7 @@ ${tierATable}
 ${tierBSection}${verifyFirstSection}
 *(Detalle completo en \`opportunities.json\`, tabla filtrable en \`prospects.csv\` y vista visual en \`report.html\`.)*
 
-## 5. Diagramas Mermaid de ataque comercial
+## 5. Fichas de llamada y diagramas
 
 ${mermaidSection}
 ## 6. Benchmark competitivo (\`mzm-11\`)
@@ -1244,7 +1328,7 @@ ${leversList}
 ## 1. Executive Summary
 
 Audited **${params.dedupedCount} unique businesses** in **${escapeMdCell(params.zoneQuery)}**: **${opportunities.summary.tier_a} Tier A**, **${opportunities.summary.tier_b} Tier B**, **${opportunities.summary.tier_c} Tier C**, and **${opportunities.summary.unscorable} unscorable**${verifyFirstNote}. Dominant bottleneck: **${topServiceLabel}**.
-
+${goldMineSection}
 ## 2. Digital Health Overview
 
 | Dimension | Evaluated | Avg maturity (0–100) | Top gap |
@@ -1267,7 +1351,7 @@ ${tierATable}
 ${tierBSection}${verifyFirstSection}
 *(Full evidence in \`opportunities.json\`, filterable table in \`prospects.csv\`, self-contained interactive report in \`report.html\`.)*
 
-## 5. Commercial Attack Diagrams (Mermaid)
+## 5. Call sheets and diagrams
 
 ${mermaidSection}
 ## 6. Competitive Benchmark (\`mzm-11\`)

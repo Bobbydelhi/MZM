@@ -10,6 +10,9 @@
 ## 1. Executive Summary
 Audited **{{DEDUPED_COUNT}}** businesses: **{{TIER_A}} Tier A**, **{{TIER_B}} Tier B**, **{{TIER_C}} Tier C**, **{{UNSCORABLE}} unscorable**. Top bottleneck/offer: **{{TOP_SERVICE}}**.
 
+## Gold Mine
+{{GOLD_MINE_OR_CLOSEST}}
+
 ## 2. Digital Health Overview
 | Dimension | Evaluated | Avg (0–100) | Top gap |
 |---|---:|---:|---|
@@ -25,7 +28,9 @@ Audited **{{DEDUPED_COUNT}}** businesses: **{{TIER_A}} Tier A**, **{{TIER_B}} Ti
 |---|---|---|---:|---|---|---|---|
 {{PROSPECT_ROWS}}
 
-## 5. Commercial Attack Diagrams (Mermaid)
+## 5. Call sheets and diagrams
+{{CALL_SHEETS}}
+
 ```mermaid
 flowchart LR
   subgraph D["1. Diagnosis"]

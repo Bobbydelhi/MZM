@@ -1210,7 +1210,7 @@
         "http_status": 200,
         "https_valid": true,
         "cms_detected": "WordPress",
-        "html_bytes": 34320,
+        "html_bytes": 34361,
         "ttfb_ms": 1150,
         "measurement_tier": "tier3_html_speed_heuristic",
         "mobile_performance_score": null,
@@ -1231,7 +1231,9 @@
         "booking_tools_detected": [],
         "crm_or_chat_detected": [],
         "analytics_detected": [],
-        "ad_tags_detected": [],
+        "ad_tags_detected": [
+          "Meta Pixel"
+        ],
         "social_links_detected": {},
         "public_email_detected": null,
         "unoptimized_images_est": 0

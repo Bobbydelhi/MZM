@@ -453,17 +453,20 @@ describe("verify_first in reports, CSV, and validation", () => {
     assert.ok(!second.html.includes('class="vf-link"'));
   });
 
-  it("still renders, exports, and validates old runs without verify_first", async () => {
+  it("still renders, exports, and validates old runs without the newer fields", async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-vf-old-"));
     try {
       const sample = path.resolve("examples/fictional-town-sample");
       const opp = JSON.parse(await fs.readFile(path.join(sample, "opportunities.json"), "utf-8"));
-      for (const r of opp.records) delete r.verify_first;
+      for (const r of opp.records) for (const key of ["verify_first", "gold_mine", "call_sheet"]) delete r[key];
       delete opp.summary.verify_first;
+      delete opp.summary.gold_mines;
       const base = JSON.parse(await fs.readFile(path.join(sample, "businesses_base.json"), "utf-8"));
       const { html, markdown } = render(base.businesses, opp);
       assert.ok(!html.includes('data-kpi-tier="verify_first"'));
       assert.ok(!markdown.includes("### Verify first"));
+      assert.ok(!markdown.includes("Gold Mine") && !html.includes("<h2>Gold Mine"));
+      assert.match(html, /Opener:/);
       await fs.writeFile(path.join(dir, "opportunities.json"), JSON.stringify(opp));
       await fs.writeFile(path.join(dir, "businesses_base.json"), JSON.stringify(base));
       await fs.writeFile(path.join(dir, "report.html"), html);
@@ -471,8 +474,8 @@ describe("verify_first in reports, CSV, and validation", () => {
       const csv = path.join(dir, "p.csv");
       await run("python3", [path.join(SCRIPTS, "export_csv.py"), "--opportunities", path.join(dir, "opportunities.json"), "--output", csv]);
       const lines = (await fs.readFile(csv, "utf-8")).trim().split("\r\n");
-      assert.ok(lines[0].endsWith(",status,limitations,verify_first_reason,verify_first_source,verify_first_check_url"));
-      assert.ok(lines[1].endsWith(",,,"));
+      assert.ok(lines[0].endsWith(",status,limitations,verify_first_reason,verify_first_source,verify_first_check_url,gold_mine,call_opener"));
+      assert.ok(lines[1].endsWith(",,,,,"));
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
@@ -537,7 +540,7 @@ describe("verify_first in reports, CSV, and validation", () => {
         Object.assign(o.records[0].verify_first!, { source: "=1+1", check_url: "javascript:alert(1)" })
       );
       const hostile = await exportCsv();
-      assert.ok(hostile[1].endsWith(",no_website_listed,'=1+1,"), hostile[1]);
+      assert.ok(hostile[1].endsWith(",no_website_listed,'=1+1,,,"), hostile[1]);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

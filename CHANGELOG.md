@@ -12,7 +12,10 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
-- **"Verify first" leads.** Businesses with no website listed in the source, a parked or unfinished website, or a domain that does not exist used to be a dead end. They now come with a reason, a next step and a link to check them. They still have no score. See `verify_first` in `opportunities.json`, the filter in `report.html`, the section in `mzm_report.md`, and three new columns at the end of `prospects.csv`: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`.
+- **Gold Mine.** Marks scored businesses that pass six checks backed by evidence, or says that none did and shows which came closest. Scores and tiers do not change. See `gold_mine` in `opportunities.json`, the panel at the top of `report.html`, and the `gold_mine` filter in `mzm_query_prospects`.
+- **Call sheets** for the best leads: opener, questions, answers to objections, an email draft and what to avoid. The opener only cites what the audit saw.
+- Two new columns at the end of `prospects.csv`: `gold_mine` and `call_opener`.
+- **"Verify first" leads.** Businesses with no website listed in the source, a parked or unfinished website, or a domain that does not exist used to be a dead end. They now come with a reason, a next step and a link to check them. They still have no score. See `verify_first` in `opportunities.json`, the filter in `report.html`, the section in `mzm_report.md`, and three new columns in `prospects.csv`: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`.
 - Tests on Linux, macOS and Windows, and a check of the npm package contents.
 - A script that rebuilds the sample run offline (`tests/demo/generate.mjs`).
 

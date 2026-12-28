@@ -135,12 +135,8 @@ export const CHECK_FIRST: Record<ReportLanguage, Record<MissingBasis, { bottlene
   },
 };
 
-/** Contact options the website was seen not to have, as one phrase. Null when there is nothing to cite. */
-export function missingWebsiteContact(
-  biz: BusinessBase,
-  web: AuditRecord | undefined,
-  lang: ReportLanguage
-): string | null {
+/** Contact options the website was seen not to have, as a list. Null when there is nothing to cite. */
+function missingContactList(biz: BusinessBase, web: AuditRecord | undefined, lang: ReportLanguage): string | null {
   if (web?.status !== "ok") return null;
   const s = web.signals ?? {};
   const es = lang === "es";
@@ -152,6 +148,26 @@ export function missingWebsiteContact(
   if (s.has_whatsapp === false && !biz.whatsapp_url) missing.push("WhatsApp");
   if (missing.length === 0) return null;
   const last = missing.pop()!;
-  const list = missing.length > 0 ? `${missing.join(", ")} ${es ? "ni" : "or"} ${last}` : last;
-  return es ? `La web no muestra ${list}` : `No ${list} found on the website`;
+  return missing.length > 0 ? `${missing.join(", ")} ${es ? "ni" : "or"} ${last}` : last;
+}
+
+export function missingWebsiteContact(
+  biz: BusinessBase,
+  web: AuditRecord | undefined,
+  lang: ReportLanguage
+): string | null {
+  const list = missingContactList(biz, web, lang);
+  if (!list) return null;
+  return lang === "es" ? `La web no muestra ${list}` : `No ${list} found on the website`;
+}
+
+/** The same finding, as you would say it to the owner. Only the home page is read. */
+export function missingContactPhrase(
+  biz: BusinessBase,
+  web: AuditRecord | undefined,
+  lang: ReportLanguage
+): string | null {
+  const list = missingContactList(biz, web, lang);
+  if (!list) return null;
+  return lang === "es" ? `en la página de inicio de vuestra web no aparece ${list}` : `your home page shows no ${list}`;
 }

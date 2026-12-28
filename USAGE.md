@@ -213,7 +213,30 @@ A business with no website listed, a parked or missing web page, or a domain tha
 | `next_step` | What to check, adapted to your service |
 | `check_url` | Google link for the check |
 
-`prospects.csv` has the same data in its last three columns: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`. Older runs without this field still work.
+`prospects.csv` has the same data in three columns: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`. Older runs without this field still work.
+
+### Gold Mine
+
+A Gold Mine is a scored business that passes six checks. Call it first.
+
+| Check | Passes when |
+|---|---|
+| `strong_score` | It is in tier A or B |
+| `confirmed_problem` | The audit saw the problem. "No website listed in OpenStreetMap" is not enough |
+| `fits_offer` | What you sell solves that problem |
+| `invests` | It has active ads, an ad tag, a booking, CRM or chat tool, or 100 Google reviews or more |
+| `reachable` | A phone number, WhatsApp or email is public |
+| `independent` | It does not look like part of a chain |
+
+Each check is `yes`, `no` or `unknown`, with its evidence. `unknown` never counts as a yes, so without API keys many runs have no Gold Mine. The report then shows the business that came closest and what is missing. A Gold Mine is a good place to start, not a promise of a sale, and it does not change the score or the tier.
+
+The data is in `gold_mine` in `opportunities.json` and in the `gold_mine` column of `prospects.csv`. The MCP tool `mzm_query_prospects` accepts `gold_mine: true`.
+
+### Call sheet
+
+The best leads, up to eight, come with a call sheet: how to open, what to ask, how to present yourself, answers to four common objections, an email draft and what to avoid. The first six are in `report.html` and `mzm_report.md`; all of them are in `call_sheet` in `opportunities.json`.
+
+The opener only cites something the audit saw. If it saw no problem, the opener asks a question instead. Fill in the parts in brackets, such as (your name). MZM does not send anything.
 
 ### Contact times
 
