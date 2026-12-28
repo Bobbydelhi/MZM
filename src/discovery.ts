@@ -25,6 +25,17 @@ const DEFAULT_CATEGORIES_BY_LANG: Record<string, string[]> = {
   fr: ["dentiste", "kinésithérapeute", "institut de beauté", "garage automobile", "restaurant", "avocat"],
 };
 
+/**
+ * Added to the default categories of a deep run on OpenStreetMap, where each one costs a single
+ * request. Paid sources charge per category and grid cell, so they keep the short list.
+ */
+const DEEP_CATEGORIES_BY_LANG: Record<string, string[]> = {
+  es: ["farmacia", "cafetería", "médico", "hotel", "inmobiliaria", "gimnasio"],
+  en: ["pharmacy", "coffee shop", "doctor", "hotel", "real estate", "gym"],
+  pt: ["farmácia", "cafetaria", "médico", "hotel", "imobiliária", "ginásio"],
+  fr: ["pharmacie", "café", "médecin", "hôtel", "agence immobilière", "salle de sport"],
+};
+
 const SHORT_TOKEN_WHITELIST = new Set(["bar", "pub", "spa", "gym"]);
 
 const PHYSIO_TAGS = [
@@ -870,6 +881,13 @@ export function buildGridCells(
   return gridQueries;
 }
 
+/** The defaults first, then the extra ones that do not search the same OpenStreetMap tags again. */
+function withDeepCategories(defaults: string[], lang: string): string[] {
+  const seen = new Set(defaults.map((c) => expandCategory(c).osmTags[0]));
+  const extra = DEEP_CATEGORIES_BY_LANG[lang] ?? DEEP_CATEGORIES_BY_LANG.en;
+  return [...defaults, ...extra.filter((c) => !seen.has(expandCategory(c).osmTags[0]))];
+}
+
 export async function planZoneGrid(
   params: {
     zone_query: string;
@@ -898,10 +916,16 @@ export async function planZoneGrid(
     nicheProfile.niche !== null
       ? nicheProfile.localized_categories[lang] ?? nicheProfile.localized_categories.en
       : null;
+  const defaults = nicheDefaults ?? DEFAULT_CATEGORIES_BY_LANG[lang] ?? DEFAULT_CATEGORIES_BY_LANG.en;
+  // The extra ones follow the language of the defaults, which may fall back to English
+  const defaultsLang = nicheDefaults === nicheProfile.localized_categories.en ? "en" : lang;
+  const usesPaidSource = Boolean(config.connectors.googlePlacesKey || config.connectors.serpApiKey);
   const categories =
     params.categories && params.categories.length > 0
       ? params.categories
-      : nicheDefaults ?? DEFAULT_CATEGORIES_BY_LANG[lang] ?? DEFAULT_CATEGORIES_BY_LANG.en;
+      : runMode === "deep" && !usesPaidSource
+        ? withDeepCategories(defaults, defaultsLang)
+        : defaults;
 
   const categorySynonyms: Record<string, string[]> = {};
   for (const cat of categories) {

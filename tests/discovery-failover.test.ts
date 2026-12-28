@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
-import { discoverBusinesses, expandCategory, inferOsmBusinessStatus, overpassRetry } from "../src/discovery.js";
+import { discoverBusinesses, expandCategory, inferOsmBusinessStatus, overpassRetry, planZoneGrid } from "../src/discovery.js";
 import { readJsonlIfExists } from "../src/fs-bridge.js";
 import type { SearchPlan } from "../src/types.js";
 import { stubFetch, testConfig } from "./support.js";
@@ -153,6 +153,21 @@ describe("discovery failover", () => {
   it("lists a place that matches two categories once", async () => {
     stubFetch(() => overpass(osmNode("Casa Luz")));
     assert.equal((await discover(plan(["estética", "peluquería"]))).rows.length, 1);
+  });
+
+  it("searches more default categories in deep runs, unless each one costs money", async () => {
+    stubFetch(() =>
+      Response.json([{ lat: "32.3", lon: "-6.3", boundingbox: ["32.2", "32.4", "-6.4", "-6.2"], address: { country_code: "ma" } }])
+    );
+    const categories = async (run_mode: "deep" | "quick", config = testConfig()) =>
+      planZoneGrid({ zone_query: "Villaluz", run_mode }, config);
+    const deep = await categories("deep");
+    assert.equal(deep.locale, "fr-MA");
+    assert.equal(deep.categories.length, 12);
+    assert.ok(deep.categories.includes("pharmacie") && deep.categories.includes("café"));
+    assert.equal(new Set(deep.categories.map((c) => expandCategory(c).osmTags[0])).size, 12);
+    assert.equal((await categories("quick")).categories.length, 6);
+    assert.equal((await planZoneGrid({ zone_query: "V", run_mode: "deep", bounding_box: { ne: [32.4, -6.2], sw: [32.2, -6.4] } }, testConfig({ serpApiKey: "k" }))).categories.length, 6);
   });
 
   it("keeps Overpass as the tier when Nominatim only fills in one failed category", async () => {
