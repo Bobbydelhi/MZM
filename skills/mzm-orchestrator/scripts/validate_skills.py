@@ -259,6 +259,9 @@ def validate_plugin_manifests(repo_root: Path) -> list[str]:
 
     for entry in pkg.get("files") or []:
         if isinstance(entry, str) and not entry.startswith("!"):
+            # dist/ is build output: absent in a fresh checkout and checked by tests/check-package.mjs
+            if entry.split("/")[0] == "dist" and not (repo_root / "dist").exists():
+                continue
             if not (repo_root / entry).exists():
                 errors.append(f"package.json files[] entry does not exist: {entry}")
 
