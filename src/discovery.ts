@@ -1464,11 +1464,8 @@ async function discoverViaOverpass(
   const endpoints = await getOverpassEndpoints(config, warnings);
 
   for (const cat of categories) {
-    // Nobody answers: more requests would only add load, and minutes of waiting
-    if (completed === 0 && failedCats.length >= (isRetry ? 1 : 2)) {
-      failedCats.push(cat);
-      continue;
-    }
+    // Nobody answers so far: ask one server per category, not all. Every category still gets its chance.
+    const oneServer = completed === 0 && failedCats.length >= 2;
     const { osmTags } = expandCategory(cat);
     const clauses = osmTags
       .map((tag) => `node${tag}(${bbox});way${tag}(${bbox});relation${tag}(${bbox});`)
@@ -1478,13 +1475,15 @@ async function discoverViaOverpass(
 
     const ordered: string[] = preferredEndpoint
       ? [preferredEndpoint, ...endpoints.filter((e: string) => e !== preferredEndpoint)]
-      : endpoints;
+      : oneServer
+        ? [endpoints[failedCats.length % endpoints.length]]
+        : endpoints;
 
     let catSucceeded = false;
     for (const endpoint of ordered) {
       const hostLabel = safeHost(endpoint);
       const isPreferred = endpoint === preferredEndpoint;
-      const attemptTimeout = isPreferred || isRetry
+      const attemptTimeout = isPreferred || (isRetry && !oneServer)
         ? Math.max(config.httpTimeoutMs, 20_000)
         : 7_500;
       try {
@@ -1575,7 +1574,7 @@ async function discoverViaOverpass(
     }
     if (!catSucceeded) {
       failedCats.push(cat);
-      warnings.push(`All Overpass mirrors failed for '${cat}'.`);
+      warnings.push(oneServer ? `Overpass did not answer for '${cat}'.` : `All Overpass mirrors failed for '${cat}'.`);
     }
   }
   return { rows, completed, failedCats, emptyCats, warnings, usedEndpoint: preferredEndpoint };
@@ -1749,12 +1748,14 @@ export async function discoverBusinesses(
     // Busy public servers often recover in seconds. With no answer of any kind, there is no point.
     if (ov.failedCats.length > 0 && (ov.completed > 0 || ov.warnings.some((w) => /\bHTTP \d{3}\b|error remark|did not answer|ECONNRESET/.test(w)))) {
       await new Promise((r) => setTimeout(r, overpassRetry.delayMs));
-      const again = await discoverViaOverpass(plan, config, maxResults, ov.failedCats, true);
+      // The first two asked every server already; the others may have had only one try
+      const order = [...ov.failedCats.slice(2), ...ov.failedCats.slice(0, 2)];
+      const again = await discoverViaOverpass(plan, config, maxResults, order, true);
       allWarnings.push(...again.warnings);
       ov.rows.push(...again.rows);
       ov.completed += again.completed;
       ov.emptyCats.push(...again.emptyCats);
-      ov.failedCats = again.failedCats;
+      ov.failedCats = plan.categories.filter((c) => again.failedCats.includes(c));
     }
     result = { rows: ov.rows, completed: ov.completed, warnings: ov.warnings };
     emptyCategories = [...ov.emptyCats];

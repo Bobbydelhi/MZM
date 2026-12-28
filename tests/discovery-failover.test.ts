@@ -137,12 +137,22 @@ describe("discovery failover", () => {
     assert.deepEqual([result.failed_categories, result.coverage_pct], [["abogado"], 50]);
   });
 
+  it("still asks for every category when the first ones get no answer", async () => {
+    stubFetch((url, init) => {
+      if (host(url) === "nominatim.openstreetmap.org") return Response.json([]);
+      if (/hotel|farmac|pharmacy/.test(decodeURIComponent(String(init?.body)))) throw new Error("The operation timed out");
+      return overpass(osmNode("Casa Luz"));
+    });
+    const { result, rows } = await discover(plan(["hotel", "farmacia", "restaurante"]));
+    assert.deepEqual([rows.length, result.failed_categories], [1, ["hotel", "farmacia"]]);
+  });
+
   it("stops retrying when the servers are still down", async () => {
     const calls = stubFetch((url) =>
       host(url) === "nominatim.openstreetmap.org" ? Response.json([{ name: "Casa Luz", lat: "40", lon: "-3" }]) : new Response("", { status: 503 })
     );
     const { result } = await discover(plan(["restaurante", "hotel", "farmacia"]));
-    assert.equal(calls.filter((u) => host(u) !== "nominatim.openstreetmap.org").length, 4 * 2 + 4);
+    assert.equal(calls.filter((u) => host(u) !== "nominatim.openstreetmap.org").length, 2 * (4 * 2 + 1));
     assert.deepEqual(result.fallback_categories, ["restaurante", "hotel", "farmacia"]);
     assert.ok(result.warnings.some((w) => /restaurante, hotel, farmacia: these come from the .* fallback/.test(w)));
   });

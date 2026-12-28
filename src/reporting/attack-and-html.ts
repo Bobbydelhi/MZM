@@ -467,7 +467,7 @@ export function generateHtmlReport(params: {
       const bid = escapeHtml(r.business_id);
       // business_id is only a position in this run, so notes are saved under something that names the business
       const place = typeof b?.lat === "number" && typeof b.lng === "number" ? `${b.lat.toFixed(3)},${b.lng.toFixed(3)}` : (b?.address ?? "");
-      const named = b?.place_id || `${r.name}|${place}|${b?.phone_e164 ?? ""}`;
+      const named = b?.place_id || `${r.name}|${place}|${b?.phone_e164 ?? b?.address ?? ""}`;
       const repeats = keysUsed.get(named) ?? 0;
       keysUsed.set(named, repeats + 1);
       const saveKey = escapeHtml(repeats > 0 ? `${named}|${repeats + 1}` : named);

@@ -248,9 +248,9 @@ class TestDuplicateDecisions(unittest.TestCase):
             ]
             return len(run(*rows)[0])
 
-        for a, b in (("Dr. Ahmed Alami", "Dr. Ahmed Alaoui"), ("Clinica Dental Sol 1", "Clinica Dental Sol 2"), ("Dentiste", "Dentiste")):
+        for a, b in (("Dr. Ahmed Alami", "Dr. Ahmed Alaoui"), ("Clinica Dental Sol 1", "Clinica Dental Sol 2"), ("Dentiste", "Dentiste"), ("Centre de Kinésithérapie et Rééducation Dr A. Benali", "Centre de Kinésithérapie et Rééducation Dr B. Benali"), ("Notaría Juan Pérez", "Notaría Juana Pérez"), ("عيادة الدكتور أحمد العلمي", "عيادة الدكتور أحمد العلوي")):
             self.assertEqual(pair(a, b), 2, (a, b))
-        for a, b in (("Dr. Ahmed Alami", "Dr Ahmed Alami"), ("Tornaviento", "Hotel Tornaviento")):
+        for a, b in (("Dr. Ahmed Alami", "Dr Ahmed Alami"), ("Tornavinto", "Hotel Tornaviento")):
             self.assertEqual(pair(a, b), 1, (a, b))
 
     def test_empty_input(self) -> None:

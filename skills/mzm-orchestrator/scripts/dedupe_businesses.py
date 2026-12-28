@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import itertools
 import json
 import math
 import re
@@ -355,7 +356,7 @@ def normalize_phones(raw: Any, country_code: str = "") -> list[str]:
     """Every complete number in the field, or list of fields, as E.164 and without repeats."""
     fields = raw if isinstance(raw, list) else [raw]
     # Arabic and other digits count as digits
-    fields = ["".join(str(unicodedata.digit(c, c)) for c in f) for f in fields if isinstance(f, str)]
+    fields = ["".join(str(unicodedata.decimal(c, c)) for c in f) for f in fields if isinstance(f, str)]
     numbers = [_to_e164(part, country_code) for f in fields if isinstance(f, str) for part in _phone_parts(f)]
     return list(dict.fromkeys(n for n in numbers if n))
 
@@ -781,9 +782,13 @@ def _separate_pages(a: dict[str, Any], b: dict[str, Any], sim: float) -> bool:
 def _same_proper_name(a: dict[str, Any], b: dict[str, Any]) -> bool:
     """Equal but for a typo or a venue word: "Dr Alami" and "Dr Alaoui", or "Clinic 1" and "Clinic 2", are not."""
     core_a, core_b = (strip_venue_prefixes(_comparable_name(r.get("name", ""))) for r in (a, b))
-    if re.findall(r"\d+", core_a) != re.findall(r"\d+", core_b):
-        return False
-    return difflib.SequenceMatcher(None, core_a, core_b).ratio() >= 0.95
+    if core_a.replace(" ", "") == core_b.replace(" ", ""):
+        return True
+    words = list(itertools.zip_longest(core_a.split(), core_b.split(), fillvalue=""))
+    # In a short word one letter makes another name: "Maria" and "Marta", "A. Benali" and "B. Benali"
+    return all(
+        a == b or (min(len(a), len(b)) >= 8 and difflib.SequenceMatcher(None, a, b).ratio() >= 0.9) for a, b in words
+    )
 
 
 def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:

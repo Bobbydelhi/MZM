@@ -139,6 +139,12 @@ describe("tracker first impression", () => {
     const same = [1, 2, 3, 4].map((n) => ({ ...biz(`bzm_000${n}`, "Dentiste", 40.1), phone_e164: n < 3 ? `+21252300000${n}` : null }));
     const { html } = render({ leads: same });
     assert.equal(new Set(same.map((b) => keyOf(html, b.business_id))).size, 4);
+    // Without a phone, the street tells them apart, whatever else the next run finds
+    const at = (id: string, address: string) => ({ ...biz(id, "Dentiste", 40.1), phone_e164: null, address });
+    const one = render({ leads: [at("bzm_0001", "Calle Dos 4")] }).html;
+    const two = render({ leads: [at("bzm_0001", "Calle Cero 9"), at("bzm_0002", "Calle Dos 4")] }).html;
+    assert.equal(keyOf(two, "bzm_0002"), keyOf(one, "bzm_0001"));
+    assert.notEqual(keyOf(two, "bzm_0001"), keyOf(one, "bzm_0001"));
   });
 
   it("labels each field for the phone layout and warns when changes cannot be saved", () => {
