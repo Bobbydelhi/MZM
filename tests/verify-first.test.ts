@@ -332,11 +332,11 @@ describe("verify_first for listed websites that do not work", () => {
     const { opportunities, modules } = await score(list, { niche: "web development" });
     const { markdown, html } = render(list, opportunities, modules);
     const section = markdown.split("### Verify first")[1].split("\n## ")[0];
-    for (const label of [/No website listed in the source.* \(1\)/, /parked or unfinished page \(1\)/, /address does not exist \(1\)/]) {
+    for (const label of [/No website listed in the source.* \(1\)/, /parked or unfinished page \(1\)/, /address was not found in DNS \(1\)/]) {
       assert.match(section, label);
       assert.match(html, label);
     }
-    assert.match(section, /\| 1 \| Ddd \| Bar \| Listed web address does not exist \|/);
+    assert.match(section, /\| 1 \| Ddd \| Bar \| Listed web address was not found in DNS \|/);
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-vf-site-"));
     try {
       const opp = path.join(dir, "o.json");

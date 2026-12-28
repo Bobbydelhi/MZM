@@ -60,15 +60,15 @@ Audited **36 unique businesses** in **Quillmouth (fictional town)**: **0 Tier A*
 
 **21** unscored businesses you can check by hand before contact:
 
-- **Listed web address does not exist (2).** Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for "web development".
+- **Listed web address was not found in DNS (2).** Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for "web development".
 - **Listed website shows a parked or unfinished page (1).** Open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. If it has none, it is a good fit for "web development".
 - **No website listed in the source, which does not prove there is none (18).** Open the check link and look for an official website. If there is none, it is a good fit for "web development"; if there is one, review it before contact.
 
 | # | Business | Category | What was found | Link |
 |---|---|---|---|---|
-| 1 | Bistro Umberleaf | Restaurant | Listed web address does not exist | [Check on Google](https://google.com/maps/search?api=1&query=Bistro+Umberleaf+55.4956%2C2.4937) |
+| 1 | Bistro Umberleaf | Restaurant | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=Bistro+Umberleaf+55.4956%2C2.4937) |
 | 2 | Brackenfold Smiles | Dental clinic | Listed website shows a parked or unfinished page | [Check on Google](https://google.com/maps/search?api=1&query=Brackenfold+Smiles+55.4935%2C2.4937) |
-| 3 | The Snippet Yard | Beauty salon | Listed web address does not exist | [Check on Google](https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081) |
+| 3 | The Snippet Yard | Beauty salon | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081) |
 | 4 | Bramblecut | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Bramblecut+55.504%2C2.4937) |
 | 5 | Comb & Lather | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Comb+%26+Lather+55.504%2C2.4865) |
 | 6 | Dentry Moss Dental | Dental clinic | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Dentry+Moss+Dental+55.4935%2C2.4973) |

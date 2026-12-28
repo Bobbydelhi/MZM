@@ -124,6 +124,15 @@ export function sanitizeUrlForLog(rawUrl: string): string {
   }
 }
 
+/** Same as replace(/^\/+|\/+$/g, ""), which is quadratic on a long run of slashes. */
+export function trimSlashes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === "/") start++;
+  while (end > start && value[end - 1] === "/") end--;
+  return value.slice(start, end);
+}
+
 /**
  * True when a link opens a WhatsApp chat with somebody. Share buttons
  * (`api.whatsapp.com/send?text=...`) and channels carry no recipient.
@@ -141,7 +150,7 @@ export function isWhatsappContactUrl(rawUrl: string | undefined, baseUrl?: strin
   if (url.protocol !== "http:" && url.protocol !== "https:") return false;
   let path: string;
   try {
-    path = decodeURIComponent(url.pathname).replace(/^\/+|\/+$/g, "");
+    path = trimSlashes(decodeURIComponent(url.pathname));
   } catch {
     return false;
   }

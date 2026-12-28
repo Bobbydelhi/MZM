@@ -47,6 +47,13 @@ describe("hostile website HTML", () => {
     ["spaces in the title", `<title>a${" ".repeat(400_000)}b</title><body>hi</body>`],
     ["broken JSON-LD types", `<body>hi<script type="application/ld+json">{${'"@type":['.repeat(50_000)}</script></body>`],
     ["an endless word", `<body>${"a".repeat(400_000)}</body>`],
+    ["nested app containers", `<body>${"<div data-reactroot>".repeat(500)}${"x".repeat(56)}${"<i></i>".repeat(100_000)}<script></script></body>`],
+    ["slashes in a WhatsApp link", `<body><a href="https://wa.me/${"/".repeat(400_000)}x">a</a></body>`],
+    ["slashes in a social link", `<body><a href="https://instagram.com/${"/".repeat(400_000)}x">a</a></body>`],
+    ["slashes in many links", `<body>${`<a href="https://instagram.com/${"/".repeat(2_000)}x">a</a>`.repeat(400)}</body>`],
+    ["repeated booking hosts", `<body><!--${".doctoralia.treatwell.thefork".repeat(30_000)}--></body>`],
+    ["repeated pixel hosts", `<body><!--${"connect.facebook.net/".repeat(40_000)}--></body>`],
+    ["digits and brackets", `<body>${"1(((((((((".repeat(80_000)}</body>`],
     ["an endless domain", `<body>a@${"a.".repeat(200_000)}</body>`],
   ];
   for (const [name, html] of slowPatterns) {

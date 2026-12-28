@@ -3,7 +3,14 @@ import { adapter as htmlTreeAdapter } from "parse5-htmlparser2-tree-adapter";
 import type { MzmEnvConfig } from "../config.js";
 import { WEBSITE_ABSENCE_LABELS, websiteListingSource } from "../intelligence/website-absence.js";
 import type { AuditRecord, BusinessBase, EvidenceItem, GapItem } from "../types.js";
-import { isoNow, isWhatsappContactUrl, mapWithConcurrency, safePublicFetchText, sanitizeUrlForLog } from "../utils.js";
+import {
+  isoNow,
+  isWhatsappContactUrl,
+  mapWithConcurrency,
+  safePublicFetchText,
+  sanitizeUrlForLog,
+  trimSlashes,
+} from "../utils.js";
 import { isDomainMissing } from "./domain-check.js";
 import { hasLocalBusinessSchema } from "./local-schema.js";
 import { classifyPage, visibleText } from "./page-state.js";
@@ -67,15 +74,15 @@ function detectBookingTools(html: string): string[] {
   const patterns: Array<[RegExp, string]> = [
     [/(?:\/\/|\.)calendly\.com\//i, "Calendly"],
     [/(?:\/\/|\.)cal\.com\//i, "Cal.com"],
-    [/(?:\/\/|\.)doctoralia\.[a-z.]+\//i, "Doctoralia"],
-    [/(?:\/\/|\.)treatwell\.[a-z.]+\//i, "Treatwell"],
+    [/(?:\/\/|\.)doctoralia\.[a-z.]{2,20}\//i, "Doctoralia"],
+    [/(?:\/\/|\.)treatwell\.[a-z.]{2,20}\//i, "Treatwell"],
     [/(?:\/\/|\.)fresha\.com\//i, "Fresha"],
     [/(?:\/\/|\.)booksy\.com\//i, "Booksy"],
-    [/(?:\/\/|\.)thefork\.[a-z.]+\//i, "TheFork"],
+    [/(?:\/\/|\.)thefork\.[a-z.]{2,20}\//i, "TheFork"],
     [/(?:\/\/|\.)covermanager\.com\//i, "CoverManager"],
-    [/(?:\/\/|\.)opentable\.[a-z.]+\//i, "OpenTable"],
+    [/(?:\/\/|\.)opentable\.[a-z.]{2,20}\//i, "OpenTable"],
     [/(?:\/\/|\.)acuityscheduling\.com\//i, "Acuity"],
-    [/(?:\/\/|\.)simplybook\.[a-z.]+\//i, "SimplyBook"],
+    [/(?:\/\/|\.)simplybook\.[a-z.]{2,20}\//i, "SimplyBook"],
     [/(?:\/\/|\.)agendapro\.com\//i, "AgendaPro"],
     [/(?:\/\/|\.)mirai\.com\//i, "Mirai"],
     [/(?:\/\/|\.)roiback\.com\//i, "Roiback"],
@@ -87,7 +94,7 @@ function detectBookingTools(html: string): string[] {
     [/(?:\/\/|\.)makro\.rest\b/i, "Makro.rest"],
     [/(?:\/\/|\.)dish\.co\//i, "Dish.co"],
     [/(?:\/\/|\.)zenchef\.com\//i, "Zenchef"],
-    [/(?:\/\/|\.)reservatio\.[a-z.]+\//i, "Reservatio"],
+    [/(?:\/\/|\.)reservatio\.[a-z.]{2,20}\//i, "Reservatio"],
     [/(?:\/\/|\.)booking\.com\/hotel\//i, "Booking.com"],
   ];
   for (const [regex, label] of patterns) {
@@ -158,7 +165,7 @@ function detectTrackingAndAdsTags(html: string): {
   if (/static\.hotjar\.com/i.test(html)) analytics.push("Hotjar");
   if (/clarity\.ms\/tag\//i.test(html)) analytics.push("Microsoft Clarity");
 
-  if (/\bfbq\s*\(|connect\.facebook\.net\/[^"']*fbevents\.js/i.test(html)) adTags.push("Meta Pixel");
+  if (/\bfbq\s*\(|connect\.facebook\.net\/[^"']{0,200}fbevents\.js/i.test(html)) adTags.push("Meta Pixel");
   if (/\bAW-[0-9]{6,}\b|googleadservices\.com\/pagead/i.test(html)) adTags.push("Google Ads Tag");
   if (/analytics\.tiktok\.com|ttq\.load\s*\(/i.test(html)) adTags.push("TikTok Pixel");
   if (/snap\.licdn\.com\/li\.lms-analytics|_linkedin_partner_id/i.test(html))
@@ -179,9 +186,9 @@ function extractSocialLinks($: cheerio.CheerioAPI): Record<string, string> {
     }
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return;
     const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
-    const p = parsed.pathname.toLowerCase().replace(/\/+$/, "");
+    const p = `/${trimSlashes(parsed.pathname.toLowerCase())}`;
     if (
-      !p ||
+      p === "/" ||
       p === "/tr" ||
       p.includes("sharer") ||
       p.includes("/share") ||
@@ -285,6 +292,7 @@ async function fetchPageSpeed(
 
 /** Same depth at which Chromium stops nesting elements. */
 const MAX_HTML_DEPTH = 512;
+const MAX_LINK_LENGTH = 2_048;
 
 /**
  * Parse third-party HTML. Extremely nested markup makes the parser quadratic and
@@ -294,7 +302,7 @@ const MAX_HTML_DEPTH = 512;
  */
 function loadUntrustedHtml(html: string): cheerio.CheerioAPI {
   let depth = 0;
-  return cheerio.load(html, {
+  const $ = cheerio.load(html, {
     treeAdapter: {
       ...htmlTreeAdapter,
       onItemPush: () => {
@@ -307,6 +315,13 @@ function loadUntrustedHtml(html: string): cheerio.CheerioAPI {
       },
     },
   });
+  // No real link is this long, and trimming or matching one with thousands of slashes is quadratic
+  $("[href], [action]").each((_, el) => {
+    for (const name of ["href", "action"]) {
+      if (($(el).attr(name)?.length ?? 0) > MAX_LINK_LENGTH) $(el).removeAttr(name);
+    }
+  });
+  return $;
 }
 
 export async function auditSingleWebsite(
@@ -389,7 +404,7 @@ export async function auditSingleWebsite(
     const domainMissing =
       (err as NodeJS.ErrnoException).code === "ENOTFOUND" && (await isDomainMissing(new URL(candidateUrl).hostname));
     const msg = domainMissing
-      ? "The listed domain does not exist: DNS answered NXDOMAIN. It may have expired or be misspelled in the listing."
+      ? "The listed web address did not resolve: DNS answered NXDOMAIN. It may have expired or be misspelled in the listing."
       : sanitizeUrlForLog((err as Error).message);
     return {
       business_id: biz.business_id,

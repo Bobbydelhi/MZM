@@ -125,7 +125,8 @@ function countInternalLinks($: CheerioAPI, pageUrl: string): number {
 function hasUnfinishedNotice($: CheerioAPI, title: string): boolean {
   // Collapse whitespace first: on a long run of spaces this split would be quadratic
   if (title.replace(/\s+/g, " ").slice(0, 500).split(/ ?[|–—·] ?| - /).some((part) => isNotice(part))) return true;
-  return $("body, body *")
+  // Not "body *": matching ancestors for every node is slow on deeply nested pages
+  return $("*")
     .toArray()
     .some((el) => {
       const node = $(el);
@@ -153,6 +154,19 @@ export function visibleText($: CheerioAPI): string {
   };
   $("body").toArray().forEach((body) => walk(body as DomNode));
   return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+
+/** Whether an app container holds almost no text. Mounts inside another mount are skipped, so each node is read once. */
+function hasEmptyMount($: CheerioAPI): boolean {
+  const mounts = new Set<unknown>($(APP_MOUNTS).toArray());
+  const textLength = (node: DomNode): number => {
+    if (node.type === "text") return (node.data ?? "").trim().length;
+    if (HIDDEN_TAGS.has(node.name ?? "")) return 0;
+    return (node.childNodes ?? []).reduce((sum, child) => sum + textLength(child), 0);
+  };
+  const search = (node: DomNode): boolean =>
+    mounts.has(node) ? textLength(node) < 40 : (node.childNodes ?? []).some(search);
+  return $.root().toArray().some((root) => search(root as unknown as DomNode));
 }
 
 export function classifyPage(
@@ -189,15 +203,7 @@ export function classifyPage(
     hasPhoneInText(page.bodyText);
   if (!looksLive && hasUnfinishedNotice($, page.title)) return "placeholder";
 
-  const hasEmptyMount = () =>
-    $(APP_MOUNTS)
-      .toArray()
-      .some((el) => {
-        const mount = $(el).clone();
-        mount.find("script, style, noscript").remove();
-        return mount.text().trim().length < 40;
-      });
-  if (weight < 200 && $("script").length > 0 && hasEmptyMount()) return "unreadable";
+  if (weight < 200 && $("script").length > 0 && hasEmptyMount($)) return "unreadable";
   if (weight >= 120 || looksLive) return "content";
 
   const contentElsewhere =

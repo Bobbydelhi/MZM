@@ -419,7 +419,7 @@
           "source": "mzm_03_safe_fetch",
           "url": "https://bistroumberleaf.example/",
           "observed_at": "2026-12-15T10:00:02Z",
-          "note": "The listed domain does not exist: DNS answered NXDOMAIN. It may have expired or be misspelled in the listing."
+          "note": "The listed web address did not resolve: DNS answered NXDOMAIN. It may have expired or be misspelled in the listing."
         }
       ]
     },
@@ -1282,7 +1282,7 @@
           "source": "mzm_03_safe_fetch",
           "url": "https://thesnippetyard.example/",
           "observed_at": "2026-12-15T10:00:08Z",
-          "note": "The listed domain does not exist: DNS answered NXDOMAIN. It may have expired or be misspelled in the listing."
+          "note": "The listed web address did not resolve: DNS answered NXDOMAIN. It may have expired or be misspelled in the listing."
         }
       ]
     },
