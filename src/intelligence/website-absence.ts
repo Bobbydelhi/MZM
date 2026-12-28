@@ -61,6 +61,9 @@ export function googleProfileRead(biz: BusinessBase, audit: AuditRecord | undefi
   return listingSourceRead({ ...biz, sources: [] }, audit) === "google_profile";
 }
 
+/** Free page builders and chat links: grouped with social pages for scoring, but wrong to call one to its owner. */
+export const OWN_PAGE_HOSTS = /\b(sites\.google\.com|carrd\.co|business\.site|wa\.me|whatsapp\.com|t\.me)\b/i;
+
 export function websiteAbsence(
   biz: BusinessBase | undefined,
   web: AuditRecord | undefined

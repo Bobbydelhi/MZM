@@ -1,6 +1,6 @@
 import type { AuditRecord, BusinessBase, ReportLanguage, ServiceId } from "../types.js";
 import { missingContactPhrase, missingWebsiteContact, type MissingBasis } from "./pitch-basis.js";
-import type { WebsiteAbsence } from "./website-absence.js";
+import { OWN_PAGE_HOSTS, type WebsiteAbsence } from "./website-absence.js";
 
 /** One concrete fact the audit saw. The Gold Mine check and the call sheet both use it, so they cannot disagree. */
 export interface Finding {
@@ -41,6 +41,7 @@ export function observedFinding(input: FindingInput): Finding | null {
   switch (serviceId) {
     case "lead_web_conversion": {
       if (absence === "social_page") {
+        if (OWN_PAGE_HOSTS.test(biz.website_url ?? "")) return null;
         return pick(
           ["Listed website is a social or link page", "the website listed for you is a social or link page"],
           ["La web indicada es una red social o página de enlaces", "la web que figura para vosotros es una red social o página de enlaces"]

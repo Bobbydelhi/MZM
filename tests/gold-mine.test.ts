@@ -138,6 +138,13 @@ describe("Gold Mine and call sheet agree", () => {
     });
   }
 
+  it("does not call a free website a social page", () => {
+    const say = (website_url: string) =>
+      observedFinding({ serviceId: "lead_web_conversion", biz: business({ website_url }), web: undefined, googleProfile: undefined, googleRating: null, basis: null, absence: "social_page", lang: "en" });
+    assert.match(say("https://instagram.com/bar")!.spoken, /social or link page/);
+    assert.equal(say("https://sites.google.com/view/bar"), null);
+  });
+
   it("words zero and one review correctly, with no average for zero", () => {
     const base = { serviceId: "reputation_reviews", biz: business(), web: undefined, googleProfile: undefined, basis: null, absence: null } as const;
     const say = (reviews: number, lang: ReportLanguage) => observedFinding({ ...base, googleRating: { rating: 5, reviews }, lang })!.spoken;

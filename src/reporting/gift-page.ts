@@ -3,7 +3,7 @@ import path from "node:path";
 import type { MzmEnvConfig } from "../config.js";
 import { readJsonIfExists, writeTextAtomic } from "../fs-bridge.js";
 import { missingContactPhrase } from "../intelligence/pitch-basis.js";
-import { googleProfileRead, listingSourceRead, websiteAbsence } from "../intelligence/website-absence.js";
+import { OWN_PAGE_HOSTS, googleProfileRead, listingSourceRead, websiteAbsence } from "../intelligence/website-absence.js";
 import type { AuditRecord, BusinessBase, OpportunitiesEnvelope, OpportunityRecord, ReportLanguage, ServiceId } from "../types.js";
 import { assertInsideOutputDirReal } from "../utils.js";
 import { escapeHtml, sanitizeHref, selectPlaybookTargets } from "./attack-and-html.js";
@@ -33,8 +33,6 @@ export interface GiftInput {
 }
 
 const MAX_IDEAS = 3;
-/** Free page builders and chat links: grouped with social pages for scoring, but wrong to call one to its owner. */
-const OWN_PAGE_HOSTS = /\b(sites\.google\.com|carrd\.co|business\.site|wa\.me|whatsapp\.com|t\.me)\b/i;
 
 /** Only facts the audit observed. Can be empty: then there is no page. */
 export function giftIdeas({ biz, web, gbp, rep, service, lang }: GiftInput): GiftIdea[] {
