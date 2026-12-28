@@ -34,10 +34,16 @@ function websiteIsThePitch(niche: NicheProfile): boolean {
   return niche.is_web_or_app && !niche.is_nfc_or_reviews;
 }
 
-/** Order among unscorable records: an observed website problem beats an unverified absence for a web seller. */
-export function verifyFirstRank(vf: VerifyFirst | undefined, niche: NicheProfile): number {
-  if (!vf) return 0;
-  return vf.reason !== "no_website_listed" && websiteIsThePitch(niche) ? 2 : 1;
+/**
+ * Order among unscorable records. Those with something to verify go first; then, those you can call,
+ * those you can write to, and the rest. For a web seller, inside each group an observed website
+ * problem beats an unverified absence.
+ */
+export function unscoredRank(vf: VerifyFirst | undefined, biz: BusinessBase | undefined, niche: NicheProfile): number {
+  const hasSocial = Object.values(biz?.social_links_raw ?? {}).some(Boolean);
+  const reach = biz?.phone_e164 || biz?.whatsapp_url ? 2 : biz?.public_email || hasSocial ? 1 : 0;
+  const problem = vf && vf.reason !== "no_website_listed" && websiteIsThePitch(niche) ? 1 : 0;
+  return (vf ? 10 : 0) + reach * 2 + problem;
 }
 
 function websiteStep(reason: VerifyFirstReason, ifNone: string, es: boolean): string {

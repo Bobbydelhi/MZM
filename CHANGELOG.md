@@ -12,6 +12,9 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
+- **Unscored businesses you can call come first.** They are ordered by how you can reach them, not by name. If you sell websites, those whose listed website does not work go ahead.
+- **Repeating a zone on the same day no longer erases the earlier results.** They stay in `previous/<time>/`, with a warning if the new run found fewer businesses.
+- **All listed phone numbers are kept**, in `other_phones` and a new last column in `prospects.csv`.
 - **Clearer command line.** It shows progress, a summary and a link to the report, and explains what to do when something is missing. In a terminal it no longer prints the JSON result; piped or saved to a file, it still does.
 - **Report on phones.** Each business is a card, and notes stay with the right business when you repeat a search.
 - **Jarvis mode, `/mzm:mzm-jarvis`.** Plans your sales day and prepares calls, emails and meetings with your own mail and calendar connectors. Claude asks for your approval before each one goes out.

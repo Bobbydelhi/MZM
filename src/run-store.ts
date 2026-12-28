@@ -245,3 +245,33 @@ export async function resolveRunDirArg(
   }
   throw new Error("Provide either 'run_dir' or both 'zone_id' and 'date'.");
 }
+
+const KEPT_FILES = ["opportunities.json", "businesses_base.json", "prospects.csv", "mzm_report.md", "report.html"];
+
+/**
+ * Repeating a zone on the same day writes in the same folder, and free map servers do not always
+ * answer the same. Copy the earlier results to `previous/<time>/` before they are replaced.
+ */
+export async function keepPreviousRun(outputDir: string, runDir: string): Promise<{ dir: string; businesses: number } | null> {
+  const earlier = await readJsonIfExists<OpportunitiesEnvelope>(path.join(runDir, "opportunities.json")).catch(() => null);
+  if (!Array.isArray(earlier?.records) || earlier.records.length === 0) return null;
+  const time = String(earlier.captured_at ?? "").replace(/^.*T/, "").replace(/[^0-9]/g, "").slice(0, 6) || "earlier";
+  const dir = path.join(runDir, "previous", time);
+  // A link could lead to another run, whose files are not ours to replace
+  for (const folder of [path.dirname(dir), dir]) {
+    const existing = await fs.lstat(folder).catch(() => null);
+    if (existing && !existing.isDirectory()) throw new Error(`${folder} is not a folder`);
+  }
+  await assertInsideOutputDirReal(outputDir, dir);
+  await fs.mkdir(dir, { recursive: true });
+  for (const name of KEPT_FILES) {
+    const from = path.join(runDir, name);
+    const stat = await fs.lstat(from).catch(() => null);
+    if (stat?.isFile()) await fs.copyFile(from, path.join(dir, name));
+  }
+  const gifts = path.join(runDir, "gifts");
+  if ((await fs.lstat(gifts).catch(() => null))?.isDirectory()) {
+    await fs.cp(gifts, path.join(dir, "gifts"), { recursive: true, filter: async (src) => !(await fs.lstat(src)).isSymbolicLink() });
+  }
+  return { dir, businesses: earlier.records.length };
+}

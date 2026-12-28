@@ -26,7 +26,7 @@ import { observedFinding } from "./finding.js";
 import { contactable } from "../contact-log.js";
 import { GOLD_MINE_LABELS, evaluateGoldMine, goldMineSummary } from "./gold-mine.js";
 import { CHECK_FIRST, adLibraryChecked, missingBasis, missingWebsiteContact, usableScore, websiteLacksLeadCapture, type PitchModules } from "./pitch-basis.js";
-import { buildVerifyFirst, verifyFirstRank } from "./verify-first.js";
+import { buildVerifyFirst, unscoredRank } from "./verify-first.js";
 import {
   LISTED_IN,
   WEBSITE_ABSENCE_LABELS,
@@ -795,18 +795,20 @@ export function scoreAndPackageOffers(
     }
   }
 
+  const bizById = new Map(businesses.map((b) => [b.business_id, b]));
+  const rankUnscored = (r: OpportunityRecord) =>
+    r.priority_tier !== "unscorable" ? 0 : r.do_not_contact ? -1 : unscoredRank(r.verify_first, bizById.get(r.business_id), nicheProfile);
   const tierOrder: Record<PriorityTier, number> = { A: 0, B: 1, C: 2, unscorable: 3 };
   records.sort(
     (a, b) =>
       tierOrder[a.priority_tier] - tierOrder[b.priority_tier] ||
       (b.opportunity_score ?? -1) - (a.opportunity_score ?? -1) ||
-      verifyFirstRank(b.verify_first, nicheProfile) - verifyFirstRank(a.verify_first, nicheProfile) ||
+      rankUnscored(b) - rankUnscored(a) ||
       a.name.localeCompare(b.name) ||
       a.business_id.localeCompare(b.business_id)
   );
 
   // Attach verified/heuristic contact_window + Mermaid attack diagram to top targets
-  const bizById = new Map(businesses.map((b) => [b.business_id, b]));
   for (const target of options?.optOuts?.unknown ? [] : selectPlaybookTargets(records, 8)) {
     const plan = buildAttackPlan(
       target,

@@ -19,7 +19,7 @@ import {
 } from "./intelligence/scoring-and-report.js";
 import { classifyNiche, detectReportLanguage } from "./niche.js";
 import { writeGiftPages } from "./reporting/gift-page.js";
-import { saveAuditModule } from "./run-store.js";
+import { saveAuditModule, keepPreviousRun } from "./run-store.js";
 import {
   MODULE_FILENAMES,
   type BusinessesBaseEnvelope,
@@ -145,6 +145,11 @@ export async function executeMzmPipeline(
   await writeJson(path.join(runDir, "run_manifest.json"), manifest);
 
   const discovery = await discoverBusinesses(plan, runDir, config, maxResults);
+  const runWarnings: string[] = [];
+  const previous = await keepPreviousRun(config.outputDir, runDir).catch((err: Error) => {
+    runWarnings.push(`The earlier results of today could not be kept: ${(err as NodeJS.ErrnoException).code ?? err.message}.`);
+    return null;
+  });
   const { base } = await runDedupeStep(
     runDir,
     plan.zone_id,
@@ -209,7 +214,12 @@ export async function executeMzmPipeline(
     reportLanguage,
     optOuts: optedOut,
   });
-  opportunities.summary.warnings.push(...optedOut.warnings);
+  if (previous && previous.businesses > opportunities.records.length) {
+    runWarnings.push(
+      `This run found ${opportunities.records.length} businesses and an earlier one today found ${previous.businesses}. The earlier results are in ${path.relative(runDir, previous.dir)}.`
+    );
+  }
+  opportunities.summary.warnings.push(...optedOut.warnings, ...runWarnings);
   await addFreeApiData(opportunities, base.businesses, { countryCode: plan.country_code, date: date }, config);
   await writeGiftPages(opportunities, base.businesses, mods, { runDir, date, lang: reportLanguage }, config);
   const oppPath = path.join(runDir, "opportunities.json");
@@ -281,6 +291,7 @@ export async function executeMzmPipeline(
       report_md: reportMdPath,
       report_html: reportHtmlPath,
       prospects_csv: csvPath,
+      ...(previous ? { previous_run: previous.dir } : {}),
       gift_pages: opportunities.records.flatMap((r) => (r.gift_page ? [path.join(runDir, r.gift_page)] : [])),
     },
     artifact_hint:

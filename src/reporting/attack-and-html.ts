@@ -402,11 +402,11 @@ export function generateHtmlReport(params: {
       const pb = playbookById.get(r.business_id);
       const webHref = sanitizeHref(b?.website_url);
       const waHref = sanitizeHref(b?.whatsapp_url);
-      const phoneHref = b?.phone_e164 ? sanitizeHref(`tel:${b.phone_e164}`) : null;
+      const phones = [b?.phone_e164, ...(b?.other_phones ?? [])].flatMap((p) => (p && sanitizeHref(`tel:${p}`)) || []);
       const links = (r.do_not_contact ? [] : [
         webHref ? `<a href="${escapeHtml(webHref)}" target="_blank" rel="noopener noreferrer">Web</a>` : "",
         waHref ? `<a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">WA</a>` : "",
-        phoneHref ? `<a href="${escapeHtml(phoneHref)}">${escapeHtml(t("Call", "Tel"))}</a>` : "",
+        ...phones.map((href, i) => `<a href="${escapeHtml(href)}">${escapeHtml(t("Call", "Tel"))}${i > 0 ? ` ${i + 1}` : ""}</a>`),
       ])
         .filter(Boolean)
         .join(" ");

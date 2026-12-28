@@ -98,6 +98,11 @@
               "null"
             ]
           },
+          "other_phones": {
+            "description": "Further numbers listed by the source, in E.164.",
+            "type": "array",
+            "items": { "type": "string", "pattern": "^\\+[1-9][0-9]{6,14}$" }
+          },
           "public_email": {
             "type": [
               "string",

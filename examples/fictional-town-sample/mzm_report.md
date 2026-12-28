@@ -80,22 +80,22 @@ What could go wrong:
 
 **21** unscored businesses you can check by hand before contact:
 
+- **No website listed in the source, which does not prove there is none (18).** Open the check link and look for an official website. If there is none, it is a good fit for "web development"; if there is one, review it before contact.
 - **Listed web address was not found in DNS (2).** Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for "web development".
 - **Listed website shows a parked or unfinished page (1).** Open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. If it has none, it is a good fit for "web development".
-- **No website listed in the source, which does not prove there is none (18).** Open the check link and look for an official website. If there is none, it is a good fit for "web development"; if there is one, review it before contact.
 
 | # | Business | Category | What was found | Link |
 |---|---|---|---|---|
-| 1 | Bistro Umberleaf | Restaurant | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=Bistro+Umberleaf+55.4956%2C2.4937) |
-| 2 | Brackenfold Smiles | Dental clinic | Listed website shows a parked or unfinished page | [Check on Google](https://google.com/maps/search?api=1&query=Brackenfold+Smiles+55.4935%2C2.4937) |
-| 3 | The Snippet Yard | Beauty salon | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081) · [Saved copy 2024-06-11](https://web.archive.org/web/20240611090000/https://thesnippetyard.example/) |
-| 4 | Bramblecut | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Bramblecut+55.504%2C2.4937) |
-| 5 | Comb & Lather | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Comb+%26+Lather+55.504%2C2.4865) |
-| 6 | Dentry Moss Dental | Dental clinic | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Dentry+Moss+Dental+55.4935%2C2.4973) |
-| 7 | Fennick Auto Repairs | Auto repair | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Fennick+Auto+Repairs+55.4998%2C2.5045) |
-| 8 | Ferndrake Beauty | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Ferndrake+Beauty+55.5019%2C2.5009) |
-| 9 | Gannet & Ladle | Restaurant | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Gannet+%26+Ladle+55.4957%2C2.4973) |
-| 10 | Hobblegate Physio | Physiotherapy | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Hobblegate+Physio+55.4935%2C2.5081) |
+| 1 | Gannet & Ladle | Restaurant | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Gannet+%26+Ladle+55.4957%2C2.4973) |
+| 2 | Pellwick Dental Care | Dental clinic | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Pellwick+Dental+Care+55.4935%2C2.4901) |
+| 3 | Saffron Cormorant | Restaurant | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Saffron+Cormorant+55.4977%2C2.4973) |
+| 4 | Bistro Umberleaf | Restaurant | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=Bistro+Umberleaf+55.4956%2C2.4937) |
+| 5 | Lashwick & Co | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Lashwick+%26+Co+55.5019%2C2.4973) |
+| 6 | Brackenfold Smiles | Dental clinic | Listed website shows a parked or unfinished page | [Check on Google](https://google.com/maps/search?api=1&query=Brackenfold+Smiles+55.4935%2C2.4937) |
+| 7 | The Snippet Yard | Beauty salon | Listed web address was not found in DNS | [Check on Google](https://google.com/maps/search?api=1&query=The+Snippet+Yard+55.5019%2C2.5081) · [Saved copy 2024-06-11](https://web.archive.org/web/20240611090000/https://thesnippetyard.example/) |
+| 8 | Bramblecut | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Bramblecut+55.504%2C2.4937) |
+| 9 | Comb & Lather | Beauty salon | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Comb+%26+Lather+55.504%2C2.4865) |
+| 10 | Dentry Moss Dental | Dental clinic | No website listed in OpenStreetMap (unverified) | [Check on Google](https://google.com/maps/search?api=1&query=Dentry+Moss+Dental+55.4935%2C2.4973) |
 
 *Plus 11 more: filter `report.html` by "Verify first" or `prospects.csv` by `verify_first_reason`.*
 

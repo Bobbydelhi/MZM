@@ -89,6 +89,8 @@ export interface BusinessBase {
   lat?: number | null;
   lng?: number | null;
   phone_e164?: string | null;
+  /** Further numbers listed by the source, in E.164. */
+  other_phones?: string[];
   public_email?: string | null;
   website_url?: string | null;
   maps_url?: string | null;

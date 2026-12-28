@@ -199,7 +199,7 @@ export NODE_USE_ENV_PROXY=1
 
 ## 4. Output files
 
-Runs are saved in `MZM_OUTPUT_DIR/<zone_id>/<YYYY-MM-DD>/`. Running the same place again on the same day replaces the earlier files. For examples, see the [sample run](examples/fictional-town-sample/).
+Runs are saved in `MZM_OUTPUT_DIR/<zone_id>/<YYYY-MM-DD>/`. If you run the same place again on the same day, the earlier results move to `previous/<time>/` in that folder, and MZM warns you if the new run found fewer businesses. For examples, see the [sample run](examples/fictional-town-sample/).
 
 - **`report.html`**: interactive tracker in one file, with no external requests. Priority, status and notes are saved in your browser, not in the file. Use **Export CSV** to keep a copy.
 - **`gifts/`**: pages to [show the owner](#gift-page) of a lead. Only when the audit confirmed a problem.
@@ -233,6 +233,8 @@ A business with no website listed, a parked or missing web page, or a domain tha
 | `check_url` | Google link for the check |
 
 `prospects.csv` has the same data in three columns: `verify_first_reason`, `verify_first_source` and `verify_first_check_url`. Older runs without this field still work.
+
+The ones with a phone or WhatsApp come first, then those with an email or social page. If you sell websites, a listed website that does not work goes ahead of none listed.
 
 ### Gold Mine
 

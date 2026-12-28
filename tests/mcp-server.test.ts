@@ -557,7 +557,7 @@ describe("MZM MCP Server (full integration & security)", () => {
       assert.ok(!withoutData.prospects.some((p: { business_id: string }) => p.business_id === "bzm_0001"));
       // Also in a CSV exported before scoring again
       await client.callTool({ name: "mzm_export_csv", arguments: { run_dir: runDir } });
-      assert.match(await fs.readFile(path.join(runDir, "prospects.csv"), "utf-8"), /bzm_0001.*Pidió que no se le contacte.*,true\r?\n/);
+      assert.match(await fs.readFile(path.join(runDir, "prospects.csv"), "utf-8"), /bzm_0001.*Pidió que no se le contacte.*,true,\r?\n/);
       const rescored = await client.callTool({ name: "mzm_score_and_export", arguments: { run_dir: runDir } });
       const rescoredData = JSON.parse((rescored.content as Array<{ text: string }>)[0].text);
       assert.equal(rescoredData.validation.ok, true, rescoredData.validation.detail);

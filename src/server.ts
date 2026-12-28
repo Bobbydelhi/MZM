@@ -1319,6 +1319,7 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
             ...r,
             contact: {
               phone_e164: b?.phone_e164 ?? null,
+              other_phones: b?.other_phones ?? [],
               public_email: b?.public_email ?? null,
               web_email_detected:
                 typeof ws.public_email_detected === "string" ? ws.public_email_detected : null,

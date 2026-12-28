@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import { auditSingleWebsite } from "../src/auditors/website-auditor.js";
 import { loadConfig } from "../src/config.js";
 import { generateReports, scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
+import { auditRecord } from "./support.js";
 import type {
   AuditRecord,
   BusinessBase,
@@ -185,6 +186,23 @@ describe("verify_first leads", () => {
       const { opportunities } = await score(input);
       assert.deepEqual(opportunities.records.map((r) => r.business_id), expected);
     }
+  });
+
+  it("puts unscored businesses you can call first, and among them the broken websites", async () => {
+    const phone = { phone_e164: "+212523000001" };
+    const list = [
+      biz(1, { name: "Aaa nothing listed" }),
+      biz(2, { name: "Bbb email", public_email: "b@b.example" }),
+      biz(3, { name: "Ccc dead site", website_url: "https://ccc.example" }),
+      biz(4, { name: "Ddd phone", ...phone }),
+      biz(5, { name: "Eee phone and dead site", ...phone, website_url: "https://eee.example" }),
+      biz(6, { name: "Fff chain with phone", ...phone, is_chain_suspected: true }),
+    ];
+    const web = [3, 5].map((n) =>
+      auditRecord({ business_id: list[n - 1].business_id, status: "error", score: null, signals: { domain_not_found: true } })
+    );
+    const names = scoreAndPackageOffers("ma-x", "deep", list, { web }, { niche: "web development" }).records.map((r) => r.name.slice(0, 3));
+    assert.deepEqual(names, ["Eee", "Ddd", "Bbb", "Ccc", "Aaa", "Fff"]);
   });
 
   it("reuses only real Google Maps links and otherwise builds an encoded Google search", async () => {
@@ -474,7 +492,7 @@ describe("verify_first in reports, CSV, and validation", () => {
       const csv = path.join(dir, "p.csv");
       await run("python3", [path.join(SCRIPTS, "export_csv.py"), "--opportunities", path.join(dir, "opportunities.json"), "--output", csv]);
       const lines = (await fs.readFile(csv, "utf-8")).trim().split("\r\n");
-      assert.ok(lines[0].endsWith(",status,limitations,verify_first_reason,verify_first_source,verify_first_check_url,gold_mine,call_opener,do_not_contact"));
+      assert.ok(lines[0].endsWith(",status,limitations,verify_first_reason,verify_first_source,verify_first_check_url,gold_mine,call_opener,do_not_contact,other_phones"));
       assert.ok(lines[1].endsWith(",,,,,"));
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
@@ -540,7 +558,7 @@ describe("verify_first in reports, CSV, and validation", () => {
         Object.assign(o.records[0].verify_first!, { source: "=1+1", check_url: "javascript:alert(1)" })
       );
       const hostile = await exportCsv();
-      assert.ok(hostile[1].endsWith(",no_website_listed,'=1+1,,,,"), hostile[1]);
+      assert.ok(hostile[1].endsWith(",no_website_listed,'=1+1,,,,,"), hostile[1]);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

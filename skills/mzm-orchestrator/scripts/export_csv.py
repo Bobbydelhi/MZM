@@ -49,6 +49,7 @@ CSV_COLUMNS = [
     "gold_mine",
     "call_opener",
     "do_not_contact",
+    "other_phones",
 ]
 
 TIER_ORDER = {"A": 0, "B": 1, "C": 2, "unscorable": 3}
@@ -176,6 +177,7 @@ def build_rows(
             "gold_mine": gold_mine,
             "call_opener": sheet.get("opener") or "",
             "do_not_contact": "true" if opted_out else "",
+            "other_phones": safe_join(biz.get("other_phones")),
         }
         rows.append({k: sanitize_csv_cell(v) for k, v in raw_row.items()})
 

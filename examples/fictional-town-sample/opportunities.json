@@ -1083,6 +1083,93 @@
       }
     },
     {
+      "business_id": "bzm_0011",
+      "name": "Gannet & Ladle",
+      "primary_category": "restaurant",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "No website listed in OpenStreetMap (unverified); not scored yet",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
+      "estimated_impact": "low",
+      "outreach_angle": "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ],
+      "verify_first": {
+        "reason": "no_website_listed",
+        "source": "openstreetmap",
+        "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
+        "check_url": "https://google.com/maps/search?api=1&query=Gannet+%26+Ladle+55.4957%2C2.4973"
+      }
+    },
+    {
+      "business_id": "bzm_0002",
+      "name": "Pellwick Dental Care",
+      "primary_category": "dental clinic",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "No website listed in OpenStreetMap (unverified); not scored yet",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
+      "estimated_impact": "low",
+      "outreach_angle": "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ],
+      "verify_first": {
+        "reason": "no_website_listed",
+        "source": "openstreetmap",
+        "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
+        "check_url": "https://google.com/maps/search?api=1&query=Pellwick+Dental+Care+55.4935%2C2.4901"
+      }
+    },
+    {
+      "business_id": "bzm_0017",
+      "name": "Saffron Cormorant",
+      "primary_category": "restaurant",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "No website listed in OpenStreetMap (unverified); not scored yet",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
+      "estimated_impact": "low",
+      "outreach_angle": "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ],
+      "verify_first": {
+        "reason": "no_website_listed",
+        "source": "openstreetmap",
+        "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
+        "check_url": "https://google.com/maps/search?api=1&query=Saffron+Cormorant+55.4977%2C2.4973"
+      }
+    },
+    {
       "business_id": "bzm_0010",
       "name": "Bistro Umberleaf",
       "primary_category": "restaurant",
@@ -1111,6 +1198,35 @@
         "source": "dns_lookup",
         "next_step": "Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for \"web development\".",
         "check_url": "https://google.com/maps/search?api=1&query=Bistro+Umberleaf+55.4956%2C2.4937"
+      }
+    },
+    {
+      "business_id": "bzm_0030",
+      "name": "Lashwick & Co",
+      "primary_category": "beauty salon",
+      "status": "unavailable",
+      "opportunity_score": null,
+      "priority_tier": "unscorable",
+      "digital_maturity_score": null,
+      "buying_signal_score": null,
+      "data_confidence": 0.25,
+      "primary_bottleneck": "No website listed in OpenStreetMap (unverified); not scored yet",
+      "primary_service_id": null,
+      "primary_service_name": null,
+      "secondary_service_ids": [],
+      "quick_win": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
+      "estimated_impact": "low",
+      "outreach_angle": "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
+      "evidence_gaps_summary": [],
+      "limitations": [
+        "mzm-05: unavailable",
+        "mzm-08: unavailable"
+      ],
+      "verify_first": {
+        "reason": "no_website_listed",
+        "source": "openstreetmap",
+        "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
+        "check_url": "https://google.com/maps/search?api=1&query=Lashwick+%26+Co+55.5019%2C2.4973"
       }
     },
     {
@@ -1325,35 +1441,6 @@
       }
     },
     {
-      "business_id": "bzm_0011",
-      "name": "Gannet & Ladle",
-      "primary_category": "restaurant",
-      "status": "unavailable",
-      "opportunity_score": null,
-      "priority_tier": "unscorable",
-      "digital_maturity_score": null,
-      "buying_signal_score": null,
-      "data_confidence": 0.25,
-      "primary_bottleneck": "No website listed in OpenStreetMap (unverified); not scored yet",
-      "primary_service_id": null,
-      "primary_service_name": null,
-      "secondary_service_ids": [],
-      "quick_win": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
-      "estimated_impact": "low",
-      "outreach_angle": "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
-      "evidence_gaps_summary": [],
-      "limitations": [
-        "mzm-05: unavailable",
-        "mzm-08: unavailable"
-      ],
-      "verify_first": {
-        "reason": "no_website_listed",
-        "source": "openstreetmap",
-        "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
-        "check_url": "https://google.com/maps/search?api=1&query=Gannet+%26+Ladle+55.4957%2C2.4973"
-      }
-    },
-    {
       "business_id": "bzm_0007",
       "name": "Hobblegate Physio",
       "primary_category": "physiotherapy",
@@ -1380,35 +1467,6 @@
         "source": "openstreetmap",
         "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
         "check_url": "https://google.com/maps/search?api=1&query=Hobblegate+Physio+55.4935%2C2.5081"
-      }
-    },
-    {
-      "business_id": "bzm_0030",
-      "name": "Lashwick & Co",
-      "primary_category": "beauty salon",
-      "status": "unavailable",
-      "opportunity_score": null,
-      "priority_tier": "unscorable",
-      "digital_maturity_score": null,
-      "buying_signal_score": null,
-      "data_confidence": 0.25,
-      "primary_bottleneck": "No website listed in OpenStreetMap (unverified); not scored yet",
-      "primary_service_id": null,
-      "primary_service_name": null,
-      "secondary_service_ids": [],
-      "quick_win": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
-      "estimated_impact": "low",
-      "outreach_angle": "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
-      "evidence_gaps_summary": [],
-      "limitations": [
-        "mzm-05: unavailable",
-        "mzm-08: unavailable"
-      ],
-      "verify_first": {
-        "reason": "no_website_listed",
-        "source": "openstreetmap",
-        "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
-        "check_url": "https://google.com/maps/search?api=1&query=Lashwick+%26+Co+55.5019%2C2.4973"
       }
     },
     {
@@ -1470,35 +1528,6 @@
       }
     },
     {
-      "business_id": "bzm_0002",
-      "name": "Pellwick Dental Care",
-      "primary_category": "dental clinic",
-      "status": "unavailable",
-      "opportunity_score": null,
-      "priority_tier": "unscorable",
-      "digital_maturity_score": null,
-      "buying_signal_score": null,
-      "data_confidence": 0.25,
-      "primary_bottleneck": "No website listed in OpenStreetMap (unverified); not scored yet",
-      "primary_service_id": null,
-      "primary_service_name": null,
-      "secondary_service_ids": [],
-      "quick_win": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
-      "estimated_impact": "low",
-      "outreach_angle": "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
-      "evidence_gaps_summary": [],
-      "limitations": [
-        "mzm-05: unavailable",
-        "mzm-08: unavailable"
-      ],
-      "verify_first": {
-        "reason": "no_website_listed",
-        "source": "openstreetmap",
-        "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
-        "check_url": "https://google.com/maps/search?api=1&query=Pellwick+Dental+Care+55.4935%2C2.4901"
-      }
-    },
-    {
       "business_id": "bzm_0022",
       "name": "Quillmouth Legal Rooms",
       "primary_category": "lawyer",
@@ -1556,35 +1585,6 @@
         "source": "openstreetmap",
         "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
         "check_url": "https://google.com/maps/search?api=1&query=Quillmouth+Tyre+%26+Brake+55.4998%2C2.5081"
-      }
-    },
-    {
-      "business_id": "bzm_0017",
-      "name": "Saffron Cormorant",
-      "primary_category": "restaurant",
-      "status": "unavailable",
-      "opportunity_score": null,
-      "priority_tier": "unscorable",
-      "digital_maturity_score": null,
-      "buying_signal_score": null,
-      "data_confidence": 0.25,
-      "primary_bottleneck": "No website listed in OpenStreetMap (unverified); not scored yet",
-      "primary_service_id": null,
-      "primary_service_name": null,
-      "secondary_service_ids": [],
-      "quick_win": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
-      "estimated_impact": "low",
-      "outreach_angle": "No pitch yet: this is an unverified lead. Check it first, then write the message around what you confirm.",
-      "evidence_gaps_summary": [],
-      "limitations": [
-        "mzm-05: unavailable",
-        "mzm-08: unavailable"
-      ],
-      "verify_first": {
-        "reason": "no_website_listed",
-        "source": "openstreetmap",
-        "next_step": "Open the check link and look for an official website. If there is none, it is a good fit for \"web development\"; if there is one, review it before contact.",
-        "check_url": "https://google.com/maps/search?api=1&query=Saffron+Cormorant+55.4977%2C2.4973"
       }
     },
     {

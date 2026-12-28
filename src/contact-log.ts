@@ -138,7 +138,7 @@ export async function readContactLog(outputDir: string): Promise<ContactLog> {
 /** Entries about this business, oldest first. Ids change between runs, so they are matched by contact details. */
 export function contactsWith(biz: BusinessBase, web: AuditRecord | undefined, log: ContactLog, zoneId: string): ContactEntry[] {
   const s = web?.signals ?? {};
-  const phones = [phoneKey(biz.phone_e164), whatsappKey(biz.whatsapp_url), whatsappKey(s.whatsapp_url_detected)].filter(Boolean);
+  const phones = [...[biz.phone_e164, ...(biz.other_phones ?? [])].map(phoneKey), whatsappKey(biz.whatsapp_url), whatsappKey(s.whatsapp_url_detected)].filter(Boolean);
   const emails = [emailKey(biz.public_email), emailKey(s.public_email_detected)].filter(Boolean);
   const detected = s.social_links_detected && typeof s.social_links_detected === "object" ? Object.values(s.social_links_detected) : [];
   const sites = [biz.website_url, ...Object.values(biz.social_links_raw ?? {}), ...detected].map(websiteKey).filter(Boolean);
