@@ -201,7 +201,7 @@
             }
           },
           "do_not_contact": {
-            "description": "The contact log says this business asked not to be contacted. It gets no gold_mine and no call_sheet.",
+            "description": "The contact log says this business asked not to be contacted. It gets no gold_mine, call_sheet, gift_page or verify_first.",
             "const": true
           },
           "gift_page": {

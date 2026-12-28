@@ -203,11 +203,11 @@ export async function executeMzmPipeline(
     automation: autoRecs,
     benchmark: bench.records,
   };
-  const optedOut = await doNotContact(config.outputDir, base.zone_id, base.businesses);
+  const optedOut = await doNotContact(config.outputDir, runDir, base.zone_id, base.businesses, mods.web);
   const opportunities = scoreAndPackageOffers(base.zone_id, runMode, base.businesses, mods, {
     niche: nicheProfile.niche,
     reportLanguage,
-    doNotContact: optedOut.ids,
+    optOuts: optedOut,
   });
   opportunities.summary.warnings.push(...optedOut.warnings);
   await addFreeApiData(opportunities, base.businesses, { countryCode: plan.country_code, date: date }, config);
@@ -257,6 +257,7 @@ export async function executeMzmPipeline(
     csvPath,
   ]);
   const valRes = await runPythonScript("validate_run.py", ["--run-dir", runDir]);
+  const contactable = opportunities.records.filter((r) => !r.do_not_contact);
 
   return {
     run_dir: runDir,
@@ -289,11 +290,9 @@ export async function executeMzmPipeline(
     csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
     validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
     validation_ok: valRes.ok,
-    top_tier_a: opportunities.records.filter((r) => r.priority_tier === "A").slice(0, 5),
-    top_prospects: (
-      opportunities.records.filter((r) => r.priority_tier === "A").length > 0
-        ? opportunities.records.filter((r) => r.priority_tier === "A")
-        : opportunities.records.filter((r) => r.priority_tier === "B")
-    ).slice(0, 5),
+    top_tier_a: contactable.filter((r) => r.priority_tier === "A").slice(0, 5),
+    top_prospects: contactable
+      .filter((r) => r.priority_tier === (contactable.some((c) => c.priority_tier === "A") ? "A" : "B"))
+      .slice(0, 5),
   };
 }

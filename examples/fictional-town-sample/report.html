@@ -1622,7 +1622,7 @@ If you would rather not hear from me, reply &quot;no&quot; and I will not write 
     });
   });
   document.getElementById('btn-export').addEventListener('click',function(){
-    var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes','Verify First','Check URL'].map(csvCell).join(',')];
+    var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes','Verify First','Check URL','Do Not Contact'].map(csvCell).join(',')];
     rows.forEach(function(r){
       if(r.style.display==='none')return;
       var biz=(r.querySelector('.biz-name')||{}).textContent||'';
@@ -1635,7 +1635,7 @@ If you would rather not hear from me, reply &quot;no&quot; and I will not write 
       var status=(r.querySelector('[data-field="status"]')||{}).value||'';
       var notes=(r.querySelector('[data-field="notes"]')||{}).value||'';
       var vfLink=r.querySelector('.vf-link');
-      lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes,r.dataset.verify==='1'?'yes':'',vfLink?vfLink.href:''].map(csvCell).join(','));
+      lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes,r.dataset.verify==='1'?'yes':'',vfLink?vfLink.href:'',r.dataset.optout==='1'?'yes':''].map(csvCell).join(','));
     });
     var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=KEY+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);

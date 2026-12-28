@@ -258,7 +258,7 @@ Claude is told to show you each email and meeting and to wait for your yes. As a
 
 What it does not do: make calls, send in bulk, or work while you are away. Some connectors cannot attach files or add a Teams or Meet link, so you may have to add those yourself.
 
-**Contact log.** `contact-log.jsonl`, in your output folder, keeps who you contacted, across all runs. A business marked `do_not_contact` gets no call sheet in later runs, and `mzm_query_prospects` leaves it out. MZM recognizes it by phone, own website, email, or name in the same place, so a business that changes all of them can appear again. Reports you already have do not change. The file has personal data: do not share it, and delete what you no longer need.
+**Contact log.** `contact-log.jsonl`, in your output folder, keeps who you contacted, across all runs. A business marked `do_not_contact` stays in later reports with that mark, but gets no Gold Mine, call sheet or gift page, and `mzm_query_prospects` leaves it out. MZM recognizes it by phone, website, email, or name in the same zone. Log as many of them as you can: with only a name, it is not recognized in another zone. Branches that share a website count as one business. If the file cannot be read, the report says so and has no call sheets. Reports you already have do not change. The file has personal data: do not share it, and delete what you no longer need.
 
 ### Call sheet
 

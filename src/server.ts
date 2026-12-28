@@ -983,11 +983,11 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
 
         const mods = await loadModulesBundle(runDir);
         const staleWarnings = await detectStalePhase3Warnings(runDir);
-        const optedOut = await doNotContact(config.outputDir, base.zone_id, base.businesses);
+        const optedOut = await doNotContact(config.outputDir, runDir, base.zone_id, base.businesses, mods.web);
         const opportunities = scoreAndPackageOffers(base.zone_id, base.run_mode, base.businesses, mods, {
           niche,
           reportLanguage,
-          doNotContact: optedOut.ids,
+          optOuts: optedOut,
         });
         opportunities.summary.warnings.push(...optedOut.warnings);
         if (staleWarnings.length > 0) {
@@ -1073,10 +1073,10 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
           },
           artifact_hint:
             "In Claude (Desktop/Code/Web), emit report.html immediately as an interactive Artifact. Elsewhere, open report.html from the returned path. Links to gifts/ work only from the run folder: in an Artifact, offer to open those pages separately.",
-          warnings: staleWarnings,
+          warnings: [...optedOut.warnings, ...staleWarnings],
           csv_export: { ok: csvRes.ok, detail: csvRes.stdout || csvRes.stderr },
           validation: { ok: valRes.ok, detail: valRes.stdout || valRes.stderr },
-          top_tier_a: opportunities.records.filter((r) => r.priority_tier === "A").slice(0, 5),
+          top_tier_a: opportunities.records.filter((r) => r.priority_tier === "A" && !r.do_not_contact).slice(0, 5),
         });
       } catch (err) {
         return errorContent((err as Error).message);
@@ -1175,9 +1175,15 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
         if (await fileExists(webAuditPath)) {
           csvArgs.push("--web-audit", webAuditPath);
         }
+        // Someone may have said no since the run was scored
+        const base = await readJsonIfExists<BusinessesBaseEnvelope>(path.join(runDir, "businesses_base.json"));
+        const webEnv = await readJsonIfExists<AuditEnvelope>(webAuditPath);
+        const optedOut = await doNotContact(config.outputDir, runDir, base?.zone_id ?? "", base?.businesses ?? [], webEnv?.records);
+        if (optedOut.unknown) return errorContent(optedOut.warnings[0]);
+        for (const id of optedOut.ids) csvArgs.push(`--do-not-contact=${id}`);
         const res = await runPythonScript("export_csv.py", csvArgs);
         if (!res.ok) return errorContent(res.stderr || res.stdout);
-        return jsonContent({ run_dir: runDir, output_file: csvPath, detail: res.stdout });
+        return jsonContent({ run_dir: runDir, output_file: csvPath, detail: res.stdout, warnings: optedOut.warnings });
       } catch (err) {
         return errorContent((err as Error).message);
       }
@@ -1283,7 +1289,7 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
         const log = await readContactLog(config.outputDir);
         const historyOf = (id: string) => {
           const b = bizById.get(id);
-          return b ? contactsWith(b, log, opp.zone_id) : [];
+          return b ? contactsWith(b, webById.get(id), log, opp.zone_id) : [];
         };
         const optedOut = rows.filter((r) => r.do_not_contact || saidNo(historyOf(r.business_id)));
         rows = rows.filter((r) => !optedOut.includes(r));

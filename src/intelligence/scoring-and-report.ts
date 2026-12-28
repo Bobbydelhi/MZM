@@ -3,6 +3,7 @@ import {
   buildAttackPlan,
   holidayNote,
   generateHtmlReport,
+  contactLogNote,
   selectPlaybookTargets,
   sanitizeHref,
   type ProspectAttackPlan,
@@ -340,8 +341,8 @@ function buildOutreachAngle(
 }
 
 export interface ScoringOptions {
-  /** Businesses that asked not to be contacted. */
-  doNotContact?: Set<string>;
+  /** Businesses that asked not to be contacted, from the contact log. */
+  optOuts?: { ids: Set<string>; unknown: boolean };
   niche?: string | null;
   reportLanguage?: ReportLanguage;
 }
@@ -762,9 +763,7 @@ export function scoreAndPackageOffers(
       niche: nicheProfile,
       lang,
     });
-    if (options?.doNotContact?.has(biz.business_id)) {
-      // Scored, but never suggested: no Gold Mine and no call sheet
-      record.do_not_contact = true;
+    if (options?.optOuts?.unknown || options?.optOuts?.ids.has(biz.business_id)) {
       records.push(record);
       continue;
     }
@@ -781,6 +780,18 @@ export function scoreAndPackageOffers(
       })
     );
     records.push(record);
+  }
+
+  // Scored, but never suggested
+  for (const record of records) {
+    if (!options?.optOuts?.ids.has(record.business_id)) continue;
+    record.do_not_contact = true;
+    record.quick_win = record.outreach_angle =
+      lang === "es" ? "Pidió que no se le contacte." : "Asked not to be contacted.";
+    if (record.verify_first) {
+      delete record.verify_first;
+      verifyFirst--;
+    }
   }
 
   const tierOrder: Record<PriorityTier, number> = { A: 0, B: 1, C: 2, unscorable: 3 };
@@ -1142,8 +1153,8 @@ export function generateReports(params: ReportBundleInput): {
     })
     .join("\n");
 
-  const topTierA = opportunities.records.filter((r) => r.priority_tier === "A").slice(0, 15);
-  const topTierB = opportunities.records.filter((r) => r.priority_tier === "B").slice(0, 10);
+  const topTierA = opportunities.records.filter((r) => r.priority_tier === "A" && !r.do_not_contact).slice(0, 15);
+  const topTierB = opportunities.records.filter((r) => r.priority_tier === "B" && !r.do_not_contact).slice(0, 10);
 
   const tierATable =
     topTierA.length > 0
@@ -1183,7 +1194,8 @@ export function generateReports(params: ReportBundleInput): {
         : ` (${verifyFirstCount} to verify first)`
       : "";
 
-  const goldMineSection = goldMineMarkdown(opportunities.records, lang);
+  const logNote = contactLogNote(opportunities, lang);
+  const goldMineSection = `${logNote ? `\n**${escapeMdText(logNote)}**\n` : ""}${goldMineMarkdown(opportunities.records, lang)}`;
   const sheetById = new Map(opportunities.records.map((r) => [r.business_id, r.call_sheet]));
   const giftById = new Map(opportunities.records.map((r) => [r.business_id, r.gift_page]));
 

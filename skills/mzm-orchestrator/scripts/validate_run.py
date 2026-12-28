@@ -284,6 +284,17 @@ def validate_gold_mine(bid: str, rec: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_do_not_contact(bid: str, rec: dict[str, Any]) -> list[str]:
+    """A business that said no carries the mark and nothing that invites to contact it."""
+    if "do_not_contact" not in rec:
+        return []
+    prefix = f"opportunities.json {bid} do_not_contact"
+    if rec["do_not_contact"] is not True:
+        return [f"{prefix} must be true or absent, got {rec['do_not_contact']!r}"]
+    extra = [k for k in ("gold_mine", "call_sheet", "gift_page", "verify_first") if rec.get(k) is not None]
+    return [f"{prefix} does not allow {', '.join(extra)}"] if extra else []
+
+
 def validate_opportunities(
     data: Any,
     expected_zone_id: str,
@@ -387,6 +398,7 @@ def validate_opportunities(
 
         errors.extend(validate_verify_first(bid, rec))
         errors.extend(validate_gold_mine(bid, rec))
+        errors.extend(validate_do_not_contact(bid, rec))
 
         psid = rec.get("primary_service_id")
         if psid is not None and psid not in ALLOWED_SERVICES:

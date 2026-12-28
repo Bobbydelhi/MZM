@@ -555,8 +555,22 @@ describe("MZM MCP Server (full integration & security)", () => {
       const withoutData = JSON.parse((without.content as Array<{ text: string }>)[0].text);
       assert.deepEqual(withoutData.do_not_contact, [clinic.name]);
       assert.ok(!withoutData.prospects.some((p: { business_id: string }) => p.business_id === "bzm_0001"));
-      await client.callTool({ name: "mzm_score_and_export", arguments: { run_dir: runDir } });
+      // Also in a CSV exported before scoring again
+      await client.callTool({ name: "mzm_export_csv", arguments: { run_dir: runDir } });
+      assert.match(await fs.readFile(path.join(runDir, "prospects.csv"), "utf-8"), /bzm_0001.*Pidió que no se le contacte.*,true\r?\n/);
+      const rescored = await client.callTool({ name: "mzm_score_and_export", arguments: { run_dir: runDir } });
+      const rescoredData = JSON.parse((rescored.content as Array<{ text: string }>)[0].text);
+      assert.equal(rescoredData.validation.ok, true, rescoredData.validation.detail);
+      const md = await fs.readFile(path.join(runDir, "mzm_report.md"), "utf-8");
+      assert.ok(!md.includes("| 1 | Chamberí Dental"));
       assert.match(await fs.readFile(path.join(runDir, "report.html"), "utf-8"), />(Do not contact|No contactar)</);
+      // A broken log says so in both reports
+      await fs.writeFile(logPath, "{broken\n");
+      await client.callTool({ name: "mzm_score_and_export", arguments: { run_dir: runDir } });
+      for (const f of ["report.html", "mzm_report.md"]) {
+        assert.match(await fs.readFile(path.join(runDir, f), "utf-8"), /Part of contact-log|No se pudo leer todo/, f);
+      }
+      // Undo it for the rest of the test: no log and no earlier marks
       await fs.rm(logPath);
 
       // Re-export in default English mode + non_tech niche and confirm English output + NFC offer fit

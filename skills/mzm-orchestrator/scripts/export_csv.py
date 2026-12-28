@@ -102,6 +102,7 @@ def build_rows(
     opportunities_data: dict[str, Any],
     businesses_data: dict[str, Any] | None = None,
     web_audit_data: dict[str, Any] | None = None,
+    do_not_contact: frozenset[str] = frozenset(),
 ) -> list[dict[str, Any]]:
     biz_map: dict[str, dict[str, Any]] = {}
     if businesses_data:
@@ -121,6 +122,10 @@ def build_rows(
             continue
         bid = str(rec.get("business_id") or "")
         biz = biz_map.get(bid, {})
+        opted_out = rec.get("do_not_contact") is True or bid in do_not_contact
+        if opted_out:
+            said_no = "Pidió que no se le contacte." if opportunities_data.get("report_language") == "es" else "Asked not to be contacted."
+            rec = {**rec, "gold_mine": None, "call_sheet": None, "verify_first": None, "quick_win": said_no, "outreach_angle": said_no}
         web_sig = (web_map.get(bid, {}).get("signals") or {}) if bid in web_map else {}
         base_email = biz.get("public_email") or ""
         web_email = web_sig.get("public_email_detected") or ""
@@ -170,7 +175,7 @@ def build_rows(
             "verify_first_check_url": check_url,
             "gold_mine": gold_mine,
             "call_opener": sheet.get("opener") or "",
-            "do_not_contact": "true" if rec.get("do_not_contact") is True else "",
+            "do_not_contact": "true" if opted_out else "",
         }
         rows.append({k: sanitize_csv_cell(v) for k, v in raw_row.items()})
 
@@ -190,6 +195,7 @@ def export_csv(
     output_path: Path,
     businesses_path: Path | None = None,
     web_audit_path: Path | None = None,
+    do_not_contact: frozenset[str] = frozenset(),
 ) -> int:
     opp_data = json.loads(opportunities_path.read_text(encoding="utf-8"))
     biz_data = (
@@ -202,7 +208,7 @@ def export_csv(
         if web_audit_path and web_audit_path.exists()
         else None
     )
-    rows = build_rows(opp_data, biz_data, web_data)
+    rows = build_rows(opp_data, biz_data, web_data, do_not_contact)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8-sig", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=CSV_COLUMNS)
@@ -216,6 +222,7 @@ def main() -> int:
     parser.add_argument("--opportunities", required=True, help="Path to opportunities.json")
     parser.add_argument("--businesses", required=False, help="Optional path to businesses_base.json")
     parser.add_argument("--web-audit", required=False, help="Optional path to web_audit.json")
+    parser.add_argument("--do-not-contact", action="append", default=[], help="Business id that asked not to be contacted; repeatable")
     parser.add_argument("--output", required=True, help="Output CSV path")
     args = parser.parse_args()
 
@@ -224,6 +231,7 @@ def main() -> int:
         output_path=Path(args.output),
         businesses_path=Path(args.businesses) if args.businesses else None,
         web_audit_path=Path(args.web_audit) if args.web_audit else None,
+        do_not_contact=frozenset(args.do_not_contact),
     )
     print(f"Exported {count} prospects to {args.output}")
     return 0

@@ -1,3 +1,4 @@
+import { CONTACT_LOG_FILE } from "../contact-log.js";
 import { GOLD_MINE_LABELS, goldMineSummary } from "../intelligence/gold-mine.js";
 import { WEBSITE_ABSENCE_HOOKS, verifyFirstGroups, websiteAbsence } from "../intelligence/website-absence.js";
 import type { NicheProfile } from "../niche.js";
@@ -285,6 +286,14 @@ export function holidayNote(holidays: UpcomingHoliday[] | undefined, lang: Repor
   return `${es ? "Festivos en los próximos 30 días, mejor no llamar" : "Public holidays in the next 30 days, better not to call"}: ${list.join("; ")}.`;
 }
 
+/** The user must see in the report itself that someone in it may have said no. */
+export function contactLogNote(opportunities: OpportunitiesEnvelope, lang: ReportLanguage): string | null {
+  if (!opportunities.summary.warnings.some((w) => w.startsWith(CONTACT_LOG_FILE))) return null;
+  return lang === "es"
+    ? `No se pudo leer todo el archivo ${CONTACT_LOG_FILE}. Alguien de este informe puede haber pedido que no se le contacte: arréglalo antes de contactar con nadie.`
+    : `Part of ${CONTACT_LOG_FILE} could not be read. Someone in this report may have asked not to be contacted: fix it before you contact anyone.`;
+}
+
 export function selectPlaybookTargets(all: OpportunityRecord[], max = 6): OpportunityRecord[] {
   const records = all.filter((r) => !r.do_not_contact);
   const gold = records.filter((r) => r.gold_mine?.is_gold_mine);
@@ -394,11 +403,11 @@ export function generateHtmlReport(params: {
       const webHref = sanitizeHref(b?.website_url);
       const waHref = sanitizeHref(b?.whatsapp_url);
       const phoneHref = b?.phone_e164 ? sanitizeHref(`tel:${b.phone_e164}`) : null;
-      const links = [
+      const links = (r.do_not_contact ? [] : [
         webHref ? `<a href="${escapeHtml(webHref)}" target="_blank" rel="noopener noreferrer">Web</a>` : "",
         waHref ? `<a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">WA</a>` : "",
         phoneHref ? `<a href="${escapeHtml(phoneHref)}">${escapeHtml(t("Call", "Tel"))}</a>` : "",
-      ]
+      ])
         .filter(Boolean)
         .join(" ");
 
@@ -436,7 +445,7 @@ export function generateHtmlReport(params: {
         `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}${r.gold_mine?.is_gold_mine ? " gold mine" : ""}${r.do_not_contact ? " do not contact no contactar" : ""}`.toLowerCase()
       );
 
-      return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started"${r.verify_first ? ' data-verify="1"' : ""} data-search="${searchText}">
+      return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started"${r.verify_first ? ' data-verify="1"' : ""}${r.do_not_contact ? ' data-optout="1"' : ""} data-search="${searchText}">
         <td class="col-biz">
           <div class="biz-name">${escapeHtml(r.name)}</div>
           <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>${r.gold_mine?.is_gold_mine ? '<div class="vf"><span class="pill pill-g">Gold Mine</span></div>' : ""}${r.do_not_contact ? `<div class="vf"><span class="pill pill-n">${escapeHtml(t("Do not contact", "No contactar"))}</span></div>` : ""}${vfHtml}
@@ -488,6 +497,7 @@ export function generateHtmlReport(params: {
     ].join("")}</dl>
         <details class="mm-wrap"><summary>${escapeHtml(t("Email", "Correo"))}</summary><div class="cs"><strong>${escapeHtml(sheet.email.subject)}</strong><div class="mail">${escapeHtml(sheet.email.body)}</div><p class="muted">${escapeHtml(sheet.email.before_sending)}</p></div></details>`;
   };
+  const logNote = contactLogNote(params.opportunities, lang);
   const holidays = holidayNote(params.opportunities.upcoming_holidays, lang);
   const recordById = new Map(params.opportunities.records.map((r) => [r.business_id, r]));
 
@@ -714,7 +724,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     ${kpis}
   </section>
 
-  ${goldHtml}
+  ${logNote ? `<section class="gm gm-none"><p><strong>${escapeHtml(logNote)}</strong></p></section>` : ""}${goldHtml}
 
   <section class="panel">
     <div class="panel-head">
@@ -910,7 +920,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     });
   });
   document.getElementById('btn-export').addEventListener('click',function(){
-    var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes','Verify First','Check URL'].map(csvCell).join(',')];
+    var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes','Verify First','Check URL','Do Not Contact'].map(csvCell).join(',')];
     rows.forEach(function(r){
       if(r.style.display==='none')return;
       var biz=(r.querySelector('.biz-name')||{}).textContent||'';
@@ -923,7 +933,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       var status=(r.querySelector('[data-field="status"]')||{}).value||'';
       var notes=(r.querySelector('[data-field="notes"]')||{}).value||'';
       var vfLink=r.querySelector('.vf-link');
-      lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes,r.dataset.verify==='1'?'yes':'',vfLink?vfLink.href:''].map(csvCell).join(','));
+      lines.push([r.dataset.id,biz,tier,niche,gap,prio,win,status,notes,r.dataset.verify==='1'?'yes':'',vfLink?vfLink.href:'',r.dataset.optout==='1'?'yes':''].map(csvCell).join(','));
     });
     var blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=KEY+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
