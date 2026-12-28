@@ -5,7 +5,7 @@
 The files are real MZM output. The normal pipeline ran on invented map data and web pages, with no API keys, as if someone had typed:
 
 ```bash
-mzm "web development" "Quillmouth (fictional town)"
+node dist/src/index.js "web development" "Quillmouth (fictional town)"
 ```
 
 ## What came out

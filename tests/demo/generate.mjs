@@ -117,7 +117,7 @@ function readme({ counts, opportunities_summary: s }) {
 The files are real MZM output. The normal pipeline ran on invented map data and web pages, with no API keys, as if someone had typed:
 
 \`\`\`bash
-mzm "${NICHE}" "${ZONE_QUERY}"
+node dist/src/index.js "${NICHE}" "${ZONE_QUERY}"
 \`\`\`
 
 ## What came out
