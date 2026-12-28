@@ -25,6 +25,7 @@ All JSON files use UTF-8, `schema_version: "1.0"`, and UTC ISO-8601 `captured_at
   - **`upcoming_holidays[]`** (`{ date, name, local_name, nationwide }`, next to `records`): next 30 days. Absent when not checked or the country is not covered.
   - **`gold_mine`** (`{ is_gold_mine, checks[6]{ id, result: "yes"|"no"|"unknown", evidence }, risks[] }`): only on scored records. `is_gold_mine` is true only when every check is `yes`. `unknown` means there is no evidence either way: never present it as a fact. `summary.gold_mines` counts them.
   - **`call_sheet`**: only on the leads that get a playbook. `based_on_finding: false` means no problem was observed, so the opener asks a question. Fields added later are absent in older runs.
+  - **`do_not_contact`**: `true` when `contact-log.jsonl`, at the top of `MZM_OUTPUT_DIR`, says the business asked not to be contacted. It is matched by phone, own website, email, or name within the same zone.
   - **`gift_page`**: `gifts/<name>.html`, a page to show the owner. Only on leads whose `call_sheet.based_on_finding` is true, and at most six.
 
 ## Reference Snapshots (Fictional Businesses)

@@ -4,6 +4,7 @@ import { auditGbpBatch, auditPaidMediaBatch, auditReputationBatch } from "./audi
 import { auditWebsitesBatch } from "./auditors/website-auditor.js";
 import { describeConnectors, type MzmEnvConfig } from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
+import { doNotContact } from "./contact-log.js";
 import { addFreeApiData } from "./free-apis.js";
 import { readJsonIfExists, runPythonScript, writeJson, writeTextAtomic } from "./fs-bridge.js";
 import {
@@ -202,10 +203,13 @@ export async function executeMzmPipeline(
     automation: autoRecs,
     benchmark: bench.records,
   };
+  const optedOut = await doNotContact(config.outputDir, base.zone_id, base.businesses);
   const opportunities = scoreAndPackageOffers(base.zone_id, runMode, base.businesses, mods, {
     niche: nicheProfile.niche,
     reportLanguage,
+    doNotContact: optedOut.ids,
   });
+  opportunities.summary.warnings.push(...optedOut.warnings);
   await addFreeApiData(opportunities, base.businesses, { countryCode: plan.country_code, date: date }, config);
   await writeGiftPages(opportunities, base.businesses, mods, { runDir, date, lang: reportLanguage }, config);
   const oppPath = path.join(runDir, "opportunities.json");

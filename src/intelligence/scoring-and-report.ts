@@ -340,6 +340,8 @@ function buildOutreachAngle(
 }
 
 export interface ScoringOptions {
+  /** Businesses that asked not to be contacted. */
+  doNotContact?: Set<string>;
   niche?: string | null;
   reportLanguage?: ReportLanguage;
 }
@@ -760,6 +762,12 @@ export function scoreAndPackageOffers(
       niche: nicheProfile,
       lang,
     });
+    if (options?.doNotContact?.has(biz.business_id)) {
+      // Scored, but never suggested: no Gold Mine and no call sheet
+      record.do_not_contact = true;
+      records.push(record);
+      continue;
+    }
     record.gold_mine = goldMine;
     if (goldMine.is_gold_mine) goldMines++;
     callSheets.set(biz.business_id, () =>

@@ -548,6 +548,17 @@ describe("MZM MCP Server (full integration & security)", () => {
       assert.ok(clinic.contact_window);
       assert.equal(clinic.contact_window.verified, false);
 
+      // A business that said no leaves the results at once, and the next report
+      const logPath = path.join(runDir, "..", "..", "contact-log.jsonl");
+      await fs.writeFile(logPath, JSON.stringify({ date: "2027-01-11", status: "do_not_contact", business: clinic.name }) + "\n");
+      const without = await client.callTool({ name: "mzm_query_prospects", arguments: { run_dir: runDir } });
+      const withoutData = JSON.parse((without.content as Array<{ text: string }>)[0].text);
+      assert.deepEqual(withoutData.do_not_contact, [clinic.name]);
+      assert.ok(!withoutData.prospects.some((p: { business_id: string }) => p.business_id === "bzm_0001"));
+      await client.callTool({ name: "mzm_score_and_export", arguments: { run_dir: runDir } });
+      assert.match(await fs.readFile(path.join(runDir, "report.html"), "utf-8"), />(Do not contact|No contactar)</);
+      await fs.rm(logPath);
+
       // Re-export in default English mode + non_tech niche and confirm English output + NFC offer fit
       const enScoreRes = await client.callTool({
         name: "mzm_score_and_export",

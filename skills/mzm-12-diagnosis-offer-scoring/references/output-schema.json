@@ -200,6 +200,10 @@
               "risks": { "type": "array", "items": { "type": "string" } }
             }
           },
+          "do_not_contact": {
+            "description": "The contact log says this business asked not to be contacted. It gets no gold_mine and no call_sheet.",
+            "const": true
+          },
           "gift_page": {
             "description": "Page to show the owner, relative to the run folder. Only when the audit saw something to improve.",
             "type": "string",

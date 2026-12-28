@@ -13,6 +13,7 @@ import {
   type MzmEnvConfig,
 } from "./config.js";
 import { discoverBusinesses, planZoneGrid } from "./discovery.js";
+import { contactsWith, doNotContact, readContactLog, saidNo, unreadableWarning } from "./contact-log.js";
 import { addFreeApiData } from "./free-apis.js";
 import { writeGiftPages } from "./reporting/gift-page.js";
 import {
@@ -982,10 +983,13 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
 
         const mods = await loadModulesBundle(runDir);
         const staleWarnings = await detectStalePhase3Warnings(runDir);
+        const optedOut = await doNotContact(config.outputDir, base.zone_id, base.businesses);
         const opportunities = scoreAndPackageOffers(base.zone_id, base.run_mode, base.businesses, mods, {
           niche,
           reportLanguage,
+          doNotContact: optedOut.ids,
         });
+        opportunities.summary.warnings.push(...optedOut.warnings);
         if (staleWarnings.length > 0) {
           opportunities.summary.warnings.push(...staleWarnings);
         }
@@ -1215,7 +1219,7 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
   server.registerTool(
     "mzm_query_prospects",
     {
-      description: "Filter and inspect scored prospects from opportunities.json enriched with contact details (phone, email, website-detected email, website, WhatsApp, social links, Maps URL).",
+      description: "Filter and inspect scored prospects from opportunities.json enriched with contact details (phone, email, website-detected email, website, WhatsApp, social links, Maps URL) and with what the contact log says. Businesses that asked not to be contacted are left out and listed in do_not_contact.",
       inputSchema: {
         run_dir: z.string().optional(),
         zone_id: z.string().optional(),
@@ -1276,6 +1280,13 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
               norm(r.outreach_angle ?? "").includes(q)
           );
         }
+        const log = await readContactLog(config.outputDir);
+        const historyOf = (id: string) => {
+          const b = bizById.get(id);
+          return b ? contactsWith(b, log, opp.zone_id) : [];
+        };
+        const optedOut = rows.filter((r) => r.do_not_contact || saidNo(historyOf(r.business_id)));
+        rows = rows.filter((r) => !optedOut.includes(r));
         const totalMatched = rows.length;
         const limited = rows.slice(0, args.limit ?? 25).map((r) => {
           const b = bizById.get(r.business_id);
@@ -1305,6 +1316,7 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
               maps_url: b?.maps_url ?? null,
               address: b?.address ?? null,
             },
+            contact_history: historyOf(r.business_id),
           };
         });
         return jsonContent({
@@ -1312,6 +1324,10 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
           total_matched: totalMatched,
           returned: limited.length,
           prospects: limited,
+          do_not_contact: optedOut.map((r) => r.name),
+          upcoming_holidays: opp.upcoming_holidays ?? [],
+          contact_log_path: log.path,
+          contact_log_warnings: unreadableWarning(log),
         });
       } catch (err) {
         return errorContent((err as Error).message);

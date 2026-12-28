@@ -12,6 +12,8 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
+- **Jarvis mode, `/mzm:mzm-jarvis`.** Plans your sales day and prepares calls, emails and meetings with your own mail and calendar connectors. You approve each one.
+- **Contact log.** `contact-log.jsonl` keeps who you contacted across runs. Businesses that said no get no call sheet in later runs, and `mzm_query_prospects` leaves them out. New last column in `prospects.csv`: `do_not_contact`.
 - **Gift pages.** The best leads get a page to show the owner, with up to three things to improve and a sample phone page. Only what the audit saw is included.
 - **`/mzm:mzm-rehearse`.** Claude plays the owner so you can practise the call, then tells you what to improve.
 - **Three free APIs, no keys needed.** Photon stands in when the main place search is down, Nager.Date lists public holidays in the next 30 days, and the Internet Archive links the last saved copy of a website that is down, parked or gone. `MZM_FREE_APIS=off` turns them off.

@@ -15,7 +15,7 @@ New here? Start with the [README](README.md). This guide covers every way to ins
 
 | Way | What you get | Best for |
 |---|---|---|
-| **Claude Code plugin** | MCP server, 13 skills and 5 slash commands | Claude Code |
+| **Claude Code plugin** | MCP server, 13 skills and 6 slash commands | Claude Code |
 | **Command line** | A complete run from the terminal | Quick runs without an AI assistant |
 | **MCP server** | 20 tools, 8 resources and 3 prompts | Cursor, Claude Desktop and other MCP clients |
 | **Agent Skills** | 13 `SKILL.md` files with instructions | Agents that cannot start an MCP server |
@@ -78,6 +78,7 @@ The first start installs dependencies and builds the server, which can take a mi
 | `/mzm:mzm-quick "<service>" <place>` | Fast sample of up to 25 businesses |
 | `/mzm:mzm-outreach <zone_id> <YYYY-MM-DD> [A\|B\|C]` | Drafts messages for the best leads of a saved run |
 | `/mzm:mzm-rehearse <zone_id> <YYYY-MM-DD> [business]` | Practises the sales call: Claude plays the owner, then tells you what to improve |
+| `/mzm:mzm-jarvis [zone_id] [YYYY-MM-DD]` | [Sales assistant](#jarvis-mode): plans your day and prepares calls, emails and meetings for you to approve |
 | `/mzm:mzm-doctor` | Checks your setup |
 
 You can also ask in your own words, for example "find businesses in Pamplona that need a website".
@@ -245,11 +246,25 @@ Open the page and check that each point is still true. MZM reads only the home p
 
 In Claude Code, run `/mzm:mzm-rehearse`. In any other client connected to MZM, ask: "Use my last MZM run. Play the owner of the best lead so I can practise the call, then tell me what to improve."
 
+### Jarvis mode
+
+In Claude Code, `/mzm:mzm-jarvis` works through your leads with you: who to call today, who to follow up, and which emails and meetings to prepare. It uses the mail and calendar connectors of your own Claude account. MZM does not see your password or your mailbox.
+
+1. Connect Gmail, Google Calendar or Microsoft 365 in the connector settings of claude.ai. This step is optional: without them you get text to copy.
+2. In Claude Code, log in with that same claude.ai account and check with `/mcp` that they appear.
+3. Run `/mzm:mzm-jarvis`.
+
+Claude is told to show you each email and meeting and to wait for your yes. As a second safeguard, keep the connector's own approval on: it is the default, and automatic modes can skip it.
+
+What it does not do: make calls, send in bulk, or work while you are away. Some connectors cannot attach files or add a Teams or Meet link, so you may have to add those yourself.
+
+**Contact log.** `contact-log.jsonl`, in your output folder, keeps who you contacted, across all runs. A business marked `do_not_contact` gets no call sheet in later runs, and `mzm_query_prospects` leaves it out. MZM recognizes it by phone, own website, email, or name in the same place, so a business that changes all of them can appear again. Reports you already have do not change. The file has personal data: do not share it, and delete what you no longer need.
+
 ### Call sheet
 
 The best leads, up to eight, come with a call sheet: how to open, what to ask, how to present yourself, answers to four common objections, an email draft and what to avoid. The first six are in `report.html` and `mzm_report.md`; all of them are in `call_sheet` in `opportunities.json`.
 
-The opener only cites something the audit saw. If it saw no problem, the opener asks a question instead. Fill in the parts in brackets, such as (your name). MZM does not send anything.
+The opener only cites something the audit saw. If it saw no problem, the opener asks a question instead. Fill in the parts in brackets, such as (your name). MZM does not send anything by itself.
 
 ### Free APIs
 

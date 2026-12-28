@@ -238,6 +238,8 @@ export interface OpportunityRecord {
   verify_first?: VerifyFirst;
   gold_mine?: GoldMine;
   call_sheet?: CallSheet;
+  /** The contact log says this business asked not to be contacted. */
+  do_not_contact?: true;
   /** Page to show the owner, relative to the run folder. Only when the audit saw something to improve. */
   gift_page?: string;
 }

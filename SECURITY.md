@@ -24,6 +24,9 @@ MZM crawls untrusted public business websites, queries external geo/search APIs,
    - URL userinfo and secret query parameters (`key`, `apikey`, `api_key`, `x-api-key`, `access_token`, `token`, `secret`, `password`, `auth`, `authorization`) are redacted before logging.
 6. **HTTP MCP Transport (`src/index.ts`)**
    - Binds to `127.0.0.1` by default with DNS rebinding protection (`allowedHosts`) and session limits (`MAX_HTTP_SESSIONS = 100`, 30-minute TTL). Do not expose `--host 0.0.0.0` publicly without a reverse proxy and authentication.
+7. **Mail and calendar (`commands/mzm-jarvis.md`)**
+   - MZM's code has no access to mail or calendar and stores no credentials for them. Jarvis mode is a prompt for Claude, which uses the connectors of the user's own account.
+   - The prompt asks for approval of each message and meeting, and treats replies, websites and run files as untrusted data. A prompt is guidance, not enforcement: keep the connector's own approval turned on.
 
 ## Reporting a Vulnerability
 

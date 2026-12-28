@@ -474,7 +474,7 @@ describe("verify_first in reports, CSV, and validation", () => {
       const csv = path.join(dir, "p.csv");
       await run("python3", [path.join(SCRIPTS, "export_csv.py"), "--opportunities", path.join(dir, "opportunities.json"), "--output", csv]);
       const lines = (await fs.readFile(csv, "utf-8")).trim().split("\r\n");
-      assert.ok(lines[0].endsWith(",status,limitations,verify_first_reason,verify_first_source,verify_first_check_url,gold_mine,call_opener"));
+      assert.ok(lines[0].endsWith(",status,limitations,verify_first_reason,verify_first_source,verify_first_check_url,gold_mine,call_opener,do_not_contact"));
       assert.ok(lines[1].endsWith(",,,,,"));
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
@@ -540,7 +540,7 @@ describe("verify_first in reports, CSV, and validation", () => {
         Object.assign(o.records[0].verify_first!, { source: "=1+1", check_url: "javascript:alert(1)" })
       );
       const hostile = await exportCsv();
-      assert.ok(hostile[1].endsWith(",no_website_listed,'=1+1,,,"), hostile[1]);
+      assert.ok(hostile[1].endsWith(",no_website_listed,'=1+1,,,,"), hostile[1]);
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

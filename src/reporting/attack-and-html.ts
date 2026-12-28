@@ -285,7 +285,8 @@ export function holidayNote(holidays: UpcomingHoliday[] | undefined, lang: Repor
   return `${es ? "Festivos en los próximos 30 días, mejor no llamar" : "Public holidays in the next 30 days, better not to call"}: ${list.join("; ")}.`;
 }
 
-export function selectPlaybookTargets(records: OpportunityRecord[], max = 6): OpportunityRecord[] {
+export function selectPlaybookTargets(all: OpportunityRecord[], max = 6): OpportunityRecord[] {
+  const records = all.filter((r) => !r.do_not_contact);
   const gold = records.filter((r) => r.gold_mine?.is_gold_mine);
   const tierA = records.filter((r) => r.priority_tier === "A");
   const tierB = records.filter((r) => r.priority_tier === "B");
@@ -363,6 +364,7 @@ export function generateHtmlReport(params: {
 
   type Priority = "High" | "Medium" | "Low";
   const defaultPriority = (r: OpportunityRecord): Priority => {
+    if (r.do_not_contact) return "Low";
     if (r.gold_mine?.is_gold_mine) return "High";
     if (r.priority_tier === "A") return "High";
     if (r.priority_tier === "B") return "Medium";
@@ -431,13 +433,13 @@ export function generateHtmlReport(params: {
 
       const bid = escapeHtml(r.business_id);
       const searchText = escapeHtml(
-        `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}${r.gold_mine?.is_gold_mine ? " gold mine" : ""}`.toLowerCase()
+        `${r.name} ${r.primary_category} ${r.primary_service_name ?? ""} ${r.primary_bottleneck} ${r.quick_win} ${r.outreach_angle ?? ""}${r.gold_mine?.is_gold_mine ? " gold mine" : ""}${r.do_not_contact ? " do not contact no contactar" : ""}`.toLowerCase()
       );
 
       return `<tr data-id="${bid}" data-tier="${escapeHtml(r.priority_tier)}" data-priority="${prio}" data-status="Not Started"${r.verify_first ? ' data-verify="1"' : ""} data-search="${searchText}">
         <td class="col-biz">
           <div class="biz-name">${escapeHtml(r.name)}</div>
-          <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>${r.gold_mine?.is_gold_mine ? '<div class="vf"><span class="pill pill-g">Gold Mine</span></div>' : ""}${vfHtml}
+          <div class="biz-meta">${escapeHtml(r.primary_category)} · ${r.opportunity_score !== null ? `${r.opportunity_score}/100` : "n/a"}${links ? ` · <span class="links">${links}</span>` : ""}</div>${r.gold_mine?.is_gold_mine ? '<div class="vf"><span class="pill pill-g">Gold Mine</span></div>' : ""}${r.do_not_contact ? `<div class="vf"><span class="pill pill-n">${escapeHtml(t("Do not contact", "No contactar"))}</span></div>` : ""}${vfHtml}
         </td>
         <td class="col-tier"><span class="pill ${tierClass}">${escapeHtml(r.priority_tier === "unscorable" ? "—" : r.priority_tier)}</span></td>
         <td class="col-niche">${escapeHtml(r.primary_service_name ?? "—")}</td>
@@ -657,7 +659,7 @@ table.grid tbody tr:hover{background:#eff6ff}
 .note-in{width:100%;padding:4px 6px;border:1px solid #cbd5e1;border-radius:2px;font:inherit;font-size:12px;background:#ffffff;color:var(--ink)}
 .note-in:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .logo{flex:none;width:40px;height:40px;border:1px solid #334155;border-radius:9px}.tb-text{flex:1;min-width:0}
-.gift{margin:0 0 8px}
+.pill-n{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.gift{margin:0 0 8px}
 .pill-g{background:#fde68a;color:#713f12;border-color:#d97706}
 .gm{margin-bottom:12px;padding:12px 14px;background:#fffbeb;border:1px solid #d97706}
 .gm-none{background:#fff;border-color:var(--grid)}

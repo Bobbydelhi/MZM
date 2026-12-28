@@ -52,9 +52,11 @@ Each run saves a folder, `runs/<zone>/<date>/`, with:
 
 **Gold Mine** marks the business to call first: a problem the audit saw, a match with what you sell, signs that it spends on growing, and a way to reach it. If no business passes, the report says so and shows which came closest.
 
-**Call sheets** tell you what to say, what to ask, how to answer "it's too expensive", and what not to promise. MZM never sends messages for you.
+**Call sheets** tell you what to say, what to ask, how to answer "it's too expensive", and what not to promise. MZM never sends anything by itself.
 
 **Gift pages** give you something useful to show: up to three things the owner can improve, seen by the audit, and a sample phone page. Check it, add your name and save it as a PDF. Before you call, practise with `/mzm:mzm-rehearse`: Claude plays the owner and then tells you what to improve.
+
+**Jarvis mode** (`/mzm:mzm-jarvis`) plans your sales day, prepares each call, and drafts emails and meetings with your own Gmail, Google Calendar or Microsoft 365. You approve each one before it goes out. It also remembers who said no. See [how to set it up](USAGE.md#jarvis-mode).
 
 ![Filtering the best leads, adding a note, and opening the leads to verify first](docs/tracker-demo.gif)
 
@@ -97,7 +99,7 @@ These businesses have no website listed, or the listed one is parked, missing or
 
 ## Use it responsibly
 
-- MZM never sends messages. It writes drafts, and you decide what to send.
+- MZM has no way to send messages. In Jarvis mode, Claude can send through your own connectors, one message at a time, after you approve it.
 - Check a finding before you mention it to a business.
 - Do not send bulk messages. Many countries restrict cold calls and emails, even to businesses.
 - Contact details can be personal data, for example those of a sole trader. Follow the privacy law that applies to you, such as GDPR, and delete what you do not need.
