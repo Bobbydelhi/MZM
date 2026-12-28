@@ -232,7 +232,7 @@ DEFAULT_CALLING_CODES = {
 }
 
 # The leading zero belongs to the number and is also dialled from abroad
-KEEPS_LEADING_ZERO = {"IT", "VA", "SM", "CI", "CG", "BJ"}
+KEEPS_LEADING_ZERO = {"IT", "VA", "SM", "CI", "CG", "BJ", "GA"}
 
 # Prefix dialled only inside the country, where it is not "0"
 NATIONAL_PREFIXES = {"HU": "06", "BY": "80", "RU": "8", "KZ": "8"}
@@ -386,6 +386,10 @@ def _to_e164(part: str, country_code: str) -> str | None:
 
     if cc and full.startswith(cc):
         national = _without_trunk_prefix(full[len(cc) :], country, only_zero=True)
+        # Argentine mobiles are dialled "011 15-2345-6789" at home and "+54 9 11 2345-6789" from abroad
+        local_mobile = re.fullmatch(r"(?=\d{12}$)(\d{2,4})15(\d{6,8})", national) if cc == "54" else None
+        if local_mobile:
+            national = f"9{local_mobile.group(1)}{local_mobile.group(2)}"
         old_mexican_mobile = cc == "52" and len(national) == 11 and national.startswith("1")
         if len(national) != NATIONAL_LENGTHS.get(cc, len(national)) and not old_mexican_mobile:
             # "24210 91245-6" is a range of lines: the first one is complete

@@ -124,7 +124,12 @@ export interface BusinessesBaseEnvelope {
     grid_cells_planned?: number;
     grid_cells_completed?: number;
     coverage_pct?: number;
+    /** The source answered and has nothing. */
     empty_categories?: string[];
+    /** No source could be asked: there may well be businesses. */
+    failed_categories?: string[];
+    /** Found only by the fallback search, which lists fewer. */
+    fallback_categories?: string[];
     warnings?: string[];
   };
 }

@@ -6,6 +6,8 @@
   "cells_completed": 6,
   "coverage_pct": 100,
   "empty_categories": [],
+  "failed_categories": [],
+  "fallback_categories": [],
   "raw_count": 38,
   "warnings": [],
   "captured_at": "2026-12-15T10:00:00Z"

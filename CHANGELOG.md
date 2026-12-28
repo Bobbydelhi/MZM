@@ -12,6 +12,7 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
+- **More businesses without API keys.** A `deep` run searches twelve types of business instead of six, and many more trades are recognized in English, French, Spanish, Portuguese, German and Italian.
 - **Unscored businesses you can call come first.** They are ordered by how you can reach them, not by name. If you sell websites, those whose listed website does not work go ahead.
 - **Repeating a zone on the same day no longer erases the earlier results.** They stay in `previous/<time>/`, with a warning if the new run found fewer businesses.
 - **All listed phone numbers are kept**, in `other_phones` and a new last column in `prospects.csv`.
@@ -31,6 +32,9 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - A script that rebuilds the sample run offline (`tests/demo/generate.mjs`).
 
 ### Fixed
+- **Different businesses are no longer merged.** Generic names such as "Dentist" with different phone numbers stay apart, even in the same building.
+- **A type of business that could not be searched is no longer reported as empty.** MZM asks again once and, if nobody answers, says so in the report and lowers the coverage.
+- Phone numbers written without a country code are read correctly in more than 240 countries. Before, Moroccan and Algerian numbers, among others, were saved wrong.
 - When there are more businesses than the limit, MZM keeps the ones that list more contact details, instead of the first ones on the map. One in four places is kept for businesses without a listed website.
 - Unknown categories search OpenStreetMap by type and name instead of listing every shop in the area. Common English trades such as "plumber" are recognized.
 - If you sell websites, a readable site with no form and no online booking is now offered website work first.

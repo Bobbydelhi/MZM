@@ -18,6 +18,7 @@ import {
   type RunModulesBundle,
 } from "./intelligence/scoring-and-report.js";
 import { classifyNiche, detectReportLanguage } from "./niche.js";
+import { categoryNote } from "./reporting/attack-and-html.js";
 import { writeGiftPages } from "./reporting/gift-page.js";
 import { saveAuditModule, keepPreviousRun } from "./run-store.js";
 import {
@@ -69,13 +70,15 @@ export async function runDedupeStep(
     cells_completed?: number;
     coverage_pct?: number;
     empty_categories?: string[];
+    failed_categories?: string[];
+    fallback_categories?: string[];
   }>(path.join(runDir, "extraction_log.json"));
   if (base && log) {
     base.summary.grid_cells_planned = log.cells_planned;
     base.summary.grid_cells_completed = log.cells_completed;
     base.summary.coverage_pct = log.coverage_pct;
-    if (Array.isArray(log.empty_categories)) {
-      base.summary.empty_categories = log.empty_categories;
+    for (const key of ["empty_categories", "failed_categories", "fallback_categories"] as const) {
+      if (Array.isArray(log[key])) base.summary[key] = log[key];
     }
     await writeJson(basePath, base);
   }
@@ -219,7 +222,8 @@ export async function executeMzmPipeline(
       `This run found ${opportunities.records.length} businesses and an earlier one today found ${previous.businesses}. The earlier results are in ${path.relative(runDir, previous.dir)}.`
     );
   }
-  opportunities.summary.warnings.push(...optedOut.warnings, ...runWarnings);
+  const searchNote = categoryNote(discovery.failed_categories, discovery.fallback_categories, reportLanguage);
+  opportunities.summary.warnings.push(...optedOut.warnings, ...runWarnings, ...(searchNote ? [searchNote] : []));
   await addFreeApiData(opportunities, base.businesses, { countryCode: plan.country_code, date: date }, config);
   await writeGiftPages(opportunities, base.businesses, mods, { runDir, date, lang: reportLanguage }, config);
   const oppPath = path.join(runDir, "opportunities.json");
@@ -241,6 +245,8 @@ export async function executeMzmPipeline(
     gridCellsPlanned: base.summary.grid_cells_planned,
     coveragePct: base.summary.coverage_pct,
     emptyCategories: discovery.empty_categories,
+    failedCategories: discovery.failed_categories,
+    fallbackCategories: discovery.fallback_categories,
     sources: Array.from(new Set(base.businesses.flatMap((b) => b.sources ?? []))),
     businesses: base.businesses,
     opportunities,
@@ -279,6 +285,8 @@ export async function executeMzmPipeline(
     discovery_tier: discovery.source_tier,
     coverage_pct: discovery.coverage_pct,
     empty_categories: discovery.empty_categories,
+    failed_categories: discovery.failed_categories,
+    fallback_categories: discovery.fallback_categories,
     counts: {
       raw: base.summary.raw_count,
       deduped: base.summary.deduped_count,

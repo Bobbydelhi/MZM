@@ -1108,6 +1108,8 @@
     "grid_cells_planned": 6,
     "grid_cells_completed": 6,
     "coverage_pct": 100,
-    "empty_categories": []
+    "empty_categories": [],
+    "failed_categories": [],
+    "fallback_categories": []
   }
 }

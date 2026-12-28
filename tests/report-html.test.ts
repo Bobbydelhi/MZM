@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { categoryNote } from "../src/reporting/attack-and-html.js";
 import { generateReports, scoreAndPackageOffers } from "../src/intelligence/scoring-and-report.js";
 import type { AuditRecord, BusinessBase, ReportLanguage } from "../src/types.js";
 import { auditRecord, business } from "./support.js";
@@ -56,6 +57,12 @@ function render(
 }
 
 describe("tracker first impression", () => {
+  it("tells apart a category nobody could search from one with no businesses", () => {
+    assert.equal(categoryNote([], [], "en"), null);
+    assert.match(categoryNote(["lawyer"], ["dentist"], "en")!, /Could not search for lawyer.*not mean there are none.*missing for dentist.*again later/);
+    assert.match(categoryNote(["abogado"], undefined, "es")!, /No se pudo buscar abogado/);
+  });
+
   it("gives verify_first leads Medium priority only when a website or app is for sale", () => {
     const leads = [lead("v1")];
     for (const niche of ["web development", "mobile app", "desarrollo web"]) {

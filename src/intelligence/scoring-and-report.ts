@@ -3,6 +3,7 @@ import {
   buildAttackPlan,
   holidayNote,
   generateHtmlReport,
+  categoryNote,
   contactLogNote,
   selectPlaybookTargets,
   sanitizeHref,
@@ -865,6 +866,8 @@ export interface ReportBundleInput {
   gridCellsPlanned?: number;
   coveragePct?: number;
   emptyCategories?: string[];
+  failedCategories?: string[];
+  fallbackCategories?: string[];
   sources: string[];
   businesses: BusinessBase[];
   opportunities: OpportunitiesEnvelope;
@@ -1201,8 +1204,8 @@ export function generateReports(params: ReportBundleInput): {
         : ` (${verifyFirstCount} to verify first)`
       : "";
 
-  const logNote = contactLogNote(opportunities, lang);
-  const goldMineSection = `${logNote ? `\n**${escapeMdText(logNote)}**\n` : ""}${goldMineMarkdown(opportunities.records, lang)}`;
+  const notes = [contactLogNote(opportunities, lang), categoryNote(params.failedCategories, params.fallbackCategories, lang)].filter((n) => n !== null);
+  const goldMineSection = `${notes.map((n) => `\n**${escapeMdText(n)}**\n`).join("")}${goldMineMarkdown(opportunities.records, lang)}`;
   const sheetById = new Map(opportunities.records.map((r) => [r.business_id, r.call_sheet]));
   const giftById = new Map(opportunities.records.map((r) => [r.business_id, r.gift_page]));
 
@@ -1439,6 +1442,7 @@ ${leversList}
     playbooks,
     pendingModules: pendingModules.map((p) => p.replace(/`/g, "")),
     paidSaturationPct: params.paidSaturationPct,
+    notes,
   });
 
   return { language: lang, markdown, html, playbooks };

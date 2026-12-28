@@ -1028,6 +1028,8 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
           gridCellsPlanned: base.summary.grid_cells_planned,
           coveragePct: base.summary.coverage_pct,
           emptyCategories: base.summary.empty_categories,
+          failedCategories: base.summary.failed_categories,
+          fallbackCategories: base.summary.fallback_categories,
           sources: allSources,
           businesses: base.businesses,
           opportunities,

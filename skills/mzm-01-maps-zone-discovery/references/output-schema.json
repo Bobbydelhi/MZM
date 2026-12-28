@@ -209,6 +209,16 @@
           "type": "integer",
           "minimum": 0
         },
+        "failed_categories": {
+          "description": "No source could be asked. There may well be businesses.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "fallback_categories": {
+          "description": "Found only by the fallback search, which lists fewer.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "coverage_pct": {
           "type": "number",
           "minimum": 0,

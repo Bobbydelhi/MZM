@@ -14,7 +14,7 @@
 ### Sub-subagent 1.2 — `maps-local-extractor`
 - **Input:** `search_plan.json`, `max_results`.
 - **Task:** Execute cells across Tier 1 Google Places Text Search → Tier 2 SerpAPI Maps → Tier 3 Overpass 4-mirror rotation (`MZM_OVERPASS_URL` prioritized) with Nominatim bounded POI fallback (`1 req/s`). Filter mis-tagged venues (e.g. `locutorio` tagged `cafe`).
-- **Output:** `raw_places.jsonl`, `extraction_log.json` (`coverage_pct`, `empty_categories`, `source_tier`, `warnings`).
+- **Output:** `raw_places.jsonl`, `extraction_log.json` (`coverage_pct`, `empty_categories`, `failed_categories`, `fallback_categories`, `source_tier`, `warnings`).
 
 ### Sub-subagent 1.3 — `entity-normalizer-deduper`
 - **Input:** `raw_places.jsonl`, `zone_id`, `country_code`, `locale`, `run_mode`, `include_closed`.

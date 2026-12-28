@@ -83,9 +83,12 @@ mock.method(globalThis, "fetch", async (input, init) => {
 
 const { loadConfig } = await import("../../dist/src/config.js");
 const { executeMzmPipeline } = await import("../../dist/src/pipeline.js");
+const { classifyNiche } = await import("../../dist/src/niche.js");
+// The invented town only has these; a normal deep run searches six more
+const categories = classifyNiche(NICHE).localized_categories.en;
 
 try {
-  const run = await executeMzmPipeline({ zone_query: ZONE_QUERY, niche: NICHE }, loadConfig());
+  const run = await executeMzmPipeline({ zone_query: ZONE_QUERY, niche: NICHE, categories }, loadConfig());
   if (!run.validation_ok || !run.csv_export.ok) throw new Error(run.validation.detail || run.csv_export.detail);
 
   await fs.rm(EXAMPLE, { recursive: true, force: true });

@@ -23,5 +23,5 @@ compatibility: Python 3.10+ stdlib (dedupe_businesses.py); Tier 1/2/3 connectors
 - Preserve `raw_count == deduped_count + discarded_count`.
 - Mark synthetic Maps URLs with `maps_url_is_synthetic: true`.
 - Never drop `opening_hours` when provided by Places or OSM.
-- On empty categories or mirror failures, log in `empty_categories` / `warnings` and continue to fallback.
+- Log a category in `empty_categories` only when a source answered and has nothing. If none answered, use `failed_categories`, and never say there are no businesses. `fallback_categories` lists fewer than there are.
 - Prompt ref: `references/subagent-prompts.md` · Schema: `references/output-schema.json`.

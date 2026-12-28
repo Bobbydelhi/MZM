@@ -286,6 +286,28 @@ export function holidayNote(holidays: UpcomingHoliday[] | undefined, lang: Repor
   return `${es ? "Festivos en los próximos 30 días, mejor no llamar" : "Public holidays in the next 30 days, better not to call"}: ${list.join("; ")}.`;
 }
 
+/** Categories missing from the results because nobody answered, which is not the same as having none. */
+export function categoryNote(failed: string[] | undefined, fallback: string[] | undefined, lang: ReportLanguage): string | null {
+  const es = lang === "es";
+  const notes: string[] = [];
+  if (failed?.length) {
+    notes.push(
+      es
+        ? `No se pudo buscar ${failed.join(", ")}: los servidores de mapas no respondieron. No significa que no haya.`
+        : `Could not search for ${failed.join(", ")}: the map servers did not answer. It does not mean there are none.`
+    );
+  }
+  if (fallback?.length) {
+    notes.push(
+      es
+        ? `De ${fallback.join(", ")} faltan negocios: solo respondió la búsqueda de reserva.`
+        : `Some businesses are missing for ${fallback.join(", ")}: only the fallback search answered.`
+    );
+  }
+  if (notes.length === 0) return null;
+  return `${notes.join(" ")} ${es ? "Repite la búsqueda más tarde." : "Run the search again later."}`;
+}
+
 /** The user must see in the report itself that someone in it may have said no. */
 export function contactLogNote(opportunities: OpportunitiesEnvelope, lang: ReportLanguage): string | null {
   if (!opportunities.summary.warnings.some((w) => w.startsWith(CONTACT_LOG_FILE))) return null;
@@ -326,6 +348,7 @@ export function generateHtmlReport(params: {
   playbooks: ProspectAttackPlan[];
   pendingModules: string[];
   paidSaturationPct?: number | null;
+  notes?: string[];
 }): string {
   const lang = params.reportLanguage;
   const t = (en: string, es: string) => (lang === "es" ? es : en);
@@ -500,7 +523,6 @@ export function generateHtmlReport(params: {
     ].join("")}</dl>
         <details class="mm-wrap"><summary>${escapeHtml(t("Email", "Correo"))}</summary><div class="cs"><strong>${escapeHtml(sheet.email.subject)}</strong><div class="mail">${escapeHtml(sheet.email.body)}</div><p class="muted">${escapeHtml(sheet.email.before_sending)}</p></div></details>`;
   };
-  const logNote = contactLogNote(params.opportunities, lang);
   const holidays = holidayNote(params.opportunities.upcoming_holidays, lang);
   const recordById = new Map(params.opportunities.records.map((r) => [r.business_id, r]));
 
@@ -743,7 +765,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
     ${kpis}
   </section>
 
-  ${logNote ? `<section class="gm gm-none"><p><strong>${escapeHtml(logNote)}</strong></p></section>` : ""}${goldHtml}
+  ${(params.notes ?? []).map((n) => `<section class="gm gm-none"><p><strong>${escapeHtml(n)}</strong></p></section>`).join("")}${goldHtml}
 
   <section class="panel">
     <div class="panel-head">
