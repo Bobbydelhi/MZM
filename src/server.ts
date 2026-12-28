@@ -1162,6 +1162,14 @@ For each prospect, write a respectful, non-spammy outreach message (short call o
     async (args) => {
       try {
         const runDir = await resolveRunDirArg(config.outputDir, args);
+        for (const [file, tool] of [
+          ["businesses_base.json", "mzm_run_pipeline"],
+          ["opportunities.json", "mzm_score_and_export"],
+        ]) {
+          if (!(await fileExists(path.join(runDir, file)))) {
+            return errorContent(`Missing ${file} in ${runDir}. Run ${tool} first, or use mzm_list_runs to see the saved runs.`);
+          }
+        }
         const csvPath = path.join(runDir, "prospects.csv");
         const webAuditPath = path.join(runDir, MODULE_FILENAMES["mzm-03-web-conversion-audit"]);
         const csvArgs = [

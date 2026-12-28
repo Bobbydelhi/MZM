@@ -3,15 +3,31 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { collectDoctorReport, loadConfig, PACKAGE_VERSION, SKILLS_ROOT } from "./config.js";
-import { checkPythonAvailable, runPythonScript } from "./fs-bridge.js";
-import { parseDirectCliInvocation } from "./niche.js";
-import { executeMzmPipeline } from "./pipeline.js";
-import { assertPythonAvailable, createMzmServer } from "./server.js";
-import { listRuns } from "./run-store.js";
-import { EXPECTED_SKILLS } from "./types.js";
+import { pathToFileURL } from "node:url";
+
+// The dependencies crash while loading on an old Node.js, so check before importing them
+const [nodeMajor, nodeMinor, nodePatch] = process.versions.node.split(".").map(Number);
+if (nodeMajor < 20 || (nodeMajor === 20 && (nodeMinor < 18 || (nodeMinor === 18 && nodePatch < 1)))) {
+  process.stderr.write(
+    `MZM needs Node.js 20.18.1 or later, and this is ${process.version}.\n` +
+      "Next step: install a newer version from https://nodejs.org, then run 'npm install' again.\n"
+  );
+  process.exit(1);
+}
+
+const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
+const { StreamableHTTPServerTransport } = await import("@modelcontextprotocol/sdk/server/streamableHttp.js");
+const { collectDoctorReport, isOutputDirWritable, loadConfig, PACKAGE_VERSION, SKILLS_ROOT } = await import("./config.js");
+const { checkPythonAvailable, runPythonScript } = await import("./fs-bridge.js");
+const { parseDirectCliInvocation } = await import("./niche.js");
+const { executeMzmPipeline } = await import("./pipeline.js");
+const { assertPythonAvailable, createMzmServer } = await import("./server.js");
+const { listRuns } = await import("./run-store.js");
+const { EXPECTED_SKILLS } = await import("./types.js");
+
+/** What the user types to run this program: from a clone there is no `mzm` command. */
+const CLI = /[\\/]index\.js$/.test(process.argv[1] ?? "") && !process.argv[1].includes("node_modules") ? "node dist/src/index.js" : "mzm";
+const EXAMPLE = `${CLI} "web development" "Pamplona, Spain" --quick`;
 
 function printHelp(): void {
   process.stdout.write(`MZM (Money Zone Maker) v${PACKAGE_VERSION} — MCP Server, Agent Skills & Niche CLI
@@ -39,6 +55,11 @@ Usage:
 
 Aliases:
   mzm (identical to mzm-mcp)
+
+From a clone, type 'node dist/src/index.js' instead of 'mzm'. Example:
+  ${EXAMPLE}
+
+A run shows a summary in the terminal. When the output is piped or saved to a file, it is JSON.
 `);
 }
 
@@ -151,7 +172,93 @@ async function runDoctor(): Promise<void> {
     validateSkills: () => runPythonScript("validate_skills.py", []),
   });
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-  if (report.status !== "healthy") process.exitCode = 1;
+  if (report.status === "healthy") return;
+  process.exitCode = 1;
+  if (!report.python.ok) {
+    process.stderr.write(
+      "Python 3 was not found. Next step: install it (https://www.python.org/downloads/) or set MZM_PYTHON to its path.\n"
+    );
+  } else if (!report.skills_validation.ok) {
+    process.stderr.write("The skill files did not pass validation. Next step: see skills_validation above, or install MZM again.\n");
+  }
+  if (!report.output_dir_writable) process.stderr.write(`${outputDirError(report.output_dir)}\n`);
+}
+
+function outputDirError(dir: string): string {
+  return (
+    `Cannot write to the output folder ${dir}\n` +
+    "Next step: set MZM_OUTPUT_DIR to a folder you can write to, or run MZM from another folder."
+  );
+}
+
+/** Options of a direct run, and whether each one takes a value. */
+const RUN_OPTIONS: Record<string, boolean> = {
+  "--quick": false,
+  "--deep": false,
+  "--no-pagespeed": false,
+  "--max-results": true,
+  "--country": true,
+  "--locale": true,
+  "--lang": true,
+  "--categories": true,
+};
+
+/** Accept options before the service, and reject a value option that would swallow the next option. */
+function orderRunArgs(args: string[]): string[] {
+  const positional: string[] = [];
+  const options: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const tok = args[i];
+    if (!tok.startsWith("-")) {
+      positional.push(tok);
+      continue;
+    }
+    options.push(tok);
+    if (RUN_OPTIONS[tok]) {
+      const value = args[++i];
+      if (value === undefined || !value.trim() || value.startsWith("-")) {
+        throw new Error(`Option ${tok} needs a value after it. Run '${CLI} --help' to see the options.`);
+      }
+      options.push(value);
+    } else if (!(tok.split("=")[0] in RUN_OPTIONS)) {
+      throw new Error(`Unknown option '${tok}'. Run '${CLI} --help' to see the options.`);
+    }
+  }
+  if (positional.length < 2) {
+    throw new Error(
+      `${positional.length === 1 ? `'${positional[0]}' is not a command, and a search also needs a place.` : "Missing service and place."}\n` +
+        `To search, give a service and a place, each in quotes: ${EXAMPLE}\n` +
+        `Run '${CLI} --help' to see everything.`
+    );
+  }
+  return [...positional, ...options];
+}
+
+type RunResult = Awaited<ReturnType<typeof executeMzmPipeline>>;
+
+/** What a person needs after a run: what was found, where to start and which file to open. */
+function runSummary(res: RunResult, zone: string, seconds: number): string {
+  const s = res.opportunities_summary;
+  const scored = s.tier_a + s.tier_b + s.tier_c;
+  const lines = [`Done in ${seconds} s. ${s.total_businesses} businesses in ${zone}.`];
+  if (s.total_businesses === 0) {
+    lines.push("Nothing found. Try a larger place, or choose the types of business with --categories.");
+  } else {
+    lines.push(
+      `  Scored        ${scored} (tier A: ${s.tier_a}, B: ${s.tier_b}, C: ${s.tier_c})`,
+      `  No score      ${s.unscorable} (too little public data)`,
+      `  Verify first  ${s.verify_first ?? 0} of those (website missing or not working)`
+    );
+    const best = res.top_prospects[0];
+    if (best) lines.push(`  Best lead     ${best.name}: ${best.primary_bottleneck}`);
+    else if (s.verify_first) lines.push('No business reached tier A or B. In the report, start with "Verify first".');
+  }
+  lines.push(...s.warnings.map((w) => `Warning: ${w}`));
+  if (!res.csv_export.ok) lines.push(`Warning: prospects.csv was not written. ${res.csv_export.detail}`);
+  if (!res.validation_ok) lines.push(`Warning: the saved files did not pass validation. ${res.validation.detail}`);
+  lines.push("", "Open the report in your browser:", `  ${pathToFileURL(res.artifacts.report_html).href}`, "All the files:", `  ${res.run_dir}`);
+  // Names come from public data: no control characters in the terminal
+  return lines.map((l) => l.replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, " ")).join("\n") + "\n";
 }
 
 async function startStdio(): Promise<void> {
@@ -161,10 +268,15 @@ async function startStdio(): Promise<void> {
   process.stderr.write(
     `MZM MCP Server v${PACKAGE_VERSION} running on stdio (20 tools, 8 resources [5 static + 3 templates], 3 prompts ready).\n`
   );
+  if (process.stdin.isTTY) {
+    process.stderr.write(
+      `It is waiting for an MCP client. To search from this terminal, press Ctrl+C and run: ${EXAMPLE}\n`
+    );
+  }
 }
 
 interface SessionEntry {
-  transport: StreamableHTTPServerTransport;
+  transport: InstanceType<typeof StreamableHTTPServerTransport>;
   lastSeen: number;
 }
 
@@ -324,7 +436,7 @@ async function startHttp(port: number, host: string): Promise<void> {
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  if (args.includes("--help") || args.includes("-h")) {
+  if (args.includes("--help") || args.includes("-h") || args[0] === "help") {
     printHelp();
     return;
   }
@@ -362,7 +474,7 @@ async function main(): Promise<void> {
     for (let i = 0; i < serveArgs.length; i++) {
       const tok = serveArgs[i];
       if (!allowedServeFlags.has(tok)) {
-        throw new Error(`Unknown option for serve: ${tok}. Run 'mzm-mcp --help' for usage.`);
+        throw new Error(`Unknown option for serve: ${tok}. Run '${CLI} --help' for usage.`);
       }
       if (seenFlags.has(tok)) {
         throw new Error(`Duplicate option for serve: ${tok}.`);
@@ -393,10 +505,21 @@ async function main(): Promise<void> {
     return;
   }
 
-  const direct = parseDirectCliInvocation(args);
-  if (direct) {
-    const config = loadConfig();
-    await assertPythonAvailable();
+  const runArgs = orderRunArgs(args);
+  const direct = parseDirectCliInvocation(runArgs);
+  if (!direct) throw new Error(`Unknown command '${cmd}'. Run '${CLI} --help' to see everything.`);
+
+  const config = loadConfig();
+  await assertPythonAvailable();
+  if (!(await isOutputDirWritable(config.outputDir))) throw new Error(outputDirError(config.outputDir));
+
+  const started = Date.now();
+  const seconds = () => Math.round((Date.now() - started) / 1000);
+  process.stderr.write(
+    `Looking for businesses in "${direct.zoneQuery}" to offer "${direct.niche}". This can take a minute or more.\n`
+  );
+  const progress = setInterval(() => process.stderr.write(`Still working (${seconds()} s)...\n`), 15_000);
+  try {
     const res = await executeMzmPipeline(
       {
         zone_query: direct.zoneQuery,
@@ -411,12 +534,19 @@ async function main(): Promise<void> {
       },
       config
     );
-    process.stdout.write(JSON.stringify(res, null, 2) + "\n");
+    // The JSON is for programs: in a terminal it would bury the path of the report
+    if (!process.stdout.isTTY) process.stdout.write(JSON.stringify(res, null, 2) + "\n");
+    process.stderr.write(`\n${runSummary(res, direct.zoneQuery, seconds())}`);
     if (!res.validation_ok) process.exitCode = 1;
-    return;
+  } catch (err) {
+    const message = (err as Error).message;
+    const unquoted = !direct.niche.includes(" ") && direct.zoneQuery.includes(" ") && message.startsWith("No place found");
+    throw unquoted
+      ? new Error(`${message}\nIf the service has more than one word, put it in quotes: ${EXAMPLE}`)
+      : err;
+  } finally {
+    clearInterval(progress);
   }
-
-  throw new Error(`Unknown command '${cmd}'. Run 'mzm-mcp --help' for usage.`);
 }
 
 main().catch((err) => {
