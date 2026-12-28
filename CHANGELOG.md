@@ -12,6 +12,8 @@ All notable changes to `@bobbydelhi/mzm` are documented in this file.
 - The sample run is now a fictional town. It replaces a sample with data from real businesses.
 
 ### Added
+- **Clearer command line.** It shows progress, a summary and a link to the report, and explains what to do when something is missing. In a terminal it no longer prints the JSON result; piped or saved to a file, it still does.
+- **Report on phones.** Each business is a card, and notes stay with the right business when you repeat a search.
 - **Jarvis mode, `/mzm:mzm-jarvis`.** Plans your sales day and prepares calls, emails and meetings with your own mail and calendar connectors. Claude asks for your approval before each one goes out.
 - **Contact log.** `contact-log.jsonl` keeps who you contacted across runs. Businesses that said no get no call sheet in later runs, and `mzm_query_prospects` leaves them out. New last column in `prospects.csv`: `do_not_contact`.
 - **Gift pages.** The best leads with a confirmed problem get a page to show the owner, with up to three things to improve. If one is about the website, there is also a sample phone page. Only what the audit saw is listed.

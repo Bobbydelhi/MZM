@@ -50,6 +50,8 @@ MZM picks suitable types of business for your service, for example restaurants, 
 
 Reports are in English unless you pass `--lang es`, set `MZM_REPORT_LANGUAGE=es` or describe the service in Spanish. A Spanish city name alone does not change the language.
 
+At the end, MZM shows a summary and a link to the report. To get the result as JSON, save the output to a file: add `> run.json`.
+
 Other commands: `mzm runs` lists saved runs as JSON, `mzm doctor` checks your setup, `mzm --help` shows everything.
 
 ---

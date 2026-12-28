@@ -51,18 +51,19 @@ table.grid tbody tr:hover{background:#eff6ff}
 .empty-row td{text-align:center;padding:18px;color:var(--muted);font-style:italic;background:#ffffff}
 .empty-row span{position:sticky;left:12px;display:inline-block;max-width:calc(100vw - 48px)}
 .num,table.grid thead th.num{text-align:right;font-variant-numeric:tabular-nums}
-.biz-name{font-weight:700;color:var(--ink)}.biz-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.card-tier{display:none}.biz-name{font-weight:700;color:var(--ink)}.biz-meta{font-size:11px;color:var(--muted);margin-top:2px}
 .links a{color:var(--accent);text-decoration:none;font-weight:600}.links a:hover{text-decoration:underline}
 .muted{color:var(--muted);font-size:11px}
-.col-biz{min-width:190px}.col-tier{text-align:center;width:54px}.col-prio{width:108px}.col-status{width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
+.col-biz{min-width:190px}.col-tier{text-align:center;width:54px}.col-prio{min-width:108px}.col-status{min-width:128px}.col-win{min-width:155px}.col-notes{min-width:170px}.col-gap{min-width:190px}.col-niche{min-width:160px}
 .pill{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;border:1px solid transparent}
 .pill-a{background:#dcfce7;color:#14532d;border-color:#86efac}
 .pill-b{background:#fef3c7;color:#78350f;border-color:#fcd34d}
 .pill-c{background:#e2e8f0;color:#334155;border-color:#cbd5e1}
 .pill-u{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
 .pill-v{background:#e0e7ff;color:#312e81;border-color:#a5b4fc}
-.vf{margin-top:4px;white-space:nowrap}.vf-link{color:var(--accent);font-size:11.5px;font-weight:600}
+.vf{margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.vf-link{color:var(--accent);font-size:11.5px;font-weight:600}
 .vf-note{padding:8px 10px;border-bottom:1px solid var(--grid);background:#eef2ff;color:#312e81}
+.save-warn{padding:8px 10px;border-bottom:1px solid var(--grid);background:#fee2e2;color:#991b1b;font-weight:600}
 .pill-sel{width:100%;padding:3px 6px;border-radius:3px;font:inherit;font-size:11.5px;font-weight:700;border:1px solid;cursor:pointer}
 .sel-high{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
 .sel-med{background:#fef3c7;color:#92400e;border-color:#fcd34d}
@@ -100,7 +101,22 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
   .toolbar input,.toolbar select,.btn,.btn-sec{flex:1 1 130px;height:36px}
   .toolbar input,.toolbar select,.note-in,.pill-sel{font-size:16px}
   .empty-row td{text-align:left}
-  .col-prio{min-width:124px}.col-status{min-width:158px}
+  .btn-sm,.vf-link,.links a{padding-top:4px;padding-bottom:4px}
+}
+/* On a phone each business is a card: a wide table hid the problem, the status and the notes */
+@media screen and (max-width:640px){
+  .tbl-tall{max-height:80vh}
+  #tracker,#tracker thead,#tracker tbody{display:block}
+  #tracker thead tr{display:flex;flex-wrap:wrap}
+  #tracker thead th{position:static;flex:1 1 auto;padding:10px 8px}
+  #tracker thead th:not(.sortable){display:none}
+  #tracker tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px 10px;border-bottom:2px solid var(--grid)}
+  #tracker tbody td{display:block;min-width:0;width:auto;padding:0;border:0;text-align:left}
+  #tracker tbody td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted)}
+  #tracker .col-biz,#tracker .col-gap,#tracker .col-notes,#tracker .empty-row td{grid-column:1/-1}
+  #tracker .col-tier{display:none}.card-tier{display:inline;font-weight:700}
+  #tracker .col-niche,#tracker .col-win{order:1}#tracker .col-prio{order:2}#tracker .col-status{order:3}#tracker .col-notes{order:4}
+  #tracker tr[data-tier="unscorable"] .col-niche,#tracker tr[data-tier="unscorable"] .col-win{display:none}
 }
 @media print{
   body{background:#ffffff;font-size:10.5px}
@@ -172,6 +188,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
       </div>
     </div>
     <div class="vf-note" id="vf-note" data-always="" style="display:none"><strong>Verify first:</strong> <div>Listed web address was not found in DNS (2). Use the check link to see if the business is open and has another site: the address may have expired or be misspelled. If it has none, it is a good fit for &quot;web development&quot;.</div><div>Listed website shows a parked or unfinished page (1). Open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. If it has none, it is a good fit for &quot;web development&quot;.</div><div>No website listed in the source, which does not prove there is none (18). Open the check link and look for an official website. If there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact.</div></div>
+    <div class="save-warn" id="save-warn" role="alert" hidden>This browser is not saving your changes. Export the CSV before you close this page.</div>
     <div class="tbl-scroll tbl-tall">
       <table class="grid" id="tracker">
         <thead>
@@ -187,23 +204,23 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
           </tr>
         </thead>
         <tbody>
-          <tr data-id="bzm_0032" data-tier="B" data-priority="High" data-status="Not Started" data-search="velvet gannet hair beauty salon lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;. gold mine">
+          <tr data-id="bzm_0032" data-tier="B" data-priority="High" data-status="Not Started" data-key="Velvet Gannet Hair|55.502,2.505" data-search="velvet gannet hair beauty salon lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;. gold mine">
         <td class="col-biz">
           <div class="biz-name">Velvet Gannet Hair</div>
-          <div class="biz-meta">beauty salon · 56/100 · <span class="links"><a href="https://velvetgannet.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960151">Call</a></span></div><div class="vf"><span class="pill pill-g">Gold Mine</span></div>
+          <div class="biz-meta"><span class="card-tier">Tier B · </span>beauty salon · 56/100 · <span class="links"><a href="https://velvetgannet.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960151">Call</a></span></div><div class="vf"><span class="pill pill-g">Gold Mine</span></div>
         </td>
         <td class="col-tier"><span class="pill pill-b">B</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">No online booking, contact form or WhatsApp found on the website</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">No online booking, contact form or WhatsApp found on the website</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-high" data-field="priority" aria-label="Priority for Velvet Gannet Hair">
             <option value="High" selected>High</option>
             <option value="Medium">Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Velvet Gannet Hair">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -211,27 +228,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Velvet Gannet Hair" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0029" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="quillmouth nail room beauty salon lead-capture website build or upgrade listed website is a social or link page, not an own site pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). listed website is a social or link page, not an own site: check this before contact and, if confirmed, offer a lead-capture website. direct fit for &quot;web development&quot;.">
+<tr data-id="bzm_0029" data-tier="B" data-priority="Medium" data-status="Not Started" data-key="Quillmouth Nail Room|55.502,2.494" data-search="quillmouth nail room beauty salon lead-capture website build or upgrade listed website is a social or link page, not an own site pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). listed website is a social or link page, not an own site: check this before contact and, if confirmed, offer a lead-capture website. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">Quillmouth Nail Room</div>
-          <div class="biz-meta">beauty salon · 74/100 · <span class="links"><a href="https://facebook.com/quillmouthnailroom.fictional" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier B · </span>beauty salon · 74/100 · <span class="links"><a href="https://facebook.com/quillmouthnailroom.fictional" target="_blank" rel="noopener noreferrer">Web</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-b">B</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">Listed website is a social or link page, not an own site</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">Listed website is a social or link page, not an own site</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Quillmouth Nail Room">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Quillmouth Nail Room">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -239,27 +256,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Quillmouth Nail Room" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0009" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="marrowfen kitchen restaurant lead-capture website build or upgrade non-mobile or low-converting website without clear lead capture pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (restaurant), with immediate upside addressing non-mobile or low-converting website without clear lead capture. direct fit for &quot;web development&quot;.">
+<tr data-id="bzm_0009" data-tier="B" data-priority="Medium" data-status="Not Started" data-key="Marrowfen Kitchen|55.496,2.490" data-search="marrowfen kitchen restaurant lead-capture website build or upgrade non-mobile or low-converting website without clear lead capture pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (restaurant), with immediate upside addressing non-mobile or low-converting website without clear lead capture. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">Marrowfen Kitchen</div>
-          <div class="biz-meta">restaurant · 69/100 · <span class="links"><a href="http://marrowfenkitchen.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier B · </span>restaurant · 69/100 · <span class="links"><a href="http://marrowfenkitchen.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-b">B</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">Non-mobile or low-converting website without clear lead capture</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">Non-mobile or low-converting website without clear lead capture</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Marrowfen Kitchen">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win="Tue-Thu 10:30-12:00 or 16:30-18:00 (Heuristic)"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win="Tue-Thu 10:30-12:00 or 16:30-18:00 (Heuristic)"><div>Tue-Thu 10:30-12:00 or 16:30-18:00</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Marrowfen Kitchen">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -267,27 +284,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Marrowfen Kitchen" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0021" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="pennthorne dask lawyer lead-capture website build or upgrade non-mobile or low-converting website without clear lead capture pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (lawyer), with immediate upside addressing non-mobile or low-converting website without clear lead capture. direct fit for &quot;web development&quot;.">
+<tr data-id="bzm_0021" data-tier="B" data-priority="Medium" data-status="Not Started" data-key="Pennthorne Dask|55.500,2.490" data-search="pennthorne dask lawyer lead-capture website build or upgrade non-mobile or low-converting website without clear lead capture pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (lawyer), with immediate upside addressing non-mobile or low-converting website without clear lead capture. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">Pennthorne Dask</div>
-          <div class="biz-meta">lawyer · 62/100 · <span class="links"><a href="https://pennthornedask.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier B · </span>lawyer · 62/100 · <span class="links"><a href="https://pennthornedask.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-b">B</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">Non-mobile or low-converting website without clear lead capture</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">Non-mobile or low-converting website without clear lead capture</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Pennthorne Dask">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Pennthorne Dask">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -295,27 +312,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Pennthorne Dask" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0028" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="ferrowe skin studio beauty salon lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;.">
+<tr data-id="bzm_0028" data-tier="B" data-priority="Medium" data-status="Not Started" data-key="Ferrowe Skin Studio|55.502,2.490" data-search="ferrowe skin studio beauty salon lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (beauty salon). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">Ferrowe Skin Studio</div>
-          <div class="biz-meta">beauty salon · 56/100 · <span class="links"><a href="https://ferroweskin.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier B · </span>beauty salon · 56/100 · <span class="links"><a href="https://ferroweskin.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-b">B</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">No online booking, contact form or WhatsApp found on the website</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">No online booking, contact form or WhatsApp found on the website</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Ferrowe Skin Studio">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win="Tue-Thu 10:00-12:00 or 16:00-17:30 (Heuristic)"><div>Tue-Thu 10:00-12:00 or 16:00-17:30</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Ferrowe Skin Studio">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -323,27 +340,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Ferrowe Skin Studio" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0023" data-tier="B" data-priority="Medium" data-status="Not Started" data-search="grindlewick garage auto repair lead-capture website build or upgrade non-mobile or low-converting website without clear lead capture pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (auto repair), with immediate upside addressing non-mobile or low-converting website without clear lead capture. direct fit for &quot;web development&quot;.">
+<tr data-id="bzm_0023" data-tier="B" data-priority="Medium" data-status="Not Started" data-key="Grindlewick Garage|55.500,2.497" data-search="grindlewick garage auto repair lead-capture website build or upgrade non-mobile or low-converting website without clear lead capture pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (auto repair), with immediate upside addressing non-mobile or low-converting website without clear lead capture. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">Grindlewick Garage</div>
-          <div class="biz-meta">auto repair · 55/100 · <span class="links"><a href="http://grindlewickgarage.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960141">Call</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier B · </span>auto repair · 55/100 · <span class="links"><a href="http://grindlewickgarage.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960141">Call</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-b">B</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">Non-mobile or low-converting website without clear lead capture</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">Non-mobile or low-converting website without clear lead capture</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Grindlewick Garage">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win="Tue-Thu 10:00-11:30 or 16:00-17:00 (Heuristic)"><div>Tue-Thu 10:00-11:30 or 16:00-17:00</div><div class="cw-heur">Heuristic</div></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win="Tue-Thu 10:00-11:30 or 16:00-17:00 (Heuristic)"><div>Tue-Thu 10:00-11:30 or 16:00-17:00</div><div class="cw-heur">Heuristic</div></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Grindlewick Garage">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -351,27 +368,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Grindlewick Garage" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0010" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="bistro umberleaf restaurant  listed web address was not found in dns; not scored yet use the check link to see if the business is open and has another site: the address may have expired or be misspelled. if it has none, it is a good fit for &quot;web development&quot;. no pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.">
+<tr data-id="bzm_0010" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Bistro Umberleaf|55.496,2.494" data-verify="1" data-search="bistro umberleaf restaurant  listed web address was not found in dns; not scored yet use the check link to see if the business is open and has another site: the address may have expired or be misspelled. if it has none, it is a good fit for &quot;web development&quot;. no pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Bistro Umberleaf</div>
           <div class="biz-meta">restaurant · n/a · <span class="links"><a href="https://bistroumberleaf.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Bistro+Umberleaf+55.4956%2C2.4937" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Bistro Umberleaf">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">Listed web address was not found in DNS; not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">Listed web address was not found in DNS; not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Bistro Umberleaf">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Bistro Umberleaf">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -379,27 +396,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Bistro Umberleaf" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0003" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="brackenfold smiles dental clinic  listed website shows a parked or unfinished page; not scored yet open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. if it has none, it is a good fit for &quot;web development&quot;. no pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.">
+<tr data-id="bzm_0003" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Brackenfold Smiles|55.493,2.494" data-verify="1" data-search="brackenfold smiles dental clinic  listed website shows a parked or unfinished page; not scored yet open the listed website to confirm it is still parked or unfinished, then use the check link to see if the business is open and has another site. if it has none, it is a good fit for &quot;web development&quot;. no pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Brackenfold Smiles</div>
           <div class="biz-meta">dental clinic · n/a · <span class="links"><a href="https://brackenfoldsmiles.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Brackenfold+Smiles+55.4935%2C2.4937" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Brackenfold Smiles">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">Listed website shows a parked or unfinished page; not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">Listed website shows a parked or unfinished page; not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Brackenfold Smiles">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Brackenfold Smiles">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -407,27 +424,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Brackenfold Smiles" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0033" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="the snippet yard beauty salon  listed web address was not found in dns; not scored yet use the check link to see if the business is open and has another site: the address may have expired or be misspelled. if it has none, it is a good fit for &quot;web development&quot;. no pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.">
+<tr data-id="bzm_0033" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="The Snippet Yard|55.502,2.508" data-verify="1" data-search="the snippet yard beauty salon  listed web address was not found in dns; not scored yet use the check link to see if the business is open and has another site: the address may have expired or be misspelled. if it has none, it is a good fit for &quot;web development&quot;. no pitch yet: confirm what the audit saw and that the business is still open, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">The Snippet Yard</div>
           <div class="biz-meta">beauty salon · n/a · <span class="links"><a href="https://thesnippetyard.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=The+Snippet+Yard+55.5019%2C2.5081" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: The Snippet Yard">Check on Google</a> <a class="vf-link" href="https://web.archive.org/web/20240611090000/https://thesnippetyard.example/" target="_blank" rel="noopener noreferrer">Saved copy 2024-06-11</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">Listed web address was not found in DNS; not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">Listed web address was not found in DNS; not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for The Snippet Yard">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for The Snippet Yard">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -435,27 +452,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for The Snippet Yard" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0036" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="bramblecut beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0036" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Bramblecut|55.504,2.494" data-verify="1" data-search="bramblecut beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Bramblecut</div>
           <div class="biz-meta">beauty salon · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Bramblecut+55.504%2C2.4937" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Bramblecut">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Bramblecut">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Bramblecut">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -463,27 +480,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Bramblecut" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0034" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="comb &amp; lather beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0034" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Comb &amp; Lather|55.504,2.486" data-verify="1" data-search="comb &amp; lather beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Comb &amp; Lather</div>
           <div class="biz-meta">beauty salon · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Comb+%26+Lather+55.504%2C2.4865" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Comb &amp; Lather">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Comb &amp; Lather">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Comb &amp; Lather">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -491,27 +508,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Comb &amp; Lather" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0004" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="dentry moss dental dental clinic  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0004" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Dentry Moss Dental|55.493,2.497" data-verify="1" data-search="dentry moss dental dental clinic  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Dentry Moss Dental</div>
           <div class="biz-meta">dental clinic · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Dentry+Moss+Dental+55.4935%2C2.4973" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Dentry Moss Dental">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Dentry Moss Dental">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Dentry Moss Dental">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -519,27 +536,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Dentry Moss Dental" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0025" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="fennick auto repairs auto repair  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0025" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Fennick Auto Repairs|55.500,2.505" data-verify="1" data-search="fennick auto repairs auto repair  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Fennick Auto Repairs</div>
           <div class="biz-meta">auto repair · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Fennick+Auto+Repairs+55.4998%2C2.5045" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Fennick Auto Repairs">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Fennick Auto Repairs">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Fennick Auto Repairs">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -547,27 +564,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Fennick Auto Repairs" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0031" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="ferndrake beauty beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0031" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Ferndrake Beauty|55.502,2.501" data-verify="1" data-search="ferndrake beauty beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Ferndrake Beauty</div>
           <div class="biz-meta">beauty salon · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Ferndrake+Beauty+55.5019%2C2.5009" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Ferndrake Beauty">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Ferndrake Beauty">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Ferndrake Beauty">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -575,27 +592,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Ferndrake Beauty" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0011" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="gannet &amp; ladle restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0011" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Gannet &amp; Ladle|55.496,2.497" data-verify="1" data-search="gannet &amp; ladle restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Gannet &amp; Ladle</div>
           <div class="biz-meta">restaurant · n/a · <span class="links"><a href="tel:+441632960124">Call</a></span></div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Gannet+%26+Ladle+55.4957%2C2.4973" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Gannet &amp; Ladle">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Gannet &amp; Ladle">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Gannet &amp; Ladle">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -603,27 +620,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Gannet &amp; Ladle" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0007" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="hobblegate physio physiotherapy  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0007" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Hobblegate Physio|55.493,2.508" data-verify="1" data-search="hobblegate physio physiotherapy  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Hobblegate Physio</div>
           <div class="biz-meta">physiotherapy · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Hobblegate+Physio+55.4935%2C2.5081" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Hobblegate Physio">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Hobblegate Physio">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Hobblegate Physio">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -631,27 +648,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Hobblegate Physio" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0030" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="lashwick &amp; co beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0030" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Lashwick &amp; Co|55.502,2.497" data-verify="1" data-search="lashwick &amp; co beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Lashwick &amp; Co</div>
           <div class="biz-meta">beauty salon · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Lashwick+%26+Co+55.5019%2C2.4973" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Lashwick &amp; Co">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Lashwick &amp; Co">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Lashwick &amp; Co">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -659,27 +676,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Lashwick &amp; Co" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0016" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="noodle slipway restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0016" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Noodle Slipway|55.498,2.494" data-verify="1" data-search="noodle slipway restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Noodle Slipway</div>
           <div class="biz-meta">restaurant · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Noodle+Slipway+55.4977%2C2.4937" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Noodle Slipway">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Noodle Slipway">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Noodle Slipway">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -687,27 +704,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Noodle Slipway" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0035" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="obbin&#39;s barbershop beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0035" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Obbin&#39;s Barbershop|55.504,2.490" data-verify="1" data-search="obbin&#39;s barbershop beauty salon  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Obbin&#39;s Barbershop</div>
           <div class="biz-meta">beauty salon · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Obbin%27s+Barbershop+55.504%2C2.4901" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Obbin&#39;s Barbershop">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Obbin&#39;s Barbershop">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Obbin&#39;s Barbershop">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -715,27 +732,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Obbin&#39;s Barbershop" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0002" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="pellwick dental care dental clinic  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0002" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Pellwick Dental Care|55.493,2.490" data-verify="1" data-search="pellwick dental care dental clinic  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Pellwick Dental Care</div>
           <div class="biz-meta">dental clinic · n/a · <span class="links"><a href="tel:+441632960102">Call</a></span></div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Pellwick+Dental+Care+55.4935%2C2.4901" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Pellwick Dental Care">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Pellwick Dental Care">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Pellwick Dental Care">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -743,27 +760,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Pellwick Dental Care" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0022" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="quillmouth legal rooms lawyer  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0022" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Quillmouth Legal Rooms|55.500,2.494" data-verify="1" data-search="quillmouth legal rooms lawyer  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Quillmouth Legal Rooms</div>
           <div class="biz-meta">lawyer · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Quillmouth+Legal+Rooms+55.4998%2C2.4937" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Quillmouth Legal Rooms">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Quillmouth Legal Rooms">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Quillmouth Legal Rooms">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -771,27 +788,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Quillmouth Legal Rooms" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0026" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="quillmouth tyre &amp; brake auto repair  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0026" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Quillmouth Tyre &amp; Brake|55.500,2.508" data-verify="1" data-search="quillmouth tyre &amp; brake auto repair  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Quillmouth Tyre &amp; Brake</div>
           <div class="biz-meta">auto repair · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Quillmouth+Tyre+%26+Brake+55.4998%2C2.5081" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Quillmouth Tyre &amp; Brake">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Quillmouth Tyre &amp; Brake">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Quillmouth Tyre &amp; Brake">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -799,27 +816,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Quillmouth Tyre &amp; Brake" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0017" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="saffron cormorant restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0017" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Saffron Cormorant|55.498,2.497" data-verify="1" data-search="saffron cormorant restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Saffron Cormorant</div>
           <div class="biz-meta">restaurant · n/a · <span class="links"><a href="tel:+441632960126">Call</a></span></div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Saffron+Cormorant+55.4977%2C2.4973" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Saffron Cormorant">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Saffron Cormorant">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Saffron Cormorant">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -827,27 +844,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Saffron Cormorant" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0027" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="tabb &amp; orrin motor works auto repair  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0027" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Tabb &amp; Orrin Motor Works|55.502,2.486" data-verify="1" data-search="tabb &amp; orrin motor works auto repair  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Tabb &amp; Orrin Motor Works</div>
           <div class="biz-meta">auto repair · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Tabb+%26+Orrin+Motor+Works+55.5019%2C2.4865" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Tabb &amp; Orrin Motor Works">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Tabb &amp; Orrin Motor Works">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Tabb &amp; Orrin Motor Works">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -855,27 +872,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Tabb &amp; Orrin Motor Works" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0015" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="thistlepan restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0015" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Thistlepan|55.498,2.490" data-verify="1" data-search="thistlepan restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Thistlepan</div>
           <div class="biz-meta">restaurant · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Thistlepan+55.4977%2C2.4901" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Thistlepan">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Thistlepan">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Thistlepan">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -883,27 +900,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Thistlepan" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0018" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="tidewrack fish bar restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0018" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Tidewrack Fish Bar|55.498,2.501" data-verify="1" data-search="tidewrack fish bar restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Tidewrack Fish Bar</div>
           <div class="biz-meta">restaurant · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Tidewrack+Fish+Bar+55.4977%2C2.5009" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Tidewrack Fish Bar">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Tidewrack Fish Bar">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Tidewrack Fish Bar">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -911,27 +928,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Tidewrack Fish Bar" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0019" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-verify="1" data-search="umma fennick&#39;s table restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
+<tr data-id="bzm_0019" data-tier="unscorable" data-priority="Medium" data-status="Not Started" data-key="Umma Fennick&#39;s Table|55.498,2.505" data-verify="1" data-search="umma fennick&#39;s table restaurant  no website listed in openstreetmap (unverified); not scored yet open the check link and look for an official website. if there is none, it is a good fit for &quot;web development&quot;; if there is one, review it before contact. no pitch yet: this is an unverified lead. check it first, then write the message around what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Umma Fennick&#39;s Table</div>
           <div class="biz-meta">restaurant · n/a</div><div class="vf"><span class="pill pill-v">Verify first</span> <a class="vf-link" href="https://google.com/maps/search?api=1&amp;query=Umma+Fennick%27s+Table+55.4977%2C2.5045" target="_blank" rel="noopener noreferrer" aria-label="Check on Google: Umma Fennick&#39;s Table">Check on Google</a></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">No website listed in OpenStreetMap (unverified); not scored yet</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">No website listed in OpenStreetMap (unverified); not scored yet</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-med" data-field="priority" aria-label="Priority for Umma Fennick&#39;s Table">
             <option value="High">High</option>
             <option value="Medium" selected>Medium</option>
             <option value="Low">Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Umma Fennick&#39;s Table">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -939,27 +956,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Umma Fennick&#39;s Table" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0008" data-tier="C" data-priority="Low" data-status="Not Started" data-search="the salted quill restaurant lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (restaurant). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;.">
+<tr data-id="bzm_0008" data-tier="C" data-priority="Low" data-status="Not Started" data-key="The Salted Quill|55.496,2.486" data-search="the salted quill restaurant lead-capture website build or upgrade no online booking, contact form or whatsapp found on the website pitch a mobile prototype for &quot;web development&quot; focused on call, whatsapp, and booking within 7 days stands out for its established local storefront (restaurant). no online booking, contact form or whatsapp found on the website. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">The Salted Quill</div>
-          <div class="biz-meta">restaurant · 45/100 · <span class="links"><a href="https://thesaltedquill.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960121">Call</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier C · </span>restaurant · 45/100 · <span class="links"><a href="https://thesaltedquill.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960121">Call</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-c">C</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">No online booking, contact form or WhatsApp found on the website</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">No online booking, contact form or WhatsApp found on the website</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for The Salted Quill">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for The Salted Quill">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -967,27 +984,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for The Salted Quill" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0012" data-tier="C" data-priority="Low" data-status="Not Started" data-search="copperwhisk grill restaurant google maps &amp; local seo optimization google profile not checked yet, so no problem is confirmed there check google first: open its profile, look at categories, hours, website and reviews, and pitch only what you confirm stands out for its established local storefront (restaurant). google profile not checked yet, so no problem is confirmed there. check google first: open its profile, look at categories, hours, website and reviews, and pitch only what you confirm.">
+<tr data-id="bzm_0012" data-tier="C" data-priority="Low" data-status="Not Started" data-key="Copperwhisk Grill|55.496,2.505" data-search="copperwhisk grill restaurant google maps &amp; local seo optimization google profile not checked yet, so no problem is confirmed there check google first: open its profile, look at categories, hours, website and reviews, and pitch only what you confirm stands out for its established local storefront (restaurant). google profile not checked yet, so no problem is confirmed there. check google first: open its profile, look at categories, hours, website and reviews, and pitch only what you confirm.">
         <td class="col-biz">
           <div class="biz-name">Copperwhisk Grill</div>
-          <div class="biz-meta">restaurant · 42/100 · <span class="links"><a href="https://copperwhiskgrill.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier C · </span>restaurant · 42/100 · <span class="links"><a href="https://copperwhiskgrill.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-c">C</span></td>
-        <td class="col-niche">Google Maps &amp; Local SEO Optimization</td>
-        <td class="col-gap">Google profile not checked yet, so no problem is confirmed there</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Google Maps &amp; Local SEO Optimization</td>
+        <td class="col-gap" data-label="Top Bottleneck">Google profile not checked yet, so no problem is confirmed there</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Copperwhisk Grill">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Copperwhisk Grill">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -995,27 +1012,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Copperwhisk Grill" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0020" data-tier="C" data-priority="Low" data-status="Not Started" data-search="vexmoor hythe solicitors lawyer workflow automation, ai agents &amp; whatsapp no online booking or whatsapp found on the website set up whatsapp business quick replies, faqs, and after-hours lead capture stands out for its established local storefront (lawyer). no online booking or whatsapp found on the website. direct fit for &quot;web development&quot;.">
+<tr data-id="bzm_0020" data-tier="C" data-priority="Low" data-status="Not Started" data-key="Vexmoor Hythe Solicitors|55.500,2.486" data-search="vexmoor hythe solicitors lawyer workflow automation, ai agents &amp; whatsapp no online booking or whatsapp found on the website set up whatsapp business quick replies, faqs, and after-hours lead capture stands out for its established local storefront (lawyer). no online booking or whatsapp found on the website. direct fit for &quot;web development&quot;.">
         <td class="col-biz">
           <div class="biz-name">Vexmoor Hythe Solicitors</div>
-          <div class="biz-meta">lawyer · 41/100 · <span class="links"><a href="https://vexmoorhythe.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960131">Call</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier C · </span>lawyer · 41/100 · <span class="links"><a href="https://vexmoorhythe.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960131">Call</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-c">C</span></td>
-        <td class="col-niche">Workflow Automation, AI Agents &amp; WhatsApp</td>
-        <td class="col-gap">No online booking or WhatsApp found on the website</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Workflow Automation, AI Agents &amp; WhatsApp</td>
+        <td class="col-gap" data-label="Top Bottleneck">No online booking or WhatsApp found on the website</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Vexmoor Hythe Solicitors">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Vexmoor Hythe Solicitors">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -1023,27 +1040,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Vexmoor Hythe Solicitors" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0005" data-tier="C" data-priority="Low" data-status="Not Started" data-search="tarnwick physio rooms physiotherapy lead-capture website build or upgrade no clear problem found in the data checked do not open with a problem: ask what they want to improve, or start with another lead stands out for its established local storefront (physiotherapy). no clear problem found in the data checked. do not open with a problem: ask what they want to improve, or start with another lead.">
+<tr data-id="bzm_0005" data-tier="C" data-priority="Low" data-status="Not Started" data-key="Tarnwick Physio Rooms|55.493,2.501" data-search="tarnwick physio rooms physiotherapy lead-capture website build or upgrade no clear problem found in the data checked do not open with a problem: ask what they want to improve, or start with another lead stands out for its established local storefront (physiotherapy). no clear problem found in the data checked. do not open with a problem: ask what they want to improve, or start with another lead.">
         <td class="col-biz">
           <div class="biz-name">Tarnwick Physio Rooms</div>
-          <div class="biz-meta">physiotherapy · 40/100 · <span class="links"><a href="https://tarnwickphysio.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960111">Call</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier C · </span>physiotherapy · 40/100 · <span class="links"><a href="https://tarnwickphysio.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960111">Call</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-c">C</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">No clear problem found in the data checked</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">No clear problem found in the data checked</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Tarnwick Physio Rooms">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Tarnwick Physio Rooms">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -1051,27 +1068,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Tarnwick Physio Rooms" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0001" data-tier="C" data-priority="Low" data-status="Not Started" data-search="quillmouth dental rooms dental clinic lead-capture website build or upgrade no clear problem found in the data checked do not open with a problem: ask what they want to improve, or start with another lead stands out for its established local storefront (dental clinic). no clear problem found in the data checked. do not open with a problem: ask what they want to improve, or start with another lead.">
+<tr data-id="bzm_0001" data-tier="C" data-priority="Low" data-status="Not Started" data-key="Quillmouth Dental Rooms|55.493,2.486" data-search="quillmouth dental rooms dental clinic lead-capture website build or upgrade no clear problem found in the data checked do not open with a problem: ask what they want to improve, or start with another lead stands out for its established local storefront (dental clinic). no clear problem found in the data checked. do not open with a problem: ask what they want to improve, or start with another lead.">
         <td class="col-biz">
           <div class="biz-name">Quillmouth Dental Rooms</div>
-          <div class="biz-meta">dental clinic · 31/100 · <span class="links"><a href="https://quillmouthdental.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960101">Call</a></span></div>
+          <div class="biz-meta"><span class="card-tier">Tier C · </span>dental clinic · 31/100 · <span class="links"><a href="https://quillmouthdental.example/" target="_blank" rel="noopener noreferrer">Web</a> <a href="tel:+441632960101">Call</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-c">C</span></td>
-        <td class="col-niche">Lead-Capture Website Build or Upgrade</td>
-        <td class="col-gap">No clear problem found in the data checked</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">Lead-Capture Website Build or Upgrade</td>
+        <td class="col-gap" data-label="Top Bottleneck">No clear problem found in the data checked</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Quillmouth Dental Rooms">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Quillmouth Dental Rooms">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -1079,27 +1096,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Quillmouth Dental Rooms" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0013" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="copperwhisk grill restaurant  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+<tr data-id="bzm_0013" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-key="Copperwhisk Grill|55.496,2.508" data-search="copperwhisk grill restaurant  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
         <td class="col-biz">
           <div class="biz-name">Copperwhisk Grill</div>
           <div class="biz-meta">restaurant · n/a</div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Copperwhisk Grill">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Copperwhisk Grill">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -1107,27 +1124,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Copperwhisk Grill" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0014" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="copperwhisk grill restaurant  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+<tr data-id="bzm_0014" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-key="Copperwhisk Grill|55.498,2.486" data-search="copperwhisk grill restaurant  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
         <td class="col-biz">
           <div class="biz-name">Copperwhisk Grill</div>
           <div class="biz-meta">restaurant · n/a</div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Copperwhisk Grill">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Copperwhisk Grill">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -1135,27 +1152,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Copperwhisk Grill" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0006" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="ottervane physiotherapy physiotherapy  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+<tr data-id="bzm_0006" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-key="Ottervane Physiotherapy|55.493,2.505" data-search="ottervane physiotherapy physiotherapy  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
         <td class="col-biz">
           <div class="biz-name">Ottervane Physiotherapy</div>
           <div class="biz-meta">physiotherapy · n/a · <span class="links"><a href="https://ottervanephysio.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Ottervane Physiotherapy">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Ottervane Physiotherapy">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -1163,27 +1180,27 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Ottervane Physiotherapy" placeholder="Add note..." value="">
         </td>
       </tr>
-<tr data-id="bzm_0024" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-search="slipway motors quillmouth auto repair  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
+<tr data-id="bzm_0024" data-tier="unscorable" data-priority="Low" data-status="Not Started" data-key="Slipway Motors Quillmouth|55.500,2.501" data-search="slipway motors quillmouth auto repair  insufficient verified data to prioritize reliably complete manual review or enable tier 1/2 api connectors insufficient verified public evidence to draft an outreach angle.">
         <td class="col-biz">
           <div class="biz-name">Slipway Motors Quillmouth</div>
           <div class="biz-meta">auto repair · n/a · <span class="links"><a href="https://slipwaymotors.example/" target="_blank" rel="noopener noreferrer">Web</a></span></div>
         </td>
         <td class="col-tier"><span class="pill pill-u">—</span></td>
-        <td class="col-niche">—</td>
-        <td class="col-gap">Insufficient verified data to prioritize reliably</td>
-        <td class="col-prio">
+        <td class="col-niche" data-label="Niche Fit">—</td>
+        <td class="col-gap" data-label="Top Bottleneck">Insufficient verified data to prioritize reliably</td>
+        <td class="col-prio" data-label="Priority">
           <select class="pill-sel sel-low" data-field="priority" aria-label="Priority for Slipway Motors Quillmouth">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low" selected>Low</option>
           </select>
         </td>
-        <td class="col-win" data-csv-win=""><span class="muted">—</span></td>
-        <td class="col-status">
+        <td class="col-win" data-label="Best Contact Window" data-csv-win=""><span class="muted">—</span></td>
+        <td class="col-status" data-label="Status">
           <select class="pill-sel sel-not-started" data-field="status" aria-label="Status for Slipway Motors Quillmouth">
             <option value="Not Started" selected>Not Started</option>
             <option value="Ongoing">Ongoing</option>
@@ -1191,7 +1208,7 @@ pre.mermaid{margin:6px 0 0;padding:8px;background:#f8fafc;border:1px solid var(-
             <option value="Closed">Closed</option>
           </select>
         </td>
-        <td class="col-notes">
+        <td class="col-notes" data-label="Notes">
           <input type="text" class="note-in" data-field="notes" aria-label="Notes for Slipway Motors Quillmouth" placeholder="Add note..." value="">
         </td>
       </tr>
@@ -1521,7 +1538,7 @@ If you would rather not hear from me, reply &quot;no&quot; and I will not write 
   var KEY="mzm_tracker_gb-quillmouth-fictional-town_2026-12-15";
   var saved={};
   try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){saved={};}
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){document.getElementById('save-warn').hidden=false;}}
   function stylePrio(el){
     el.className='pill-sel '+(el.value==='High'?'sel-high':el.value==='Medium'?'sel-med':'sel-low');
   }
@@ -1538,6 +1555,7 @@ If you would rather not hear from me, reply &quot;no&quot; and I will not write 
   var tbody=document.querySelector('#tracker tbody');
   var rows=Array.from(document.querySelectorAll('#tracker tbody tr[data-id]'));
   var emptyRow=document.getElementById('empty-row');
+  var exportBtn=document.getElementById('btn-export'),EXPORT=exportBtn.textContent;
   var countEl=document.getElementById('row-count');
   var kpiBtns=Array.from(document.querySelectorAll('.kpi-btn'));
   var q=document.getElementById('f-search'),ft=document.getElementById('f-tier'),fp=document.getElementById('f-prio'),fs=document.getElementById('f-status');
@@ -1555,6 +1573,7 @@ If you would rather not hear from me, reply &quot;no&quot; and I will not write 
       if(ok)vis++;
     });
     if(vfNote)vfNote.style.display=tr==='verify_first'||(!tr&&vfNote.dataset.always)?'':'none';
+    exportBtn.textContent=EXPORT+(vis<rows.length?' ('+vis+')':'');
     if(countEl)countEl.textContent=vis+' / '+rows.length;
     if(emptyRow)emptyRow.style.display=vis===0?'':'none';
   }
@@ -1566,17 +1585,18 @@ If you would rather not hear from me, reply &quot;no&quot; and I will not write 
     });
   });
   rows.forEach(function(r){
-    var id=r.dataset.id||'';
-    var st=saved[id]||{};
+    // Reports made before data-key saved under the row id
+    var id=r.dataset.key;
+    var st=saved[id]||saved[r.dataset.id]||{};
     var pEl=r.querySelector('[data-field="priority"]');
     var sEl=r.querySelector('[data-field="status"]');
     var nEl=r.querySelector('[data-field="notes"]');
     if(st.priority&&pEl){pEl.value=st.priority;r.dataset.priority=st.priority;}
     if(st.status&&sEl){sEl.value=st.status;r.dataset.status=st.status;}
     if(typeof st.notes==='string'&&nEl){nEl.value=st.notes;}
-    if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=saved[id]||{};saved[id].priority=pEl.value;persist();applyFilters();});}
-    if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=saved[id]||{};saved[id].status=sEl.value;persist();applyFilters();});}
-    if(nEl){nEl.addEventListener('input',function(){saved[id]=saved[id]||{};saved[id].notes=nEl.value;persist();if((q.value||'').trim())applyFilters();});}
+    if(pEl){stylePrio(pEl);pEl.addEventListener('change',function(){stylePrio(pEl);r.dataset.priority=pEl.value;saved[id]=st;saved[id].priority=pEl.value;persist();applyFilters();});}
+    if(sEl){styleStatus(sEl);sEl.addEventListener('change',function(){styleStatus(sEl);r.dataset.status=sEl.value;saved[id]=st;saved[id].status=sEl.value;persist();applyFilters();});}
+    if(nEl){nEl.addEventListener('input',function(){saved[id]=st;saved[id].notes=nEl.value;persist();if((q.value||'').trim())applyFilters();});}
   });
   var rankTier={A:1,B:2,C:3,unscorable:5};
   function tierRank(r){return r.dataset.verify==='1'?4:(rankTier[r.dataset.tier]||9);}
@@ -1621,7 +1641,7 @@ If you would rather not hear from me, reply &quot;no&quot; and I will not write 
       navigator.clipboard.writeText(el.textContent||'').then(function(){btn.textContent="Copied";setTimeout(function(){btn.textContent=orig;},1200);}).catch(function(){});
     });
   });
-  document.getElementById('btn-export').addEventListener('click',function(){
+  exportBtn.addEventListener('click',function(){
     var lines=[['Business ID','Client / Business','Tier','Niche Fit','Top Bottleneck','Priority','Best Contact Window','Status','Notes','Verify First','Check URL','Do Not Contact'].map(csvCell).join(',')];
     rows.forEach(function(r){
       if(r.style.display==='none')return;

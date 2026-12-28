@@ -39,7 +39,7 @@ npm install
 node dist/src/index.js "web development" "Pamplona, Spain" --quick
 ```
 
-Use your own service and place, then open the `report.html` it names. `--quick` checks up to 25 businesses; without it, up to 150.
+Use your own service and place, then open the link to the report that appears at the end. `--quick` checks up to 25 businesses; without it, up to 150.
 
 The npm package is not published yet. For Cursor, Claude Desktop and other MCP clients, see [Installation](USAGE.md#2-installation).
 
