@@ -19,31 +19,223 @@ from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 
-DEFAULT_CALLING_CODES = {
-    "ES": "34",
-    "MX": "52",
-    "CO": "57",
-    "AR": "54",
-    "CL": "56",
-    "PE": "51",
-    "EC": "593",
-    "UY": "598",
-    "US": "1",
-    "CA": "1",
-    "GB": "44",
-    "IE": "353",
-    "FR": "33",
-    "BE": "32",
-    "DE": "49",
-    "AT": "43",
-    "CH": "41",
-    "IT": "39",
-    "PT": "351",
-    "BR": "55",
-    "NL": "31",
-    "AU": "61",
-    "JP": "81",
+# Calling code -> ISO countries that use it (ITU-T E.164 assignments)
+CALLING_CODE_COUNTRIES = {
+    "1": "US CA PR DO JM TT BS BB AG AI VG VI KY BM GD TC MS MP GU AS SX LC DM VC KN",
+    "7": "RU KZ",
+    "20": "EG",
+    "27": "ZA",
+    "30": "GR",
+    "31": "NL",
+    "32": "BE",
+    "33": "FR",
+    "34": "ES",
+    "36": "HU",
+    "39": "IT VA",
+    "40": "RO",
+    "41": "CH",
+    "43": "AT",
+    "44": "GB GG IM JE",
+    "45": "DK",
+    "46": "SE",
+    "47": "NO SJ",
+    "48": "PL",
+    "49": "DE",
+    "51": "PE",
+    "52": "MX",
+    "53": "CU",
+    "54": "AR",
+    "55": "BR",
+    "56": "CL",
+    "57": "CO",
+    "58": "VE",
+    "60": "MY",
+    "61": "AU CX CC",
+    "62": "ID",
+    "63": "PH",
+    "64": "NZ",
+    "65": "SG",
+    "66": "TH",
+    "81": "JP",
+    "82": "KR",
+    "84": "VN",
+    "86": "CN",
+    "90": "TR",
+    "91": "IN",
+    "92": "PK",
+    "93": "AF",
+    "94": "LK",
+    "95": "MM",
+    "98": "IR",
+    "211": "SS",
+    "212": "MA EH",
+    "213": "DZ",
+    "216": "TN",
+    "218": "LY",
+    "220": "GM",
+    "221": "SN",
+    "222": "MR",
+    "223": "ML",
+    "224": "GN",
+    "225": "CI",
+    "226": "BF",
+    "227": "NE",
+    "228": "TG",
+    "229": "BJ",
+    "230": "MU",
+    "231": "LR",
+    "232": "SL",
+    "233": "GH",
+    "234": "NG",
+    "235": "TD",
+    "236": "CF",
+    "237": "CM",
+    "238": "CV",
+    "239": "ST",
+    "240": "GQ",
+    "241": "GA",
+    "242": "CG",
+    "243": "CD",
+    "244": "AO",
+    "245": "GW",
+    "246": "IO",
+    "248": "SC",
+    "249": "SD",
+    "250": "RW",
+    "251": "ET",
+    "252": "SO",
+    "253": "DJ",
+    "254": "KE",
+    "255": "TZ",
+    "256": "UG",
+    "257": "BI",
+    "258": "MZ",
+    "260": "ZM",
+    "261": "MG",
+    "262": "RE YT",
+    "263": "ZW",
+    "264": "NA",
+    "265": "MW",
+    "266": "LS",
+    "267": "BW",
+    "268": "SZ",
+    "269": "KM",
+    "290": "SH",
+    "291": "ER",
+    "297": "AW",
+    "298": "FO",
+    "299": "GL",
+    "350": "GI",
+    "351": "PT",
+    "352": "LU",
+    "353": "IE",
+    "354": "IS",
+    "355": "AL",
+    "356": "MT",
+    "357": "CY",
+    "358": "FI AX",
+    "359": "BG",
+    "370": "LT",
+    "371": "LV",
+    "372": "EE",
+    "373": "MD",
+    "374": "AM",
+    "375": "BY",
+    "376": "AD",
+    "377": "MC",
+    "378": "SM",
+    "380": "UA",
+    "381": "RS",
+    "382": "ME",
+    "383": "XK",
+    "385": "HR",
+    "386": "SI",
+    "387": "BA",
+    "389": "MK",
+    "420": "CZ",
+    "421": "SK",
+    "423": "LI",
+    "500": "FK",
+    "501": "BZ",
+    "502": "GT",
+    "503": "SV",
+    "504": "HN",
+    "505": "NI",
+    "506": "CR",
+    "507": "PA",
+    "508": "PM",
+    "509": "HT",
+    "590": "GP BL MF",
+    "591": "BO",
+    "592": "GY",
+    "593": "EC",
+    "594": "GF",
+    "595": "PY",
+    "596": "MQ",
+    "597": "SR",
+    "598": "UY",
+    "599": "CW BQ",
+    "670": "TL",
+    "672": "NF",
+    "673": "BN",
+    "674": "NR",
+    "675": "PG",
+    "676": "TO",
+    "677": "SB",
+    "678": "VU",
+    "679": "FJ",
+    "680": "PW",
+    "681": "WF",
+    "682": "CK",
+    "683": "NU",
+    "685": "WS",
+    "686": "KI",
+    "687": "NC",
+    "688": "TV",
+    "689": "PF",
+    "690": "TK",
+    "691": "FM",
+    "692": "MH",
+    "850": "KP",
+    "852": "HK",
+    "853": "MO",
+    "855": "KH",
+    "856": "LA",
+    "880": "BD",
+    "886": "TW",
+    "960": "MV",
+    "961": "LB",
+    "962": "JO",
+    "963": "SY",
+    "964": "IQ",
+    "965": "KW",
+    "966": "SA",
+    "967": "YE",
+    "968": "OM",
+    "970": "PS",
+    "971": "AE",
+    "972": "IL",
+    "973": "BH",
+    "974": "QA",
+    "975": "BT",
+    "976": "MN",
+    "977": "NP",
+    "992": "TJ",
+    "993": "TM",
+    "994": "AZ",
+    "995": "GE",
+    "996": "KG",
+    "998": "UZ",
 }
+DEFAULT_CALLING_CODES = {
+    country: code for code, countries in CALLING_CODE_COUNTRIES.items() for country in countries.split()
+}
+
+# The leading zero belongs to the number and is also dialled from abroad
+KEEPS_LEADING_ZERO = {"IT", "VA", "SM", "CI", "CG", "BJ"}
+
+# Prefix dialled only inside the country, where it is not "0"
+NATIONAL_PREFIXES = {"HU": "06", "BY": "80", "RU": "8", "KZ": "8"}
 
 # Digits after the calling code, for countries where every full number has the same length. A listed
 # number of any other length cannot be dialled: it lacks the area code or has a typo.
@@ -54,6 +246,13 @@ NATIONAL_LENGTHS = {
     "1": 10,
     "33": 9,
     "351": 9,
+    "30": 10,
+    "31": 9,
+    "45": 8,
+    "48": 9,
+    "212": 9,
+    "216": 8,
+    "420": 9,
 }
 
 TRACKING_PARAMS = {
@@ -134,48 +333,75 @@ def normalize_text(value: str | None) -> str:
     return re.sub(r"\s+", " ", cleaned).strip()
 
 
+def _phone_parts(field: str) -> list[str]:
+    """Split a field that lists several numbers, but not one number written with separators."""
+    parts = [field]
+    for separator in (r"[;|\n]", r"[,/]|\s[-\u2013]\s|\s(?:y|et|and|ou|or|o)\s"):
+        split: list[str] = []
+        for part in parts:
+            pieces = re.split(separator, part, flags=re.IGNORECASE)
+            complete = all(len(re.sub(r"\D", "", p)) >= 7 for p in pieces)
+            split.extend(pieces if complete or separator.startswith("[;") else [part])
+        parts = split
+    return parts
+
+
+def normalize_phones(raw: Any, country_code: str = "") -> list[str]:
+    """Every complete number in the field, or list of fields, as E.164 and without repeats."""
+    fields = raw if isinstance(raw, list) else [raw]
+    numbers = [_to_e164(part, country_code) for f in fields if isinstance(f, str) for part in _phone_parts(f)]
+    return list(dict.fromkeys(n for n in numbers if n))
+
+
 def normalize_phone(raw_phone: Any, country_code: str = "") -> str | None:
-    """E.164 number, or None when the listed value is not a complete phone number."""
-    phone = _to_e164(raw_phone, country_code)
-    cc = DEFAULT_CALLING_CODES.get(country_code.upper())
-    if phone and cc in NATIONAL_LENGTHS and phone.startswith(f"+{cc}"):
-        national = phone[1 + len(cc) :]
-        old_mexican_mobile = cc == "52" and len(national) == 11 and national.startswith("1")
-        if len(national) != NATIONAL_LENGTHS[cc] and not old_mexican_mobile:
-            return None
-    return phone
+    """First complete number in the field, or None."""
+    return next(iter(normalize_phones(raw_phone, country_code)), None)
 
 
-def _to_e164(raw_phone: Any, country_code: str) -> str | None:
-    if raw_phone is None or not isinstance(raw_phone, str):
-        return None
-    # OSM separates multiple values with ";"; directories also use "," or " / " (only split on
-    # those when the field is too long for one number: "01 / 1234567" is a single phone)
-    separators = r"[;,|\n]|\s/\s" if len(re.sub(r"\D", "", raw_phone)) > 15 else r";"
-    first = next((p for p in re.split(separators, raw_phone) if len(re.sub(r"\D", "", p)) >= 7), raw_phone)
+def _to_e164(part: str, country_code: str) -> str | None:
+    country = country_code.upper()
+    cc = DEFAULT_CALLING_CODES.get(country)
     # Strip trailing extensions (e.g. "ext. 123", "x45")
-    stripped = re.split(r"(?:\bext\.?|\bextension|(?<![a-z])x)\s*\d+$", first.strip(), flags=re.IGNORECASE)[0].strip()
+    text = re.split(r"(?:\bext\.?|\bextension|(?<![a-z])x)\s*\d+$", part.strip(), flags=re.IGNORECASE)[0].strip()
+    # "(+34) 910...": the number starts at the plus sign
+    text = re.sub(r"^\D*(?=\+)", "", text)
     # "+44 (0)20 ...": the bracketed trunk zero is never dialled after the country code
-    if stripped.startswith(("+", "00")):
-        stripped = stripped.replace("(0)", "")
-    digits = re.sub(r"\D", "", stripped)
-    if not digits or len(digits) < 7 or len(digits) > 15:
+    if text.startswith(("+", "00")):
+        text = text.replace("(0)", "")
+    digits = re.sub(r"\D", "", text)
+    if not 7 <= len(digits) <= 15:
         return None
-    if stripped.startswith("+"):
-        return f"+{digits}"
-    if digits.startswith("00") and len(digits) > 6:
-        return f"+{digits[2:]}"
-    cc = DEFAULT_CALLING_CODES.get(country_code.upper())
-    if cc:
-        # Remove single leading trunk zero for countries like GB/FR/DE/AU (not IT)
-        national = digits[1:] if digits.startswith("0") and len(digits) >= 8 and cc not in ("39",) else digits
-        # Only skip prepending cc if length already looks international (NANP=11 digits; others >= cc+9)
-        min_intl_len = 11 if cc == "1" else len(cc) + 9
-        if national.startswith(cc) and len(national) >= min_intl_len:
-            return f"+{national}"
-        combined = f"{cc}{national}"
-        return f"+{combined}" if 7 <= len(combined) <= 15 else None
-    return f"+{digits}"
+
+    # No calling code starts with 0, so "+0523..." is a national number with a stray plus
+    if digits.startswith("00"):
+        full = digits[2:]
+    elif text.startswith("+") and not digits.startswith("0"):
+        full = digits
+    elif cc is None:
+        return None
+    else:
+        length = NATIONAL_LENGTHS.get(cc, 9)
+        has_cc = digits.startswith(cc) and len(digits) >= len(cc) + length
+        full = digits if has_cc else cc + _without_trunk_prefix(digits, country)
+
+    if cc and full.startswith(cc):
+        national = _without_trunk_prefix(full[len(cc) :], country, only_zero=True)
+        old_mexican_mobile = cc == "52" and len(national) == 11 and national.startswith("1")
+        if len(national) != NATIONAL_LENGTHS.get(cc, len(national)) and not old_mexican_mobile:
+            # "24210 91245-6" is a range of lines: the first one is complete
+            in_range = re.fullmatch(r"(.*\d{4})-\d{1,2}", text)
+            return _to_e164(in_range.group(1), country_code) if in_range else None
+        full = cc + national
+    return f"+{full}" if 7 <= len(full) <= 15 and not full.startswith("0") else None
+
+
+def _without_trunk_prefix(national: str, country: str, only_zero: bool = False) -> str:
+    """Remove what is dialled only inside the country, such as the 0 of 0523 48 17 60 in Morocco."""
+    if country in KEEPS_LEADING_ZERO:
+        return national
+    prefix = "0" if only_zero else NATIONAL_PREFIXES.get(country, "0")
+    is_trunk = national.startswith(prefix) and len(national) >= (11 if prefix[0] == "8" else 8)
+    return national[len(prefix) :] if is_trunk else national
 
 
 def normalize_url(raw_url: Any) -> tuple[str | None, str, bool]:
@@ -361,6 +587,10 @@ def merge_records(base: dict[str, Any], incoming: dict[str, Any]) -> dict[str, A
     merged["is_chain_suspected"] = bool(
         base.get("is_chain_suspected") or incoming.get("is_chain_suspected")
     )
+    all_phones = [p for r in (merged, base, incoming) for p in [r.get("phone_e164"), *(r.get("other_phones") or [])] if p]
+    other_phones = [p for p in dict.fromkeys(all_phones) if p != merged.get("phone_e164")]
+    if other_phones:
+        merged["other_phones"] = other_phones
     # Prefer verified non-synthetic maps URL
     if base.get("maps_url") and not base.get("maps_url_is_synthetic"):
         merged["maps_url"] = base["maps_url"]
@@ -421,6 +651,9 @@ def normalize_raw_record(raw: dict[str, Any], country_code: str) -> dict[str, An
     def clean_str(v: Any) -> str:
         return v.strip() if isinstance(v, str) else ""
 
+    others = raw.get("other_phones")
+    listed = [raw.get("phone_e164"), raw.get("phone"), *(others if isinstance(others, list) else [others])]
+    phones = normalize_phones(listed, country_code)
     raw_has_utm = raw.get("website_has_utm_raw")
     website_has_utm_raw: bool | None = (
         bool(raw_has_utm) if isinstance(raw_has_utm, bool) else (had_utm if website_url else None)
@@ -434,7 +667,8 @@ def normalize_raw_record(raw: dict[str, Any], country_code: str) -> dict[str, An
         "address": clean_str(raw.get("address")) or None,
         "lat": safe_float(raw.get("lat")),
         "lng": safe_float(raw.get("lng")),
-        "phone_e164": normalize_phone(raw.get("phone_e164") or raw.get("phone"), country_code),
+        "phone_e164": phones[0] if phones else None,
+        **({"other_phones": phones[1:]} if len(phones) > 1 else {}),
         "public_email": normalize_email(raw.get("public_email") or raw.get("email")),
         "website_url": website_url,
         "website_has_utm_raw": website_has_utm_raw,
@@ -474,6 +708,53 @@ def strip_venue_prefixes(name: str) -> str:
     return core
 
 
+# Words that say only what a business is, in the languages discovery searches, plus fillers. A name
+# made of nothing else ("Dentiste", "Clínica Dental") does not identify a business.
+GENERIC_NAME_WORDS = set(
+    """
+    a au aux chez d da das de del der des di do dos du e el en et i il l la las le les lo los o of the und y and
+    abogado abogados advogado advogados attorney attorneys avocat avocats avvocato lawyer lawyers law firm notaire
+    notaria notario notary solicitor solicitors rechtsanwalt cabinet bureau despacho office oficina studio estudio
+    asesoria gestoria accountant accountants comptable contable architect architecte arquitecto agence agencia agency
+    immobiliere immobilier inmobiliaria imobiliaria assurance assurances insurance seguros voyage voyages viajes travel
+    bakery boulangerie panaderia padaria patisserie pasteleria backerei butcher boucherie carniceria
+    bar bistro brasserie cafe cafes cafeteria coffee pub restaurant restaurants restaurante restaurantes ristorante
+    pizzeria snack fast food takeaway comida rapida hotel hoteles hostal hostel motel pension riad guest house
+    beauty beaute belleza beleza estetica esthetique institut instituto salon salones salao spa nails unas
+    barber barberia barbershop coiffeur coiffeuse coiffure friseur hair hairdresser hairdressers peluqueria
+    car auto autos automobile automovil garage mechanic mecanicien mecanico mecanica mecanique repair taller talleres
+    center centre centro clinic clinica clinicas clinique consulta consultation consultorio medical medicale medico
+    medica medecin medecins doctor doctors docteur doctora physician generaliste arzt praxis
+    dental dentaire dentaires dentist dentista dentistas dentiste dentistes odontologia odontologico odontologica
+    ortodoncia orthodontist orthodontiste chirurgien cirujano cirujanos zahnarzt surgery practice
+    fisio fisioterapia fisioterapeuta kine kinesitherapeute kinesitherapie physio physiotherapie physiotherapist
+    physiotherapy psychologist psychologue psicologo psicologa psicologia podologo podologia osteopathe osteopata
+    farmacia farmacias pharmacie pharmacies pharmacy apotheke chemist drugstore optica optician opticien optique
+    veterinaire veterinaria veterinario veterinary vet clothes boutique tienda magasin shop store moda ropa
+    fleuriste florist floristeria librairie libreria bookshop electrician electricien electricista plombier plumber
+    fontanero serrurier locksmith cerrajeria supermarket supermarche supermercado epicerie grocery laundry laverie
+    lavanderia pressing tintoreria gym gimnasio fitness sport photographe photographer fotografo photo traiteur
+    """.split()
+) | {normalize_text(w) for w in ("صيدلية", "مقهى", "مطعم", "فندق", "عيادة", "طبيب", "أسنان", "الأسنان", "محامي", "محام", "مخبزة", "حلاق", "歯科", "薬局", "レストラン", "カフェ", "ホテル")}
+
+
+def is_generic_name(name: str | None) -> bool:
+    words = normalize_text(name).split()
+    return bool(words) and all(w in GENERIC_NAME_WORDS for w in words)
+
+
+def _phones(record: dict[str, Any]) -> set[str]:
+    return {p for p in [record.get("phone_e164"), *(record.get("other_phones") or [])] if p}
+
+
+def _different_street_address(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Both have a street address and neither is a shorter version of the other."""
+    street_a, street_b = (normalize_text((r.get("address") or "").split(",")[0]) for r in (a, b))
+    if not (re.search(r"[^\W\d]", street_a) and re.search(r"[^\W\d]", street_b)):
+        return False
+    return f" {street_a} " not in f" {street_b} " and f" {street_b} " not in f" {street_a} "
+
+
 def _separate_pages(a: dict[str, Any], b: dict[str, Any], sim: float) -> bool:
     """Two names with a page each on one domain: hotels of a group, or shops of a mall's website."""
     path_a, path_b = (urlparse(r.get("website_url") or "").path for r in (a, b))
@@ -489,9 +770,17 @@ def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
     sim = name_similarity(a.get("name", ""), b.get("name", ""))
     dist = haversine_m(a.get("lat"), a.get("lng"), b.get("lat"), b.get("lng"))
 
+    phones_a, phones_b = _phones(a), _phones(b)
+    share_phone = bool(phones_a & phones_b)
+    different_phones = bool(phones_a and phones_b) and not share_phone
+    generic_names = [is_generic_name(r.get("name")) for r in (a, b)]
+    # Three surgeries called just "Dentiste" can share a street, or even a building
+    if all(generic_names) and (different_phones or (not share_phone and _different_street_address(a, b))):
+        return False, ""
+
     # Require name similarity OR geographic proximity for shared phone numbers
     # so different branches/chains sharing a central line are never wrongly merged
-    if a.get("phone_e164") and b.get("phone_e164") and a["phone_e164"] == b["phone_e164"]:
+    if share_phone:
         if sim >= 0.72 or (dist is not None and dist <= 250):
             return True, "duplicate_phone"
 
@@ -499,9 +788,8 @@ def is_duplicate(a: dict[str, Any], b: dict[str, Any]) -> tuple[bool, str]:
         if (dist is not None and dist <= 200 and not _separate_pages(a, b, sim)) or (dist is None and sim >= 0.92):
             return True, "duplicate_domain_location"
 
-    # Two practices called just "Dental Clinic" on the same street: each has its own number
-    both_phones = bool(a.get("phone_e164") and b.get("phone_e164"))
-    max_dist = 25 if both_phones and a["phone_e164"] != b["phone_e164"] else 120
+    # One place mapped twice (as a point and as a building) is a few metres apart
+    max_dist = 25 if different_phones or any(generic_names) else 120
     if sim >= 0.88 and dist is not None and dist <= max_dist:
         return True, "duplicate_name_geo"
 
@@ -672,6 +960,9 @@ def main() -> int:
             ):
                 if src_key in log:
                     base_payload["summary"][dst_key] = log[src_key]
+            for key in ("failed_categories", "fallback_categories"):
+                if log.get(key):
+                    base_payload["summary"][key] = log[key]
         except (OSError, json.JSONDecodeError):
             pass
 

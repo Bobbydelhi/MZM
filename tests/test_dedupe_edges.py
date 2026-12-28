@@ -44,6 +44,26 @@ class TestContactParsing(unittest.TestCase):
             with self.subTest(raw=raw):
                 self.assertIsNone(dedupe.normalize_phone(raw, "ES"))
 
+    def test_national_numbers_around_the_world(self) -> None:
+        cases = [
+            ("0512 34 56 78", "MA", "+212512345678"),
+            ("+0512345678", "MA", "+212512345678"),
+            ("+212 0512 34 56 78", "MA", "+212512345678"),
+            ("021 23 45 67", "DZ", "+21321234567"),
+            ("07 12 34 56 78", "CI", "+2250712345678"),
+            ("06 1234 5678", "IT", "+390612345678"),
+            ("8 (495) 123-45-67", "RU", "+74951234567"),
+            ("06 1 234 5678", "HU", "+3612345678"),
+            ("876-555-1234", "JM", "+18765551234"),
+            ("24210 12345-6", "GR", "+302421012345"),
+            ("0512 34 56 78", "XX", None),
+            ("512345678", "XX", None),
+            ("+212 512 34 56 78", "XX", "+212512345678"),
+        ]
+        for raw, country, expected in cases:
+            with self.subTest(raw=raw, country=country):
+                self.assertEqual(dedupe.normalize_phone(raw, country), expected)
+
     def test_numbers_with_missing_or_extra_digits_are_dropped(self) -> None:
         cases = [
             ("511 1222", "MX", None),
@@ -115,16 +135,59 @@ class TestDuplicateDecisions(unittest.TestCase):
         self.assertEqual(sorted(b["name"] for b in items)[0], "Luz Suites")
         self.assertEqual(len(items), 2)
 
-    def test_same_generic_name_with_different_phones_stays_separate(self) -> None:
-        def pair(lat: float, phone: str | None) -> int:
-            return len(run(
-                {"name": "Consultorio Dental", "category": "dentist", "phone": "910111222", "lat": 40.0, "lng": -3.0},
-                {"name": "Consultorio Dental", "category": "dentist", "phone": phone, "lat": lat, "lng": -3.0},
-            )[0])
+    def count(self, *records: dict) -> int:
+        return len(run(*({"category": "dentist", "lng": -3.0, **r} for r in records))[0])
 
-        self.assertEqual(pair(40.0004, "910333444"), 2)  # 44 m
-        self.assertEqual(pair(40.0004, None), 1)
-        self.assertEqual(pair(40.0001, "910333444"), 1)  # 11 m: one place with two numbers
+    def test_generic_names_with_different_phones_are_never_merged(self) -> None:
+        for name in ("Dentiste", "Clínica Dental", "Cabinet dentaire", "Dental Clinic", "Pharmacie", "صيدلية"):
+            with self.subTest(name=name):
+                self.assertEqual(self.count(
+                    {"name": name, "phone": "910111221", "lat": 40.0},
+                    {"name": name, "phone": "910111222", "lat": 40.0},
+                    {"name": name.upper(), "phone": "910111223", "lat": 40.0005},
+                ), 3)
+        self.assertEqual(self.count(
+            {"name": "Clínica Dental", "phone": "910111221", "lat": 40.0},
+            {"name": "Centro Dental", "phone": "910111222", "lat": 40.0},
+        ), 2)
+
+    def test_generic_names_need_the_same_spot_or_number_to_merge(self) -> None:
+        a = {"name": "Dentiste", "phone": "910111221", "address": "Calle Sol 1, Villaluz", "lat": 40.0}
+        cases = [
+            ({"phone": "910111221", "lat": 40.0004}, 1),
+            ({"phone": "910333444; 910111221", "lat": 40.0004}, 1),
+            ({"lat": 40.0001}, 1),
+            ({"lat": 40.0004}, 2),
+            ({"address": "Calle Sol 1", "lat": 40.0001}, 1),
+            ({"address": "Calle Luna 7, Villaluz", "lat": 40.0001}, 2),
+        ]
+        for other, expected in cases:
+            with self.subTest(other=other):
+                self.assertEqual(self.count(a, {"name": "Dentiste", **other}), expected)
+
+    def test_own_name_with_different_phones_merges_only_at_the_same_spot(self) -> None:
+        a = {"name": "Dental Luzmar", "phone": "910111221", "lat": 40.0}
+        self.assertEqual(self.count(a, {**a, "phone": "910333444", "lat": 40.0001}), 1)  # 11 m
+        self.assertEqual(self.count(a, {**a, "phone": "910333444", "lat": 40.0004}), 2)  # 44 m
+        self.assertEqual(self.count(a, {**a, "phone": None, "lat": 40.0004}), 1)  # point and building
+
+    def test_every_listed_number_is_kept(self) -> None:
+        cases = [
+            ({"phone": "910 111 222; 600 111 222"}, "+34910111222", ["+34600111222"]),
+            ({"phone": "910111222 - 600111222"}, "+34910111222", ["+34600111222"]),
+            ({"phone": "+34910111222/+34600111222"}, "+34910111222", ["+34600111222"]),
+            ({"phone": "123; 910111222", "other_phones": ["600111222", "910 111 222", "call us"]}, "+34910111222", ["+34600111222"]),
+            ({"phone": "910111222"}, "+34910111222", None),
+        ]
+        for fields, main, others in cases:
+            with self.subTest(fields=fields):
+                kept, _ = run({"name": "Sol", **fields})
+                self.assertEqual((kept[0]["phone_e164"], kept[0].get("other_phones")), (main, others))
+        kept, _ = run(
+            {"place_id": "1", "name": "Sol", "phone": "910111222", "address": "Calle 1"},
+            {"place_id": "1", "name": "Sol", "phone": "600111222"},
+        )
+        self.assertEqual((kept[0]["phone_e164"], kept[0]["other_phones"]), ("+34910111222", ["+34600111222"]))
 
     def test_ampersand_and_its_word_are_the_same_name(self) -> None:
         for a, b in (("The Gannet & Ladle", "Gannet and Ladle"), ("Sol & Sal", "Sol y Sal")):
