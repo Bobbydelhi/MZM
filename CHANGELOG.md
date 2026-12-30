@@ -2,6 +2,10 @@
 
 All notable changes to `@bobbydelhi/mzm` are documented in this file.
 
+## [1.1.1] - 2026-12-30
+
+- The README and the npm package say who makes MZM. Nothing else changes.
+
 ## [1.1.0] - 2026-12-30
 
 The first version on npm: `npx @bobbydelhi/mzm "web development" "Pamplona, Spain" --quick`.

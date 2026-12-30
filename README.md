@@ -89,3 +89,5 @@ A website that blocks the check counts as "unknown", never as a fault of the bus
 - [SECURITY.md](SECURITY.md): protections, and how to report a vulnerability
 
 MZM (Money Zone Maker) is an MCP server with 20 tools, 8 resources and 3 prompts, plus 13 Agent Skills and a command line. Reports come in English or Spanish. [MIT license](LICENSE).
+
+Made by [Ekuy](https://ekuy.es).
