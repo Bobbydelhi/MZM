@@ -78,7 +78,7 @@ describe("MZM MCP Server (full integration & security)", () => {
     const tmpOutside = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-sym-out-"));
     try {
       const linkPath = path.join(tmpBase, "escape");
-      await fs.symlink(tmpOutside, linkPath);
+      await fs.symlink(tmpOutside, linkPath, "junction");
       await assert.rejects(() => assertInsideOutputDirReal(tmpBase, linkPath));
       await assert.rejects(() => assertInsideOutputDirReal(tmpBase, tmpBase));
     } finally {
@@ -908,7 +908,7 @@ describe("MZM MCP Server (full integration & security)", () => {
     const tmpExt = await fs.mkdtemp(path.join(os.tmpdir(), "mzm-listruns-ext-"));
     try {
       await fs.mkdir(path.join(tmpExt, "2026-12-24"), { recursive: true });
-      await fs.symlink(tmpExt, path.join(tmpOut, "es-symlinked-zone"));
+      await fs.symlink(tmpExt, path.join(tmpOut, "es-symlinked-zone"), "junction");
       const runs = await listRuns(tmpOut);
       assert.equal(runs.length, 0);
     } finally {
