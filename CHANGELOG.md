@@ -2,7 +2,9 @@
 
 All notable changes to `@bobbydelhi/mzm` are documented in this file.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-30
+
+The first version on npm: `npx @bobbydelhi/mzm "web development" "Pamplona, Spain" --quick`.
 
 ### Changed
 - **A run now fails when no discovery source answers.** Before, it ended normally with an empty report, as if the area had no businesses. The command exits with code 1 and says what failed and what to do next.

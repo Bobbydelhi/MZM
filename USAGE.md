@@ -20,7 +20,7 @@ New here? Start with the [README](README.md). This guide covers every way to ins
 | **MCP server** | 20 tools, 8 resources and 3 prompts | Cursor, Claude Desktop and other MCP clients |
 | **Agent Skills** | 13 `SKILL.md` files with instructions | Agents that cannot start an MCP server |
 
-In this guide, `mzm` stands for the command line. The npm package is not published yet, so from a clone type `node dist/src/index.js` instead of `mzm`.
+In this guide, `mzm` stands for the command line. To get it, run `npm install -g @bobbydelhi/mzm`. Without installing, type `npx @bobbydelhi/mzm` instead of `mzm`, or `node dist/src/index.js` from a clone.
 
 ### Command line
 
@@ -107,14 +107,14 @@ claude --plugin-dir ./MZM
 
 ### C. Other MCP clients
 
-After installing from a clone, point your client (Cursor, Claude Desktop and others) at the built server, with full paths:
+Add this to the settings of your client (Cursor, Claude Desktop and others), with the full path of the folder for your results:
 
 ```json
 {
   "mcpServers": {
     "mzm": {
-      "command": "node",
-      "args": ["/full/path/to/MZM/dist/src/index.js"],
+      "command": "npx",
+      "args": ["-y", "@bobbydelhi/mzm"],
       "env": {
         "MZM_OUTPUT_DIR": "/full/path/to/mzm-runs"
       }
@@ -123,12 +123,14 @@ After installing from a clone, point your client (Cursor, Claude Desktop and oth
 }
 ```
 
+If the client cannot start `npx` on Windows, use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "@bobbydelhi/mzm"]`. From a clone, use `"command": "node"` and `"args": ["/full/path/to/MZM/dist/src/index.js"]`.
+
 Leave out API keys you do not have. Do not add placeholder values.
 
 For clients that use HTTP:
 
 ```bash
-node dist/src/index.js serve --http --port 3141   # endpoint: /mcp, status: /health
+mzm serve --http --port 3141   # endpoint: /mcp, status: /health
 ```
 
 It listens only on your computer. Do not expose it to the internet without authentication.
@@ -138,19 +140,25 @@ It listens only on your computer. Do not expose it to the internet without authe
 Run this in the project that should get the skills:
 
 ```bash
-node /full/path/to/MZM/dist/src/index.js install-skills --claude    # .claude/skills
-node /full/path/to/MZM/dist/src/index.js install-skills --cursor    # .cursor/skills
-node /full/path/to/MZM/dist/src/index.js install-skills --target ./custom-skills
+npx @bobbydelhi/mzm install-skills --claude    # .claude/skills
+npx @bobbydelhi/mzm install-skills --cursor    # .cursor/skills
+npx @bobbydelhi/mzm install-skills --target ./custom-skills
 ```
 
 Add `--skill mzm-orchestrator` to install a single skill.
 
 ### E. npx
 
-Coming soon: `@bobbydelhi/mzm` is not published on npm yet. Until then, npx can build it from GitHub. On macOS or Linux:
+Run it once, without installing anything:
 
 ```bash
-NODE_ENV=development npx -y github:Bobbydelhi/MZM "web development" "Pamplona, Spain" --quick
+npx @bobbydelhi/mzm "web development" "Pamplona, Spain" --quick
+```
+
+Or install the `mzm` command:
+
+```bash
+npm install -g @bobbydelhi/mzm
 ```
 
 ---
@@ -330,7 +338,6 @@ Start with `mzm doctor` (or `/mzm:mzm-doctor`). It checks Node, Python, the skil
 
 | Message or problem | What to do |
 |---|---|
-| `npm error 404` with `npx @bobbydelhi/mzm` | The package is not on npm yet. Use another [installation](#2-installation) |
 | `Could not look up '...' in OpenStreetMap Nominatim` | The place search did not answer, and Photon could not replace it. Check your connection and [proxy](#proxy), then retry. `MZM_OVERPASS_URL` does not help here: it only affects the later business search. MCP clients can pass `bounding_box` to skip this step |
 | `No place found for '...'` | Check the spelling, or add the city and country |
 | `HTTP 429` or `HTTP 5xx` | The public service is busy. Wait a minute and retry |

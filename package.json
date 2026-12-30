@@ -1,6 +1,6 @@
 {
   "name": "@bobbydelhi/mzm",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MZM (Money Zone Maker) — Full-featured MCP server (20 tools), Claude Code plugin (6 slash commands), and Agent Skill suite (1 orchestrator + 12 sub-skills, 12 coordinators + 36 sub-subagents = 48 roles) for multi-niche local business discovery, digital-presence auditing, competitive benchmarking, and interactive HTML client tracking.",
   "type": "module",
   "license": "MIT",
@@ -53,13 +53,13 @@
     "build": "npm run clean && tsc -p tsconfig.build.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755);require('fs').chmodSync('scripts/start-mcp.mjs',0o755)\"",
     "build:tests": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/src/index.js',0o755)\"",
     "prepare": "npm run build",
-    "prepublishOnly": "npm run test:all && npm run build",
+    "prepublishOnly": "npm run test:all && npm run build && node tests/check-package.mjs",
     "dev": "tsc -p tsconfig.build.json --watch",
     "start": "node dist/src/index.js",
     "start:http": "node dist/src/index.js serve --http",
     "doctor": "node dist/src/index.js doctor",
     "test": "npm run build:tests && node -e \"const f=require('fs').readdirSync('dist/tests').filter(n=>n.endsWith('.test.js')).map(n=>'dist/tests/'+n);process.exit(require('child_process').spawnSync(process.execPath,['--test',...f],{stdio:'inherit'}).status??1)\"",
-    "test:python": "python3 skills/mzm-orchestrator/scripts/validate_skills.py && python3 -m unittest discover -s tests -v",
+    "test:python": "node tests/run-python.mjs",
     "test:all": "npm run test && npm run test:python"
   },
   "engines": {
